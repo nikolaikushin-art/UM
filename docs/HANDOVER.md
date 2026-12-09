@@ -116,3 +116,21 @@ for iOS and Android from the web set. CI checks both are up to date.
 any Swift 6 compiler on Linux and runs the 252 shared phrases, 59 Senis scenarios
 (tone A–H, memory, tasks, reminders, guard, roles) and a speed check. CI runs it
 in the `ios-logic` job; the full app build and UI still need Xcode (CI `ios` job).
+
+## Publishing the iOS app without a Mac (TestFlight / App Store)
+
+Workflow `.github/workflows/ios-testflight.yml` builds, signs (Apple cloud-managed
+certificates) and uploads the app with an **App Store Connect API key** — no Apple ID
+login. One-time setup:
+
+1. App Store Connect → Apps → "+" → New App, bundle ID `lt.uniquemotorworks.ops`
+   (register the bundle ID under Certificates, IDs & Profiles first if it is not listed).
+2. App Store Connect → Users and Access → Integrations → App Store Connect API →
+   generate a key with the **Admin** role; download the `.p8` (only once).
+3. GitHub → repository → Settings → Secrets and variables → Actions → add
+   `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (the file's text).
+4. GitHub → Actions → "iOS — upload to App Store Connect (TestFlight)" → Run workflow.
+
+The build appears in TestFlight after Apple's processing. Sending it to App Review
+(screenshots, description, privacy answers, the reviewer login) is done once in
+App Store Connect.

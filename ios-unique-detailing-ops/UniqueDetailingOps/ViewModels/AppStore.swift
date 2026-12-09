@@ -112,12 +112,14 @@ final class AppStore {
     let codec: WireCodec
 
     /// A store backed by throwaway storage, so tests and previews never read or
-    /// write the studio's real data.
+    /// write the studio's real data. It carries the demonstration team and data
+    /// (in memory only) so tests and previews have something to work with; a real
+    /// install never does.
     static func ephemeral() -> AppStore {
-        AppStore(store: .ephemeral(), secureStore: .ephemeral())
+        AppStore(store: .ephemeral(), secureStore: .ephemeral(), demoData: true)
     }
 
-    init(store: LocalStore = .shared, secureStore: SecureStore = .shared) {
+    init(store: LocalStore = .shared, secureStore: SecureStore = .shared, demoData: Bool = AppEnvironment.current.usesDemoData) {
         self.store = store
         self.secureStore = secureStore
         self.credentials = CredentialStore(secureStore: secureStore)
@@ -127,7 +129,7 @@ final class AppStore {
         // Demonstration data exists in development and staging only. A
         // production build starts empty — a real studio must never find
         // invented clients and payments in its books.
-        let demo = AppEnvironment.current.usesDemoData
+        let demo = demoData
 
         // The staff directory is real data, not a constant: the studio hires and
         // people leave. A production install starts empty and asks the owner to
@@ -1086,16 +1088,17 @@ final class AppStore {
             note: reason,
             date: Date(),
             receivedBy: account?.fullName ?? "",
-            status: authorization.status,
+            // Same shape as the web and Android: a settled negative record next to
+            // the original, which keeps its own status. Marking the original as
+            // refunded as well would subtract the money twice (and other devices,
+            // which only count settled records, would show a different balance).
+            status: authorization.status == .failed ? .failed : original.status,
             externalID: authorization.externalID,
             provider: authorization.provider,
             idempotencyKey: key,
             refundOf: paymentID
         )
         payments.append(refund)
-        if let index = payments.firstIndex(where: { $0.id == paymentID }) {
-            payments[index].status = .refunded
-        }
         store.save(payments, key: "payments")
         mutate(jobID: original.jobID) { job in
             job.history.append(JobEvent(
@@ -1198,13 +1201,16 @@ final class AppStore {
     /// Finds an existing client by phone or creates a new one — used by quick
     /// order creation so the same person never gets duplicated.
     @discardableResult
+    /// Same as the web: the phone is stored in one international form
+    /// ("8 612 34567" → "+37061234567"), so the same client is never created twice.
     func findOrCreateCustomer(name: String, phone: String) -> Customer {
-        let normalized = phone.filter { $0.isNumber || $0 == "+" }
+        let formatted = (try? Validator.phone(phone, required: false)) ?? phone
+        let normalized = formatted.filter { $0.isNumber || $0 == "+" }
         if !normalized.isEmpty,
-           let existing = customers.first(where: { $0.phone.filter { $0.isNumber || $0 == "+" } == normalized }) {
+           let existing = customers.first(where: { ((try? Validator.phone($0.phone, required: false)) ?? $0.phone).filter { $0.isNumber || $0 == "+" } == normalized }) {
             return existing
         }
-        return addCustomer(Customer(fullName: name, phone: phone))
+        return addCustomer(Customer(fullName: name, phone: formatted))
     }
 
     // MARK: - Leads

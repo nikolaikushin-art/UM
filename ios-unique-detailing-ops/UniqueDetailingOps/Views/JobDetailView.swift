@@ -481,7 +481,7 @@ struct JobDetailView: View {
     /// the refund is added as a separate linked record, never an edit.
     private func paymentRow(_ payment: Payment) -> some View {
         let isRefund = payment.isRefund
-        let isRefunded = payment.status == .refunded
+        let isRefunded = payment.status == .refunded || store.payments.contains { $0.refundOf == payment.id }
 
         return HStack(spacing: 12) {
             Image(systemName: isRefund ? "arrow.uturn.backward.circle" : payment.method.symbol)

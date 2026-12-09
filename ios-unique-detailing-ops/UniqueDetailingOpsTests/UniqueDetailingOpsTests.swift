@@ -1257,7 +1257,7 @@ struct FullModuleTests {
         let lead = Lead(fullName: "Eglė Užklausaitė", phone: "861111111", vehicleModel: "BMW X5", serviceName: "Kėbulo priežiūra")
         store.addLead(lead)
         let job = try #require(store.convertLead(leadID: lead.id, date: Date(), bay: 2, master: "Tomas Kazlauskas"))
-        #expect(job.assetName == "bmw_x5_detailing_studio")
+        #expect(job.assetName == vehicleAsset(for: "BMW X5")) // stock car photos are no longer used
         #expect(job.price == 41_140)
         #expect(store.leads.first { $0.id == lead.id }?.isConverted == true)
     }
