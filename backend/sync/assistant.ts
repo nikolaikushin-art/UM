@@ -108,8 +108,11 @@ export async function assistant(
   pool: Pool,
   json: (status: number, body: unknown) => Response,
 ): Promise<Response> {
-  const base = process.env.NEON_AI_GATEWAY_BASE_URL;
-  const token = process.env.NEON_AI_GATEWAY_TOKEN;
+  // Any OpenAI-compatible server works: the Neon AI Gateway, or a free
+  // open-source model on your own machine (Ollama, llama.cpp server, LM Studio)
+  // via ASSISTANT_BASE_URL (e.g. https://your-tunnel.example → Ollama :11434).
+  const base = process.env.ASSISTANT_BASE_URL || process.env.NEON_AI_GATEWAY_BASE_URL;
+  const token = process.env.ASSISTANT_API_KEY || process.env.NEON_AI_GATEWAY_TOKEN || (process.env.ASSISTANT_BASE_URL ? "local" : "");
   if (!base || !token) return json(503, { message: "ai unavailable" });
   if (rateLimited(studio)) return json(429, { message: "too many questions, wait a minute" });
 

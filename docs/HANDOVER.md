@@ -150,3 +150,11 @@ App Store Connect.
   engine with the user's confirmation. 20 questions/min per studio.
 - Needs AI Gateway credits on the Neon account (Billing → AI Gateway credits).
   Without them the endpoint returns 503 and the app keeps its device reply.
+- **Free alternative (no AI credits):** run a free open-source model with
+  [Ollama](https://github.com/ollama/ollama) (MIT) on a studio computer:
+  `ollama pull qwen2.5:7b` (multilingual, handles Lithuanian/Russian/English),
+  expose `http://localhost:11434` through a free tunnel (e.g. Cloudflare Tunnel),
+  then set on the sync function `ASSISTANT_BASE_URL=https://<tunnel>` and
+  `ASSISTANT_MODEL=qwen2.5:7b`. Any OpenAI-compatible server works
+  (llama.cpp server, LM Studio). The computer must stay on; answers are slower
+  and simpler than a frontier model.
