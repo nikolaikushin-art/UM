@@ -178,7 +178,22 @@ fun AssistantPanel(
             messages.add(Message(id, false, L10n.t("Galvoju…", "Thinking…", "Думаю…"), AssistantEngine.Reply("")))
             scope.launch {
                 val text = Brain.ask(store.syncConfig.value, clean, history, store.state.value.role.name.lowercase(), store.state.value.account?.fullName ?: "")
-                val final = if (text != null) AssistantEngine.Reply(text, plain = true) else reply
+                val final = if (text != null) {
+                    // The AI may prepare actions as "DO: <command>"; the device engine turns
+                    // each into its usual reply with a confirm button — nothing runs unconfirmed.
+                    val (said, commands) = Brain.splitCommands(text)
+                    val done = commands.map { AssistantEngine.answer(context(), it) }.filter { !it.unknown }
+                    val merged = AssistantEngine.Reply(
+                        text = (listOf(said) + done.map { it.text }).filter { it.isNotBlank() }.joinToString("\n\n"),
+                        items = done.flatMap { it.items },
+                        actions = done.flatMap { it.actions },
+                        suggestions = done.lastOrNull()?.suggestions ?: emptyList(),
+                        supplierOrders = done.flatMap { it.supplierOrders },
+                        plain = true,
+                    )
+                    if (merged.supplierOrders.isNotEmpty()) orders = merged.supplierOrders
+                    merged
+                } else reply
                 val index = messages.indexOfFirst { it.id == id }
                 if (index >= 0) messages[index] = messages[index].copy(text = final.text, reply = final)
                 SenisCore.logChat(context(), listOf(SenisCore.ChatLine(true, clean), SenisCore.ChatLine(false, final.text)))

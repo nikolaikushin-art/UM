@@ -56,4 +56,21 @@ nonisolated enum Brain {
         else { return nil }
         return text
     }
+
+    /// Splits the AI answer into the text to show and the "DO: …" commands for the device engine.
+    static func splitCommands(_ answer: String) -> (text: String, commands: [String]) {
+        var commands: [String] = []
+        var kept: [String] = []
+        for line in answer.components(separatedBy: .newlines) {
+            var t = line.trimmingCharacters(in: .whitespaces)
+            if t.hasPrefix("-") || t.hasPrefix("•") { t = String(t.dropFirst()).trimmingCharacters(in: .whitespaces) }
+            if t.uppercased().hasPrefix("DO:") {
+                let command = String(t.dropFirst(3)).trimmingCharacters(in: CharacterSet(charactersIn: " \"„“”"))
+                if commands.count < 3, !command.isEmpty { commands.append(command) }
+            } else {
+                kept.append(line)
+            }
+        }
+        return (kept.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines), commands)
+    }
 }

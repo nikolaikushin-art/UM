@@ -1191,6 +1191,22 @@
   {
    "q": "кто работает сегодня",
    "intent": "team"
+  },
+  {
+   "q": "tell me what you could do?",
+   "intent": "help"
+  },
+  {
+   "q": "send all you could do",
+   "intent": "help"
+  },
+  {
+   "q": "ką tu gali daryti?",
+   "intent": "help"
+  },
+  {
+   "q": "что ты умеешь?",
+   "intent": "help"
   }
  ]
 }
