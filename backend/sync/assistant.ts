@@ -160,7 +160,8 @@ export async function assistant(
       // Only the gateway's status and reason code go back (no data, no keys),
       // so "credits / plan / model not enabled" can be told apart.
       const reason = /"unavailable_reason"\s*:\s*"([a-z_]+)"/.exec(detail)?.[1] ?? /"(?:code|type)"\s*:\s*"([A-Za-z_]+)"/.exec(detail)?.[1] ?? "";
-      return json(502, { message: "ai failed", gateway: response.status, reason });
+      const error = /"message"\s*:\s*"([^"]{0,200})/.exec(detail)?.[1] ?? "";
+      return json(502, { message: "ai failed", gateway: response.status, reason, error });
     }
     const data = (await response.json()) as { choices?: { message?: { content?: unknown } }[] };
     const text = data.choices?.[0]?.message?.content;
