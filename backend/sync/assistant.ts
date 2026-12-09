@@ -146,7 +146,6 @@ export async function assistant(
       body: JSON.stringify({
         model: process.env.ASSISTANT_MODEL || "claude-haiku-5-5",
         max_tokens: 600,
-        temperature: 0.3,
         messages: [
           { role: "system", content: `${systemPrompt(lang, now, role, name)}\n\nSTUDIO DATA:\n${context || "(no synced data yet)"}` },
           ...history,
