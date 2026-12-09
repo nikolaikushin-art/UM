@@ -34,6 +34,8 @@ struct AssistantReply {
     var supplierOrders: [SupplierOrder] = []
     /// Facts-only replies (serious matters, refusals) never get Senis's openers.
     var plain: Bool = false
+    /// The device engine didn't understand: the app may ask the server AI (Senis' big brain).
+    var unknown: Bool = false
 }
 
 final class AssistantSession {
@@ -1384,13 +1386,15 @@ enum AssistantEngine {
             return AssistantReply(
                 text: T("Nesu tikras, ką turi omenyje, todėl nieko nedarau. Gal norėjai:", "I'm not sure what you mean, so I haven't done anything. Did you mean:", "Не уверен, что ты имеешь в виду, поэтому ничего не делаю. Может быть:"),
                 suggestions: guesses + [T("Ką moki?", "What can you do?", "Что умеешь?")],
-                plain: true
+                plain: true,
+                unknown: true
             )
         }
         return AssistantReply(
             text: T("Nesu tikras, ką turite omenyje, todėl nieko nedarau. Pabandykite kitaip arba pasirinkite:", "I'm not sure what you mean, so I haven't done anything. Try rephrasing or pick one:", "Не уверен, что вы имеете в виду, поэтому ничего не делаю. Переформулируйте или выберите:"),
             suggestions: suggest() + [T("Ką moki?", "What can you do?", "Что умеешь?")],
-            plain: true
+            plain: true,
+            unknown: true
         )
     }
 }

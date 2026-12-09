@@ -4,6 +4,7 @@ import { L10n, type SupplierOrder } from "@/lib/domain";
 import { useStore } from "@/lib/store";
 import { answer, newSession, welcome, type AssistantAction, type AssistantContext, type AssistantReply } from "@/lib/assistant";
 import { attentionCount, dueReminders, logChat } from "@/lib/senis";
+import { askBrain } from "@/lib/brain";
 import { UMAssistant } from "@/components/icons";
 import { SupplierOrdersSheet } from "@/screens/StudioPages";
 import { cn } from "@/lib/utils";
@@ -115,6 +116,18 @@ export function Assistant({ onOpenJob, onNavigate }: { onOpenJob: (id: string) =
     setMessages((list) => [...list, { id: nextID.current++, from: "me", text: clean }]);
     setDraft("");
     const reply = answer(baseContext(), clean);
+    if (reply.unknown) {
+      // Not understood on the device: ask Senis' big brain on the studio server.
+      const id = nextID.current++;
+      const history = messages.slice(-6).map((m) => ({ from: m.from === "me" ? ("me" as const) : ("senis" as const), text: m.text }));
+      setMessages((list) => [...list, { id, from: "assistant", text: L10n.t("Galvoju…", "Thinking…", "Думаю…"), reply: { text: "" } }]);
+      void askBrain(clean, history, store.role ?? "", store.account?.fullName ?? "").then((text) => {
+        const final: AssistantReply = text ? { text, plain: true } : reply;
+        setMessages((list) => list.map((m) => (m.id === id ? { ...m, text: final.text, reply: final } : m)));
+        logChat(baseContext(), [{ from: "me", text: clean }, { from: "senis", text: final.text }]);
+      });
+      return;
+    }
     logChat(baseContext(), [{ from: "me", text: clean }, { from: "senis", text: reply.text }]);
     push(reply);
   };

@@ -3,6 +3,8 @@ import { defineConfig } from "@neon/config/v1";
 export default defineConfig({
   // Declare your Neon services here
   auth: false,
+  // Senis' big brain: LLM calls from the sync function (backend/sync/assistant.ts).
+  aiGateway: true,
   // Sync API for the iOS, Android and web/desktop apps (backend/sync/index.ts).
   // DATABASE_URL is injected by Neon; SYNC_APP_KEY is the public app key that
   // travels inside the device pairing code (generate: openssl rand -hex 24).

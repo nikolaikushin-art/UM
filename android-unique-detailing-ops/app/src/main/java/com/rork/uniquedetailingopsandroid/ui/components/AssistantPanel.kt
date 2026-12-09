@@ -1,5 +1,8 @@
 package com.rork.uniquedetailingopsandroid.ui.components
 
+import com.rork.uniquedetailingopsandroid.data.Brain
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -147,6 +150,7 @@ fun AssistantPanel(
     var orders by remember { mutableStateOf<List<SupplierOrder>?>(null) }
     val list = rememberLazyListState()
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
 
     fun push(reply: AssistantEngine.Reply) {
         messages.add(Message(nextID++, false, reply.text, reply))
@@ -167,6 +171,20 @@ fun AssistantPanel(
         messages.add(Message(nextID++, true, clean))
         draft = ""
         val reply = AssistantEngine.answer(context(), clean)
+        if (reply.unknown) {
+            // Not understood on the device: ask Senis' big brain on the studio server.
+            val id = nextID++
+            val history = messages.takeLast(7).dropLast(1).map { Brain.Turn(it.fromMe, it.text) }
+            messages.add(Message(id, false, L10n.t("Galvoju…", "Thinking…", "Думаю…"), AssistantEngine.Reply("")))
+            scope.launch {
+                val text = Brain.ask(store.syncConfig.value, clean, history, store.state.value.role.name.lowercase(), store.state.value.account?.fullName ?: "")
+                val final = if (text != null) AssistantEngine.Reply(text, plain = true) else reply
+                val index = messages.indexOfFirst { it.id == id }
+                if (index >= 0) messages[index] = messages[index].copy(text = final.text, reply = final)
+                SenisCore.logChat(context(), listOf(SenisCore.ChatLine(true, clean), SenisCore.ChatLine(false, final.text)))
+            }
+            return
+        }
         SenisCore.logChat(context(), listOf(SenisCore.ChatLine(true, clean), SenisCore.ChatLine(false, reply.text)))
         push(reply)
     }

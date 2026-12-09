@@ -58,6 +58,8 @@ export interface AssistantReply {
   actions?: AssistantAction[];
   suggestions?: string[];
   supplierOrders?: SupplierOrder[];
+  /** The device engine didn't understand: the app may ask the server AI (Senis' big brain). */
+  unknown?: boolean;
 }
 
 export interface AssistantSession {
@@ -1272,12 +1274,14 @@ const dispatch = (ctx: AssistantContext, text: string, parsed: Parsed, mode: Sen
   if (guesses.length) {
     return {
       plain: true,
+      unknown: true,
       text: T("Nesu tikras, ką turi omenyje, todėl nieko nedarau. Gal norėjai:", "I'm not sure what you mean, so I haven't done anything. Did you mean:", "Не уверен, что ты имеешь в виду, поэтому ничего не делаю. Может быть:"),
       suggestions: [...guesses, T("Ką moki?", "What can you do?", "Что умеешь?")],
     };
   }
   return {
     plain: true,
+    unknown: true,
     text: T(
       "Nesu tikras, ką turite omenyje, todėl nieko nedarau. Pabandykite kitaip arba pasirinkite:",
       "I'm not sure what you mean, so I haven't done anything. Try rephrasing or pick one:",
