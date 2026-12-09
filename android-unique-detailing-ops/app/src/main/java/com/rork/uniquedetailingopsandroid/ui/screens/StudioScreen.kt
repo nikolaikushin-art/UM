@@ -295,8 +295,9 @@ fun StudioScreen(
                         title = section.title,
                         detail = section.detail,
                         tint = section.tint,
+                        onClick = { onOpen(section.route) },
                         trailing = { pinToggle(section) },
-                    ) { onOpen(section.route) }
+                    )
                 }
             }
         }
@@ -312,8 +313,9 @@ fun StudioScreen(
                             title = section.title,
                             detail = section.detail,
                             tint = section.tint,
+                            onClick = { onOpen(section.route) },
                             trailing = { pinToggle(section) },
-                        ) { onOpen(section.route) }
+                        )
                     }
                 }
             }
