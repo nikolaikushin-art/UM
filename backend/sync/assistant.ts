@@ -155,8 +155,12 @@ export async function assistant(
       }),
     });
     if (!response.ok) {
-      console.error("assistant gateway", response.status, (await response.text()).slice(0, 300));
-      return json(502, { message: "ai failed" });
+      const detail = (await response.text()).slice(0, 600);
+      console.error("assistant gateway", response.status, detail);
+      // Only the gateway's status and reason code go back (no data, no keys),
+      // so "credits / plan / model not enabled" can be told apart.
+      const reason = /"unavailable_reason"\s*:\s*"([a-z_]+)"/.exec(detail)?.[1] ?? /"(?:code|type)"\s*:\s*"([A-Za-z_]+)"/.exec(detail)?.[1] ?? "";
+      return json(502, { message: "ai failed", gateway: response.status, reason });
     }
     const data = (await response.json()) as { choices?: { message?: { content?: unknown } }[] };
     const text = data.choices?.[0]?.message?.content;
