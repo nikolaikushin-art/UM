@@ -7,18 +7,31 @@ import Security
 nonisolated struct SecureStore: Sendable {
     static let shared = SecureStore()
 
-    /// An isolated keychain scope, so tests never read or overwrite the real session.
+    /// An isolated, in-memory store for tests and previews: it never touches the
+    /// real session, and it works where the keychain is unavailable (unsigned
+    /// simulator test runs in CI fail every keychain write with -34018).
     static func ephemeral() -> SecureStore {
-        SecureStore(service: "ru.uniquedetailing.ops.session.test.\(UUID().uuidString)")
+        SecureStore(service: "ru.uniquedetailing.ops.session.test.\(UUID().uuidString)", memory: MemoryBox())
+    }
+
+    /// Thread-safe dictionary used by `ephemeral()` instead of the keychain.
+    nonisolated final class MemoryBox: @unchecked Sendable {
+        private let lock = NSLock()
+        private var values: [String: Data] = [:]
+        func get(_ key: String) -> Data? { lock.lock(); defer { lock.unlock() }; return values[key] }
+        func set(_ key: String, _ data: Data?) { lock.lock(); defer { lock.unlock() }; values[key] = data }
     }
 
     private let service: String
+    private let memory: MemoryBox?
 
-    init(service: String = "ru.uniquedetailing.ops.session") {
+    init(service: String = "ru.uniquedetailing.ops.session", memory: MemoryBox? = nil) {
         self.service = service
+        self.memory = memory
     }
 
     func saveData(_ data: Data, key: String) {
+        if let memory { memory.set(key, data); return }
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -37,6 +50,7 @@ nonisolated struct SecureStore: Sendable {
     }
 
     func loadData(key: String) -> Data? {
+        if let memory { return memory.get(key) }
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -51,6 +65,7 @@ nonisolated struct SecureStore: Sendable {
     }
 
     func delete(key: String) {
+        if let memory { memory.set(key, nil); return }
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
