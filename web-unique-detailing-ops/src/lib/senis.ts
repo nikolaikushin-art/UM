@@ -545,6 +545,34 @@ export const howAreYou = (ctx: AssistantContext, now: Date): AssistantReply => {
   };
 };
 
+const WD = [
+  ["sekmadienis", "Sunday", "воскресенье"], ["pirmadienis", "Monday", "понедельник"], ["antradienis", "Tuesday", "вторник"],
+  ["trečiadienis", "Wednesday", "среда"], ["ketvirtadienis", "Thursday", "четверг"], ["penktadienis", "Friday", "пятница"], ["šeštadienis", "Saturday", "суббота"],
+];
+const MON = [
+  ["sausio", "January", "января"], ["vasario", "February", "февраля"], ["kovo", "March", "марта"], ["balandžio", "April", "апреля"],
+  ["gegužės", "May", "мая"], ["birželio", "June", "июня"], ["liepos", "July", "июля"], ["rugpjūčio", "August", "августа"],
+  ["rugsėjo", "September", "сентября"], ["spalio", "October", "октября"], ["lapkričio", "November", "ноября"], ["gruodžio", "December", "декабря"],
+];
+
+/** "What's the date / time?" — answered straight, no studio summary. */
+export const dateTime = (now: Date): AssistantReply => {
+  const wd = WD[now.getDay()];
+  const mo = MON[now.getMonth()];
+  const d = now.getDate();
+  const y = now.getFullYear();
+  const hm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  return {
+    text: T(
+      `Šiandien ${wd[0]}, ${y} m. ${mo[0]} ${d} d. Dabar ${hm}.`,
+      `Today is ${wd[1]}, ${d} ${mo[1]} ${y}. It's ${hm}.`,
+      `Сегодня ${wd[2]}, ${d} ${mo[2]} ${y} г. Сейчас ${hm}.`,
+    ),
+    suggestions: [T("Dienos santrauka", "Today's summary", "Сводка дня"), T("Ką daryti dabar?", "What now?", "Что делать сейчас?")],
+    plain: true,
+  };
+};
+
 export const whoAreYou = (): AssistantReply => ({
   text: T(
     "Aš — Senis, Unique Motorworks skaitmeninis kolega. Žinau, kas vyksta studijoje: užsakymus, klientus, grafiką, pinigus, sandėlį ir komandą. Pastebiu problemas, primenu, ko nepamiršti, ir atlieku darbus — su tavo patvirtinimu. Veikiu šiame įrenginyje: be interneto AI, be raktų, duomenys niekur neišeina.",

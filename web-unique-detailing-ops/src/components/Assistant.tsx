@@ -171,7 +171,7 @@ export function Assistant({ onOpenJob, onNavigate }: { onOpenJob: (id: string) =
             <div className="min-w-0 flex-1">
               <p className="text-[15px] font-semibold leading-tight text-ink">{title}</p>
               <p className="truncate text-[12px] text-ink-tertiary">
-                {L10n.t("Studijos skaitmeninis kolega · veikia šiame įrenginyje", "The studio's digital colleague · runs on this device", "Цифровой коллега студии · работает на устройстве")}
+                {L10n.t("Studijos skaitmeninis kolega", "The studio's digital colleague", "Цифровой коллега студии")}
               </p>
             </div>
             <button

@@ -208,7 +208,7 @@ fun AssistantPanel(
                 AssistantBadge(size = 36, iconSize = 18)
                 Column(Modifier.weight(1f)) {
                     Text("Senis", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Brand.colors.textPrimary)
-                    Text(L10n.t("Studijos skaitmeninis kolega · veikia šiame įrenginyje", "The studio's digital colleague · runs on this device", "Цифровой коллега студии · работает на устройстве"), fontSize = 12.sp, color = Brand.colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(L10n.t("Studijos skaitmeninis kolega", "The studio's digital colleague", "Цифровой коллега студии"), fontSize = 12.sp, color = Brand.colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Box(Modifier.size(48.dp).clip(CircleShape).pressable(onClick = onDismiss), contentAlignment = Alignment.Center) {
                     Icon(Icons.Filled.Close, contentDescription = L10n.t("Uždaryti", "Close", "Закрыть"), tint = Brand.colors.textSecondary, modifier = Modifier.size(20.dp))

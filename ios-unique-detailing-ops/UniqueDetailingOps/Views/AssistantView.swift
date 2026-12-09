@@ -179,7 +179,7 @@ private struct AssistantSheet: View {
                 Text("Senis")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
-                Text(L10n.t("Studijos skaitmeninis kolega · veikia šiame įrenginyje", "The studio's digital colleague · runs on this device", "Цифровой коллега студии · работает на устройстве"))
+                Text(L10n.t("Studijos skaitmeninis kolega", "The studio's digital colleague", "Цифровой коллега студии"))
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.textTertiary)
                     .lineLimit(1)

@@ -988,7 +988,32 @@ object AssistantEngine {
         )
     }
 
+    private val LT_WORDS = setOf("kas", "kiek", "kaip", "kokia", "koks", "kokie", "kur", "kada", "ar", "yra", "man", "mano", "dabar", "siandien", "rytoj", "vakar", "labas", "aciu", "primink", "parodyk", "sukurk", "seni", "ka", "nera", "dirba", "darbai", "uzsakymai", "noriu", "reikia")
+    private val EN_WORDS = setOf("what", "whats", "how", "who", "when", "where", "which", "why", "show", "today", "tomorrow", "is", "are", "the", "my", "please", "can", "do", "does", "many", "much", "date", "time", "working", "people", "orders", "order", "hello", "hi", "thanks", "thank", "you", "me", "need", "create", "add", "open", "it", "there", "any")
+
+    /** Senis answers in the language the question was asked in; unclear text keeps the app language. */
+    fun replyLanguage(text: String, current: AppLanguage): AppLanguage {
+        if (text.any { it in '\u0400'..'\u04FF' }) return AppLanguage.RU
+        if (text.lowercase().any { it in "ąčęėįšųūž" }) return AppLanguage.LT
+        val words = text.lowercase().split(Regex("[^a-z']+")).filter { it.isNotEmpty() }
+        val lt = words.count { it in LT_WORDS }
+        val en = words.count { it in EN_WORDS }
+        return when { en > lt -> AppLanguage.EN; lt > en -> AppLanguage.LT; else -> current }
+    }
+
     fun answer(ctx: Context, raw: String): Reply {
+        val previous = L10n.language
+        val parsed = AssistantNlu.understand(raw.trim(), nluData(ctx.state), ctx.now)
+        if (parsed.intent == "language") return answerIn(ctx, raw)
+        L10n.language = replyLanguage(raw, previous)
+        try {
+            return answerIn(ctx, raw)
+        } finally {
+            L10n.language = previous
+        }
+    }
+
+    private fun answerIn(ctx: Context, raw: String): Reply {
         val text = raw.trim()
         if (text.isEmpty()) return help()
         val parsed = AssistantNlu.understand(text, nluData(ctx.state), ctx.now)
@@ -1004,7 +1029,7 @@ object AssistantEngine {
         return SenisCore.voiceActions(ctx, mode, SenisCore.voice(ctx, mode, reply, beat))
     }
 
-    private val NO_GUESS = setOf("greet", "thanks", "vague", "help", "whoAreYou", "howAreYou")
+    private val NO_GUESS = setOf("greet", "thanks", "vague", "help", "whoAreYou", "howAreYou", "dateTime")
 
     /**
      * Intents whose words look like what was typed, with a looser match than the
@@ -1111,6 +1136,7 @@ object AssistantEngine {
             "activeOrders" -> return SenisCore.activeOrders(ctx, now)
             "tasks" -> return SenisCore.tasks(ctx, parsed, now)
             "whoAreYou" -> return SenisCore.whoAreYou()
+            "dateTime" -> return SenisCore.dateTime(now)
             "howAreYou" -> return SenisCore.howAreYou(ctx, now)
             "vague" -> return SenisCore.vague(ctx)
             "summary" -> return summary(ctx, now)
