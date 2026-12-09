@@ -17,7 +17,8 @@ on:
 
 jobs:
   testflight:
-    runs-on: macos-15
+    # Xcode 27 image: App Store Connect requires the iOS 27 SDK from April 2027.
+    runs-on: xcode-27
     defaults:
       run:
         working-directory: ios-unique-detailing-ops
@@ -40,11 +41,12 @@ jobs:
             exit 1
           fi
 
-      - name: Select Xcode 26
+      - name: Xcode 27 / iOS 27 SDK
         run: |
-          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
-          if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
           xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos
+          MAJOR=$(xcodebuild -version | head -1 | awk '{print $2}' | cut -d. -f1)
+          [ "$MAJOR" -ge 27 ] || { echo "::error::Xcode 27 or later is required (found $MAJOR)"; exit 1; }
 
       - name: API key
         env:
