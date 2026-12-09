@@ -112,12 +112,14 @@ final class AppStore {
     let codec: WireCodec
 
     /// A store backed by throwaway storage, so tests and previews never read or
-    /// write the studio's real data.
+    /// write the studio's real data. It carries the demonstration team and data
+    /// (in memory only) so tests and previews have something to work with; a real
+    /// install never does.
     static func ephemeral() -> AppStore {
-        AppStore(store: .ephemeral(), secureStore: .ephemeral())
+        AppStore(store: .ephemeral(), secureStore: .ephemeral(), demoData: true)
     }
 
-    init(store: LocalStore = .shared, secureStore: SecureStore = .shared) {
+    init(store: LocalStore = .shared, secureStore: SecureStore = .shared, demoData: Bool = AppEnvironment.current.usesDemoData) {
         self.store = store
         self.secureStore = secureStore
         self.credentials = CredentialStore(secureStore: secureStore)
@@ -127,7 +129,7 @@ final class AppStore {
         // Demonstration data exists in development and staging only. A
         // production build starts empty — a real studio must never find
         // invented clients and payments in its books.
-        let demo = AppEnvironment.current.usesDemoData
+        let demo = demoData
 
         // The staff directory is real data, not a constant: the studio hires and
         // people leave. A production install starts empty and asks the owner to
