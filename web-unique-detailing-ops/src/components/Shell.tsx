@@ -191,6 +191,17 @@ function DesktopRail({
 
       <div className="shrink-0 border-t border-divider p-3">
         <div className={cn("flex gap-2", isOpen ? "items-stretch" : "flex-col items-center")}>
+          {!isOpen ? (
+            <button
+              type="button"
+              onClick={onToggle}
+              aria-label={L10n.t("Išskleisti skydelį", "Expand panel", "Развернуть панель")}
+              title={L10n.t("Išskleisti skydelį", "Expand panel", "Развернуть панель")}
+              className="brand-focus flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-divider text-ink-tertiary transition-colors hover:bg-elevated hover:text-ink"
+            >
+              <PanelLeft size={16} />
+            </button>
+          ) : null}
           <div className={isOpen ? "min-w-0 flex-1" : ""}>
             <AppearanceToggle isOpen={isOpen} />
           </div>
