@@ -13,6 +13,7 @@
  */
 import {
   L10n,
+  type AppLanguage,
   canSeeMoney,
   jobProgress,
   jobStatusTitle,
@@ -57,6 +58,8 @@ export interface AssistantReply {
   actions?: AssistantAction[];
   suggestions?: string[];
   supplierOrders?: SupplierOrder[];
+  /** The device engine didn't understand: the app may ask the server AI (Senis' big brain). */
+  unknown?: boolean;
 }
 
 export interface AssistantSession {
@@ -1039,7 +1042,34 @@ const merge = (replies: AssistantReply[]): AssistantReply => {
   };
 };
 
+const LT_WORDS = new Set(["kas", "kiek", "kaip", "kokia", "koks", "kokie", "kur", "kada", "ar", "yra", "man", "mano", "dabar", "siandien", "rytoj", "vakar", "labas", "aciu", "primink", "parodyk", "sukurk", "seni", "ka", "nera", "dirba", "darbai", "uzsakymai", "noriu", "reikia"]);
+const EN_WORDS = new Set(["what", "whats", "how", "who", "when", "where", "which", "why", "show", "today", "tomorrow", "is", "are", "the", "my", "please", "can", "do", "does", "many", "much", "date", "time", "working", "people", "orders", "order", "hello", "hi", "thanks", "thank", "you", "me", "need", "create", "add", "open", "it", "there", "any"]);
+
+/** Senis answers in the language the question was asked in; unclear text keeps the app language. */
+export const replyLanguage = (text: string, current: AppLanguage): AppLanguage => {
+  if (/[\u0400-\u04FF]/.test(text)) return "ru";
+  if (/[ąčęėįšųūž]/i.test(text)) return "lt";
+  const words = text.toLowerCase().split(/[^a-z']+/).filter(Boolean);
+  const lt = words.filter((w) => LT_WORDS.has(w)).length;
+  const en = words.filter((w) => EN_WORDS.has(w)).length;
+  if (en > lt) return "en";
+  if (lt > en) return "lt";
+  return current;
+};
+
 export const answer = (ctx: AssistantContext, raw: string): AssistantReply => {
+  const previous = L10n.language;
+  const parsed = understand(raw.trim(), nluData(ctx.store), ctx.now ?? new Date());
+  if (parsed.intent === "language") return answerIn(ctx, raw);
+  L10n.setLanguage(replyLanguage(raw, previous));
+  try {
+    return answerIn(ctx, raw);
+  } finally {
+    L10n.setLanguage(previous);
+  }
+};
+
+const answerIn = (ctx: AssistantContext, raw: string): AssistantReply => {
   const now = ctx.now ?? new Date();
   const text = raw.trim();
   if (!text) return help();
@@ -1066,7 +1096,7 @@ export const answer = (ctx: AssistantContext, raw: string): AssistantReply => {
 export const nearIntents = (tokens: string[]): string[] => {
   const scores: Array<{ key: string; score: number }> = [];
   for (const [key, entries] of LEX.intents) {
-    if (["greet", "thanks", "vague", "help", "whoAreYou", "howAreYou"].includes(key)) continue;
+    if (["greet", "thanks", "vague", "help", "whoAreYou", "howAreYou", "dateTime"].includes(key)) continue;
     let score = 0;
     for (const entry of entries) {
       for (const word of entry.replace(/^!/, "").replace(/\$$/, "").split(" ")) {
@@ -1174,6 +1204,7 @@ const dispatch = (ctx: AssistantContext, text: string, parsed: Parsed, mode: Sen
     case "activeOrders": return Senis.activeOrders(ctx, now);
     case "tasks": return Senis.tasks(ctx, parsed, now);
     case "whoAreYou": return Senis.whoAreYou();
+    case "dateTime": return Senis.dateTime(now);
     case "howAreYou": return Senis.howAreYou(ctx, now);
     case "vague": return Senis.vague(ctx);
     case "summary": return summary(ctx, now);
@@ -1243,12 +1274,14 @@ const dispatch = (ctx: AssistantContext, text: string, parsed: Parsed, mode: Sen
   if (guesses.length) {
     return {
       plain: true,
+      unknown: true,
       text: T("Nesu tikras, ką turi omenyje, todėl nieko nedarau. Gal norėjai:", "I'm not sure what you mean, so I haven't done anything. Did you mean:", "Не уверен, что ты имеешь в виду, поэтому ничего не делаю. Может быть:"),
       suggestions: [...guesses, T("Ką moki?", "What can you do?", "Что умеешь?")],
     };
   }
   return {
     plain: true,
+    unknown: true,
     text: T(
       "Nesu tikras, ką turite omenyje, todėl nieko nedarau. Pabandykite kitaip arba pasirinkite:",
       "I'm not sure what you mean, so I haven't done anything. Try rephrasing or pick one:",

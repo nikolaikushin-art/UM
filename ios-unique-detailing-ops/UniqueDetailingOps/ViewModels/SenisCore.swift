@@ -557,6 +557,30 @@ enum SenisCore {
         )
     }
 
+    private static let weekdayNames: [[String]] = [
+        ["sekmadienis", "Sunday", "воскресенье"], ["pirmadienis", "Monday", "понедельник"], ["antradienis", "Tuesday", "вторник"],
+        ["trečiadienis", "Wednesday", "среда"], ["ketvirtadienis", "Thursday", "четверг"], ["penktadienis", "Friday", "пятница"], ["šeštadienis", "Saturday", "суббота"],
+    ]
+    private static let monthNames: [[String]] = [
+        ["sausio", "January", "января"], ["vasario", "February", "февраля"], ["kovo", "March", "марта"], ["balandžio", "April", "апреля"],
+        ["gegužės", "May", "мая"], ["birželio", "June", "июня"], ["liepos", "July", "июля"], ["rugpjūčio", "August", "августа"],
+        ["rugsėjo", "September", "сентября"], ["spalio", "October", "октября"], ["lapkričio", "November", "ноября"], ["gruodžio", "December", "декабря"],
+    ]
+
+    /// "What's the date / time?" — answered straight, no studio summary.
+    static func dateTime(_ now: Date) -> AssistantReply {
+        let c = Calendar.current.dateComponents([.weekday, .day, .month, .year, .hour, .minute], from: now)
+        let wd = weekdayNames[(c.weekday ?? 1) - 1]
+        let mo = monthNames[(c.month ?? 1) - 1]
+        let d = c.day ?? 1, y = c.year ?? 2026
+        let hm = String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
+        return AssistantReply(
+            text: T("Šiandien \(wd[0]), \(y) m. \(mo[0]) \(d) d. Dabar \(hm).", "Today is \(wd[1]), \(d) \(mo[1]) \(y). It's \(hm).", "Сегодня \(wd[2]), \(d) \(mo[2]) \(y) г. Сейчас \(hm)."),
+            suggestions: [T("Dienos santrauka", "Today's summary", "Сводка дня"), T("Ką daryti dabar?", "What now?", "Что делать сейчас?")],
+            plain: true
+        )
+    }
+
     static func whoAreYou() -> AssistantReply {
         AssistantReply(
             text: T(

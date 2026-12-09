@@ -816,7 +816,21 @@
     "kas pamainoj",
     "darbuotojai$",
     "who s on",
-    "кто на смене"
+    "кто на смене",
+    "are working",
+    "working now",
+    "people working",
+    "whos working",
+    "who s working",
+    "how many people",
+    "how many staff",
+    "staff$",
+    "employees",
+    "kiek dirba",
+    "kiek zmoniu",
+    "kiek darbuotoj",
+    "сколько человек",
+    "сколько работает"
    ]
   ],
   [
@@ -920,6 +934,39 @@
     "!my tasks",
     "!задачи$",
     "!мои задач"
+   ]
+  ],
+  [
+   "dateTime",
+   [
+    "!kokia data",
+    "!kokia siandien data",
+    "!kelinta diena",
+    "!kelinta siandien",
+    "!kokia diena siandien",
+    "!kokia savaites diena",
+    "!kiek valand",
+    "!koks laikas",
+    "!kiek dabar laiko",
+    "!what date",
+    "!whats the date",
+    "!what is the date",
+    "!date today",
+    "!todays date",
+    "!what day is it",
+    "!what day is today",
+    "!which day is",
+    "!what time",
+    "!time now",
+    "!current time",
+    "!какое число",
+    "!какая дата",
+    "!какой сегодня день",
+    "!какой день недели",
+    "!который час",
+    "!сколько времени",
+    "!date$",
+    "!data$"
    ]
   ],
   [

@@ -34,6 +34,8 @@ struct AssistantReply {
     var supplierOrders: [SupplierOrder] = []
     /// Facts-only replies (serious matters, refusals) never get Senis's openers.
     var plain: Bool = false
+    /// The device engine didn't understand: the app may ask the server AI (Senis' big brain).
+    var unknown: Bool = false
 }
 
 final class AssistantSession {
@@ -1148,7 +1150,31 @@ enum AssistantEngine {
         return out
     }
 
+    private static let ltWords: Set<String> = ["kas", "kiek", "kaip", "kokia", "koks", "kokie", "kur", "kada", "ar", "yra", "man", "mano", "dabar", "siandien", "rytoj", "vakar", "labas", "aciu", "primink", "parodyk", "sukurk", "seni", "ka", "nera", "dirba", "darbai", "uzsakymai", "noriu", "reikia"]
+    private static let enWords: Set<String> = ["what", "whats", "how", "who", "when", "where", "which", "why", "show", "today", "tomorrow", "is", "are", "the", "my", "please", "can", "do", "does", "many", "much", "date", "time", "working", "people", "orders", "order", "hello", "hi", "thanks", "thank", "you", "me", "need", "create", "add", "open", "it", "there", "any"]
+
+    /// Senis answers in the language the question was asked in; unclear text keeps the app language.
+    static func replyLanguage(_ text: String, current: AppLanguage) -> AppLanguage {
+        if text.unicodeScalars.contains(where: { (0x0400...0x04FF).contains($0.value) }) { return .ru }
+        if text.lowercased().contains(where: { "ąčęėįšųūž".contains($0) }) { return .lt }
+        let words = text.lowercased().split(whereSeparator: { !("a"..."z").contains($0) && $0 != "'" }).map(String.init)
+        let lt = words.filter { ltWords.contains($0) }.count
+        let en = words.filter { enWords.contains($0) }.count
+        if en > lt { return .en }
+        if lt > en { return .lt }
+        return current
+    }
+
     static func answer(_ ctx: AssistantContext, _ raw: String) -> AssistantReply {
+        let previous = L10n.language
+        let parsed = AssistantNlu.understand(raw.trimmingCharacters(in: .whitespacesAndNewlines), data: nluData(ctx.store), now: ctx.now)
+        if parsed.intent == "language" { return answerIn(ctx, raw) }
+        L10n.setLanguage(replyLanguage(raw, current: previous))
+        defer { L10n.setLanguage(previous) }
+        return answerIn(ctx, raw)
+    }
+
+    private static func answerIn(_ ctx: AssistantContext, _ raw: String) -> AssistantReply {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return help() }
         let parsed = AssistantNlu.understand(text, data: nluData(ctx.store), now: ctx.now)
@@ -1163,7 +1189,7 @@ enum AssistantEngine {
         return SenisCore.voiceActions(ctx, mode, SenisCore.voice(ctx, mode, reply, beat))
     }
 
-    private static let noGuess: Set<String> = ["greet", "thanks", "vague", "help", "whoAreYou", "howAreYou"]
+    private static let noGuess: Set<String> = ["greet", "thanks", "vague", "help", "whoAreYou", "howAreYou", "dateTime"]
 
     /// Intents whose words look like what was typed, with a looser match than the
     /// understanding itself (two typos, or the same first four letters). Only used
@@ -1282,6 +1308,7 @@ enum AssistantEngine {
         case "activeOrders": return SenisCore.activeOrders(ctx, now)
         case "tasks": return SenisCore.tasks(ctx, parsed, now)
         case "whoAreYou": return SenisCore.whoAreYou()
+        case "dateTime": return SenisCore.dateTime(now)
         case "howAreYou": return SenisCore.howAreYou(ctx, now)
         case "vague": return SenisCore.vague(ctx)
         case "summary": return summary(ctx, now)
@@ -1359,13 +1386,15 @@ enum AssistantEngine {
             return AssistantReply(
                 text: T("Nesu tikras, ką turi omenyje, todėl nieko nedarau. Gal norėjai:", "I'm not sure what you mean, so I haven't done anything. Did you mean:", "Не уверен, что ты имеешь в виду, поэтому ничего не делаю. Может быть:"),
                 suggestions: guesses + [T("Ką moki?", "What can you do?", "Что умеешь?")],
-                plain: true
+                plain: true,
+                unknown: true
             )
         }
         return AssistantReply(
             text: T("Nesu tikras, ką turite omenyje, todėl nieko nedarau. Pabandykite kitaip arba pasirinkite:", "I'm not sure what you mean, so I haven't done anything. Try rephrasing or pick one:", "Не уверен, что вы имеете в виду, поэтому ничего не делаю. Переформулируйте или выберите:"),
             suggestions: suggest() + [T("Ką moki?", "What can you do?", "Что умеешь?")],
-            plain: true
+            plain: true,
+            unknown: true
         )
     }
 }

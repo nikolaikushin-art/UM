@@ -497,6 +497,31 @@ object SenisCore {
         return Reply("${lines[ctx.session.turn % lines.size]} ${statusLine(ctx, now)}", listOfNotNull(nudge(ctx, now)), suggestions = mainChips().take(2), plain = true)
     }
 
+    private val WD = listOf(
+        listOf("sekmadienis", "Sunday", "воскресенье"), listOf("pirmadienis", "Monday", "понедельник"), listOf("antradienis", "Tuesday", "вторник"),
+        listOf("trečiadienis", "Wednesday", "среда"), listOf("ketvirtadienis", "Thursday", "четверг"), listOf("penktadienis", "Friday", "пятница"), listOf("šeštadienis", "Saturday", "суббота"),
+    )
+    private val MON = listOf(
+        listOf("sausio", "January", "января"), listOf("vasario", "February", "февраля"), listOf("kovo", "March", "марта"), listOf("balandžio", "April", "апреля"),
+        listOf("gegužės", "May", "мая"), listOf("birželio", "June", "июня"), listOf("liepos", "July", "июля"), listOf("rugpjūčio", "August", "августа"),
+        listOf("rugsėjo", "September", "сентября"), listOf("spalio", "October", "октября"), listOf("lapkričio", "November", "ноября"), listOf("gruodžio", "December", "декабря"),
+    )
+
+    /** "What's the date / time?" — answered straight, no studio summary. */
+    fun dateTime(now: Long): Reply {
+        val c = Calendar.getInstance().apply { timeInMillis = now }
+        val wd = WD[c.get(Calendar.DAY_OF_WEEK) - 1]
+        val mo = MON[c.get(Calendar.MONTH)]
+        val d = c.get(Calendar.DAY_OF_MONTH)
+        val y = c.get(Calendar.YEAR)
+        val hm = "%02d:%02d".format(c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE))
+        return Reply(
+            T("Šiandien ${wd[0]}, $y m. ${mo[0]} $d d. Dabar $hm.", "Today is ${wd[1]}, $d ${mo[1]} $y. It's $hm.", "Сегодня ${wd[2]}, $d ${mo[2]} $y г. Сейчас $hm."),
+            suggestions = listOf(T("Dienos santrauka", "Today's summary", "Сводка дня"), T("Ką daryti dabar?", "What now?", "Что делать сейчас?")),
+            plain = true,
+        )
+    }
+
     fun whoAreYou() = Reply(
         T(
             "Aš — Senis, Unique Motorworks skaitmeninis kolega. Žinau, kas vyksta studijoje: užsakymus, klientus, grafiką, pinigus, sandėlį ir komandą. Pastebiu problemas, primenu, ko nepamiršti, ir atlieku darbus — su tavo patvirtinimu. Veikiu šiame įrenginyje: be interneto AI, be raktų, duomenys niekur neišeina.",

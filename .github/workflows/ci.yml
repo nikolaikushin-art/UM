@@ -76,11 +76,11 @@ jobs:
         working-directory: android-unique-detailing-ops
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
       - name: Release key (optional — from repository secrets)
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -94,27 +94,33 @@ jobs:
               "$PWD/release.jks" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
           fi
       - run: chmod +x gradlew
-      - run: ./gradlew --no-daemon testDebugUnitTest assembleDebug bundleRelease
+      # Release APK too: installable directly on testers' phones (signed with the
+      # release key when the secrets are set, otherwise with the debug key).
+      - run: ./gradlew --no-daemon testDebugUnitTest assembleDebug assembleRelease bundleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: android
           path: |
             android-unique-detailing-ops/app/build/outputs/apk/debug/*.apk
+            android-unique-detailing-ops/app/build/outputs/apk/release/*.apk
             android-unique-detailing-ops/app/build/outputs/bundle/release/*.aab
 
   ios:
     name: iOS — build and unit tests (simulator, unsigned)
-    runs-on: macos-15
+    # Xcode 27 image: App Store Connect requires the iOS 27 SDK from April 2027
+    # (warning 90725 on builds made with the iOS 26 SDK).
+    runs-on: xcode-27
     defaults:
       run:
         working-directory: ios-unique-detailing-ops
     steps:
       - uses: actions/checkout@v5
-      - name: Select Xcode 26
+      - name: Xcode 27 / iOS 27 SDK
         run: |
-          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
-          if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
           xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos
+          MAJOR=$(xcodebuild -version | head -1 | awk '{print $2}' | cut -d. -f1)
+          [ "$MAJOR" -ge 27 ] || { echo "::error::Xcode 27 or later is required (found $MAJOR)"; exit 1; }
       - name: Build and test
         run: |
           SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if 'iPhone' in x['name']))")

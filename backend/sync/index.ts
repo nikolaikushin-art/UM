@@ -25,6 +25,7 @@ import { Pool } from "pg";
 
 import { BOOTSTRAP_ROWS, STUDIO_ID } from "./bootstrap.ts";
 import { MIGRATION_SQL } from "./migration.ts";
+import { assistant } from "./assistant.ts";
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) throw new Error("DATABASE_URL is required");
@@ -192,6 +193,20 @@ export default {
         return json(200, { ok: true, service: "unique-motorworks-sync" });
       } catch {
         return fail(503, "database unavailable");
+      }
+    }
+
+    if (url.pathname.replace(/\/+$/, "") === "/assistant") {
+      if (request.method !== "POST") return fail(405, "method not allowed");
+      if (!appKeyMatches(request)) return fail(401, "invalid apikey");
+      const studio = studioOf(request);
+      if (!studio) return fail(401, "missing or short x-studio-key");
+      try {
+        await ensureSchema();
+        return await assistant(request, studio, pool, json);
+      } catch (error) {
+        console.error("assistant route error", error);
+        return fail(500, "assistant failed");
       }
     }
 

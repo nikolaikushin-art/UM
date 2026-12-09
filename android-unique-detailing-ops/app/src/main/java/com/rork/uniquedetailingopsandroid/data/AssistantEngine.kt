@@ -31,6 +31,8 @@ object AssistantEngine {
         val supplierOrders: List<SupplierOrder> = emptyList(),
         /** No personality touch: denials, honest "not sure", serious and urgent replies. */
         val plain: Boolean = false,
+        /** The device engine didn't understand: the app may ask the server AI (Senis' big brain). */
+        val unknown: Boolean = false,
     )
 
     class Session {
@@ -988,7 +990,32 @@ object AssistantEngine {
         )
     }
 
+    private val LT_WORDS = setOf("kas", "kiek", "kaip", "kokia", "koks", "kokie", "kur", "kada", "ar", "yra", "man", "mano", "dabar", "siandien", "rytoj", "vakar", "labas", "aciu", "primink", "parodyk", "sukurk", "seni", "ka", "nera", "dirba", "darbai", "uzsakymai", "noriu", "reikia")
+    private val EN_WORDS = setOf("what", "whats", "how", "who", "when", "where", "which", "why", "show", "today", "tomorrow", "is", "are", "the", "my", "please", "can", "do", "does", "many", "much", "date", "time", "working", "people", "orders", "order", "hello", "hi", "thanks", "thank", "you", "me", "need", "create", "add", "open", "it", "there", "any")
+
+    /** Senis answers in the language the question was asked in; unclear text keeps the app language. */
+    fun replyLanguage(text: String, current: AppLanguage): AppLanguage {
+        if (text.any { it in '\u0400'..'\u04FF' }) return AppLanguage.RU
+        if (text.lowercase().any { it in "ąčęėįšųūž" }) return AppLanguage.LT
+        val words = text.lowercase().split(Regex("[^a-z']+")).filter { it.isNotEmpty() }
+        val lt = words.count { it in LT_WORDS }
+        val en = words.count { it in EN_WORDS }
+        return when { en > lt -> AppLanguage.EN; lt > en -> AppLanguage.LT; else -> current }
+    }
+
     fun answer(ctx: Context, raw: String): Reply {
+        val previous = L10n.language
+        val parsed = AssistantNlu.understand(raw.trim(), nluData(ctx.state), ctx.now)
+        if (parsed.intent == "language") return answerIn(ctx, raw)
+        L10n.language = replyLanguage(raw, previous)
+        try {
+            return answerIn(ctx, raw)
+        } finally {
+            L10n.language = previous
+        }
+    }
+
+    private fun answerIn(ctx: Context, raw: String): Reply {
         val text = raw.trim()
         if (text.isEmpty()) return help()
         val parsed = AssistantNlu.understand(text, nluData(ctx.state), ctx.now)
@@ -1004,7 +1031,7 @@ object AssistantEngine {
         return SenisCore.voiceActions(ctx, mode, SenisCore.voice(ctx, mode, reply, beat))
     }
 
-    private val NO_GUESS = setOf("greet", "thanks", "vague", "help", "whoAreYou", "howAreYou")
+    private val NO_GUESS = setOf("greet", "thanks", "vague", "help", "whoAreYou", "howAreYou", "dateTime")
 
     /**
      * Intents whose words look like what was typed, with a looser match than the
@@ -1111,6 +1138,7 @@ object AssistantEngine {
             "activeOrders" -> return SenisCore.activeOrders(ctx, now)
             "tasks" -> return SenisCore.tasks(ctx, parsed, now)
             "whoAreYou" -> return SenisCore.whoAreYou()
+            "dateTime" -> return SenisCore.dateTime(now)
             "howAreYou" -> return SenisCore.howAreYou(ctx, now)
             "vague" -> return SenisCore.vague(ctx)
             "summary" -> return summary(ctx, now)
@@ -1181,10 +1209,12 @@ object AssistantEngine {
                 T("Nesu tikras, ką turi omenyje, todėl nieko nedarau. Gal norėjai:", "I'm not sure what you mean, so I haven't done anything. Did you mean:", "Не уверен, что ты имеешь в виду, поэтому ничего не делаю. Может быть:"),
                 suggestions = guesses + T("Ką moki?", "What can you do?", "Что умеешь?"),
                 plain = true,
+                unknown = true,
             )
         }
         return Reply(
             plain = true,
+            unknown = true,
             text =
             T("Nesu tikras, ką turite omenyje, todėl nieko nedarau. Pabandykite kitaip arba pasirinkite:", "I'm not sure what you mean, so I haven't done anything. Try rephrasing or pick one:", "Не уверен, что вы имеете в виду, поэтому ничего не делаю. Переформулируйте или выберите:"),
             suggestions = suggest() + T("Ką moki?", "What can you do?", "Что умеешь?"),

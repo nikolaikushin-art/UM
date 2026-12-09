@@ -136,7 +136,7 @@ struct AssistantFloatingButton: View {
 private struct AssistantMessage: Identifiable {
     let id = UUID()
     let fromMe: Bool
-    let text: String
+    var text: String
     var reply: AssistantReply?
     var spent = false
 }
@@ -179,7 +179,7 @@ private struct AssistantSheet: View {
                 Text("Senis")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
-                Text(L10n.t("Studijos skaitmeninis kolega · veikia šiame įrenginyje", "The studio's digital colleague · runs on this device", "Цифровой коллега студии · работает на устройстве"))
+                Text(L10n.t("Studijos skaitmeninis kolega", "The studio's digital colleague", "Цифровой коллега студии"))
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.textTertiary)
                     .lineLimit(1)
@@ -388,6 +388,25 @@ private struct AssistantSheet: View {
         draft = ""
         let ctx = context()
         let reply = AssistantEngine.answer(ctx, clean)
+        if reply.unknown {
+            // Not understood on the device: ask Senis' big brain on the studio server.
+            let history = messages.dropLast().suffix(6).map { Brain.Turn(fromMe: $0.fromMe, text: $0.text) }
+            let placeholder = AssistantMessage(fromMe: false, text: L10n.t("Galvoju…", "Thinking…", "Думаю…"), reply: AssistantReply(text: ""))
+            messages.append(placeholder)
+            let config = store.sync.config
+            let role = store.role.rawValue
+            let name = store.account?.fullName ?? ""
+            Task { @MainActor in
+                let text = await Brain.ask(config: config, question: clean, history: Array(history), role: role, name: name)
+                let final = text.map { AssistantReply(text: $0, plain: true) } ?? reply
+                if let index = messages.firstIndex(where: { $0.id == placeholder.id }) {
+                    messages[index].text = final.text
+                    messages[index].reply = final
+                }
+                SenisCore.logChat(ctx, [SenisCore.ChatLine(fromMe: true, text: clean), SenisCore.ChatLine(fromMe: false, text: final.text)])
+            }
+            return
+        }
         push(reply)
         // Today's conversation is remembered (per person, synced) so Senis can
         // answer "what did we talk about yesterday?" truthfully.

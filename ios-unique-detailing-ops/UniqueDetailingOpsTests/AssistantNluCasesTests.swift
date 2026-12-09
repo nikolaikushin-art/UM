@@ -1113,4 +1113,40 @@ struct AssistantNluCasesTests {
         #expect(p.tone == "casual")
         #expect(p.intent == "summary")
     }
+    @Test func case252() {
+        let p = AssistantNlu.understand("what date today", data: Self.data, now: Self.now)
+        #expect(p.intent == "dateTime")
+    }
+    @Test func case253() {
+        let p = AssistantNlu.understand("kokia šiandien data?", data: Self.data, now: Self.now)
+        #expect(p.intent == "dateTime")
+    }
+    @Test func case254() {
+        let p = AssistantNlu.understand("kiek valandų?", data: Self.data, now: Self.now)
+        #expect(p.intent == "dateTime")
+    }
+    @Test func case255() {
+        let p = AssistantNlu.understand("который час", data: Self.data, now: Self.now)
+        #expect(p.intent == "dateTime")
+    }
+    @Test func case256() {
+        let p = AssistantNlu.understand("what time is it", data: Self.data, now: Self.now)
+        #expect(p.intent == "dateTime")
+    }
+    @Test func case257() {
+        let p = AssistantNlu.understand("how mahy pioeple are working?", data: Self.data, now: Self.now)
+        #expect(p.intent == "team")
+    }
+    @Test func case258() {
+        let p = AssistantNlu.understand("how many people are working", data: Self.data, now: Self.now)
+        #expect(p.intent == "team")
+    }
+    @Test func case259() {
+        let p = AssistantNlu.understand("kiek žmonių dirba?", data: Self.data, now: Self.now)
+        #expect(p.intent == "team")
+    }
+    @Test func case260() {
+        let p = AssistantNlu.understand("кто работает сегодня", data: Self.data, now: Self.now)
+        #expect(p.intent == "team")
+    }
 }

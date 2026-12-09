@@ -1155,6 +1155,42 @@
    "q": "brolau, kas naujo?",
    "tone": "casual",
    "intent": "summary"
+  },
+  {
+   "q": "what date today",
+   "intent": "dateTime"
+  },
+  {
+   "q": "kokia šiandien data?",
+   "intent": "dateTime"
+  },
+  {
+   "q": "kiek valandų?",
+   "intent": "dateTime"
+  },
+  {
+   "q": "который час",
+   "intent": "dateTime"
+  },
+  {
+   "q": "what time is it",
+   "intent": "dateTime"
+  },
+  {
+   "q": "how mahy pioeple are working?",
+   "intent": "team"
+  },
+  {
+   "q": "how many people are working",
+   "intent": "team"
+  },
+  {
+   "q": "kiek žmonių dirba?",
+   "intent": "team"
+  },
+  {
+   "q": "кто работает сегодня",
+   "intent": "team"
   }
  ]
 }

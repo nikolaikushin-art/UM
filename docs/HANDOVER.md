@@ -134,3 +134,27 @@ login. One-time setup:
 The build appears in TestFlight after Apple's processing. Sending it to App Review
 (screenshots, description, privacy answers, the reviewer login) is done once in
 App Store Connect.
+
+## Senis' big brain (server AI)
+
+- Known commands and questions are answered on the device (instant, offline).
+- When the device engine doesn't understand (`unknown` reply), the app calls
+  `POST {sync url}/assistant` (same `apikey` + `x-studio-key` auth as sync).
+  Code: `backend/sync/assistant.ts`, clients `web/src/lib/brain.ts`,
+  `android/.../data/Brain.kt`, `ios/.../Services/Brain.swift`.
+- The server reads the studio's own synced records (allowlisted collections,
+  secrets such as password hashes, PINs, tokens, signatures and photos stripped)
+  and asks a model through the Neon AI Gateway (`aiGateway: true` in `neon.ts`;
+  model `claude-haiku-5-5`, override with env `ASSISTANT_MODEL`).
+- Read-only: the model only answers; changes still go through the device
+  engine with the user's confirmation. 20 questions/min per studio.
+- Needs AI Gateway credits on the Neon account (Billing → AI Gateway credits).
+  Without them the endpoint returns 503 and the app keeps its device reply.
+- **Free alternative (no AI credits):** run a free open-source model with
+  [Ollama](https://github.com/ollama/ollama) (MIT) on a studio computer:
+  `ollama pull qwen2.5:7b` (multilingual, handles Lithuanian/Russian/English),
+  expose `http://localhost:11434` through a free tunnel (e.g. Cloudflare Tunnel),
+  then set on the sync function `ASSISTANT_BASE_URL=https://<tunnel>` and
+  `ASSISTANT_MODEL=qwen2.5:7b`. Any OpenAI-compatible server works
+  (llama.cpp server, LM Studio). The computer must stay on; answers are slower
+  and simpler than a frontier model.
