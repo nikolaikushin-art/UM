@@ -145,7 +145,7 @@ App Store Connect.
 - The server reads the studio's own synced records (allowlisted collections,
   secrets such as password hashes, PINs, tokens, signatures and photos stripped)
   and asks a model through the Neon AI Gateway (`aiGateway: true` in `neon.ts`;
-  model `claude-haiku-4-5`, override with env `ASSISTANT_MODEL`).
+  model `claude-haiku-5-5`, override with env `ASSISTANT_MODEL`).
 - Read-only: the model only answers; changes still go through the device
   engine with the user's confirmation. 20 questions/min per studio.
 - Needs AI Gateway credits on the Neon account (Billing → AI Gateway credits).

@@ -144,7 +144,7 @@ export async function assistant(
       signal: controller.signal,
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: process.env.ASSISTANT_MODEL || "claude-haiku-4-5",
+        model: process.env.ASSISTANT_MODEL || "claude-haiku-5-5",
         max_tokens: 600,
         temperature: 0.3,
         messages: [
