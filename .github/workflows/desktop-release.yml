@@ -1,0 +1,46 @@
+name: Desktop release
+
+# Builds the Mac (.dmg) and Windows (.exe installer) apps.
+# Run it from the Actions tab, or push a tag such as v1.0.0.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            target: --mac
+          - os: windows-latest
+            target: --win
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --prefix web-unique-detailing-ops --no-audit --no-fund
+      - run: npm install --prefix desktop-unique-motorworks --no-audit --no-fund
+      - name: Build
+        working-directory: desktop-unique-motorworks
+        env:
+          # Optional signing / notarisation secrets (see docs/RELEASE_DESKTOP.md).
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          CSC_IDENTITY_AUTO_DISCOVERY: ${{ secrets.CSC_LINK != '' }}
+        run: |
+          npm run web
+          npx electron-builder ${{ matrix.target }} --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}
+          path: |
+            desktop-unique-motorworks/release/*.dmg
+            desktop-unique-motorworks/release/*.exe

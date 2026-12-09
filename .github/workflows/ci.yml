@@ -1,0 +1,125 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  consistency:
+    name: Same price list, Studio sections and assistant vocabulary on iOS, Android and web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 tools/check_consistency.py
+      - run: python3 tools/gen_assistant.py --check
+      - run: python3 tools/make_ui_icons.py --check
+
+  ios-logic:
+    name: iOS Senis logic on Linux — typecheck, 109 phrases, Senis scenarios, speed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: swiftc --version
+      - run: tools/ios-logic-check/run.sh
+
+  backend:
+    name: Sync API (Neon Function) — typecheck and end-to-end tests on Postgres
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      SYNC_APP_KEY: ci-test-app-key-0123456789abcdef
+      SYNC_URL: http://127.0.0.1:54331
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: (npm run dev:sync &) && sleep 3
+      - run: npm run test:sync
+
+  web:
+    name: Web / desktop app — typecheck, tests, build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web-unique-detailing-ops
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npx tsc -p tsconfig.app.json --noEmit
+      - run: npx vitest run
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: web-unique-detailing-ops/dist
+
+  android:
+    name: Android — unit tests, debug APK, release bundle
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-unique-detailing-ops
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Release key (optional — from repository secrets)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > release.jks
+            printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+              "$PWD/release.jks" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
+          fi
+      - run: chmod +x gradlew
+      - run: ./gradlew --no-daemon testDebugUnitTest assembleDebug bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: |
+            android-unique-detailing-ops/app/build/outputs/apk/debug/*.apk
+            android-unique-detailing-ops/app/build/outputs/bundle/release/*.aab
+
+  ios:
+    name: iOS — build and unit tests (simulator, unsigned)
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: ios-unique-detailing-ops
+    steps:
+      - uses: actions/checkout@v5
+      - name: Select Xcode 26
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC"; fi
+          xcodebuild -version
+      - name: Build and test
+        run: |
+          SIM=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if 'iPhone' in x['name']))")
+          xcodebuild test \
+            -project UniqueDetailingOps.xcodeproj \
+            -scheme UniqueDetailingOps \
+            -destination "id=$SIM" \
+            CODE_SIGNING_ALLOWED=NO

@@ -1,0 +1,1430 @@
+package com.rork.uniquedetailingopsandroid.data
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.rork.uniquedetailingopsandroid.BuildConfig
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+/**
+ * Single source of truth for orders, clients, warehouse, shifts and the
+ * signed-in account. All mutations persist immediately, so the studio's state
+ * survives relaunch.
+ */
+data class StudioState(
+    val jobs: List<Job> = emptyList(),
+    val customers: List<Customer> = emptyList(),
+    val vehicles: List<Vehicle> = emptyList(),
+    val leads: List<Lead> = emptyList(),
+    val services: List<ServiceItem> = emptyList(),
+    val payments: List<Payment> = emptyList(),
+    val inventory: List<InventoryItem> = emptyList(),
+    val movements: List<StockMovement> = emptyList(),
+    val shifts: List<ShiftRecord> = emptyList(),
+    val staff: List<StaffMember> = emptyList(),
+    val notifications: List<AppNotification> = emptyList(),
+    val auditEvents: List<AuditEvent> = emptyList(),
+    val consents: List<ConsentRecord> = emptyList(),
+    val sessions: List<SessionRecord> = emptyList(),
+    val dataRequests: List<DataRequest> = emptyList(),
+    val senis: List<SenisRecord> = emptyList(),
+    val settings: AppSettings = AppSettings(),
+    val studioProfile: StudioProfile = StudioProfile(),
+    val account: StaffMember? = null,
+    val invoiceCounter: Int = 4100,
+    val currentSessionID: String? = null,
+    val isLocked: Boolean = false,
+    val requiresPasswordChange: Boolean = false,
+    val failedAttempts: Int = 0,
+    val lockoutUntil: Long? = null,
+    /** Ticks every second so shift and step timers stay live. */
+    val now: Long = System.currentTimeMillis(),
+) {
+    val isSignedIn: Boolean get() = account != null
+    val role: StaffRole get() = account?.role ?: StaffRole.MASTER
+    val needsOwnerSetup: Boolean get() = staff.none { it.isActive }
+
+    fun can(permission: Permission): Boolean = role.can(permission)
+
+    val lockoutRemaining: Int
+        get() = lockoutUntil?.let { max(((it - now) / 1000).toInt(), 0) } ?: 0
+}
+
+class AppStore(application: Application) : AndroidViewModel(application) {
+
+    private val store = LocalStore(application)
+    private val credentials = CredentialStore(store)
+
+    private val _state = MutableStateFlow(StudioState())
+    val state: StateFlow<StudioState> = _state.asStateFlow()
+
+    /**
+     * Demonstration data exists outside production only. A production build
+     * starts empty — a real studio must never find invented clients in its books.
+     */
+    private val usesDemoData: Boolean = false  // no demo data in any build: logins are provided
+    val showsTestAccounts: Boolean get() = usesDemoData
+
+    companion object {
+        const val POLICY_VERSION = "1.0"
+        private const val SESSION_HOURS = 12
+        private const val MAX_FAILED_ATTEMPTS = 5
+        private const val LOCKOUT_SECONDS = 60
+    }
+
+    /* ---------------------------------------------------------------------- */
+    /* Sync between the studio's devices                                      */
+    /* ---------------------------------------------------------------------- */
+
+    private val json get() = store.jsonInstance
+    private val codec = WireCodec(store)
+    private val sync = SyncEngine(store, viewModelScope)
+    val syncStatus: StateFlow<SyncStatus> = sync.status
+    private val _syncConfig = MutableStateFlow(sync.config)
+    val syncConfig: StateFlow<SyncConfig?> = _syncConfig.asStateFlow()
+
+    private fun <T> listAdapter(
+        collection: String,
+        serializer: KSerializer<T>,
+        read: (StudioState) -> List<T>,
+        id: (T) -> String,
+        write: (StudioState, List<T>) -> StudioState,
+        sort: ((List<T>) -> List<T>)? = null,
+    ) = SyncAdapter(
+        collection = collection,
+        list = { json.keyed(read(_state.value), serializer, id) },
+        apply = { changes ->
+            mutate { current ->
+                val map = LinkedHashMap(read(current).associateBy(id))
+                for ((key, data) in changes) {
+                    if (data == null) {
+                        map.remove(key)
+                        continue
+                    }
+                    val existing = map[key]?.let { json.encodeToJsonElement(serializer, it).jsonObject }
+                    val local = codec.fromWire(collection, data, existing)
+                    runCatching { json.decodeFromJsonElement(serializer, local) }.getOrNull()?.let { map[key] = it }
+                }
+                val list = map.values.toList()
+                write(current, sort?.invoke(list) ?: list)
+            }
+        },
+        toWire = { codec.toWire(collection, it) },
+    )
+
+    private fun registerSync() {
+        sync.register(
+            listOf(
+                listAdapter("jobs", Job.serializer(), { it.jobs }, { it.id }, { s, l -> s.copy(jobs = l) }) { l -> l.sortedBy { it.start } },
+                listAdapter("customers", Customer.serializer(), { it.customers }, { it.id }, { s, l -> s.copy(customers = l) }),
+                listAdapter("vehicles", Vehicle.serializer(), { it.vehicles }, { it.id }, { s, l -> s.copy(vehicles = l) }),
+                listAdapter("leads", Lead.serializer(), { it.leads }, { it.id }, { s, l -> s.copy(leads = l) }) { l -> l.sortedByDescending { it.createdAt } },
+                listAdapter("services", ServiceItem.serializer(), { it.services }, { it.id }, { s, l -> s.copy(services = l) }),
+                listAdapter("payments", Payment.serializer(), { it.payments }, { it.id }, { s, l -> s.copy(payments = l) }) { l -> l.sortedByDescending { it.date } },
+                listAdapter("inventory", InventoryItem.serializer(), { it.inventory }, { it.id }, { s, l -> s.copy(inventory = l) }),
+                listAdapter("movements", StockMovement.serializer(), { it.movements }, { it.id }, { s, l -> s.copy(movements = l) }) { l -> l.sortedByDescending { it.date } },
+                listAdapter("staff", StaffMember.serializer(), { it.staff }, { it.id }, { s, l -> s.copy(staff = l) }),
+                listAdapter("shifts", ShiftRecord.serializer(), { it.shifts }, { it.id }, { s, l -> s.copy(shifts = l) }) { l -> l.sortedByDescending { it.start } },
+                listAdapter("audit", AuditEvent.serializer(), { it.auditEvents }, { it.id }, { s, l -> s.copy(auditEvents = l) }) { l -> l.sortedByDescending { it.date } },
+                listAdapter("consents", ConsentRecord.serializer(), { it.consents }, { it.id }, { s, l -> s.copy(consents = l) }),
+                listAdapter("dataRequests", DataRequest.serializer(), { it.dataRequests }, { it.id }, { s, l -> s.copy(dataRequests = l) }) { l -> l.sortedByDescending { it.createdAt } },
+                listAdapter("senis", SenisRecord.serializer(), { it.senis }, { it.id }, { s, l -> s.copy(senis = l) }) { l -> l.sortedByDescending { it.createdAt } },
+                SyncAdapter(
+                    collection = "meta",
+                    list = {
+                        val current = _state.value
+                        mapOf(
+                            "studioProfile" to json.encodeToJsonElement(StudioProfile.serializer(), current.studioProfile).jsonObject,
+                            "invoiceCounter" to buildJsonObject { put("value", current.invoiceCounter) },
+                        )
+                    },
+                    apply = { changes ->
+                        for ((id, data) in changes) {
+                            if (data == null) continue
+                            when (id) {
+                                "studioProfile" -> runCatching { json.decodeFromJsonElement(StudioProfile.serializer(), data) }
+                                    .getOrNull()?.let { profile -> mutate { it.copy(studioProfile = profile) } }
+                                // Counters only move forward: two devices never reuse an invoice number.
+                                "invoiceCounter" -> data["value"]?.jsonPrimitive?.intOrNull?.let { value ->
+                                    mutate { it.copy(invoiceCounter = maxOf(it.invoiceCounter, value)) }
+                                }
+                            }
+                        }
+                    },
+                ),
+                SyncAdapter(
+                    collection = "credentials",
+                    list = { credentials.exportWire() },
+                    apply = { changes -> credentials.importWire(changes) },
+                ),
+            ),
+        )
+        credentials.onChange = { sync.schedulePush() }
+        sync.start()
+    }
+
+    /** Joins (or creates) the studio's shared space with a pairing code or new settings. */
+    fun connectSync(config: SyncConfig) {
+        sync.stop()
+        sync.configure(config)
+        _syncConfig.value = config
+        sync.start()
+    }
+
+    /**
+     * Joins an existing studio with a pairing code. The studio's data replaces
+     * whatever this device held, so tests or an old install never leak into it.
+     */
+    fun joinStudio(config: SyncConfig) {
+        sync.stop()
+        credentials.clear()
+        _state.update { current ->
+            val next = current.copy(
+                jobs = emptyList(), customers = emptyList(), vehicles = emptyList(), leads = emptyList(),
+                services = emptyList(), payments = emptyList(), inventory = emptyList(), movements = emptyList(),
+                shifts = emptyList(), staff = emptyList(), auditEvents = emptyList(), consents = emptyList(),
+                dataRequests = emptyList(), senis = emptyList(), account = null, currentSessionID = null,
+            )
+            persist(next)
+            next
+        }
+        connectSync(config)
+    }
+
+    fun disconnectSync() {
+        sync.stop()
+        sync.configure(null)
+        _syncConfig.value = null
+        sync.start()
+    }
+
+    fun syncNow() {
+        viewModelScope.launch { sync.syncNow() }
+    }
+
+    init {
+        load()
+        registerSync()
+        // One clock for the whole app, so every timer ticks together.
+        viewModelScope.launch {
+            while (true) {
+                delay(1000)
+                _state.update { it.copy(now = System.currentTimeMillis()) }
+            }
+        }
+    }
+
+    private fun load() {
+        val demo = usesDemoData
+        val staff = store.load<List<StaffMember>>("staff")
+            ?: if (demo) SeedData.demoStaff else emptyList()
+        val inventory = store.load<List<InventoryItem>>("inventory")
+            ?: if (demo) SeedData.inventory else emptyList()
+        val settings = store.load<AppSettings>("settings") ?: AppSettings()
+        L10n.language = settings.language
+
+        val account = store.load<StaffMember>("account")
+
+        _state.value = StudioState(
+            jobs = store.load<List<Job>>("jobs") ?: if (demo) SeedData.jobs(inventory) else emptyList(),
+            customers = store.load<List<Customer>>("customers") ?: if (demo) SeedData.customers else emptyList(),
+            vehicles = store.load<List<Vehicle>>("vehicles") ?: if (demo) SeedData.vehicles else emptyList(),
+            leads = store.load<List<Lead>>("leads") ?: if (demo) SeedData.leads else emptyList(),
+            // The price list is the studio's own catalogue, not demo data: it
+            // ships in every build so the first order can be created immediately.
+            services = store.load<List<ServiceItem>>("services") ?: SeedData.services,
+            payments = store.load<List<Payment>>("payments") ?: if (demo) SeedData.payments else emptyList(),
+            inventory = inventory,
+            movements = store.load<List<StockMovement>>("movements") ?: emptyList(),
+            shifts = store.load<List<ShiftRecord>>("shifts") ?: if (demo) SeedData.shifts(staff) else emptyList(),
+            staff = staff,
+            notifications = store.load<List<AppNotification>>("notifications")
+                ?: if (demo) SeedData.notifications else emptyList(),
+            auditEvents = store.load<List<AuditEvent>>("audit") ?: emptyList(),
+            consents = store.load<List<ConsentRecord>>("consents") ?: emptyList(),
+            sessions = store.load<List<SessionRecord>>("sessions") ?: emptyList(),
+            dataRequests = store.load<List<DataRequest>>("dataRequests") ?: emptyList(),
+            senis = store.load<List<SenisRecord>>("senis") ?: emptyList(),
+            settings = settings,
+            studioProfile = store.load<StudioProfile>("studioProfile") ?: StudioProfile(),
+            account = account,
+            invoiceCounter = store.load<Int>("invoiceCounter") ?: 4100,
+            currentSessionID = store.load<String>("currentSession"),
+            isLocked = settings.isAppLockEnabled && account != null,
+        )
+
+        // Demonstration accounts get their demo password once, so development
+        // behaves exactly like production: the same verification path.
+        if (demo && credentials.isEmpty) {
+            viewModelScope.launch(Dispatchers.IO) {
+                SeedData.demoStaff.forEach { credentials.set(it.email, SeedData.DEMO_PASSWORD) }
+            }
+        }
+
+        purgeExpiredAudit()
+    }
+
+    /* ---------------------------------------------------------------------- */
+    /* Persistence                                                            */
+    /* ---------------------------------------------------------------------- */
+
+    private fun persist(state: StudioState) {
+        viewModelScope.launch(Dispatchers.IO) {
+            store.save("jobs", state.jobs)
+            store.save("customers", state.customers)
+            store.save("vehicles", state.vehicles)
+            store.save("leads", state.leads)
+            store.save("services", state.services)
+            store.save("payments", state.payments)
+            store.save("inventory", state.inventory)
+            store.save("movements", state.movements)
+            store.save("shifts", state.shifts)
+            store.save("staff", state.staff)
+            store.save("notifications", state.notifications)
+            store.save("audit", state.auditEvents)
+            store.save("consents", state.consents)
+            store.save("sessions", state.sessions)
+            store.save("dataRequests", state.dataRequests)
+            store.save("senis", state.senis)
+            store.save("settings", state.settings)
+            store.save("studioProfile", state.studioProfile)
+            store.save("invoiceCounter", state.invoiceCounter)
+            state.account?.let { store.save("account", it) } ?: store.remove("account")
+            state.currentSessionID?.let { store.save("currentSession", it) }
+                ?: store.remove("currentSession")
+        }
+    }
+
+    /** Every mutation goes through here, so nothing can change without saving. */
+    private fun mutate(transform: (StudioState) -> StudioState) {
+        _state.update { current ->
+            var next = transform(current)
+            // A manager on another device changed this person's role or closed access.
+            val account = next.account
+            if (account != null) {
+                val member = next.staff.firstOrNull { it.id == account.id }
+                if (member != null && !member.isActive) {
+                    next = next.copy(account = null, currentSessionID = null)
+                } else if (member != null && (member.role != account.role || member.fullName != account.fullName)) {
+                    next = next.copy(account = member)
+                }
+            }
+            persist(next)
+            next
+        }
+        sync.schedulePush()
+    }
+
+    fun photoFile(name: String) = store.photoFile(name)
+
+    /* ---------------------------------------------------------------------- */
+    /* Audit                                                                  */
+    /* ---------------------------------------------------------------------- */
+
+    fun logAudit(
+        action: AuditAction,
+        objectName: String = "",
+        details: String = "",
+        objectID: String? = null,
+    ) {
+        mutate { current ->
+            current.copy(
+                auditEvents = listOf(
+                    AuditEvent(
+                        action = action,
+                        actor = current.account?.fullName ?: "—",
+                        actorRole = current.account?.role ?: StaffRole.MASTER,
+                        objectName = objectName,
+                        details = details,
+                        objectID = objectID,
+                    ),
+                ) + current.auditEvents,
+            )
+        }
+    }
+
+    fun auditEvents(group: AuditGroup): List<AuditEvent> =
+        if (group == AuditGroup.ALL) state.value.auditEvents
+        else state.value.auditEvents.filter { it.action.group == group }
+
+    private fun purgeExpiredAudit() {
+        val cutoff = System.currentTimeMillis() -
+            state.value.settings.auditRetentionDays * 86_400_000L
+        mutate { it.copy(auditEvents = it.auditEvents.filter { event -> event.date >= cutoff }) }
+    }
+
+    private fun pushNotification(kind: NotificationKind, title: String, message: String) {
+        mutate { current ->
+            // Security notifications are always delivered and have no switch.
+            if (kind != NotificationKind.SECURITY &&
+                !current.settings.enabledNotificationKinds.contains(kind)
+            ) {
+                return@mutate current
+            }
+            current.copy(
+                notifications = listOf(
+                    AppNotification(kind = kind, title = title, message = message),
+                ) + current.notifications,
+            )
+        }
+    }
+
+    /* ---------------------------------------------------------------------- */
+    /* Auth                                                                   */
+    /* ---------------------------------------------------------------------- */
+
+    suspend fun signIn(email: String, password: String): Result<Unit> {
+        val current = state.value
+        current.lockoutUntil?.let {
+            if (it > System.currentTimeMillis()) {
+                return Result.failure(
+                    IllegalStateException(
+                        L10n.t("Per daug bandymų. Šiek tiek palaukite.", "Too many attempts. Please wait a moment.", "Слишком много попыток. Подождите немного."),
+                    ),
+                )
+            }
+        }
+
+        val member = current.staff.firstOrNull {
+            it.email.equals(email.trim(), ignoreCase = true) && it.isActive
+        }
+        val ok = member != null && withContext(Dispatchers.IO) {
+            credentials.verify(email, password)
+        }
+
+        // A wrong password and an address that does not exist give the same
+        // answer — the form never doubles as a staff directory.
+        if (!ok || member == null) {
+            val attempts = current.failedAttempts + 1
+            mutate {
+                it.copy(
+                    failedAttempts = if (attempts >= MAX_FAILED_ATTEMPTS) 0 else attempts,
+                    lockoutUntil = if (attempts >= MAX_FAILED_ATTEMPTS) {
+                        System.currentTimeMillis() + LOCKOUT_SECONDS * 1000L
+                    } else {
+                        it.lockoutUntil
+                    },
+                )
+            }
+            logAudit(AuditAction.SIGN_IN_FAILED, objectName = email)
+            return Result.failure(
+                IllegalArgumentException(L10n.t("Neteisingas el. paštas arba slaptažodis.", "Wrong e-mail or password.", "Неверная почта или пароль.")),
+            )
+        }
+
+        val session = SessionRecord(
+            accountEmail = member.email,
+            deviceName = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}".trim(),
+        )
+        val isTemporary = withContext(Dispatchers.IO) { credentials.isTemporary(member.email) }
+
+        mutate {
+            it.copy(
+                account = member,
+                sessions = listOf(session) + it.sessions,
+                currentSessionID = session.id,
+                failedAttempts = 0,
+                lockoutUntil = null,
+                isLocked = false,
+                requiresPasswordChange = isTemporary,
+                auditEvents = listOf(
+                    AuditEvent(
+                        action = AuditAction.SIGN_IN,
+                        actor = member.fullName,
+                        actorRole = member.role,
+                        objectName = member.email,
+                    ),
+                ) + it.auditEvents,
+            )
+        }
+        return Result.success(Unit)
+    }
+
+    fun signOut() {
+        val email = state.value.account?.email ?: ""
+        logAudit(AuditAction.SIGN_OUT, objectName = email)
+        mutate { current ->
+            current.copy(
+                sessions = current.sessions.map { session ->
+                    if (session.id == current.currentSessionID) {
+                        session.copy(
+                            endedAt = System.currentTimeMillis(),
+                            endReason = SessionEndReason.SIGNED_OUT,
+                        )
+                    } else {
+                        session
+                    }
+                },
+                account = null,
+                currentSessionID = null,
+                requiresPasswordChange = false,
+            )
+        }
+    }
+
+    suspend fun createOwnerAccount(
+        fullName: String,
+        email: String,
+        password: String,
+        address: String,
+    ) {
+        val initials = fullName.split(" ").take(2)
+            .mapNotNull { it.firstOrNull()?.toString() }
+            .joinToString("").uppercase()
+        val owner = StaffMember(
+            fullName = fullName,
+            email = email.trim().lowercase(),
+            role = StaffRole.MANAGER,
+            initials = initials,
+        )
+        withContext(Dispatchers.IO) { credentials.set(owner.email, password) }
+        val session = SessionRecord(
+            accountEmail = owner.email,
+            deviceName = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}".trim(),
+        )
+        mutate {
+            it.copy(
+                staff = it.staff + owner,
+                studioProfile = it.studioProfile.copy(address = address),
+                account = owner,
+                sessions = listOf(session) + it.sessions,
+                currentSessionID = session.id,
+                auditEvents = listOf(
+                    AuditEvent(
+                        action = AuditAction.STAFF_CREATED,
+                        actor = owner.fullName,
+                        actorRole = StaffRole.MANAGER,
+                        objectName = owner.email,
+                        details = L10n.t("Pirmoji studijos paskyra", "First studio account", "Первый аккаунт студии"),
+                    ),
+                ) + it.auditEvents,
+            )
+        }
+    }
+
+    suspend fun changePassword(current: String, next: String): Result<Unit> {
+        val account = state.value.account ?: return Result.failure(IllegalStateException())
+        val ok = withContext(Dispatchers.IO) { credentials.verify(account.email, current) }
+        if (!ok) {
+            return Result.failure(
+                IllegalArgumentException(L10n.t("Dabartinis slaptažodis neteisingas.", "Current password is wrong.", "Текущий пароль неверен.")),
+            )
+        }
+        withContext(Dispatchers.IO) { credentials.set(account.email, next, false) }
+        mutate { it.copy(requiresPasswordChange = false) }
+        logAudit(AuditAction.PASSWORD_CHANGED, objectName = account.email)
+        pushNotification(
+            NotificationKind.SECURITY,
+            L10n.t("Slaptažodis pakeistas", "Password changed", "Пароль изменён"),
+            L10n.t("Jūsų paskyros slaptažodis sėkmingai pakeistas.", "Your account password was changed successfully.", "Пароль вашего аккаунта был успешно изменён."),
+        )
+        return Result.success(Unit)
+    }
+
+    fun setLocked(locked: Boolean) = mutate { it.copy(isLocked = locked) }
+
+    /** Unlocks the app only with the signed-in account's password. */
+    suspend fun unlock(password: String): Boolean {
+        val email = state.value.account?.email ?: return false
+        val ok = withContext(Dispatchers.Default) { credentials.verify(email, password) }
+        if (ok) setLocked(false)
+        return ok
+    }
+
+    fun revokeSession(id: String) {
+        mutate { current ->
+            current.copy(
+                sessions = current.sessions.map {
+                    if (it.id == id) {
+                        it.copy(endedAt = System.currentTimeMillis(), endReason = SessionEndReason.REVOKED)
+                    } else {
+                        it
+                    }
+                },
+                account = if (id == current.currentSessionID) null else current.account,
+                currentSessionID = if (id == current.currentSessionID) null else current.currentSessionID,
+            )
+        }
+        logAudit(AuditAction.SESSION_REVOKED)
+    }
+
+    /* ---------------------------------------------------------------------- */
+    /* Derived reads                                                          */
+    /* ---------------------------------------------------------------------- */
+
+    fun job(id: String): Job? = state.value.jobs.firstOrNull { it.id == id }
+
+    fun todayJobs(): List<Job> =
+        state.value.jobs.filter { Fmt.isSameDay(it.start, System.currentTimeMillis()) }
+            .sortedBy { it.start }
+
+    fun jobsInStudio(): List<Job> = state.value.jobs.filter { it.status.isInStudio }
+
+    fun readyJobs(): List<Job> = state.value.jobs.filter { it.status == JobStatus.READY }
+
+    fun paymentsFor(jobID: String): List<Payment> =
+        state.value.payments.filter { it.jobID == jobID }.sortedByDescending { it.date }
+
+    fun paidAmount(job: Job): Int =
+        state.value.payments
+            .filter { it.jobID == job.id && it.status == PaymentStatus.PAID }
+            .sumOf { it.amount }
+
+    fun dueAmount(job: Job): Int = max(job.total - paidAmount(job), 0)
+
+    fun debtJobs(): List<Job> =
+        state.value.jobs.filter { it.status == JobStatus.DONE && dueAmount(it) > 0 }
+
+    fun totalDebt(): Int = debtJobs().sumOf { dueAmount(it) }
+
+    fun clientBalance(customerID: String): Int =
+        state.value.jobs.filter { it.clientID == customerID }.sumOf { dueAmount(it) }
+
+    fun revenue(from: Long, to: Long): Int =
+        state.value.payments
+            .filter { it.status == PaymentStatus.PAID && it.date in from..to }
+            .sumOf { it.amount }
+
+    fun todayRevenue(): Int = revenue(Fmt.startOfDay(), System.currentTimeMillis())
+    fun revenueThisWeek(): Int = revenue(Fmt.startOfWeek(), System.currentTimeMillis())
+    fun revenueThisMonth(): Int = revenue(Fmt.startOfMonth(), System.currentTimeMillis())
+
+    fun jobsCompleted(from: Long, to: Long): List<Job> =
+        state.value.jobs.filter { it.completedAt != null && it.completedAt in from..to }
+
+    fun search(query: String): List<SearchHit> {
+        val needle = query.trim().lowercase()
+        if (needle.length < 2) return emptyList()
+        val hits = mutableListOf<SearchHit>()
+        state.value.jobs.forEach { job ->
+            if (job.plate.lowercase().contains(needle) ||
+                job.customerName.lowercase().contains(needle) ||
+                job.customerPhone.lowercase().contains(needle) ||
+                job.vehicle.lowercase().contains(needle)
+            ) {
+                hits += SearchHit(
+                    job.id, true, "${job.vehicle} · ${job.plate}",
+                    "${job.customerName} · ${job.service}",
+                )
+            }
+        }
+        state.value.customers.forEach { customer ->
+            if (customer.fullName.lowercase().contains(needle) ||
+                customer.phone.lowercase().contains(needle)
+            ) {
+                hits += SearchHit(customer.id, false, customer.fullName, customer.phone)
+            }
+        }
+        return hits.take(12)
+    }
+
+    fun lowStockItems(): List<InventoryItem> = state.value.inventory.filter { it.isLow }
+
+    fun openLeads(): List<Lead> =
+        state.value.leads.filter { !it.isConverted }.sortedByDescending { it.createdAt }
+
+    fun leadsAwaitingCallback(): List<Lead> =
+        openLeads().filter { it.callbackAt != null }.sortedBy { it.callbackAt }
+
+    fun customer(id: String): Customer? = state.value.customers.firstOrNull { it.id == id }
+    fun vehicle(id: String): Vehicle? = state.value.vehicles.firstOrNull { it.id == id }
+    fun vehiclesFor(customerID: String): List<Vehicle> =
+        state.value.vehicles.filter { it.customerID == customerID }
+    fun jobsForCustomer(customerID: String): List<Job> =
+        state.value.jobs.filter { it.clientID == customerID }.sortedByDescending { it.start }
+    fun jobsForVehicle(vehicleID: String): List<Job> =
+        state.value.jobs.filter { it.vehicleID == vehicleID }.sortedByDescending { it.start }
+    fun inventoryItem(id: String): InventoryItem? =
+        state.value.inventory.firstOrNull { it.id == id }
+    fun staffMember(id: String): StaffMember? = state.value.staff.firstOrNull { it.id == id }
+
+    fun unreadNotificationCount(): Int = state.value.notifications.count { !it.isRead }
+
+    fun activeShift(): ShiftRecord? =
+        state.value.shifts.firstOrNull { it.staffID == state.value.account?.id && it.end == null }
+
+    fun isOnShift(): Boolean = activeShift() != null
+
+    fun shiftSeconds(): Int = activeShift()?.durationSeconds(state.value.now) ?: 0
+
+    fun shiftSecondsFor(staffID: String, period: String): Int {
+        val from = when (period) {
+            "day" -> Fmt.startOfDay()
+            "week" -> Fmt.startOfWeek()
+            else -> Fmt.startOfMonth()
+        }
+        return state.value.shifts
+            .filter { it.staffID == staffID && it.start >= from }
+            .sumOf { it.durationSeconds(state.value.now) }
+    }
+
+    fun completedToday(): List<Job> = state.value.jobs.filter {
+        it.completedAt != null && Fmt.isSameDay(it.completedAt, System.currentTimeMillis())
+    }
+
+    fun completedTodayFor(masterName: String): List<Job> =
+        completedToday().filter { it.assignedTo == masterName }
+
+    fun weeklyCompletion(): List<Pair<String, Int>> {
+        val start = Fmt.startOfWeek()
+        return (0 until 7).map { index ->
+            val day = Fmt.addDays(start, index)
+            Fmt.shortWeekday(day) to state.value.jobs.count {
+                it.completedAt != null && Fmt.isSameDay(it.completedAt, day)
+            }
+        }
+    }
+
+    fun topServices(limit: Int = 5): List<Triple<String, Int, Int>> {
+        val totals = mutableMapOf<String, Pair<Int, Int>>()
+        state.value.jobs.filter { it.completedAt != null }.forEach { job ->
+            val current = totals[job.service] ?: (0 to 0)
+            totals[job.service] = (current.first + 1) to (current.second + job.total)
+        }
+        return totals.entries
+            .map { Triple(it.key, it.value.first, it.value.second) }
+            .sortedByDescending { it.third }
+            .take(limit)
+    }
+
+    fun averageJobSeconds(): Int {
+        val finished = state.value.jobs.filter { it.completedAt != null }
+        if (finished.isEmpty()) return 0
+        return finished.sumOf { job -> job.steps.sumOf { it.elapsedSeconds } } / finished.size
+    }
+
+    fun accountSessions(): List<SessionRecord> =
+        state.value.sessions
+            .filter { it.accountEmail == state.value.account?.email }
+            .sortedByDescending { it.startedAt }
+
+    /* ---------------------------------------------------------------------- */
+    /* Order mutations                                                        */
+    /* ---------------------------------------------------------------------- */
+
+    private fun mutateJob(jobID: String, transform: (Job) -> Job) {
+        mutate { current ->
+            current.copy(jobs = current.jobs.map { if (it.id == jobID) transform(it) else it })
+        }
+    }
+
+    private fun Job.withEvent(title: String, detail: String, actor: String): Job =
+        copy(history = history + JobEvent(title = title, detail = detail, actor = actor))
+
+    private val actorName: String get() = state.value.account?.fullName ?: ""
+
+    fun addJob(job: Job) {
+        mutate { it.copy(jobs = it.jobs + job) }
+        logAudit(
+            AuditAction.JOB_CREATED,
+            objectName = "${job.vehicle} · ${job.plate}",
+            details = job.service,
+            objectID = job.id,
+        )
+        pushNotification(
+            NotificationKind.ORDERS,
+            L10n.t("Nauja rezervacija", "New booking", "Новая запись"),
+            L10n.t("${job.vehicle} — ${job.service}, boksas ${job.bay}, ${Fmt.time(job.start)}.", "${job.vehicle} — ${job.service}, bay ${job.bay}, ${Fmt.time(job.start)}.", "${job.vehicle} — ${job.service}, бокс ${job.bay}, ${Fmt.time(job.start)}."),
+        )
+    }
+
+    fun updateJob(job: Job) {
+        val previous = job(job.id)
+        mutate { current -> current.copy(jobs = current.jobs.map { if (it.id == job.id) job else it }) }
+        // Routine no-op saves stay unlogged: a journal that records everything
+        // buries the one event that mattered.
+        if (previous != null &&
+            (previous.price != job.price ||
+                previous.assignedTo != job.assignedTo ||
+                previous.service != job.service)
+        ) {
+            logAudit(
+                AuditAction.JOB_UPDATED,
+                objectName = "${job.vehicle} · ${job.plate}",
+                details = job.service,
+                objectID = job.id,
+            )
+        }
+    }
+
+    fun deleteJob(id: String) {
+        val job = job(id)
+        mutate { current -> current.copy(jobs = current.jobs.filterNot { it.id == id }) }
+        job?.let {
+            logAudit(AuditAction.JOB_DELETED, objectName = "${it.vehicle} · ${it.plate}", objectID = id)
+        }
+    }
+
+    fun toggleStep(jobID: String, stepID: String) {
+        mutateJob(jobID) { job ->
+            val steps = job.steps.map { step ->
+                if (step.id != stepID) return@map step
+                val isDone = !step.isDone
+                // Finishing a running step banks its time.
+                if (isDone && step.startedAt != null) {
+                    step.copy(
+                        isDone = true,
+                        elapsedSeconds = step.liveSeconds(),
+                        startedAt = null,
+                    )
+                } else {
+                    step.copy(isDone = isDone)
+                }
+            }
+            val status = if (
+                (job.status == JobStatus.CHECKED_IN || job.status == JobStatus.PENDING) &&
+                steps.any { it.isDone }
+            ) JobStatus.IN_PROGRESS else job.status
+            job.copy(steps = steps, status = status)
+        }
+    }
+
+    fun toggleStepTimer(jobID: String, stepID: String) {
+        mutateJob(jobID) { job ->
+            val steps = job.steps.map { step ->
+                if (step.id != stepID) return@map step
+                if (step.startedAt != null) {
+                    step.copy(elapsedSeconds = step.liveSeconds(), startedAt = null)
+                } else {
+                    step.copy(startedAt = System.currentTimeMillis())
+                }
+            }
+            val status = if (job.status == JobStatus.CHECKED_IN || job.status == JobStatus.PENDING) {
+                JobStatus.IN_PROGRESS
+            } else {
+                job.status
+            }
+            job.copy(steps = steps, status = status)
+        }
+    }
+
+    fun updateNotes(jobID: String, notes: String) = mutateJob(jobID) { it.copy(notes = notes) }
+
+    fun checkInVehicle(jobID: String, mileage: Int, damages: String, signature: ByteArray?) {
+        val signatureFile = signature?.let { store.writePhoto(it) }
+        mutateJob(jobID) { job ->
+            job.copy(
+                status = JobStatus.CHECKED_IN,
+                checkIn = CheckInRecord(
+                    mileage = mileage,
+                    damageNotes = damages,
+                    signatureFile = signatureFile,
+                    receivedBy = actorName,
+                ),
+            ).withEvent(
+                L10n.t("Automobilis priimtas", "Car checked in", "Авто принято"),
+                if (damages.isEmpty()) L10n.t("Rida ${Fmt.mileage(mileage)}", "Mileage ${Fmt.mileage(mileage)}", "Пробег ${Fmt.mileage(mileage)}")
+                else L10n.t("Rida ${Fmt.mileage(mileage)} · ${damages}", "Mileage ${Fmt.mileage(mileage)} · ${damages}", "Пробег ${Fmt.mileage(mileage)} · ${damages}"),
+                actorName,
+            )
+        }
+        val job = job(jobID)
+        logAudit(
+            AuditAction.JOB_CHECKED_IN,
+            objectName = job?.let { "${it.vehicle} · ${it.plate}" } ?: "",
+            objectID = jobID,
+        )
+        pushNotification(NotificationKind.ORDERS, L10n.t("Automobilis priimtas", "Car checked in", "Авто принято"), L10n.t("${job?.vehicle ?: ""} studijoje.", "${job?.vehicle ?: ""} is in the studio.", "${job?.vehicle ?: ""} в студии."))
+    }
+
+    fun completeWork(jobID: String) {
+        mutateJob(jobID) { job ->
+            job.copy(
+                steps = job.steps.map {
+                    it.copy(isDone = true, elapsedSeconds = it.liveSeconds(), startedAt = null)
+                },
+                status = JobStatus.READY,
+            ).withEvent(L10n.t("Darbas baigtas", "Work finished", "Работа завершена"), L10n.t("Visi etapai atlikti", "All steps done", "Все этапы выполнены"), actorName)
+        }
+        val job = job(jobID)
+        pushNotification(
+            NotificationKind.ORDERS,
+            L10n.t("Automobilis paruoštas", "Car ready", "Машина готова"),
+            L10n.t("${job?.vehicle ?: ""} paruoštas atiduoti.", "${job?.vehicle ?: ""} is ready for handover.", "${job?.vehicle ?: ""} готова к выдаче."),
+        )
+    }
+
+    fun handOver(jobID: String) {
+        val job = job(jobID) ?: return
+        val due = dueAmount(job)
+        mutateJob(jobID) { current ->
+            current.copy(
+                status = JobStatus.DONE,
+                completedAt = System.currentTimeMillis(),
+                handover = HandoverRecord(receivedBy = actorName),
+            ).withEvent(
+                L10n.t("Automobilis atiduotas", "Car handed over", "Авто выдано"),
+                if (due > 0) L10n.t("Likutis ${Fmt.money(due)} neapmokėtas", "Balance ${Fmt.money(due)} unpaid", "Остаток ${Fmt.money(due)} не оплачен") else L10n.t("Apmokėta pilnai", "Paid in full", "Оплачено полностью"),
+                actorName,
+            )
+        }
+        logAudit(
+            AuditAction.JOB_HANDED_OVER,
+            objectName = "${job.vehicle} · ${job.plate}",
+            objectID = jobID,
+        )
+    }
+
+    fun reopenJob(jobID: String) {
+        mutateJob(jobID) { job ->
+            job.copy(status = JobStatus.IN_PROGRESS, completedAt = null, handover = null)
+                .withEvent(L10n.t("Grąžinimas į darbą", "Reopen work", "Возврат в работу"), "", actorName)
+        }
+        val job = job(jobID)
+        logAudit(
+            AuditAction.JOB_REOPENED,
+            objectName = job?.let { "${it.vehicle} · ${it.plate}" } ?: "",
+            objectID = jobID,
+        )
+    }
+
+    fun addPayment(jobID: String, amount: Int, method: PaymentMethod, note: String) {
+        val payment = Payment(
+            jobID = jobID,
+            amount = amount,
+            method = method,
+            note = note,
+            receivedBy = actorName,
+            externalID = "CD-" + newId().take(8).uppercase(),
+            provider = "cashdesk",
+            idempotencyKey = newId(),
+        )
+        mutate { it.copy(payments = listOf(payment) + it.payments) }
+        mutateJob(jobID) { it.withEvent(L10n.t("Mokėjimas ${Fmt.money(amount)}", "Payment ${Fmt.money(amount)}", "Оплата ${Fmt.money(amount)}"), note, actorName) }
+        val job = job(jobID)
+        logAudit(
+            AuditAction.PAYMENT_TAKEN,
+            objectName = job?.let { "${it.vehicle} · ${it.plate}" } ?: "",
+            details = "${Fmt.money(amount)} · ${method.title}",
+            objectID = jobID,
+        )
+        pushNotification(
+            NotificationKind.MONEY,
+            L10n.t("Mokėjimas priimtas", "Payment received", "Принята оплата"),
+            "${Fmt.money(amount)} — ${job?.vehicle ?: ""}.",
+        )
+    }
+
+    fun refundPayment(paymentID: String, reason: String) {
+        val original = state.value.payments.firstOrNull { it.id == paymentID } ?: return
+        // A refund is a linked negative payment, never an edit or a deletion.
+        val refund = original.copy(
+            id = newId(),
+            amount = -original.amount,
+            note = reason,
+            date = System.currentTimeMillis(),
+            receivedBy = actorName,
+            idempotencyKey = newId(),
+            refundOf = original.id,
+        )
+        mutate { it.copy(payments = listOf(refund) + it.payments) }
+        mutateJob(original.jobID) {
+            it.withEvent(L10n.t("Grąžinimas ${Fmt.money(original.amount)}", "Refund ${Fmt.money(original.amount)}", "Возврат ${Fmt.money(original.amount)}"), reason, actorName)
+        }
+        logAudit(
+            AuditAction.PAYMENT_REFUNDED,
+            details = "${Fmt.money(original.amount)} · $reason",
+            objectID = original.jobID,
+        )
+    }
+
+    fun issueInvoice(jobID: String, sentTo: String) {
+        val number = state.value.invoiceCounter + 1
+        mutate { it.copy(invoiceCounter = number) }
+        mutateJob(jobID) { job ->
+            job.copy(invoice = InvoiceRecord(number = number, sentTo = sentTo))
+                .withEvent(L10n.t("Sąskaita Nr. ${number}", "Invoice No. ${number}", "Счёт № ${number}"), if (sentTo.isEmpty()) "" else L10n.t("Išsiųsta: ${sentTo}", "Sent: ${sentTo}", "Отправлен: ${sentTo}"), actorName)
+        }
+        logAudit(AuditAction.INVOICE_ISSUED, objectName = "Nr. $number", details = sentTo, objectID = jobID)
+    }
+
+    fun addPhoto(jobID: String, stage: PhotoStage, bytes: ByteArray) {
+        val fileName = store.writePhoto(bytes)
+        mutateJob(jobID) { it.copy(photos = it.photos + JobPhoto(stage = stage, fileName = fileName)) }
+        logAudit(AuditAction.PHOTO_ADDED, details = stage.title, objectID = jobID)
+    }
+
+    fun removePhoto(jobID: String, photoID: String) {
+        job(jobID)?.photos?.firstOrNull { it.id == photoID }?.let { store.deletePhoto(it.fileName) }
+        mutateJob(jobID) { it.copy(photos = it.photos.filterNot { photo -> photo.id == photoID }) }
+        logAudit(AuditAction.PHOTO_REMOVED, objectID = jobID)
+    }
+
+    fun addMaterial(jobID: String, item: InventoryItem, quantity: Double) {
+        mutateJob(jobID) {
+            it.copy(
+                materials = it.materials + MaterialUse(
+                    itemID = item.id, name = item.name, quantity = quantity, unit = item.unit,
+                ),
+            )
+        }
+        val job = job(jobID)
+        consumeStock(item.id, quantity, job?.let { "${it.vehicle} · ${it.plate}" } ?: L10n.t("Nurašymas", "Write-off", "Списание"))
+    }
+
+    fun removeMaterial(jobID: String, materialID: String) {
+        // Removing a written-off material puts it back on the shelf (same as iOS / web).
+        val material = job(jobID)?.materials?.firstOrNull { it.id == materialID } ?: return
+        mutateJob(jobID) { it.copy(materials = it.materials.filterNot { m -> m.id == materialID }) }
+        restock(material.itemID, material.quantity, L10n.t("Grąžinimas iš užsakymo", "Returned from order", "Возврат с заказа"))
+    }
+
+    /* ---------------------------------------------------------------------- */
+    /* Warehouse                                                              */
+    /* ---------------------------------------------------------------------- */
+
+    fun consumeStock(itemID: String, quantity: Double, reason: String) {
+        val item = inventoryItem(itemID) ?: return
+        mutate { current ->
+            current.copy(
+                inventory = current.inventory.map {
+                    if (it.id == itemID) it.copy(quantity = max(it.quantity - quantity, 0.0)) else it
+                },
+                movements = listOf(
+                    StockMovement(
+                        itemName = item.name, kind = StockMovement.Kind.ISSUED,
+                        quantity = quantity, unit = item.unit, reason = reason,
+                    ),
+                ) + current.movements,
+            )
+        }
+        logAudit(
+            AuditAction.MATERIAL_USED,
+            objectName = item.name,
+            details = "${Fmt.decimal(quantity)} ${item.unit} · $reason",
+            objectID = itemID,
+        )
+        if (item.quantity - quantity <= item.lowThreshold) {
+            pushNotification(
+                NotificationKind.INVENTORY,
+                L10n.t("Medžiaga baigiasi", "Material running out", "Материал заканчивается"),
+                L10n.t("${item.name} — liko ${Fmt.decimal(max(item.quantity - quantity, 0.0))} ${item.unit}.", "${item.name} — ${Fmt.decimal(max(item.quantity - quantity, 0.0))} ${item.unit} left.", "${item.name} — осталось ${Fmt.decimal(max(item.quantity - quantity, 0.0))} ${item.unit}."),
+            )
+        }
+    }
+
+    fun restock(itemID: String, quantity: Double, reason: String) {
+        val item = inventoryItem(itemID) ?: return
+        mutate { current ->
+            current.copy(
+                inventory = current.inventory.map {
+                    if (it.id == itemID) it.copy(quantity = it.quantity + quantity) else it
+                },
+                movements = listOf(
+                    StockMovement(
+                        itemName = item.name, kind = StockMovement.Kind.RECEIVED,
+                        quantity = quantity, unit = item.unit, reason = reason,
+                    ),
+                ) + current.movements,
+            )
+        }
+        logAudit(
+            AuditAction.INVENTORY_UPDATED,
+            objectName = item.name,
+            details = L10n.t("Gauta ${Fmt.decimal(quantity)} ${item.unit}", "Received ${Fmt.decimal(quantity)} ${item.unit}", "Поступление ${Fmt.decimal(quantity)} ${item.unit}"),
+            objectID = itemID,
+        )
+    }
+
+    fun addInventoryItem(item: InventoryItem) {
+        mutate { it.copy(inventory = it.inventory + item) }
+        logAudit(AuditAction.INVENTORY_CREATED, objectName = item.name, objectID = item.id)
+    }
+
+    fun updateInventoryItem(item: InventoryItem) {
+        mutate { current ->
+            current.copy(inventory = current.inventory.map { if (it.id == item.id) item else it })
+        }
+        logAudit(AuditAction.INVENTORY_UPDATED, objectName = item.name, objectID = item.id)
+    }
+
+    fun setInventoryPhoto(itemID: String, bytes: ByteArray) {
+        val item = inventoryItem(itemID) ?: return
+        item.photoFileName?.let { store.deletePhoto(it) }
+        updateInventoryItem(item.copy(photoFileName = store.writePhoto(bytes)))
+    }
+
+    fun deleteInventoryItem(id: String) {
+        val item = inventoryItem(id) ?: return
+        // The photo is deleted with the position, so no orphaned file survives.
+        item.photoFileName?.let { store.deletePhoto(it) }
+        mutate { current -> current.copy(inventory = current.inventory.filterNot { it.id == id }) }
+        logAudit(AuditAction.INVENTORY_DELETED, objectName = item.name, objectID = id)
+    }
+
+    /**
+     * Prepares one order e-mail per supplier for everything running low. Nothing
+     * is sent behind the user's back: the manager reviews and sends it from
+     * their own mail app.
+     */
+    fun reorderLowStock(): List<SupplierOrder> {
+        val items = lowStockItems()
+        if (items.isEmpty()) return emptyList()
+        items.forEach { item ->
+            logAudit(
+                AuditAction.STOCK_ORDERED,
+                objectName = item.name,
+                details = L10n.t("Užsakymas iki ${Fmt.decimal(item.capacity)} ${item.unit}", "Order up to ${Fmt.decimal(item.capacity)} ${item.unit}", "Заказ до ${Fmt.decimal(item.capacity)} ${item.unit}"),
+                objectID = item.id,
+            )
+        }
+        val profile = _state.value.studioProfile
+        return supplierOrders(items, profile.name, profile.phone)
+    }
+
+    /* ---------------------------------------------------------------------- */
+    /* Clients, leads, price list                                             */
+    /* ---------------------------------------------------------------------- */
+
+    fun addCustomer(customer: Customer) {
+        mutate { it.copy(customers = it.customers + customer) }
+        logAudit(AuditAction.CLIENT_CREATED, objectName = customer.fullName, objectID = customer.id)
+    }
+
+    fun updateCustomer(customer: Customer) {
+        mutate { current ->
+            current.copy(customers = current.customers.map { if (it.id == customer.id) customer else it })
+        }
+        logAudit(AuditAction.CLIENT_UPDATED, objectName = customer.fullName, objectID = customer.id)
+    }
+
+    fun addVehicle(vehicle: Vehicle) = mutate { it.copy(vehicles = it.vehicles + vehicle) }
+
+    fun findOrCreateCustomer(name: String, rawPhone: String): Customer {
+        val phone = Fmt.normalizePhone(rawPhone)
+        state.value.customers.firstOrNull { (phone.isNotEmpty() && it.phone == phone) || it.fullName == name }
+            ?.let { return it }
+        val created = Customer(fullName = name, phone = phone)
+        addCustomer(created)
+        return created
+    }
+
+    fun addLead(rawLead: Lead) {
+        val lead = rawLead.copy(phone = Fmt.normalizePhone(rawLead.phone))
+        mutate { it.copy(leads = listOf(lead) + it.leads) }
+        logAudit(AuditAction.LEAD_CREATED, objectName = lead.fullName, details = lead.serviceName)
+    }
+
+    fun deleteLead(id: String) {
+        val lead = state.value.leads.firstOrNull { it.id == id }
+        mutate { current -> current.copy(leads = current.leads.filterNot { it.id == id }) }
+        lead?.let { logAudit(AuditAction.LEAD_DELETED, objectName = it.fullName) }
+    }
+
+    fun convertLead(leadID: String, job: Job) {
+        mutate { current ->
+            current.copy(
+                jobs = current.jobs + job,
+                leads = current.leads.map {
+                    if (it.id == leadID) it.copy(isConverted = true, convertedJobID = job.id) else it
+                },
+            )
+        }
+        logAudit(
+            AuditAction.LEAD_CONVERTED,
+            objectName = job.customerName,
+            details = job.service,
+            objectID = job.id,
+        )
+    }
+
+    fun updateService(service: ServiceItem) {
+        val previous = state.value.services.firstOrNull { it.id == service.id }
+        mutate { current ->
+            current.copy(services = current.services.map { if (it.id == service.id) service else it })
+        }
+        if (previous != null && previous.price != service.price) {
+            logAudit(
+                AuditAction.PRICE_CHANGED,
+                objectName = service.name,
+                details = "${Fmt.money(previous.price)} → ${Fmt.money(service.price)}",
+            )
+        }
+    }
+
+    /* ---------------------------------------------------------------------- */
+    /* Shifts & staff                                                         */
+    /* ---------------------------------------------------------------------- */
+
+    fun startShift() {
+        val id = state.value.account?.id ?: return
+        mutate {
+            it.copy(shifts = it.shifts + ShiftRecord(staffID = id, start = System.currentTimeMillis()))
+        }
+    }
+
+    fun endShift() {
+        val id = state.value.account?.id ?: return
+        mutate { current ->
+            current.copy(
+                shifts = current.shifts.map {
+                    if (it.staffID == id && it.end == null) {
+                        it.copy(end = System.currentTimeMillis())
+                    } else {
+                        it
+                    }
+                },
+            )
+        }
+    }
+
+    suspend fun addStaff(member: StaffMember, password: String) {
+        // A manager sets only a starting password and never learns the one the
+        // person ends up using.
+        withContext(Dispatchers.IO) { credentials.set(member.email, password, true) }
+        mutate { it.copy(staff = it.staff + member) }
+        logAudit(AuditAction.STAFF_CREATED, objectName = member.fullName, details = member.email)
+    }
+
+    fun updateStaffRole(id: String, role: StaffRole) {
+        val member = staffMember(id)
+        mutate { current ->
+            current.copy(staff = current.staff.map { if (it.id == id) it.copy(role = role) else it })
+        }
+        logAudit(AuditAction.STAFF_UPDATED, objectName = member?.fullName ?: "", details = role.title)
+    }
+
+    fun deactivateStaff(id: String) {
+        val member = staffMember(id) ?: return
+        viewModelScope.launch(Dispatchers.IO) { credentials.remove(member.email) }
+        mutate { current ->
+            current.copy(staff = current.staff.map { if (it.id == id) it.copy(isActive = false) else it })
+        }
+        logAudit(AuditAction.STAFF_DEACTIVATED, objectName = member.fullName)
+    }
+
+    suspend fun reissuePassword(id: String, password: String) {
+        val member = staffMember(id) ?: return
+        withContext(Dispatchers.IO) { credentials.set(member.email, password, true) }
+        logAudit(
+            AuditAction.PASSWORD_CHANGED,
+            objectName = member.fullName,
+            details = L10n.t("Išduotas pradinis slaptažodis", "Starting password issued", "Выдан стартовый пароль"),
+        )
+    }
+
+    /* ---------------------------------------------------------------------- */
+    /* Notifications, consent, settings                                       */
+    /* ---------------------------------------------------------------------- */
+
+    fun markNotificationsRead() =
+        mutate { it.copy(notifications = it.notifications.map { n -> n.copy(isRead = true) }) }
+
+    fun clearNotifications() = mutate { it.copy(notifications = emptyList()) }
+
+    fun hasConsent(type: ConsentType): Boolean =
+        state.value.consents.filter { it.type == type }.maxByOrNull { it.date }?.isGranted ?: false
+
+    fun needsConsent(): Boolean =
+        state.value.account != null && !hasConsent(ConsentType.DATA_PROCESSING)
+
+    fun grantConsent(type: ConsentType, source: String = "sign_in") {
+        mutate { current ->
+            current.copy(
+                consents = listOf(
+                    ConsentRecord(
+                        type = type, isGranted = true,
+                        email = current.account?.email ?: "", source = source,
+                        policyVersion = POLICY_VERSION,
+                    ),
+                ) + current.consents,
+            )
+        }
+        logAudit(AuditAction.CONSENT_GRANTED, objectName = type.title)
+    }
+
+    fun revokeConsent(type: ConsentType) {
+        mutate { current ->
+            current.copy(
+                consents = listOf(
+                    ConsentRecord(
+                        type = type, isGranted = false,
+                        email = current.account?.email ?: "", source = "settings",
+                        policyVersion = POLICY_VERSION,
+                    ),
+                ) + current.consents,
+            )
+        }
+        logAudit(AuditAction.CONSENT_REVOKED, objectName = type.title)
+    }
+
+    fun setAppLock(enabled: Boolean) {
+        mutate { it.copy(settings = it.settings.copy(isAppLockEnabled = enabled)) }
+        logAudit(
+            AuditAction.SETTINGS_CHANGED,
+            objectName = L10n.t("Užraktas", "Lock", "Блокировка"),
+            details = if (enabled) L10n.t("įjungtas", "on", "включена") else L10n.t("išjungtas", "off", "выключена"),
+        )
+    }
+
+    fun setNotificationKind(kind: NotificationKind, enabled: Boolean) {
+        // Security reads «always» and has no switch.
+        if (kind == NotificationKind.SECURITY) return
+        mutate { current ->
+            val kinds = current.settings.enabledNotificationKinds.toMutableList()
+            if (enabled) { if (!kinds.contains(kind)) kinds += kind } else kinds.remove(kind)
+            current.copy(settings = current.settings.copy(enabledNotificationKinds = kinds))
+        }
+    }
+
+    fun setAuditRetention(days: Int) {
+        mutate { it.copy(settings = it.settings.copy(auditRetentionDays = days)) }
+        logAudit(AuditAction.SETTINGS_CHANGED, objectName = L10n.t("Žurnalo saugojimas", "Journal retention", "Хранение журнала"), details = L10n.t("${days} d.", "${days} d", "${days} дн."))
+    }
+
+    fun setAppearance(appearance: AppAppearance) =
+        mutate { it.copy(settings = it.settings.copy(appearance = appearance)) }
+
+    fun setLanguage(language: AppLanguage) {
+        L10n.language = language
+        mutate { it.copy(settings = it.settings.copy(language = language)) }
+    }
+
+    fun toggleStudioPin(sectionID: String) {
+        mutate { current ->
+            val pinned = current.settings.pinnedStudioSections.toMutableList()
+            if (pinned.contains(sectionID)) pinned.remove(sectionID)
+            else if (pinned.size < 6) pinned += sectionID
+            current.copy(settings = current.settings.copy(pinnedStudioSections = pinned))
+        }
+    }
+
+    fun isStudioPinned(sectionID: String): Boolean =
+        state.value.settings.pinnedStudioSections.contains(sectionID)
+
+    fun updateStudioProfile(profile: StudioProfile) {
+        mutate { it.copy(studioProfile = profile) }
+        logAudit(AuditAction.SETTINGS_CHANGED, objectName = L10n.t("Studijos rekvizitai", "Studio details", "Реквизиты студии"))
+    }
+
+    fun addDataRequest(
+        kind: DataRequestKind,
+        subjectName: String,
+        contact: String,
+        details: String,
+    ) {
+        val due = System.currentTimeMillis() + DataRequest.DEADLINE_DAYS * 86_400_000L
+        mutate { current ->
+            current.copy(
+                dataRequests = listOf(
+                    DataRequest(
+                        kind = kind, subjectName = subjectName, contact = contact,
+                        details = details, dueAt = due,
+                    ),
+                ) + current.dataRequests,
+            )
+        }
+        logAudit(AuditAction.SETTINGS_CHANGED, objectName = L10n.t("Prašymas", "Request", "Обращение"), details = subjectName)
+    }
+
+    fun advanceDataRequest(id: String, status: DataRequestStatus, resolution: String) {
+        mutate { current ->
+            current.copy(
+                dataRequests = current.dataRequests.map {
+                    if (it.id != id) it
+                    else it.copy(
+                        status = status,
+                        resolution = resolution,
+                        closedAt = if (status == DataRequestStatus.COMPLETED ||
+                            status == DataRequestStatus.REJECTED
+                        ) System.currentTimeMillis() else null,
+                    )
+                },
+            )
+        }
+    }
+
+    // ------------------------------------------------------------------ Senis
+
+    fun addSenis(record: SenisRecord) {
+        mutate { it.copy(senis = listOf(record) + it.senis.filter { entry -> entry.id != record.id }) }
+        if (record.kind != "chat") logAudit(AuditAction.ASSISTANT_ACTION, objectName = record.kind, details = record.text.take(120), objectID = record.id)
+    }
+
+    fun updateSenis(record: SenisRecord) {
+        mutate { it.copy(senis = it.senis.map { entry -> if (entry.id == record.id) record else entry }) }
+        if (record.kind != "chat") logAudit(AuditAction.ASSISTANT_ACTION, objectName = "${record.kind}:${record.status}", details = record.text.take(120), objectID = record.id)
+    }
+
+    fun removeSenis(id: String) {
+        val record = state.value.senis.firstOrNull { it.id == id }
+        mutate { it.copy(senis = it.senis.filter { entry -> entry.id != id }) }
+        if (record != null && record.kind != "chat") logAudit(AuditAction.ASSISTANT_ACTION, objectName = "${record.kind}:removed", details = record.text.take(120), objectID = id)
+    }
+
+    /** In-app notification (respects the person's notification settings). */
+    fun notify(kind: NotificationKind, title: String, message: String) = pushNotification(kind, title, message)
+
+    fun purgeAllData() {
+        mutate {
+            it.copy(
+                jobs = emptyList(), customers = emptyList(), vehicles = emptyList(),
+                leads = emptyList(), payments = emptyList(), movements = emptyList(),
+                notifications = emptyList(), senis = emptyList(),
+            )
+        }
+        logAudit(AuditAction.SETTINGS_CHANGED, objectName = L10n.t("Duomenų bazė", "Database", "База данных"), details = L10n.t("Išvalyta", "Purged", "Очищена"))
+    }
+
+    /**
+     * Destroys the sign-in identity and the credential, not merely the session.
+     * Business records stay — the studio is required to keep them.
+     */
+    fun deleteAccount() {
+        val account = state.value.account ?: return
+        viewModelScope.launch(Dispatchers.IO) { credentials.remove(account.email) }
+        logAudit(
+            AuditAction.STAFF_DEACTIVATED,
+            objectName = account.fullName,
+            details = L10n.t("Paskyra pašalinta", "Account deleted", "Аккаунт удалён"),
+        )
+        mutate { current ->
+            current.copy(
+                staff = current.staff.map {
+                    if (it.id == account.id) it.copy(isActive = false) else it
+                },
+                account = null,
+                currentSessionID = null,
+            )
+        }
+    }
+
+    /** Excel-compatible CSV: semicolon separator + UTF-8 BOM. */
+    fun exportJobsCsv(): String {
+        val rows = mutableListOf(
+            listOf(L10n.t("Data", "Date", "Дата"), L10n.t("Automobilis", "Car", "Автомобиль"), L10n.t("Valst. numeris", "Plate", "Госномер"), L10n.t("Klientas", "Client", "Клиент"), L10n.t("Paslauga", "Service", "Услуга"), L10n.t("Meistras", "Technician", "Мастер"), L10n.t("Iš viso", "Total", "Итого"), L10n.t("Apmokėta", "Paid", "Оплачено"), L10n.t("Likutis", "Balance", "Остаток")),
+        )
+        state.value.jobs.forEach { job ->
+            rows += listOf(
+                Fmt.invoiceDate(job.start), job.vehicle, job.plate, job.customerName,
+                job.service, job.assignedTo, Fmt.moneyExport(job.total),
+                Fmt.moneyExport(paidAmount(job)), Fmt.moneyExport(dueAmount(job)),
+            )
+        }
+        logAudit(AuditAction.DATA_EXPORTED, objectName = L10n.t("Užsakymų ataskaita", "Orders report", "Отчёт по заказам"), details = "CSV")
+        return "\uFEFF" + rows.joinToString("\r\n") { row ->
+            row.joinToString(";") { "\"$it\"" }
+        }
+    }
+
+    fun averageCheck(): Int {
+        val jobs = jobsCompleted(Fmt.startOfMonth(), System.currentTimeMillis())
+        if (jobs.isEmpty()) return 0
+        return (jobs.sumOf { it.total }.toDouble() / jobs.size).roundToInt()
+    }
+}

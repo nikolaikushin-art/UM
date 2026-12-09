@@ -1,0 +1,54 @@
+name: Deploy backend (Neon)
+
+# Deploys Postgres + the sync Function from neon.ts to the Neon project, then
+# runs the end-to-end checks against the live URL. Run it from the Actions tab.
+#
+# Repository secrets needed (Settings → Secrets and variables → Actions):
+#   NEON_API_KEY   — console.neon.tech → Account settings → API keys
+#   SYNC_APP_KEY   — any 48 hex chars, e.g. `openssl rand -hex 24`; keep a copy:
+#                    it also goes into Vercel as VITE_SYNC_APP_KEY.
+# Logins are not issued here (passwords must not land in CI logs): run
+# `npm run provision` on your computer with the URL this job prints.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["backend/**", "neon.ts", "package.json", "package-lock.json"]
+
+concurrency: deploy-backend
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      SYNC_APP_KEY: ${{ secrets.SYNC_APP_KEY }}
+      NEON_PROJECT_ID: polished-snow-96642675
+      NEON_BRANCH: production
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Check secrets
+        run: |
+          [ -n "$NEON_API_KEY" ] || { echo "::error::Add the NEON_API_KEY repository secret"; exit 1; }
+          [ ${#SYNC_APP_KEY} -ge 24 ] || { echo "::error::Add the SYNC_APP_KEY repository secret (24+ chars)"; exit 1; }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - name: Deploy and test
+        run: |
+          printf 'SYNC_APP_KEY=%s\n' "$SYNC_APP_KEY" > .env.local
+          bash scripts/deploy-backend.sh
+      - name: Summary
+        if: success()
+        run: |
+          URL=$(npx neon functions get sync --project-id "$NEON_PROJECT_ID" --branch "$NEON_BRANCH" -o json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const f=o=>{if(o&&typeof o==="object"){if(typeof o.invocation_url==="string")return o.invocation_url;for(const v of Object.values(o)){const r=f(v);if(r)return r}}};console.log(f(JSON.parse(s))||"")})')
+          {
+            echo "### Backend deployed"
+            echo "Sync API: \`$URL\`"
+            echo ""
+            echo "Vercel: \`VITE_SYNC_URL=$URL\`, \`VITE_SYNC_APP_KEY\` = your SYNC_APP_KEY. Then Redeploy."
+            echo "First login: \`npm run provision -- --url $URL --app-key <SYNC_APP_KEY> --name \"…\" --email …\`"
+          } >> "$GITHUB_STEP_SUMMARY"

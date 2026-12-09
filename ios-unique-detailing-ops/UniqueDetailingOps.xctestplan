@@ -1,0 +1,35 @@
+{
+  "configurations" : [
+    {
+      "id" : "A1B2C3D4-0000-4000-A000-000000000001",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:UniqueDetailingOps.xcodeproj",
+      "identifier" : "105FC5792E9EAD3100EA8BCF",
+      "name" : "UniqueDetailingOps"
+    }
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:UniqueDetailingOps.xcodeproj",
+        "identifier" : "105FC5882E9EAD3200EA8BCF",
+        "name" : "UniqueDetailingOpsTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:UniqueDetailingOps.xcodeproj",
+        "identifier" : "105FC5922E9EAD3200EA8BCF",
+        "name" : "UniqueDetailingOpsUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

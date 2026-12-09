@@ -1,0 +1,22 @@
+{
+  "name": "unique-motorworks-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "dev:sync": "node --experimental-strip-types backend/dev-server.ts",
+    "test:sync": "node --experimental-strip-types backend/sync.test.ts",
+    "provision": "node --experimental-strip-types tools/provision-studio.ts"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.18",
+    "@neon/env": "^2.1.21",
+    "@neon/functions": "^0.11.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "typescript": "^7.0.2"
+  }
+}

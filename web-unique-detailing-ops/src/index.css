@@ -1,0 +1,276 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Inter, self-hosted and subset to Latin + Cyrillic. Self-hosted rather than
+   fetched from a CDN so the studio's tablet renders identically offline, and
+   because the previous system-font stack fell back to Segoe UI / Roboto on
+   every non-Apple machine — which is why the same screens looked unlike iOS. */
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-var.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Unique Detailing Ops — design tokens.
+   Ported 1:1 from the iOS Theme enum. Every colour is semantic and stored as an
+   RGB triplet so Tailwind's alpha modifiers (bg-accent/10) keep working.
+   Dark is the default: the studio runs on a tablet in a workshop bay. */
+
+@layer base {
+  :root,
+  :root[data-theme="dark"] {
+    --canvas: 10 10 11;
+    --surface: 23 23 27;
+    --surface-elevated: 31 31 36;
+    --text-primary: 245 245 240;
+    --text-secondary: 139 139 144;
+    --text-tertiary: 94 94 100;
+    --accent: 241 13 67;
+    --divider: 42 42 46;
+    --success: 46 158 91;
+    --warning: 217 131 36;
+    --info: 61 126 196;
+  }
+
+  /* A designed light palette, never an inversion — accents are darkened so
+     contrast holds on white. */
+  :root[data-theme="light"] {
+    --canvas: 243 243 245;
+    --surface: 255 255 255;
+    --surface-elevated: 235 235 240;
+    --text-primary: 16 16 20;
+    --text-secondary: 102 102 110;
+    --text-tertiary: 148 148 156;
+    --accent: 217 11 60;
+    --divider: 221 221 226;
+    --success: 28 125 68;
+    --warning: 168 94 12;
+    --info: 31 95 168;
+  }
+
+  /* Half dark: a light working area with the side panel in the dark palette. */
+  :root[data-sidebar="dark"] .sidebar-scope {
+    --canvas: 10 10 11;
+    --surface: 23 23 27;
+    --surface-elevated: 31 31 36;
+    --text-primary: 245 245 240;
+    --text-secondary: 139 139 144;
+    --text-tertiary: 94 94 100;
+    --accent: 241 13 67;
+    --divider: 42 42 46;
+    color-scheme: dark;
+  }
+
+  /* shadcn primitives are kept in sync with the brand tokens so any dialog,
+     popover or tooltip inherits the studio palette instead of its own. */
+  :root {
+    --background: var(--canvas);
+    --foreground: var(--text-primary);
+    --card: var(--surface);
+    --card-foreground: var(--text-primary);
+    --popover: var(--surface);
+    --popover-foreground: var(--text-primary);
+    --primary: var(--accent);
+    --primary-foreground: 255 255 255;
+    --secondary: var(--surface-elevated);
+    --secondary-foreground: var(--text-primary);
+    --muted: var(--surface-elevated);
+    --muted-foreground: var(--text-secondary);
+    --accent-muted: var(--surface-elevated);
+    --destructive: var(--accent);
+    --destructive-foreground: 255 255 255;
+    --border: var(--divider);
+    --input: var(--divider);
+    --ring: var(--accent);
+    --radius: 0.75rem;
+  }
+
+  * {
+    border-color: rgb(var(--divider));
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background-color: rgb(var(--canvas));
+    color: rgb(var(--text-primary));
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Slightly tighter than Inter's default, matching SF Pro's optical set. */
+    letter-spacing: -0.011em;
+    overscroll-behavior-y: none;
+  }
+
+  /* Headings carry the tight tracking the iOS titles use. */
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+  }
+
+  /* Money, time, quantities and percentages line up in columns. */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  /* The wordmark ships as two artworks, exactly like the iOS asset catalogue:
+     the near-white mark for the dark canvas, the dark mark for the light one.
+     CSS picks one so neither ever lands on the canvas that would swallow it. */
+  .light-only {
+    display: none;
+  }
+
+  :root[data-theme="light"] .light-only {
+    display: block;
+  }
+
+  :root[data-theme="light"] .dark-only {
+    display: none;
+  }
+
+  /* The dark side panel of “half dark” carries the near-white mark. */
+  :root[data-sidebar="dark"] .sidebar-scope .dark-only {
+    display: block;
+  }
+
+  :root[data-sidebar="dark"] .sidebar-scope .light-only {
+    display: none;
+  }
+
+  /* The standard elevated card used on every screen. */
+  .brand-card {
+    background-color: rgb(var(--surface));
+    border: 1px solid rgb(var(--divider));
+    border-radius: 16px;
+  }
+
+  .brand-pressable {
+    transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.18s ease;
+  }
+
+  .brand-pressable:active {
+    transform: scale(0.97);
+    opacity: 0.9;
+  }
+
+  /* A keyboard user must always be able to see where they are. The ring is
+     drawn only for keyboard focus, so a mouse click never leaves a halo. */
+  .brand-focus:focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+  }
+
+  /* Desktop rows: the whole row responds to the pointer, and the row that will
+     act on click is unmistakable before the click happens. */
+  .row-hover {
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+  }
+
+  @media (hover: hover) {
+    .row-hover:hover {
+      background-color: rgb(var(--surface-elevated) / 0.6);
+    }
+  }
+
+  /* Cards lift very slightly under the pointer — enough to read as clickable,
+     never enough to bounce. */
+  .card-hover {
+    transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.16s ease,
+      box-shadow 0.16s ease;
+  }
+
+  @media (hover: hover) {
+    .card-hover:hover {
+      transform: translateY(-1px);
+      border-color: rgb(var(--text-tertiary) / 0.5);
+      box-shadow: 0 6px 20px -8px rgb(0 0 0 / 0.45);
+    }
+  }
+
+  /* Skeletons: a calm sweep, never a spinner. Loading should look like the
+     shape of the content that is about to arrive. */
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      rgb(var(--surface-elevated)) 25%,
+      rgb(var(--surface-elevated) / 0.55) 37%,
+      rgb(var(--surface-elevated)) 63%
+    );
+    background-size: 400% 100%;
+    animation: brand-sweep 1.4s ease infinite;
+    border-radius: 8px;
+  }
+
+  /* Sticky table headers sit above the rows they label. */
+  .table-head {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: rgb(var(--canvas));
+  }
+
+  /* Scrollbars stay out of the way of a near-black HUD. */
+  .thin-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .thin-scroll::-webkit-scrollbar-thumb {
+    background-color: rgb(var(--surface-elevated));
+    border-radius: 999px;
+  }
+
+  .thin-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@keyframes brand-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes brand-sweep {
+  from {
+    background-position: 100% 50%;
+  }
+  to {
+    background-position: 0 50%;
+  }
+}
+
+/* Someone who asked the system to stop animating means it. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Pre-sign-in screens: a soft brand-red glow from the top, like the logo's red. */
+.auth-glow {
+  background-image: radial-gradient(ellipse 70% 45% at 50% -10%, rgb(var(--accent) / 0.14), transparent 70%);
+}
+
+/* Assistant button sits above the mobile tab bar; on desktop there is none. */
+:root { --assistant-offset: 84px; }
+@media (min-width: 1024px) { :root { --assistant-offset: 24px; } }

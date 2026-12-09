@@ -1,0 +1,720 @@
+import { Eraser, PenLine } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+
+import {
+  ErrorBanner,
+  Field,
+  PrimaryButton,
+  SecondaryButton,
+  inputClass,
+} from "@/components/brand";
+import { Sheet } from "@/components/Shell";
+import {
+  jobTotal,
+  paymentMethodTitle,
+  paymentMethods,
+  type PaymentMethod,
+  studioRequisites,
+  vehicleAsset,
+} from "@/lib/domain";
+import * as fmt from "@/lib/format";
+import { useStore } from "@/lib/store";
+
+import { L10n } from "@/lib/domain";
+/* -------------------------------------------------------------------------- */
+/* Check-in                                                                   */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Check-in: mileage, damages, confirmation and the client's finger signature.
+ * After it the car is automatically «in the studio».
+ */
+export function CheckInSheet({ jobID, onClose }: { jobID: string; onClose: () => void }) {
+  const store = useStore();
+  const job = store.job(jobID);
+  const [mileage, setMileage] = useState("");
+  const [damages, setDamages] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+  const signatureRef = useRef<SignaturePadHandle>(null);
+
+  if (!job) return null;
+
+  const submit = () => {
+    store.checkInVehicle(
+      jobID,
+      Number.parseInt(mileage.replace(/\D/g, ""), 10) || 0,
+      damages.trim(),
+      signatureRef.current?.toDataURL() ?? null,
+    );
+    onClose();
+  };
+
+  return (
+    <Sheet title={L10n.t("Automobilio priėmimas", "Car check-in", "Приёмка авто")} onClose={onClose}>
+      <div className="flex flex-col gap-4">
+        <p className="text-[13px] text-ink-secondary">
+          {job.vehicle} · {job.plate} — {job.service}
+        </p>
+
+        <Field label={L10n.t("Rida, km", "Mileage, km", "Пробег, км")}>
+          <input
+            inputMode="numeric"
+            className={inputClass}
+            value={mileage}
+            onChange={(event) => setMileage(event.target.value)}
+            placeholder="45 900"
+          />
+        </Field>
+
+        <Field
+          label={L10n.t("Pažeidimai priėmimo metu", "Damage at check-in", "Повреждения при приёмке")}
+          hint={L10n.t("Skilimai, įbrėžimai, įlenkimai — viskas, kas buvo prieš darbus.", "Chips, scratches, dents — everything present before the work.", "Сколы, царапины, вмятины — всё, что было до работ.")}
+        >
+          <textarea
+            className="min-h-[80px] w-full rounded-control border border-divider bg-canvas p-3 text-[15px] outline-none focus:border-accent"
+            value={damages}
+            onChange={(event) => setDamages(event.target.value)}
+            placeholder={L10n.t("Skilimas ant vairuotojo durelių", "Chip on the driver's door", "Скол на водительской двери")}
+          />
+        </Field>
+
+        <div className="flex flex-col gap-2">
+          <span className="text-[12px] font-semibold uppercase tracking-wide text-ink-secondary">
+            {L10n.t("Kliento parašas", "Client signature", "Подпись клиента")}
+          </span>
+          <SignaturePad ref={signatureRef} />
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setConfirmed((value) => !value)}
+          className="brand-pressable flex min-h-[44px] items-start gap-3 rounded-control border border-divider bg-canvas p-3 text-left"
+        >
+          <span
+            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border ${
+              confirmed ? "border-accent bg-accent text-white" : "border-divider"
+            }`}
+          >
+            {confirmed ? (
+              <svg width="11" height="9" viewBox="0 0 11 9" fill="none" aria-hidden="true">
+                <path
+                  d="M1 4.5 4 7.5 10 1.5"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            ) : null}
+          </span>
+          <span className="text-[13px] leading-relaxed text-ink-secondary">
+            {L10n.t("Klientas patvirtino darbų apimtį už", "The client confirmed the scope of work for", "Клиент подтвердил состав работ на сумму")}{" "}
+            <span className="font-semibold text-ink">{fmt.money(jobTotal(job))}</span> {L10n.t("ir sutinka su užfiksuota automobilio būkle.", "and agrees with the recorded condition of the car.", "и согласен с зафиксированным состоянием автомобиля.")}
+          </span>
+        </button>
+
+        <PrimaryButton onClick={submit} disabled={!confirmed}>
+          {L10n.t("Priimti automobilį", "Check in car", "Принять автомобиль")}
+        </PrimaryButton>
+      </div>
+    </Sheet>
+  );
+}
+
+interface SignaturePadHandle {
+  toDataURL: () => string | null;
+}
+
+/**
+ * The signature pad stays literal white paper with black ink in both themes:
+ * it is a document the client signs, not a surface.
+ */
+function SignaturePad({ ref }: { ref: React.RefObject<SignaturePadHandle | null> }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [hasInk, setHasInk] = useState(false);
+  const drawing = useRef(false);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ratio = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * ratio;
+    canvas.height = rect.height * ratio;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    context.scale(ratio, ratio);
+    context.fillStyle = "#FFFFFF";
+    context.fillRect(0, 0, rect.width, rect.height);
+    context.lineWidth = 2.2;
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    context.strokeStyle = "#101014";
+  }, []);
+
+  useEffect(() => {
+    ref.current = {
+      toDataURL: () => (hasInk ? (canvasRef.current?.toDataURL("image/png") ?? null) : null),
+    };
+  }, [hasInk, ref]);
+
+  const position = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  };
+
+  const clear = () => {
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
+    const rect = canvas.getBoundingClientRect();
+    context.fillStyle = "#FFFFFF";
+    context.fillRect(0, 0, rect.width, rect.height);
+    setHasInk(false);
+  };
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="relative overflow-hidden rounded-control border border-divider bg-white">
+        <canvas
+          ref={canvasRef}
+          className="block h-[120px] w-full touch-none"
+          onPointerDown={(event) => {
+            event.currentTarget.setPointerCapture(event.pointerId);
+            const context = canvasRef.current?.getContext("2d");
+            if (!context) return;
+            const { x, y } = position(event);
+            context.beginPath();
+            context.moveTo(x, y);
+            drawing.current = true;
+            setHasInk(true);
+          }}
+          onPointerMove={(event) => {
+            if (!drawing.current) return;
+            const context = canvasRef.current?.getContext("2d");
+            if (!context) return;
+            const { x, y } = position(event);
+            context.lineTo(x, y);
+            context.stroke();
+          }}
+          onPointerUp={() => {
+            drawing.current = false;
+          }}
+          onPointerLeave={() => {
+            drawing.current = false;
+          }}
+        />
+        {!hasInk ? (
+          <span className="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 text-[13px] text-black/35">
+            <PenLine size={15} />
+            {L10n.t("Pasirašykite pirštu", "Sign with your finger", "Распишитесь пальцем")}
+          </span>
+        ) : null}
+      </div>
+      <button
+        type="button"
+        onClick={clear}
+        className="flex min-h-[36px] items-center gap-1.5 self-start text-[12px] font-semibold text-ink-secondary"
+      >
+        <Eraser size={13} />
+        {L10n.t("Išvalyti", "Clear", "Очистить")}
+      </button>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Payment                                                                    */
+/* -------------------------------------------------------------------------- */
+
+export function PaymentSheet({ jobID, onClose }: { jobID: string; onClose: () => void }) {
+  const store = useStore();
+  const job = store.job(jobID);
+  const due = job ? store.dueAmount(job) : 0;
+  const [amount, setAmount] = useState(fmt.moneyInput(due));
+  const [method, setMethod] = useState<PaymentMethod>("card");
+  const [note, setNote] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  if (!job) return null;
+
+  const value = fmt.parseMoney(amount) ?? 0;
+
+  const submit = () => {
+    if (value <= 0) {
+      setError(L10n.t("Įveskite sumą, didesnę už nulį.", "Enter an amount greater than zero.", "Введите сумму больше нуля."));
+      return;
+    }
+    if (value > due) {
+      setError(L10n.t(`Suma didesnė už likutį — daugiausia ${fmt.money(due)}.`, `The amount exceeds the balance — ${fmt.money(due)} at most.`, `Сумма больше остатка — максимум ${fmt.money(due)}.`));
+      return;
+    }
+    store.addPayment(jobID, value, method, note.trim());
+    onClose();
+  };
+
+  return (
+    <Sheet title={L10n.t("Priimti mokėjimą", "Take payment", "Принять оплату")} onClose={onClose}>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1 rounded-control border border-divider bg-canvas p-3">
+          <span className="text-[12px] text-ink-secondary">{L10n.t("Liko mokėti", "Balance due", "Остаток к оплате")}</span>
+          <span className="tnum text-[24px] font-bold leading-none">{fmt.money(due)}</span>
+        </div>
+
+        {error ? <ErrorBanner message={error} /> : null}
+
+        <Field label={L10n.t("Suma, €", "Amount, €", "Сумма, €")}>
+          <input
+            inputMode="decimal"
+            className={inputClass}
+            value={amount}
+            onChange={(event) => setAmount(event.target.value)}
+          />
+        </Field>
+
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[12px] font-semibold uppercase tracking-wide text-ink-secondary">
+            {L10n.t("Mokėjimo būdas", "Payment method", "Способ оплаты")}
+          </span>
+          <div className="grid grid-cols-2 gap-2">
+            {paymentMethods.map((entry) => (
+              <button
+                key={entry}
+                type="button"
+                onClick={() => setMethod(entry)}
+                className={`brand-pressable min-h-[44px] rounded-control border text-[14px] font-semibold ${
+                  method === entry
+                    ? "border-accent bg-accent text-white"
+                    : "border-divider bg-canvas text-ink-secondary"
+                }`}
+              >
+                {paymentMethodTitle[entry]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <Field label={L10n.t("Komentaras", "Note", "Комментарий")}>
+          <input
+            className={inputClass}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            placeholder={L10n.t("Avansas, primoka atidavimo metu…", "Deposit, balance at handover…", "Предоплата, доплата при выдаче…")}
+          />
+        </Field>
+
+        <PrimaryButton onClick={submit} disabled={value <= 0}>
+          {L10n.t("Priimti", "Accept", "Принять")}{" "}{fmt.money(value)}
+        </PrimaryButton>
+      </div>
+    </Sheet>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Invoice                                                                    */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The invoice is built from the order — number, date, client, car, service,
+ * discount, total, paid, outstanding. After full payment the same document
+ * reads as a receipt.
+ */
+export function InvoiceSheet({ jobID, onClose }: { jobID: string; onClose: () => void }) {
+  const store = useStore();
+  const job = store.job(jobID);
+  const [sentTo, setSentTo] = useState("");
+
+  if (!job) return null;
+
+  const paid = store.paidAmount(job);
+  const due = store.dueAmount(job);
+  const number = job.invoice?.number ?? store.invoiceCounter + 1;
+
+  return (
+    <Sheet title={due > 0 ? L10n.t("Sąskaita", "Invoice", "Счёт") : L10n.t("Kvitas", "Receipt", "Чек")} onClose={onClose}>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3 rounded-control border border-divider bg-canvas p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex flex-col">
+              <span className="text-[15px] font-bold">
+                {due > 0 ? L10n.t("Sąskaita", "Invoice", "Счёт") : L10n.t("Kvitas", "Receipt", "Чек")} {L10n.t("Nr.", "No.", "№")} {number}
+              </span>
+              <span className="text-[12px] text-ink-secondary">
+                {fmt.invoiceDate(job.invoice?.issuedAt ?? new Date())}
+              </span>
+            </div>
+            <div className="flex flex-col items-end">
+              <span className="text-[13px] font-semibold">
+                {store.studioProfile.name}
+              </span>
+              <span className="text-[11px] text-ink-tertiary">
+                {store.studioProfile.address}
+              </span>
+              {studioRequisites(store.studioProfile) ? (
+                <span className="max-w-[260px] text-right text-[11px] text-ink-tertiary">
+                  {studioRequisites(store.studioProfile)}
+                </span>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1 border-t border-divider pt-3 text-[13px]">
+            <Line label={L10n.t("Klientas", "Client", "Клиент")} value={job.customerName} />
+            <Line label={L10n.t("Telefonas", "Phone", "Телефон")} value={job.customerPhone} />
+            <Line label={L10n.t("Automobilis", "Car", "Автомобиль")} value={`${job.vehicle} · ${job.plate}`} />
+          </div>
+
+          <div className="flex flex-col gap-1 border-t border-divider pt-3 text-[13px]">
+            <Line label={job.service} value={fmt.money(job.price)} />
+            {job.discount > 0 ? (
+              <Line label={L10n.t("Nuolaida", "Discount", "Скидка")} value={`− ${fmt.money(job.discount)}`} />
+            ) : null}
+            {job.materials.length > 0 ? (
+              <Line
+                label={L10n.t("Medžiagos", "Materials", "Материалы")}
+                value={L10n.t(`${job.materials.length} poz.`, `${job.materials.length} items`, `${job.materials.length} поз.`)}
+              />
+            ) : null}
+          </div>
+
+          <div className="flex flex-col gap-1 border-t border-divider pt-3 text-[13px]">
+            <Line label={L10n.t("Iš viso", "Total", "Итого")} value={fmt.money(jobTotal(job))} strong />
+            {store.studioProfile.vatCode ? (
+              <Line
+                label={L10n.t(`Iš jų PVM ${fmt.VAT_RATE_PERCENT} %`, `Incl. VAT ${fmt.VAT_RATE_PERCENT}%`, `В т. ч. НДС ${fmt.VAT_RATE_PERCENT} %`)}
+                value={fmt.money(fmt.vatIncluded(jobTotal(job)))}
+              />
+            ) : null}
+            <Line label={L10n.t("Apmokėta", "Paid", "Оплачено")} value={fmt.money(paid)} />
+            <Line label={L10n.t("Likutis", "Balance", "Остаток")} value={fmt.money(due)} strong={due > 0} />
+          </div>
+        </div>
+
+        <Field
+          label={L10n.t("Siųsti el. paštu", "Send by e-mail", "Отправить на почту")}
+          hint={L10n.t("Dokumentas formuojamas iš užsakymo. Programėlė pati nieko nesiunčia — jūs perduodate jį klientui.", "The document is built from the order. The app sends nothing by itself — you hand it to the client.", "Документ формируется из заказа. Приложение ничего не отправляет само — вы передаёте его клиенту.")}
+        >
+          <input
+            type="email"
+            className={inputClass}
+            value={sentTo}
+            onChange={(event) => setSentTo(event.target.value)}
+            placeholder="klientas@gmail.com"
+          />
+        </Field>
+
+        <div className="flex flex-col gap-2">
+          <PrimaryButton
+            onClick={() => {
+              store.issueInvoice(jobID, sentTo.trim());
+              onClose();
+            }}
+          >
+            {job.invoice ? L10n.t("Išrašyti iš naujo", "Reissue", "Перевыставить") : L10n.t("Išrašyti sąskaitą", "Issue invoice", "Выставить счёт")}
+          </PrimaryButton>
+          <SecondaryButton onClick={() => window.print()}>{L10n.t("Spausdinti", "Print", "Печать")}</SecondaryButton>
+        </div>
+      </div>
+    </Sheet>
+  );
+}
+
+function Line({
+  label,
+  value,
+  strong = false,
+}: {
+  label: string;
+  value: string;
+  strong?: boolean;
+}) {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="min-w-0 flex-1 truncate text-ink-secondary">{label}</span>
+      <span className={`tnum shrink-0 ${strong ? "font-bold text-ink" : "text-ink"}`}>
+        {value}
+      </span>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Materials                                                                  */
+/* -------------------------------------------------------------------------- */
+
+export function AddMaterialSheet({
+  jobID,
+  onClose,
+}: {
+  jobID: string;
+  onClose: () => void;
+}) {
+  const store = useStore();
+  const [itemID, setItemID] = useState(store.inventory[0]?.id ?? "");
+  const [quantity, setQuantity] = useState("1");
+  const item = store.inventoryItem(itemID);
+  const value = Number.parseFloat(quantity.replace(",", ".")) || 0;
+
+  return (
+    <Sheet title={L10n.t("Nurašyti medžiagą", "Write off material", "Списать материал")} onClose={onClose}>
+      <div className="flex flex-col gap-4">
+        {store.inventory.length === 0 ? (
+          <p className="text-[13px] text-ink-secondary">
+            {L10n.t("Sandėlyje nėra pozicijų. Pridėkite jas skiltyje Studija → Sandėlis.", "No stock items. Add them under Studio → Inventory.", "На складе нет позиций. Добавьте их в разделе Студия → Склад.")}
+          </p>
+        ) : (
+          <>
+            <Field label={L10n.t("Pozicija", "Item", "Позиция")}>
+              <select
+                className={inputClass}
+                value={itemID}
+                onChange={(event) => setItemID(event.target.value)}
+              >
+                {store.inventory.map((entry) => (
+                  <option key={entry.id} value={entry.id}>
+                    {entry.name} — {fmt.quantity(entry.quantity, entry.unit)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+
+            <Field
+              label={L10n.t(`Kiekis${item ? `, ${item.unit}` : ""}`, `Quantity${item ? `, ${item.unit}` : ""}`, `Количество${item ? `, ${item.unit}` : ""}`)}
+              hint={
+                item
+                  ? L10n.t(`Likutis sandėlyje: ${fmt.quantity(item.quantity, item.unit)}`, `In stock: ${fmt.quantity(item.quantity, item.unit)}`, `Остаток на складе: ${fmt.quantity(item.quantity, item.unit)}`)
+                  : undefined
+              }
+            >
+              <input
+                inputMode="decimal"
+                className={inputClass}
+                value={quantity}
+                onChange={(event) => setQuantity(event.target.value)}
+              />
+            </Field>
+
+            <PrimaryButton
+              onClick={() => {
+                if (item && value > 0) {
+                  store.addMaterial(jobID, item, value);
+                  onClose();
+                }
+              }}
+              disabled={!item || value <= 0 || (item?.quantity ?? 0) < value}
+            >
+              {L10n.t("Nurašyti", "Write off", "Списать")}
+            </PrimaryButton>
+            {item && item.quantity < value ? (
+              <ErrorBanner message={L10n.t("Sandėlyje nepakanka medžiagos.", "Not enough material in stock.", "На складе недостаточно материала.")} />
+            ) : null}
+          </>
+        )}
+      </div>
+    </Sheet>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* New order                                                                  */
+/* -------------------------------------------------------------------------- */
+
+/** New order: client + car + service from the price list. */
+export function NewOrderSheet({
+  onClose,
+  onCreated,
+  lead,
+}: {
+  onClose: () => void;
+  onCreated: (jobID: string) => void;
+  lead?: { id: string; fullName: string; phone: string; vehicleModel: string; serviceName: string };
+}) {
+  const store = useStore();
+  const [name, setName] = useState(lead?.fullName ?? "");
+  const [phone, setPhone] = useState(lead?.phone ?? "");
+  const [vehicle, setVehicle] = useState(lead?.vehicleModel ?? "");
+  const [plate, setPlate] = useState("");
+  const [serviceID, setServiceID] = useState(
+    store.services.find((entry) => entry.name === lead?.serviceName)?.id ??
+      store.services[0]?.id ??
+      "",
+  );
+  const [bay, setBay] = useState("1");
+  const [master, setMaster] = useState(
+    store.staff.find((member) => member.role === "master" && member.isActive)?.fullName ??
+      store.staff.find((member) => member.isActive)?.fullName ??
+      "",
+  );
+  const [startHour, setStartHour] = useState("10:00");
+
+  const service = store.services.find((entry) => entry.id === serviceID);
+  const canSubmit = name.trim() && phone.trim() && vehicle.trim() && service;
+
+  const submit = () => {
+    if (!service) return;
+    const customer = store.findOrCreateCustomer(name.trim(), phone.trim());
+    const [hour, minute] = startHour.split(":").map((part) => Number.parseInt(part, 10));
+    const start = new Date();
+    start.setHours(hour || 10, minute || 0, 0, 0);
+    const end = new Date(start.getTime() + service.hours * 3_600_000);
+
+    const created = {
+      id: crypto.randomUUID(),
+      vehicle: vehicle.trim(),
+      plate: plate.trim().toUpperCase(),
+      customerName: customer.fullName,
+      customerPhone: customer.phone,
+      service: service.name,
+      bay: Number.parseInt(bay, 10) || 1,
+      start: start.toISOString(),
+      end: end.toISOString(),
+      price: service.price,
+      status: "scheduled" as const,
+      assetName: vehicleAsset(vehicle),
+      assignedTo: master,
+      steps: service.steps.map((title) => ({
+        id: crypto.randomUUID(),
+        title,
+        isDone: false,
+        elapsedSeconds: 0,
+        startedAt: null,
+      })),
+      materials: [],
+      photos: [],
+      notes: "",
+      completedAt: null,
+      clientID: customer.id,
+      vehicleID: null,
+      discount: 0,
+      checkIn: null,
+      handover: null,
+      invoice: null,
+      history: [
+        {
+          id: crypto.randomUUID(),
+          date: new Date().toISOString(),
+          title: L10n.t("Užsakymas sukurtas", "Order created", "Заказ создан"),
+          detail: L10n.t(`${service.name}, boksas ${bay}`, `${service.name}, bay ${bay}`, `${service.name}, бокс ${bay}`),
+          actor: store.account?.fullName ?? "",
+        },
+      ],
+    };
+
+    if (lead) store.convertLead(lead.id, created);
+    else store.addJob(created);
+    onCreated(created.id);
+    onClose();
+  };
+
+  return (
+    <Sheet title={lead ? L10n.t("Registruoti klientą", "Book client", "Записать клиента") : L10n.t("Nauja rezervacija", "New booking", "Новая запись")} onClose={onClose}>
+      <div className="flex flex-col gap-4">
+        <Field label={L10n.t("Klientas", "Client", "Клиент")}>
+          <input
+            className={inputClass}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder={L10n.t("Jonas Petraitis", "Jonas Petraitis", "Иван Петров")}
+          />
+        </Field>
+
+        <Field label={L10n.t("Telefonas", "Phone", "Телефон")}>
+          <input
+            className={inputClass}
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+            placeholder="+370 600 00000"
+          />
+        </Field>
+
+        <div className="grid grid-cols-2 gap-3">
+          <Field label={L10n.t("Automobilis", "Car", "Автомобиль")}>
+            <input
+              className={inputClass}
+              value={vehicle}
+              onChange={(event) => setVehicle(event.target.value)}
+              placeholder="BMW X5"
+            />
+          </Field>
+          <Field label={L10n.t("Valst. numeris", "Plate", "Госномер")}>
+            <input
+              className={inputClass}
+              value={plate}
+              onChange={(event) => setPlate(event.target.value)}
+              placeholder={L10n.t("ABC 123", "ABC 123", "А123ВС78")}
+            />
+          </Field>
+        </div>
+
+        <Field label={L10n.t("Paslauga", "Service", "Услуга")}>
+          <select
+            className={inputClass}
+            value={serviceID}
+            onChange={(event) => setServiceID(event.target.value)}
+          >
+            {store.services.map((entry) => (
+              <option key={entry.id} value={entry.id}>
+                {entry.name} — {fmt.servicePrice(entry.price)}
+              </option>
+            ))}
+          </select>
+        </Field>
+
+        <div className="grid grid-cols-2 gap-3">
+          <Field label={L10n.t("Boksas", "Bay", "Бокс")}>
+            <select
+              className={inputClass}
+              value={bay}
+              onChange={(event) => setBay(event.target.value)}
+            >
+              {[1, 2, 3].map((entry) => (
+                <option key={entry} value={entry}>
+                  {L10n.t("Boksas", "Bay", "Бокс")}{" "}{entry}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label={L10n.t("Pradžia", "Start", "Начало")}>
+            <input
+              type="time"
+              className={inputClass}
+              value={startHour}
+              onChange={(event) => setStartHour(event.target.value)}
+            />
+          </Field>
+        </div>
+
+        <Field label={L10n.t("Meistras", "Technician", "Мастер")}>
+          <select
+            className={inputClass}
+            value={master}
+            onChange={(event) => setMaster(event.target.value)}
+          >
+            {store.staff
+              .filter((member) => member.isActive)
+              .map((member) => (
+                <option key={member.id} value={member.fullName}>
+                  {member.fullName}
+                </option>
+              ))}
+          </select>
+        </Field>
+
+        {service ? (
+          <div className="flex items-center gap-3 rounded-control border border-divider bg-canvas p-3 text-[13px]">
+            <span className="text-ink-secondary">
+              {service.steps.length} {L10n.t("etapų ·", "steps ·", "этапов ·")}{" "}{fmt.duration(service.hours * 3600)}
+            </span>
+            <span className="flex-1" />
+            <span className="tnum font-bold">{fmt.servicePrice(service.price)}</span>
+          </div>
+        ) : null}
+
+        <PrimaryButton onClick={submit} disabled={!canSubmit}>
+          {lead ? L10n.t("Registruoti", "Book", "Записать") : L10n.t("Sukurti rezervaciją", "Create booking", "Создать запись")}
+        </PrimaryButton>
+      </div>
+    </Sheet>
+  );
+}

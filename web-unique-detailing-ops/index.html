@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="lt" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Unique Motorworks</title>
+    <meta
+      name="description"
+      content="Unique Motorworks studijos darbo aplinka: rezervacijos, priėmimas, darbai, atidavimas, mokėjimai, sandėlis ir pamainos — viskas vienoje užsakymo kortelėje."
+    />
+    <meta name="theme-color" content="#0A0A0B" />
+    <meta name="application-name" content="Unique Motorworks" />
+    <meta name="apple-mobile-web-app-title" content="Unique Motorworks" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="robots" content="noindex, nofollow" />
+
+    <meta property="og:title" content="Unique Motorworks" />
+    <meta
+      property="og:description"
+      content="Tavo automobilio estetikos centras — studijos darbo aplinka."
+    />
+    <meta property="og:type" content="website" />
+
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // Set the document language before first paint (Lithuanian by default).
+      try {
+        var saved = JSON.parse(localStorage.getItem("umw.settings") || "{}").language;
+        if (saved === "lt" || saved === "en" || saved === "ru") document.documentElement.lang = saved;
+      } catch (e) {}
+    </script>
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

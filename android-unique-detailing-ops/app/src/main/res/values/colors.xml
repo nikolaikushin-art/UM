@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mirrors Theme.kt's dark canvas: used for the pre-Compose window. -->
+    <color name="brand_canvas">#0A0A0B</color>
+</resources>

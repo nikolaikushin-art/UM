@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The studio canvas, so the adaptive icon's mask reveals brand near-black
+         rather than the template's default purple. -->
+    <color name="ic_launcher_background">#0A0A0B</color>
+</resources>

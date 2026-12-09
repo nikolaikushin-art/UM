@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      The launch theme must already be the studio's canvas. The template's
+      Material.Light parent flashed a white window for the frame or two before
+      Compose drew, which read as a cheap stutter on every cold start.
+    -->
+    <style name="Theme.RorkApp" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/brand_canvas</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

@@ -1,0 +1,44 @@
+{
+  "name": "unique-motorworks-desktop",
+  "productName": "Unique Motorworks",
+  "version": "1.0.0",
+  "description": "Unique Motorworks — studijos darbo aplinka (Mac / Windows)",
+  "author": "Unique Motorworks",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "web": "npm --prefix ../web-unique-detailing-ops run build && node scripts/copy-web.cjs",
+    "start": "npm run web && electron .",
+    "dist:mac": "npm run web && electron-builder --mac",
+    "dist:win": "npm run web && electron-builder --win",
+    "dist:linux": "npm run web && electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "lt.uniquemotorworks.desktop",
+    "productName": "Unique Motorworks",
+    "copyright": "© Unique Motorworks",
+    "directories": { "output": "release", "buildResources": "build" },
+    "files": ["main.cjs", "web/**/*", "package.json"],
+    "mac": {
+      "category": "public.app-category.business",
+      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }],
+      "icon": "build/icon.png",
+      "hardenedRuntime": true
+    },
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Unique Motorworks"
+    },
+    "linux": { "target": ["AppImage"], "category": "Office", "icon": "build/icon.png" }
+  }
+}

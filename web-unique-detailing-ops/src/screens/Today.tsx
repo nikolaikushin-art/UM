@@ -1,0 +1,415 @@
+import {
+  AlarmClock,
+  Bell,
+  CarFront,
+  CircleDollarSign,
+  ClipboardList,
+  Package,
+  PhoneCall,
+  Play,
+  Plus,
+  Search,
+  Square,
+  Users,
+  Wallet,
+} from "lucide-react";
+import { useMemo, useState } from "react";
+
+import {
+  BrandCard,
+  EmptyState,
+  IconButton,
+  PrimaryButton,
+  SectionHeader,
+  StatBlock,
+  StatusBadge,
+  VehicleThumb,
+  inputClass,
+} from "@/components/brand";
+import { Screen } from "@/components/Shell";
+import { canSeeMoney, jobProgress, completedStepCount, type SupplierOrder } from "@/lib/domain";
+import { SupplierOrdersSheet } from "@/screens/StudioPages";
+import * as fmt from "@/lib/format";
+import { useStore } from "@/lib/store";
+
+import { L10n } from "@/lib/domain";
+/**
+ * Today — what is happening right now, answered differently for each role.
+ * Master: shift clock, low stock, their cars. Reception: search, counters,
+ * bookings. Manager: revenue, debts, who is on shift.
+ */
+export function Today({
+  onOpenJob,
+  onNewOrder,
+  onOpenNotifications,
+}: {
+  onOpenJob: (id: string) => void;
+  onNewOrder: () => void;
+  onOpenNotifications: () => void;
+}) {
+  const store = useStore();
+  const role = store.role;
+  const showsMoney = canSeeMoney(role);
+
+  const myJobs = useMemo(
+    () =>
+      role === "master"
+        ? store.todayJobs.filter((job) => job.assignedTo === store.account?.fullName)
+        : store.todayJobs,
+    [role, store.account, store.todayJobs],
+  );
+
+  return (
+    <Screen
+      title={L10n.t("Šiandien", "Today", "Сегодня")}
+      subtitle={`${fmt.weekdayName(new Date())}, ${fmt.longDate(new Date())}`}
+      wide
+      toolbar={
+        <div className="flex items-center gap-1">
+          {/* The desktop command bar owns notifications, so the in-screen bell
+              would be a second control for the same thing on a wide window. */}
+          <span className="lg:hidden">
+            <IconButton
+              icon={Bell}
+              label={L10n.t("Pranešimai", "Notifications", "Уведомления")}
+              badge={store.unreadNotificationCount}
+              onClick={onOpenNotifications}
+            />
+          </span>
+          {store.can("orders.create") ? (
+            <IconButton icon={Plus} label={L10n.t("Nauja rezervacija", "New booking", "Новая запись")} onClick={onNewOrder} />
+          ) : null}
+        </div>
+      }
+    >
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-start">
+        {/* Two whole columns, never a full-width block above a split: money and
+            counters spanning the top leave the summary column running out of
+            content while the order list keeps scrolling. */}
+        {/* Left column: everything the person acts on. */}
+        <div className="flex flex-col gap-3">
+          <ShiftCard />
+
+          {showsMoney ? <MoneyCard /> : null}
+
+          {store.can("orders.read") ? <CountersCard /> : null}
+
+          {store.can("clients.read") ? (
+            <SearchCard onOpenJob={onOpenJob} />
+          ) : null}
+
+          {store.can("clients.read") && store.leadsAwaitingCallback.length > 0 ? (
+            <CallbacksCard />
+          ) : null}
+
+          {/* The low-stock warning fills the remaining space when the studio
+              actually has a problem — a section with nothing to report is
+              absent, not empty. */}
+          {store.lowStockItems.length > 0 ? <LowStockCard /> : null}
+        </div>
+
+        {/* Right column: the day's work. */}
+        <div className="flex flex-col gap-3">
+          <SectionHeader
+            title={role === "master" ? L10n.t("Mano automobiliai", "My cars", "Мои машины") : L10n.t("Dienos užsakymai", "Today's orders", "Заказы дня")}
+            trailing={`${myJobs.length}`}
+          />
+          {myJobs.length === 0 ? (
+            <BrandCard>
+              <EmptyState
+                icon={CarFront}
+                title={L10n.t("Šiandien rezervacijų nėra", "No bookings today", "На сегодня записей нет")}
+                message={
+                  store.can("orders.create")
+                    ? L10n.t("Sukurkite rezervaciją — ji atsiras čia ir boksų grafike.", "Create a booking — it will appear here and in the bay schedule.", "Создайте запись — она появится здесь и в графике боксов.")
+                    : L10n.t("Nauji automobiliai atsiras čia, kai tik juos užregistruos administratorius.", "New cars appear here as soon as the front desk books them.", "Новые машины появятся здесь, как только их запишет приёмка.")
+                }
+              />
+            </BrandCard>
+          ) : (
+            // Past 1536px the day's work goes two-up: one 1100px-wide column of
+            // order cards on a large monitor is wasted width, not a design.
+            <div className="grid grid-cols-1 gap-3 2xl:grid-cols-2">
+            {myJobs.map((job) => (
+              <button
+                key={job.id}
+                type="button"
+                onClick={() => onOpenJob(job.id)}
+                className="brand-pressable w-full min-w-0 text-left"
+              >
+                <BrandCard className="card-hover h-full">
+                  <div className="flex gap-3">
+                    <VehicleThumb assetName={job.assetName} plate={job.plate} />
+                    <div className="flex min-w-0 flex-1 flex-col gap-2">
+                      <div className="flex items-start gap-2">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[17px] font-bold leading-tight">
+                            {job.vehicle}
+                          </p>
+                          <p className="truncate text-[12px] text-ink-secondary">
+                            {job.customerName} · {job.plate}
+                          </p>
+                        </div>
+                        <StatusBadge status={job.status} compact />
+                      </div>
+
+                      <div className="flex flex-col gap-1 text-[13px] text-ink-secondary">
+                        <span className="truncate">{L10n.t("Boksas", "Bay", "Бокс")}{" "}{job.bay}</span>
+                        <span className="tnum truncate">
+                          {fmt.timeRange(job.start, job.end)}
+                        </span>
+                        <span className="truncate">{job.service}</span>
+                      </div>
+
+                      <div className="flex items-center gap-2 pt-0.5">
+                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-elevated">
+                          <div
+                            className={`h-full rounded-full transition-all duration-500 ${
+                              job.status === "done" ? "bg-success" : "bg-accent"
+                            }`}
+                            style={{ width: `${jobProgress(job) * 100}%` }}
+                          />
+                        </div>
+                        <span className="tnum w-10 shrink-0 text-right text-[12px] font-semibold text-ink-secondary">
+                          {Math.round(jobProgress(job) * 100)}%
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-2.5 flex items-center gap-2 border-t border-divider pt-2.5">
+                    <span className="text-[13px] font-medium text-ink-secondary">
+                      {completedStepCount(job)}/{job.steps.length} {L10n.t("etapų baigta", "steps done", "этапов завершено")}
+                    </span>
+                    <span className="flex-1" />
+                    {showsMoney ? (
+                      <span className="tnum text-[13px] font-semibold">
+                        {fmt.money(job.price)}
+                      </span>
+                    ) : null}
+                  </div>
+                </BrandCard>
+              </button>
+            ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </Screen>
+  );
+}
+
+/** The shift clock: one tap starts the day, one ends it. */
+function ShiftCard() {
+  const store = useStore();
+  return (
+    <BrandCard>
+      <div className="flex items-center gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="text-[12px] text-ink-secondary">
+            {store.isOnShift ? L10n.t("Pamaina vyksta", "Shift in progress", "Смена идёт") : L10n.t("Pamaina nepradėta", "Shift not started", "Смена не начата")}
+          </span>
+          <span className="tnum text-[26px] font-bold leading-none">
+            {fmt.clock(store.shiftSeconds)}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={store.isOnShift ? store.endShift : store.startShift}
+          className={`brand-pressable flex h-12 min-w-[132px] items-center justify-center gap-2 rounded-full px-4 text-[15px] font-bold text-white ${
+            store.isOnShift ? "bg-elevated !text-ink" : "bg-accent"
+          }`}
+        >
+          {store.isOnShift ? <Square size={15} /> : <Play size={15} />}
+          {store.isOnShift ? L10n.t("Baigti", "End", "Завершить") : L10n.t("Pradėti pamainą", "Start shift", "Начать смену")}
+        </button>
+      </div>
+    </BrandCard>
+  );
+}
+
+function MoneyCard() {
+  const store = useStore();
+  return (
+    <BrandCard>
+      <div className="flex flex-col gap-3">
+        <SectionHeader title={L10n.t("Pinigai", "Money", "Деньги")} />
+        <div className="flex gap-3">
+          <StatBlock caption={L10n.t("Dienos pajamos", "Revenue today", "Выручка за день")} value={fmt.money(store.todayRevenue)} />
+          <StatBlock
+            caption={L10n.t("Klientų skola", "Client debt", "Долг клиентов")}
+            value={fmt.money(store.totalDebt)}
+            tone={store.totalDebt > 0 ? "accent" : "ink"}
+          />
+        </div>
+        {store.role === "manager" ? (
+          <div className="flex gap-3 border-t border-divider pt-3">
+            <StatBlock caption={L10n.t("Per savaitę", "This week", "За неделю")} value={fmt.money(store.revenueThisWeek)} />
+            <StatBlock caption={L10n.t("Per mėnesį", "This month", "За месяц")} value={fmt.money(store.revenueThisMonth)} />
+          </div>
+        ) : null}
+      </div>
+    </BrandCard>
+  );
+}
+
+function CountersCard() {
+  const store = useStore();
+  const scheduled = store.todayJobs.filter((job) => job.status === "scheduled").length;
+  const counters = [
+    { icon: ClipboardList, label: L10n.t("Užregistruoti", "Booked", "Записаны"), value: scheduled, tone: "info" as const },
+    { icon: CarFront, label: L10n.t("Studijoje", "In studio", "В студии"), value: store.jobsInStudio.length, tone: "warning" as const },
+    { icon: AlarmClock, label: L10n.t("Paruošti", "Ready", "Готовы"), value: store.readyJobs.length, tone: "success" as const },
+    { icon: Wallet, label: L10n.t("Skolos", "Debts", "Долги"), value: store.debtJobs.length, tone: "accent" as const },
+  ];
+  return (
+    <BrandCard>
+      <div className="grid grid-cols-2 gap-3">
+        {counters.map(({ icon: Icon, label, value, tone }) => (
+          <div key={label} className="flex items-center gap-2.5">
+            <span
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] ${
+                tone === "accent"
+                  ? "bg-accent/12 text-accent"
+                  : tone === "success"
+                    ? "bg-success/12 text-success"
+                    : tone === "warning"
+                      ? "bg-warning/12 text-warning"
+                      : "bg-info/12 text-info"
+              }`}
+            >
+              <Icon size={16} />
+            </span>
+            <div className="flex min-w-0 flex-col">
+              <span className="tnum text-[19px] font-bold leading-none">{value}</span>
+              <span className="truncate text-[11px] text-ink-secondary">{label}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </BrandCard>
+  );
+}
+
+/** Search by plate, phone or name — the fastest way to greet a client. */
+function SearchCard({ onOpenJob }: { onOpenJob: (id: string) => void }) {
+  const store = useStore();
+  const [query, setQuery] = useState("");
+  const hits = useMemo(() => store.search(query), [query, store]);
+
+  return (
+    <BrandCard>
+      <div className="flex flex-col gap-2.5">
+        <div className="relative">
+          <Search
+            size={16}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-tertiary"
+          />
+          <input
+            className={`${inputClass} pl-9`}
+            placeholder={L10n.t("Valst. numeris, telefonas ar vardas", "Plate, phone or name", "Госномер, телефон или имя")}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </div>
+        {hits.length > 0 ? (
+          <div className="flex flex-col divide-y divide-divider">
+            {hits.map((hit) => (
+              <button
+                key={`${hit.kind}-${hit.id}`}
+                type="button"
+                onClick={() => {
+                  if (hit.kind === "job") onOpenJob(hit.id);
+                }}
+                className="brand-pressable flex min-h-[44px] items-center gap-2.5 py-2 text-left"
+              >
+                {hit.kind === "job" ? (
+                  <CarFront size={15} className="shrink-0 text-ink-tertiary" />
+                ) : (
+                  <Users size={15} className="shrink-0 text-ink-tertiary" />
+                )}
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate text-[14px] font-semibold">{hit.title}</span>
+                  <span className="truncate text-[12px] text-ink-secondary">
+                    {hit.subtitle}
+                  </span>
+                </span>
+              </button>
+            ))}
+          </div>
+        ) : query.trim().length >= 2 ? (
+          <p className="py-2 text-[13px] text-ink-secondary">{L10n.t("Nieko nerasta.", "Nothing found.", "Ничего не найдено.")}</p>
+        ) : null}
+      </div>
+    </BrandCard>
+  );
+}
+
+function CallbacksCard() {
+  const store = useStore();
+  return (
+    <BrandCard>
+      <div className="flex flex-col gap-2.5">
+        <SectionHeader title={L10n.t("Perskambinti", "Call back", "Перезвонить")} trailing={`${store.leadsAwaitingCallback.length}`} />
+        <div className="flex flex-col divide-y divide-divider">
+          {store.leadsAwaitingCallback.slice(0, 4).map((lead) => (
+            <div key={lead.id} className="flex items-center gap-2.5 py-2">
+              <PhoneCall size={15} className="shrink-0 text-ink-tertiary" />
+              <div className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate text-[14px] font-semibold">{lead.fullName}</span>
+                <span className="truncate text-[12px] text-ink-secondary">
+                  {lead.serviceName || lead.vehicleModel || lead.phone}
+                </span>
+              </div>
+              {lead.callbackAt ? (
+                <span className="tnum shrink-0 text-[13px] font-semibold text-accent">
+                  {fmt.time(lead.callbackAt)}
+                </span>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      </div>
+    </BrandCard>
+  );
+}
+
+function LowStockCard() {
+  const store = useStore();
+  const canOrder = store.can("inventory.manage");
+  const [orders, setOrders] = useState<SupplierOrder[] | null>(null);
+  return (
+    <BrandCard className="border-warning/35">
+      {orders ? <SupplierOrdersSheet orders={orders} onClose={() => setOrders(null)} /> : null}
+      <div className="flex flex-col gap-2.5">
+        <div className="flex items-center gap-2">
+          <Package size={16} className="text-warning" />
+          <h3 className="text-[15px] font-bold">{L10n.t("Sandėlis baigiasi", "Stock running low", "Склад на исходе")}</h3>
+          <span className="flex-1" />
+          <span className="tnum text-[13px] font-semibold text-warning">
+            {store.lowStockItems.length}
+          </span>
+        </div>
+        <div className="flex flex-col divide-y divide-divider">
+          {store.lowStockItems.slice(0, 5).map((item) => (
+            <div key={item.id} className="flex items-center gap-2 py-2">
+              <span className="min-w-0 flex-1 truncate text-[13px]">{item.name}</span>
+              <span className="tnum shrink-0 text-[13px] font-semibold text-warning">
+                {fmt.quantity(item.quantity, item.unit)}
+              </span>
+            </div>
+          ))}
+        </div>
+        {canOrder ? (
+          <PrimaryButton
+            icon={CircleDollarSign}
+            tone="neutral"
+            onClick={() => setOrders(store.reorderLowStock())}
+          >
+            {L10n.t("Užsakyti tiekėjui", "Order from supplier", "Заказать поставщику")}
+          </PrimaryButton>
+        ) : null}
+      </div>
+    </BrandCard>
+  );
+}

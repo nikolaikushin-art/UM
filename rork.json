@@ -1,0 +1,20 @@
+{
+  "$schema": "https://rork.com/schema/rork.json",
+  "apps": [
+    {
+      "name": "Unique Motorworks",
+      "path": "ios-unique-detailing-ops",
+      "framework": "swift"
+    },
+    {
+      "name": "Unique Motorworks Web / Desktop",
+      "path": "web-unique-detailing-ops",
+      "framework": "web"
+    },
+    {
+      "name": "Unique Motorworks Android",
+      "path": "android-unique-detailing-ops",
+      "framework": "kotlin"
+    }
+  ]
+}

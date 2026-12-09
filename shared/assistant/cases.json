@@ -1,0 +1,1160 @@
+{
+ "_doc": "Shared understanding tests. Run on web (vitest) and Android (harness). 'now' is fixed: Tuesday 2026-12-08 12:00 local.",
+ "now": [
+  2026,
+  12,
+  8,
+  12,
+  0
+ ],
+ "data": {
+  "services": [
+   "Detalus automobilio valymas",
+   "Apsauginės kėbulo dangos padengimas",
+   "Cheminis salono valymas",
+   "Kėbulo priežiūra",
+   "Kėbulo priežiūra TOP",
+   "Apsauginės PPF plėvelės klijavimas",
+   "Automobilių spalvos keitimas",
+   "Detalus automobilio plovimas",
+   "Interjero priežiūra TOP",
+   "Automobilių salono ozonavimas",
+   "Automobilių salono restauravimas",
+   "Ratlankių restauravimas",
+   "Žibintų priežiūra",
+   "Automobilių kėbulo poliravimas",
+   "Keramikinių NANO dangų dengimas",
+   "Salono cheminis / sausas valymas",
+   "Konsultacija (spalvos keitimas, Unique Wheels)"
+  ],
+  "staff": [
+   "Mantas Jonaitis",
+   "Tomas Kazlauskas",
+   "Darius Petrauskas"
+  ],
+  "customers": [
+   "Jonas Petraitis",
+   "Ona Kazlauskienė",
+   "Rūta Jonaitienė"
+  ],
+  "items": [
+   "Koch Chemie Gsf",
+   "Menzerna 400 pasta",
+   "Mikropluošto šluostės"
+  ]
+ },
+ "cases": [
+  {
+   "q": "Dienos santrauka",
+   "intent": "summary"
+  },
+  {
+   "q": "kaip sekasi šiandien?",
+   "intent": "summary",
+   "period": "day"
+  },
+  {
+   "q": "Сводка дня",
+   "intent": "summary"
+  },
+  {
+   "q": "how is today going",
+   "intent": "summary"
+  },
+  {
+   "q": "Pajamos šį mėnesį",
+   "intent": "revenue",
+   "period": "month"
+  },
+  {
+   "q": "pjamos praeitą mėnesį",
+   "intent": "revenue",
+   "period": "lastMonth"
+  },
+  {
+   "q": "выручка за прошлую неделю",
+   "intent": "revenue",
+   "period": "lastWeek"
+  },
+  {
+   "q": "revenue this year",
+   "intent": "revenue",
+   "period": "year"
+  },
+  {
+   "q": "vidutinis čekis",
+   "intent": "revenue"
+  },
+  {
+   "q": "Kas skolingas?",
+   "intent": "debts"
+  },
+  {
+   "q": "кто не оплатил",
+   "intent": "debts"
+  },
+  {
+   "q": "Kas paruošta atsiimti?",
+   "intent": "ready",
+   "question": true
+  },
+  {
+   "q": "что готово к выдаче",
+   "intent": "ready"
+  },
+  {
+   "q": "ABC 123 paruošta",
+   "plate": "ABC123",
+   "status": "ready"
+  },
+  {
+   "q": "abc123 apmokėjo 180 kortele",
+   "plate": "ABC123",
+   "verb": "payment",
+   "amount": 180,
+   "method": "card"
+  },
+  {
+   "q": "ABC-123 оплатил 250,50 переводом",
+   "plate": "ABC123",
+   "verb": "payment",
+   "amount": 250.5,
+   "method": "transfer"
+  },
+  {
+   "q": "jis apmokėjo 200 grynais",
+   "pronoun": true,
+   "verb": "payment",
+   "amount": 200,
+   "method": "cash"
+  },
+  {
+   "q": "pay 120 for that",
+   "plate": null,
+   "verb": "payment",
+   "amount": 120
+  },
+  {
+   "q": "ABC123 atiduota klientui",
+   "plate": "ABC123",
+   "status": "done"
+  },
+  {
+   "q": "XYZ987 priskirk Tomui",
+   "plate": "XYZ987",
+   "verb": "assign",
+   "staff": 1
+  },
+  {
+   "q": "ABC123 pastaba: kliento prašymu nepoliruoti stogo",
+   "plate": "ABC123",
+   "verb": "note"
+  },
+  {
+   "q": "Rezervacija Jonas Petraitis +370 612 34567 BMW X5 ABC123 poliravimas rytoj 10:00",
+   "intent": "booking",
+   "plate": "ABC123",
+   "phone": "+37061234567",
+   "dayOffset": 1,
+   "hour": 10,
+   "minute": 0,
+   "service": 13
+  },
+  {
+   "q": "запиши Ону +37061111111 Audi Q7 на керамику в пятницу в 9",
+   "intent": "booking",
+   "dayOffset": 3,
+   "hour": 9,
+   "service": 14
+  },
+  {
+   "q": "book Ruta +37062222222 Tesla Model3 ppf 2026-12-15 13:30",
+   "intent": "booking",
+   "dayOffset": 7,
+   "hour": 13,
+   "minute": 30,
+   "service": 5
+  },
+  {
+   "q": "Kas suplanuota rytoj?",
+   "intent": "schedule",
+   "dayOffset": 1
+  },
+  {
+   "q": "расписание на четверг",
+   "intent": "schedule",
+   "dayOffset": 2
+  },
+  {
+   "q": "laisvas laikas penktadienį",
+   "intent": "freeSlots",
+   "dayOffset": 3
+  },
+  {
+   "q": "when are we free tomorrow",
+   "intent": "freeSlots",
+   "dayOffset": 1
+  },
+  {
+   "q": "Ko trūksta sandėlyje?",
+   "intent": "stock"
+  },
+  {
+   "q": "сколько осталось Koch Chemie",
+   "intent": "stock",
+   "item": 0
+  },
+  {
+   "q": "užsakyk iš tiekėjų",
+   "intent": "supplierOrder"
+  },
+  {
+   "q": "закажи у поставщиков",
+   "intent": "supplierOrder"
+  },
+  {
+   "q": "Gavome 5 l Koch Gsf",
+   "intent": "receipt",
+   "amount": 5,
+   "item": 0
+  },
+  {
+   "q": "Kas dirba?",
+   "intent": "team"
+  },
+  {
+   "q": "kiek atliko Tomas šią savaitę",
+   "intent": "team",
+   "staff": 1,
+   "period": "week"
+  },
+  {
+   "q": "top services this month",
+   "intent": "topServices",
+   "period": "month"
+  },
+  {
+   "q": "популярные услуги",
+   "intent": "topServices"
+  },
+  {
+   "q": "kam reikia perskambinti?",
+   "intent": "leads"
+  },
+  {
+   "q": "nauja užklausa Petras +37063333333 nori keramikos",
+   "intent": "addLead",
+   "phone": "+37063333333",
+   "service": 14
+  },
+  {
+   "q": "kiek kainuoja poliravimas?",
+   "intent": "price",
+   "service": 13
+  },
+  {
+   "q": "сколько стоит химчистка салона",
+   "intent": "price",
+   "service": 2
+  },
+  {
+   "q": "price of PPF",
+   "intent": "price",
+   "service": 5
+  },
+  {
+   "q": "kainoraštis",
+   "intent": "price"
+  },
+  {
+   "q": "klientas Jonas Petraitis",
+   "intent": "client",
+   "customers": [
+    0
+   ]
+  },
+  {
+   "q": "naujas klientas Marius Kairys +37064444444",
+   "intent": "newClient",
+   "phone": "+37064444444"
+  },
+  {
+   "q": "kam priminti pakartotinį apsilankymą",
+   "intent": "repeat"
+  },
+  {
+   "q": "ataskaita už savaitę",
+   "intent": "report",
+   "period": "week"
+  },
+  {
+   "q": "отчёт за месяц",
+   "intent": "report",
+   "period": "month"
+  },
+  {
+   "q": "atidaryk sandėlį",
+   "intent": "openSection",
+   "section": "inventory"
+  },
+  {
+   "q": "открой журнал действий",
+   "intent": "openSection",
+   "section": "audit"
+  },
+  {
+   "q": "open reports",
+   "intent": "openSection",
+   "section": "reports"
+  },
+  {
+   "q": "pradėk pamainą",
+   "intent": "shiftStart"
+  },
+  {
+   "q": "закончить смену",
+   "intent": "shiftEnd"
+  },
+  {
+   "q": "sinchronizuok",
+   "intent": "sync"
+  },
+  {
+   "q": "kalba rusų",
+   "intent": "language",
+   "language": "ru"
+  },
+  {
+   "q": "switch language to english",
+   "intent": "language",
+   "language": "en"
+  },
+  {
+   "q": "tamsi tema",
+   "intent": "theme",
+   "theme": "dark"
+  },
+  {
+   "q": "pusiau tamsi tema",
+   "intent": "theme",
+   "theme": "hybrid"
+  },
+  {
+   "q": "užrakink",
+   "intent": "lock"
+  },
+  {
+   "q": "ką moki?",
+   "intent": "help"
+  },
+  {
+   "q": "привет",
+   "intent": "greet"
+  },
+  {
+   "q": "ačiū",
+   "intent": "thanks"
+  },
+  {
+   "q": "studijoje dabar",
+   "intent": "inStudio"
+  },
+  {
+   "q": "кто сейчас в работе",
+   "intent": "inStudio"
+  },
+  {
+   "q": "Petraitis",
+   "intent": null,
+   "customers": [
+    0
+   ]
+  },
+  {
+   "q": "blablabla xyz",
+   "intent": null,
+   "plate": null
+  },
+  {
+   "q": "pay 100 for car",
+   "plate": null
+  },
+  {
+   "q": "ABC123 i darbą",
+   "plate": "ABC123",
+   "status": "inProgress"
+  },
+  {
+   "q": "ABC123 išrašyk sąskaitą",
+   "plate": "ABC123",
+   "verb": "invoice"
+  },
+  {
+   "q": "Labas, Seni! Ka tu Seni?!",
+   "intent": "howAreYou",
+   "wake": true,
+   "tone": "casual"
+  },
+  {
+   "q": "Senuk, ką turim šiandien?",
+   "intent": "summary",
+   "wake": true
+  },
+  {
+   "q": "Senukai, kas negerai sistemoje?",
+   "intent": "problems",
+   "wake": true
+  },
+  {
+   "q": "kas tu toks?",
+   "intent": "whoAreYou"
+  },
+  {
+   "q": "Turime rimtą kliento skundą. Reikia nustatyti, kas įvyko.",
+   "tone": "serious"
+  },
+  {
+   "q": "Nu, Seni, čia kažką rimtai prisidirbom su užsakymu ABC123",
+   "tone": "serious",
+   "plate": "ABC123",
+   "wake": true
+  },
+  {
+   "q": "Skubiai reikia patikrinti, kodėl sistema neleidžia užbaigti užsakymo ABC123",
+   "tone": "urgent",
+   "plate": "ABC123"
+  },
+  {
+   "q": "Pateik šiuo metu aktyvių serviso užsakymų analizę",
+   "intent": "activeOrders",
+   "tone": null
+  },
+  {
+   "q": "Seni, primink man rytoj 9:00 paskambinti klientui",
+   "intent": "remind",
+   "dayOffset": 1,
+   "hour": 9,
+   "content": "Paskambinti klientui"
+  },
+  {
+   "q": "primink po 2 val. patikrinti džiovinimą",
+   "intent": "remind",
+   "inMinutes": 120,
+   "content": "Patikrinti džiovinimą"
+  },
+  {
+   "q": "напомни через 30 минут позвонить поставщику",
+   "intent": "remind",
+   "inMinutes": 30,
+   "content": "Позвонить поставщику"
+  },
+  {
+   "q": "mano priminimai",
+   "intent": "reminders"
+  },
+  {
+   "q": "sukurk užduotį Tomui patikrinti BMW stabdžius iki penktadienio",
+   "intent": "task",
+   "staff": 1,
+   "dayOffset": 3,
+   "content": "Patikrinti BMW stabdžius"
+  },
+  {
+   "q": "Užduotis: užsakyti Koch Gsf",
+   "intent": "task",
+   "content": "Užsakyti Koch Gsf"
+  },
+  {
+   "q": "mano užduotys",
+   "intent": "tasks"
+  },
+  {
+   "q": "užduotis atlikta",
+   "intent": "taskDone"
+  },
+  {
+   "q": "atsimink, kad Jonas Petraitis nori nuolaidos kitam vizitui",
+   "intent": "remember",
+   "customers": [
+    0
+   ],
+   "content": "Jonas Petraitis nori nuolaidos kitam vizitui"
+  },
+  {
+   "q": "sutarėm, kad PPF darom tik su avansu",
+   "intent": "decision",
+   "content": "PPF darom tik su avansu"
+  },
+  {
+   "q": "Ką vakar sutarėm?",
+   "intent": "recall",
+   "dayOffset": -1
+  },
+  {
+   "q": "ką atsimeni apie Petraitis?",
+   "intent": "recall",
+   "customers": [
+    0
+   ]
+  },
+  {
+   "q": "Kas paskutinį kartą tvarkė ABC123?",
+   "intent": "history",
+   "plate": "ABC123"
+  },
+  {
+   "q": "Kas atsakingas už šitą darbą?",
+   "intent": "history"
+  },
+  {
+   "q": "Kokios problemos kartojasi?",
+   "intent": "problems"
+  },
+  {
+   "q": "Kokia didžiausia šios savaitės problema?",
+   "intent": "biggestProblem",
+   "period": "week"
+  },
+  {
+   "q": "Ar yra užsakymų, kurių terminas praleistas?",
+   "intent": "overdue"
+  },
+  {
+   "q": "Kas šiandien nebaigta?",
+   "intent": "unfinished",
+   "dayOffset": 0
+  },
+  {
+   "q": "Kurios mašinos laukia detalių?",
+   "intent": "waiting"
+  },
+  {
+   "q": "Kiek turim aktyvių užsakymų?",
+   "intent": "activeOrders"
+  },
+  {
+   "q": "Kuris darbuotojas turi daugiausiai nebaigtų užduočių?",
+   "intent": "workload"
+  },
+  {
+   "q": "Kiek išleidom atsarginėms dalims šį mėnesį?",
+   "intent": "expenses",
+   "period": "month"
+  },
+  {
+   "q": "Parodyk visus darbus, kuriems reikia vadovo patvirtinimo",
+   "intent": "approval"
+  },
+  {
+   "q": "ką patobulinti, ką kurti kitam etapui?",
+   "intent": "recommend"
+  },
+  {
+   "q": "kur prarandam laiką?",
+   "intent": "efficiency"
+  },
+  {
+   "q": "sutvarkyk tą reikalą",
+   "intent": "vague"
+  },
+  {
+   "q": "Seni, pažiūrėk, kas su tuo BMW",
+   "wake": true
+  },
+  {
+   "q": "kam priminti pakartotinį apsilankymą",
+   "intent": "repeat"
+  },
+  {
+   "q": "what's wrong today?",
+   "intent": "problems"
+  },
+  {
+   "q": "что не так сегодня?",
+   "intent": "problems"
+  },
+  {
+   "q": "atlikta: paskambinti tiekėjui",
+   "intent": "taskDone",
+   "content": "Paskambinti tiekėjui"
+  },
+  {
+   "q": "ABC123 atlikta",
+   "plate": "ABC123"
+  },
+  {
+   "q": "Seni, kas vyksta?",
+   "intent": "summary"
+  },
+  {
+   "q": "kas naujo studijoj",
+   "intent": "summary"
+  },
+  {
+   "q": "kaip ten pas mus reikalai?",
+   "intent": "summary"
+  },
+  {
+   "q": "what's going on today",
+   "intent": "summary"
+  },
+  {
+   "q": "как обстановка?",
+   "intent": "summary"
+  },
+  {
+   "q": "что нового сегодня",
+   "intent": "summary"
+  },
+  {
+   "q": "kiek uzdirbom vakar?",
+   "intent": "revenue"
+  },
+  {
+   "q": "kiek gavom šią savaitę",
+   "intent": "revenue"
+  },
+  {
+   "q": "kasa šiandien",
+   "intent": "revenue"
+  },
+  {
+   "q": "how much did we make this month",
+   "intent": "revenue"
+  },
+  {
+   "q": "сколько заработали за неделю",
+   "intent": "revenue"
+  },
+  {
+   "q": "касса",
+   "intent": "revenue"
+  },
+  {
+   "q": "kas nesumokėjo?",
+   "intent": "debts"
+  },
+  {
+   "q": "kas neatsiskaitė",
+   "intent": "debts"
+  },
+  {
+   "q": "skolininkai",
+   "intent": "debts"
+  },
+  {
+   "q": "outstanding payments",
+   "intent": "debts"
+  },
+  {
+   "q": "должники",
+   "intent": "debts"
+  },
+  {
+   "q": "кто не заплатил",
+   "intent": "debts"
+  },
+  {
+   "q": "ką galima atiduoti?",
+   "intent": "ready"
+  },
+  {
+   "q": "kurios mašinos ready to go",
+   "intent": "ready"
+  },
+  {
+   "q": "что можно выдать",
+   "intent": "ready"
+  },
+  {
+   "q": "kas boksuose?",
+   "intent": "inStudio"
+  },
+  {
+   "q": "what's in the bays",
+   "intent": "inStudio"
+  },
+  {
+   "q": "что в боксах",
+   "intent": "inStudio"
+  },
+  {
+   "q": "kada galim priimti BMW?",
+   "intent": "freeSlots"
+  },
+  {
+   "q": "ar yra vietos poryt?",
+   "intent": "freeSlots"
+  },
+  {
+   "q": "when can we take a car tomorrow",
+   "intent": "freeSlots"
+  },
+  {
+   "q": "когда можем принять машину",
+   "intent": "freeSlots"
+  },
+  {
+   "q": "есть место в пятницу?",
+   "intent": "freeSlots"
+  },
+  {
+   "q": "kas atvažiuoja rytoj?",
+   "intent": "schedule"
+  },
+  {
+   "q": "kas atvyksta šiandien",
+   "intent": "schedule"
+  },
+  {
+   "q": "who is coming tomorrow",
+   "intent": "schedule"
+  },
+  {
+   "q": "кто приедет завтра",
+   "intent": "schedule"
+  },
+  {
+   "q": "ko pritrūko sandėlyje",
+   "intent": "stock"
+  },
+  {
+   "q": "kas užsibaigė?",
+   "intent": "stock"
+  },
+  {
+   "q": "what are we running out of",
+   "intent": "stock"
+  },
+  {
+   "q": "что кончается на складе",
+   "intent": "stock"
+  },
+  {
+   "q": "kas pamainoj?",
+   "intent": "team"
+  },
+  {
+   "q": "кто на смене",
+   "intent": "team"
+  },
+  {
+   "q": "ką labiausiai perka?",
+   "intent": "topServices"
+  },
+  {
+   "q": "best seller this month",
+   "intent": "topServices"
+  },
+  {
+   "q": "kam paskambinti?",
+   "intent": "leads"
+  },
+  {
+   "q": "kas skambino?",
+   "intent": "leads"
+  },
+  {
+   "q": "who called today",
+   "intent": "leads"
+  },
+  {
+   "q": "кто звонил",
+   "intent": "leads"
+  },
+  {
+   "q": "kiek kainuotų poliravimas?",
+   "intent": "price"
+  },
+  {
+   "q": "kokia kaina keramikos",
+   "intent": "price"
+  },
+  {
+   "q": "what does PPF cost",
+   "intent": "price"
+  },
+  {
+   "q": "kas ne taip?",
+   "intent": "problems"
+  },
+  {
+   "q": "ar viskas gerai studijoj?",
+   "intent": "problems"
+  },
+  {
+   "q": "kas užstrigo",
+   "intent": "problems"
+  },
+  {
+   "q": "kokios bėdos?",
+   "intent": "problems"
+  },
+  {
+   "q": "any issues today?",
+   "intent": "problems"
+  },
+  {
+   "q": "всё ли в порядке?",
+   "intent": "problems"
+  },
+  {
+   "q": "какие косяки",
+   "intent": "problems"
+  },
+  {
+   "q": "kas pradelsta?",
+   "intent": "overdue"
+  },
+  {
+   "q": "are we behind schedule",
+   "intent": "overdue"
+  },
+  {
+   "q": "где отстаём",
+   "intent": "overdue"
+  },
+  {
+   "q": "kas liko padaryti šiandien?",
+   "intent": "unfinished"
+  },
+  {
+   "q": "ką dar reikia padaryti?",
+   "intent": "unfinished"
+  },
+  {
+   "q": "what's left to do",
+   "intent": "unfinished"
+  },
+  {
+   "q": "что осталось сделать",
+   "intent": "unfinished"
+  },
+  {
+   "q": "kas stovi?",
+   "intent": "waiting"
+  },
+  {
+   "q": "which cars are stuck",
+   "intent": "waiting"
+  },
+  {
+   "q": "что простаивает",
+   "intent": "waiting"
+  },
+  {
+   "q": "kiek turim darbų?",
+   "intent": "activeOrders"
+  },
+  {
+   "q": "kiek užsakymų dabar?",
+   "intent": "activeOrders"
+  },
+  {
+   "q": "how many orders do we have",
+   "intent": "activeOrders"
+  },
+  {
+   "q": "сколько заказов сейчас",
+   "intent": "activeOrders"
+  },
+  {
+   "q": "Seni, ką daryti dabar?",
+   "intent": "focus"
+  },
+  {
+   "q": "nuo ko pradėti?",
+   "intent": "focus"
+  },
+  {
+   "q": "ką pirmiausia?",
+   "intent": "focus"
+  },
+  {
+   "q": "prioritetai šiandien",
+   "intent": "focus"
+  },
+  {
+   "q": "rytinis brifingas",
+   "intent": "focus"
+  },
+  {
+   "q": "dienos planas",
+   "intent": "focus"
+  },
+  {
+   "q": "ką turiu padaryti?",
+   "intent": "focus"
+  },
+  {
+   "q": "kas svarbiausia šiandien?",
+   "intent": "focus"
+  },
+  {
+   "q": "what should I do now?",
+   "intent": "focus"
+  },
+  {
+   "q": "what next",
+   "intent": "focus"
+  },
+  {
+   "q": "morning briefing",
+   "intent": "focus"
+  },
+  {
+   "q": "с чего начать?",
+   "intent": "focus"
+  },
+  {
+   "q": "что мне делать?",
+   "intent": "focus"
+  },
+  {
+   "q": "план на день",
+   "intent": "focus"
+  },
+  {
+   "q": "kas dega?",
+   "intent": "biggestProblem"
+  },
+  {
+   "q": "what's burning",
+   "intent": "biggestProblem"
+  },
+  {
+   "q": "что горит?",
+   "intent": "biggestProblem"
+  },
+  {
+   "q": "kas perkrautas?",
+   "intent": "workload"
+  },
+  {
+   "q": "who is overloaded",
+   "intent": "workload"
+  },
+  {
+   "q": "кто перегружен",
+   "intent": "workload"
+  },
+  {
+   "q": "kodėl vėluojam?",
+   "intent": "efficiency"
+  },
+  {
+   "q": "why are we late",
+   "intent": "efficiency"
+  },
+  {
+   "q": "почему опаздываем",
+   "intent": "efficiency"
+  },
+  {
+   "q": "kiek kaštų šį mėnesį",
+   "intent": "expenses"
+  },
+  {
+   "q": "costs this month",
+   "intent": "expenses"
+  },
+  {
+   "q": "затраты за месяц",
+   "intent": "expenses"
+  },
+  {
+   "q": "kas laukia patvirtinimo?",
+   "intent": "approval"
+  },
+  {
+   "q": "what needs sign off",
+   "intent": "approval"
+  },
+  {
+   "q": "kas keitė ABC123?",
+   "intent": "history"
+  },
+  {
+   "q": "who changed this order",
+   "intent": "history"
+  },
+  {
+   "q": "кто менял заказ",
+   "intent": "history"
+  },
+  {
+   "q": "ką galim pagerinti?",
+   "intent": "recommend"
+  },
+  {
+   "q": "ideas",
+   "intent": "recommend"
+  },
+  {
+   "q": "what to build next year",
+   "intent": "recommend"
+  },
+  {
+   "q": "идеи",
+   "intent": "recommend"
+  },
+  {
+   "q": "apie ką kalbėjom vakar?",
+   "intent": "recall"
+  },
+  {
+   "q": "ką sakėm dėl PPF?",
+   "intent": "recall"
+  },
+  {
+   "q": "what did we talk about yesterday",
+   "intent": "recall"
+  },
+  {
+   "q": "о чём говорили вчера",
+   "intent": "recall"
+  },
+  {
+   "q": "nepamiršk, kad Jonas mokės grynais",
+   "intent": "remember"
+  },
+  {
+   "q": "don't forget the Audi needs wax",
+   "intent": "remember"
+  },
+  {
+   "q": "не забудь, что Audi на воске",
+   "intent": "remember"
+  },
+  {
+   "q": "ping me in 2 hours to call Ona",
+   "intent": "remind"
+  },
+  {
+   "q": "duok užduotį Dariui išplauti BMW",
+   "intent": "task"
+  },
+  {
+   "q": "assign a task to Tomas: wash the Audi",
+   "intent": "task"
+  },
+  {
+   "q": "sutvarkiau",
+   "intent": "taskDone"
+  },
+  {
+   "q": "completed",
+   "intent": "taskDone"
+  },
+  {
+   "q": "naujas užsakymas Jonas Petraitis +37061234567 BMW X5 poliravimas rytoj",
+   "intent": "booking"
+  },
+  {
+   "q": "новый заказ Ona +37061111111 Audi керамика",
+   "intent": "booking"
+  },
+  {
+   "q": "atėjo prekės: 5 l Koch Gsf",
+   "intent": "receipt"
+  },
+  {
+   "q": "привезли 5 л Koch",
+   "intent": "receipt"
+  },
+  {
+   "q": "reikia užsakyti medžiagų",
+   "intent": "supplierOrder"
+  },
+  {
+   "q": "order more polish",
+   "intent": "supplierOrder"
+  },
+  {
+   "q": "kaip naudotis?",
+   "intent": "help"
+  },
+  {
+   "q": "как пользоваться",
+   "intent": "help"
+  },
+  {
+   "q": "labukas",
+   "intent": "greet"
+  },
+  {
+   "q": "sveiki",
+   "intent": "greet"
+  },
+  {
+   "q": "labas vakaras",
+   "intent": "greet"
+  },
+  {
+   "q": "dėkoju",
+   "intent": "thanks"
+  },
+  {
+   "q": "cheers",
+   "intent": "thanks"
+  },
+  {
+   "q": "Seni, kaip tau sekasi?",
+   "intent": "howAreYou"
+  },
+  {
+   "q": "how you doing",
+   "intent": "howAreYou"
+  },
+  {
+   "q": "как сам?",
+   "intent": "howAreYou"
+  },
+  {
+   "q": "kas tu per vienas?",
+   "intent": "whoAreYou"
+  },
+  {
+   "q": "what are you",
+   "intent": "whoAreYou"
+  },
+  {
+   "q": "ты кто?",
+   "intent": "whoAreYou"
+  },
+  {
+   "q": "padaryk tą",
+   "intent": "vague"
+  },
+  {
+   "q": "Kas negerai ir kas vėluoja?",
+   "intent": "problems"
+  },
+  {
+   "q": "Kiek kainuoja poliravimas ir keramika?",
+   "intent": "price"
+  },
+  {
+   "q": "Klientas piktas, mašina subraižyta po plovimo",
+   "tone": "serious"
+  },
+  {
+   "q": "customer is angry, there's a dent on the door",
+   "tone": "serious"
+  },
+  {
+   "q": "клиент недоволен, царапина на капоте",
+   "tone": "serious"
+  },
+  {
+   "q": "kuo greičiau patikrink LRT555",
+   "tone": "urgent",
+   "plate": "LRT555"
+  },
+  {
+   "q": "brolau, kas naujo?",
+   "tone": "casual",
+   "intent": "summary"
+  }
+ ]
+}

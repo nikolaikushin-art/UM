@@ -1,0 +1,574 @@
+package com.rork.uniquedetailingopsandroid.ui.screens
+
+import com.rork.uniquedetailingopsandroid.data.L10n
+import com.rork.uniquedetailingopsandroid.data.Tr
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.rork.uniquedetailingopsandroid.data.AppStore
+import com.rork.uniquedetailingopsandroid.data.Fmt
+import com.rork.uniquedetailingopsandroid.data.Job
+import com.rork.uniquedetailingopsandroid.data.JobStatus
+import com.rork.uniquedetailingopsandroid.data.Permission
+import com.rork.uniquedetailingopsandroid.data.StaffRole
+import com.rork.uniquedetailingopsandroid.data.StudioState
+import com.rork.uniquedetailingopsandroid.ui.components.BrandCard
+import com.rork.uniquedetailingopsandroid.ui.components.BrandIconButton
+import com.rork.uniquedetailingopsandroid.ui.components.BrandProgressBar
+import com.rork.uniquedetailingopsandroid.ui.components.EmptyState
+import com.rork.uniquedetailingopsandroid.ui.components.PrimaryButton
+import com.rork.uniquedetailingopsandroid.ui.components.Screen
+import com.rork.uniquedetailingopsandroid.ui.components.SectionHeader
+import com.rork.uniquedetailingopsandroid.ui.components.StatBlock
+import com.rork.uniquedetailingopsandroid.ui.components.StatusBadge
+import com.rork.uniquedetailingopsandroid.ui.components.VehicleThumb
+import com.rork.uniquedetailingopsandroid.ui.components.WideLayoutBreakpoint
+import com.rork.uniquedetailingopsandroid.ui.components.pressable
+import com.rork.uniquedetailingopsandroid.ui.theme.Brand
+import com.rork.uniquedetailingopsandroid.ui.theme.Metrics
+
+/**
+ * Today — what is happening right now, answered differently for each role.
+ * Master: shift clock, low stock, their cars. Reception: search, counters,
+ * bookings. Manager: revenue, debts, who is on shift.
+ */
+@Composable
+fun TodayScreen(
+    store: AppStore,
+    state: StudioState,
+    onOpenJob: (String) -> Unit,
+    onNewOrder: () -> Unit,
+    onOpenNotifications: () -> Unit,
+) {
+    val showsMoney = state.role.canSeeMoney
+    val todayJobs = store.todayJobs()
+    val myJobs = if (state.role == StaffRole.MASTER) {
+        todayJobs.filter { it.assignedTo == state.account?.fullName }
+    } else {
+        todayJobs
+    }
+
+    Screen(
+        title = L10n.t("Šiandien", "Today", "Сегодня"),
+        subtitle = "${Fmt.weekdayName(state.now)}, ${Fmt.longDate(state.now)}",
+        wide = true,
+        toolbar = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BrandIconButton(
+                    icon = Icons.Filled.Notifications,
+                    contentDescription = L10n.t("Pranešimai", "Notifications", "Уведомления"),
+                    badge = store.unreadNotificationCount(),
+                    onClick = onOpenNotifications,
+                )
+                if (state.can(Permission.ORDERS_CREATE)) {
+                    BrandIconButton(
+                        icon = Icons.Filled.Add,
+                        contentDescription = L10n.t("Nauja rezervacija", "New booking", "Новая запись"),
+                        onClick = onNewOrder,
+                    )
+                }
+            }
+        },
+    ) {
+        // On a tablet the day splits into two whole columns: everything the
+        // person ACTS on down the left, the day's work down the right. A
+        // full-width block above a split leaves the summary column running out
+        // of content halfway down while the order list keeps scrolling — the
+        // tall empty band this layout exists to remove.
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val isWide = maxWidth >= WideLayoutBreakpoint
+
+            if (isWide) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(
+                        Modifier.weight(0.42f),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        TodaySummary(store, state, todayJobs, showsMoney, onOpenJob)
+                    }
+                    Column(
+                        Modifier.weight(0.58f),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        TodayWork(state, myJobs, showsMoney, onOpenJob)
+                    }
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    TodaySummary(store, state, todayJobs, showsMoney, onOpenJob)
+                    TodayWork(state, myJobs, showsMoney, onOpenJob)
+                }
+            }
+        }
+    }
+}
+
+/** Everything the person acts on: shift, money, counters, search, warnings. */
+@Composable
+private fun TodaySummary(
+    store: AppStore,
+    state: StudioState,
+    todayJobs: List<Job>,
+    showsMoney: Boolean,
+    onOpenJob: (String) -> Unit,
+) {
+    ShiftCard(store, state)
+
+    if (showsMoney) MoneyCard(store, state)
+
+    if (state.can(Permission.ORDERS_READ)) CountersCard(store, todayJobs)
+
+    if (state.can(Permission.CLIENTS_READ)) SearchCard(store, onOpenJob)
+
+    if (state.can(Permission.CLIENTS_READ) && store.leadsAwaitingCallback().isNotEmpty()) {
+        CallbacksCard(store)
+    }
+
+    // The low-stock warning appears only when the studio actually has a
+    // problem — a section with nothing to report is absent, not empty.
+    if (store.lowStockItems().isNotEmpty()) LowStockCard(store, state)
+}
+
+/** The day's work itself. */
+@Composable
+private fun TodayWork(
+    state: StudioState,
+    myJobs: List<Job>,
+    showsMoney: Boolean,
+    onOpenJob: (String) -> Unit,
+) {
+    SectionHeader(
+        title = if (state.role == StaffRole.MASTER) L10n.t("Mano automobiliai", "My cars", "Мои машины") else L10n.t("Dienos užsakymai", "Today's orders", "Заказы дня"),
+        trailing = myJobs.size.toString(),
+    )
+
+    if (myJobs.isEmpty()) {
+        BrandCard {
+            EmptyState(
+                icon = Icons.Filled.DirectionsCar,
+                title = L10n.t("Šiandien rezervacijų nėra", "No bookings today", "На сегодня записей нет"),
+                message = if (state.can(Permission.ORDERS_CREATE)) {
+                    L10n.t("Sukurkite rezervaciją — ji atsiras čia ir boksų grafike.", "Create a booking — it will appear here and in the bay schedule.", "Создайте запись — она появится здесь и в графике боксов.")
+                } else {
+                    L10n.t("Nauji automobiliai atsiras čia, kai tik juos užregistruos administratorius.", "New cars appear here as soon as the front desk books them.", "Новые машины появятся здесь, как только их запишет приёмка.")
+                },
+            )
+        }
+    } else {
+        myJobs.forEach { job ->
+            JobCard(job = job, showsPrice = showsMoney) { onOpenJob(job.id) }
+        }
+    }
+}
+
+/**
+ * Dense order row: thumbnail, identity, bay, window, service, checklist
+ * progress and status. Masters see the card without money.
+ */
+@Composable
+fun JobCard(job: Job, showsPrice: Boolean, onClick: () -> Unit) {
+    BrandCard(onClick = onClick) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            VehicleThumb(assetName = job.assetName, plate = job.plate)
+            Column(
+                Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(verticalAlignment = Alignment.Top) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = job.vehicle,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Brand.colors.textPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = "${job.customerName} · ${job.plate}",
+                            fontSize = 12.sp,
+                            color = Brand.colors.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    StatusBadge(job.status, compact = true)
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    MetaLine(L10n.t("Boksas ${job.bay}", "Bay ${job.bay}", "Бокс ${job.bay}"))
+                    MetaLine(Fmt.timeRange(job.start, job.end))
+                    MetaLine(job.service)
+                }
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    BrandProgressBar(
+                        value = job.progress.toFloat(),
+                        modifier = Modifier.weight(1f),
+                        tint = if (job.status == JobStatus.DONE) Brand.colors.success else null,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "${(job.progress * 100).toInt()}%",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Brand.colors.textSecondary,
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(10.dp))
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(Brand.colors.divider),
+        )
+        Spacer(Modifier.height(10.dp))
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = L10n.t("Baigta etapų: ${job.completedStepCount}/${job.steps.size}", "${job.completedStepCount}/${job.steps.size} steps done", "${job.completedStepCount}/${job.steps.size} этапов завершено"),
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                color = Brand.colors.textSecondary,
+            )
+            Spacer(Modifier.weight(1f))
+            if (showsPrice) {
+                Text(
+                    text = Fmt.money(job.price),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Brand.colors.textPrimary,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MetaLine(text: String) {
+    Text(
+        text = text,
+        fontSize = 13.sp,
+        color = Brand.colors.textSecondary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+/** The shift clock: one tap starts the day, one ends it. */
+@Composable
+private fun ShiftCard(store: AppStore, state: StudioState) {
+    val isOn = store.isOnShift()
+    BrandCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = if (isOn) L10n.t("Pamaina vyksta", "Shift in progress", "Смена идёт") else L10n.t("Pamaina nepradėta", "Shift not started", "Смена не начата"),
+                    fontSize = 12.sp,
+                    color = Brand.colors.textSecondary,
+                )
+                Text(
+                    text = Fmt.clock(store.shiftSeconds()),
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Brand.colors.textPrimary,
+                )
+            }
+            Row(
+                Modifier
+                    .defaultMinSize(minWidth = 136.dp, minHeight = Metrics.minTouchTarget)
+                    .clip(CircleShape)
+                    .background(if (isOn) Brand.colors.surfaceElevated else Brand.colors.accent)
+                    .pressable { if (isOn) store.endShift() else store.startShift() }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    if (isOn) Icons.Filled.Stop else Icons.Filled.PlayArrow,
+                    contentDescription = null,
+                    tint = if (isOn) Brand.colors.textPrimary else Color.White,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = if (isOn) L10n.t("Baigti", "End", "Завершить") else L10n.t("Pradėti pamainą", "Start shift", "Начать смену"),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isOn) Brand.colors.textPrimary else Color.White,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MoneyCard(store: AppStore, state: StudioState) {
+    BrandCard {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SectionHeader(L10n.t("Pinigai", "Money", "Деньги"))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                StatBlock(L10n.t("Dienos pajamos", "Revenue today", "Выручка за день"), Fmt.money(store.todayRevenue()), Modifier.weight(1f))
+                StatBlock(
+                    L10n.t("Klientų skola", "Client debt", "Долг клиентов"),
+                    Fmt.money(store.totalDebt()),
+                    Modifier.weight(1f),
+                    tint = if (store.totalDebt() > 0) Brand.colors.accent else null,
+                )
+            }
+            if (state.role == StaffRole.MANAGER) {
+                Box(Modifier.fillMaxWidth().height(1.dp).background(Brand.colors.divider))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    StatBlock(L10n.t("Per savaitę", "This week", "За неделю"), Fmt.money(store.revenueThisWeek()), Modifier.weight(1f))
+                    StatBlock(L10n.t("Per mėnesį", "This month", "За месяц"), Fmt.money(store.revenueThisMonth()), Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CountersCard(store: AppStore, todayJobs: List<Job>) {
+    val scheduled = todayJobs.count { it.status == JobStatus.SCHEDULED }
+    BrandCard {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Counter(L10n.t("Užregistruoti", "Booked", "Записаны"), scheduled, Brand.colors.info, Modifier.weight(1f))
+                Counter(L10n.t("Studijoje", "In studio", "В студии"), store.jobsInStudio().size, Brand.colors.warning, Modifier.weight(1f))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Counter(L10n.t("Paruošti", "Ready", "Готовы"), store.readyJobs().size, Brand.colors.success, Modifier.weight(1f))
+                Counter(L10n.t("Skolos", "Debts", "Долги"), store.debtJobs().size, Brand.colors.accent, Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun Counter(label: String, value: Int, tint: Color, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier
+                .size(36.dp)
+                .clip(RoundedCornerShape(9.dp))
+                .background(tint.copy(alpha = 0.12f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(tint))
+        }
+        Spacer(Modifier.width(10.dp))
+        Column {
+            Text(
+                text = value.toString(),
+                fontSize = 19.sp,
+                fontWeight = FontWeight.Bold,
+                color = Brand.colors.textPrimary,
+            )
+            Text(
+                text = label,
+                fontSize = 11.sp,
+                color = Brand.colors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** Search by plate, phone or name — the fastest way to greet a client. */
+@Composable
+private fun SearchCard(store: AppStore, onOpenJob: (String) -> Unit) {
+    var query by remember { mutableStateOf("") }
+    val hits = store.search(query)
+
+    BrandCard {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            BrandField(
+                label = L10n.t("Paieška", "Search", "Поиск"),
+                value = query,
+                placeholder = L10n.t("Valst. numeris, telefonas ar vardas", "Plate, phone or name", "Госномер, телефон или имя"),
+            ) { query = it }
+
+            hits.forEach { hit ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = Metrics.minTouchTarget)
+                        .pressable { if (hit.isJob) onOpenJob(hit.id) }
+                        .padding(vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        if (hit.isJob) Icons.Filled.DirectionsCar else Icons.Filled.Person,
+                        contentDescription = null,
+                        tint = Brand.colors.textTertiary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = hit.title,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Brand.colors.textPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = hit.subtitle,
+                            fontSize = 12.sp,
+                            color = Brand.colors.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+
+            if (hits.isEmpty() && query.trim().length >= 2) {
+                Text(
+                    text = L10n.t("Nieko nerasta.", "Nothing found.", "Ничего не найдено."),
+                    fontSize = 13.sp,
+                    color = Brand.colors.textSecondary,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CallbacksCard(store: AppStore) {
+    val leads = store.leadsAwaitingCallback()
+    BrandCard {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionHeader(L10n.t("Perskambinti", "Call back", "Перезвонить"), leads.size.toString())
+            leads.take(4).forEach { lead ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = lead.fullName,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Brand.colors.textPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = lead.serviceName.ifEmpty { lead.vehicleModel.ifEmpty { lead.phone } },
+                            fontSize = 12.sp,
+                            color = Brand.colors.textSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    lead.callbackAt?.let {
+                        Text(
+                            text = Fmt.time(it),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Brand.colors.accent,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LowStockCard(store: AppStore, state: StudioState) {
+    val items = store.lowStockItems()
+    BrandCard(borderColor = Brand.colors.warning.copy(alpha = 0.35f)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Filled.Inventory2,
+                    contentDescription = null,
+                    tint = Brand.colors.warning,
+                    modifier = Modifier.size(17.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = L10n.t("Sandėlis baigiasi", "Stock running low", "Склад на исходе"),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Brand.colors.textPrimary,
+                )
+                Spacer(Modifier.weight(1f))
+                Text(
+                    text = items.size.toString(),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Brand.colors.warning,
+                )
+            }
+            items.take(5).forEach { item ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = item.name,
+                        fontSize = 13.sp,
+                        color = Brand.colors.textPrimary,
+                        modifier = Modifier.weight(1f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = item.quantityText,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Brand.colors.warning,
+                    )
+                }
+            }
+            if (state.can(Permission.INVENTORY_MANAGE)) {
+                var orders by remember { mutableStateOf<List<com.rork.uniquedetailingopsandroid.data.SupplierOrder>?>(null) }
+                PrimaryButton(
+                    title = L10n.t("Užsakyti tiekėjui", "Order from supplier", "Заказать поставщику"),
+                    tint = Brand.colors.surfaceElevated,
+                ) { orders = store.reorderLowStock() }
+                orders?.let { list -> SupplierOrdersSheet(list) { orders = null } }
+            }
+        }
+    }
+}
