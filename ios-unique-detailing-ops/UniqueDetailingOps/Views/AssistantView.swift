@@ -391,7 +391,7 @@ private struct AssistantSheet: View {
         if reply.unknown {
             // Not understood on the device: ask Senis' big brain on the studio server.
             let history = messages.dropLast().suffix(6).map { Brain.Turn(fromMe: $0.fromMe, text: $0.text) }
-            let placeholder = AssistantMessage(fromMe: false, text: T("Galvoju…", "Thinking…", "Думаю…"), reply: AssistantReply(text: ""))
+            let placeholder = AssistantMessage(fromMe: false, text: L10n.t("Galvoju…", "Thinking…", "Думаю…"), reply: AssistantReply(text: ""))
             messages.append(placeholder)
             let config = store.sync.config
             let role = store.role.rawValue
