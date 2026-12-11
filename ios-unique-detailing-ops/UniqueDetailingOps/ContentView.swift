@@ -38,6 +38,9 @@ struct ContentView: View {
         }
         .animation(.easeInOut(duration: 0.25), value: store.isSignedIn)
         .animation(.easeInOut(duration: 0.25), value: store.isLocked)
+        // System controls (date and time pickers, calendars, "Cancel"/"Done",
+        // search fields) follow the app's language, not the phone's.
+        .environment(\.locale, Self.locale(for: store.settings.language))
         .sheet(isPresented: .constant(store.isSignedIn && !store.isLocked && store.needsConsent)) {
             ConsentSheet()
         }
@@ -68,6 +71,14 @@ struct ContentView: View {
         }
         .onReceive(clock) { now in
             store.tick = now
+        }
+    }
+
+    private static func locale(for language: AppLanguage) -> Locale {
+        switch language {
+        case .lt: return Locale(identifier: "lt_LT")
+        case .en: return Locale(identifier: "en_IE")
+        case .ru: return Locale(identifier: "ru_RU")
         }
     }
 

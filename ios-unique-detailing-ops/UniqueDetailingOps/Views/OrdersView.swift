@@ -70,7 +70,16 @@ struct OrdersView: View {
                 } else {
                     switch displayMode {
                     case .list: queue(isCompact: true)
-                    case .schedule: ScheduleContentView()
+                    case .schedule:
+                        // The List/Schedule switch lives inside the list's scroll
+                        // view; the schedule needs its own copy, or switching to it
+                        // left no way back to the list.
+                        VStack(spacing: 0) {
+                            modeToggle
+                                .padding(.horizontal, Theme.gutter)
+                                .padding(.vertical, 8)
+                            ScheduleContentView()
+                        }
                     }
                 }
             }

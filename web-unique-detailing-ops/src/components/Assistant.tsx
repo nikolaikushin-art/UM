@@ -169,13 +169,12 @@ export function Assistant({ onOpenJob, onNavigate }: { onOpenJob: (id: string) =
           onClick={() => setOpen(true)}
           aria-label={title}
           data-testid="assistant-button"
-          className="brand-pressable brand-focus fixed right-4 z-40 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-[#0b0b0d] text-white shadow-[0_10px_30px_-8px_rgba(0,0,0,0.55)] ring-1 ring-white/10 transition-transform hover:scale-[1.04] lg:right-6"
+          className="brand-pressable brand-focus fixed right-4 z-40 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-gradient-to-b from-accent to-accent/80 text-white shadow-[0_8px_22px_-6px_rgb(var(--accent)/0.55)] ring-1 ring-white/20 transition-transform hover:scale-[1.04] lg:right-6"
           style={{ bottom: "calc(var(--assistant-offset, 88px) + env(safe-area-inset-bottom))" }}
         >
-          <span className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle_at_50%_120%,rgba(220,38,38,0.55),transparent_60%)]" />
           <UMAssistant size={22} strokeWidth={1.75} className="relative" />
           {attention > 0 ? (
-            <span data-testid="senis-badge" className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold leading-none text-white ring-2 ring-canvas">
+            <span data-testid="senis-badge" className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[11px] font-bold leading-none text-accent ring-2 ring-canvas">
               {attention > 9 ? "9+" : attention}
             </span>
           ) : null}
@@ -192,8 +191,7 @@ export function Assistant({ onOpenJob, onNavigate }: { onOpenJob: (id: string) =
           style={{ bottom: "calc(var(--assistant-offset, 88px) + env(safe-area-inset-bottom))" }}
         >
           <header className="flex items-center gap-3 border-b border-divider px-4 py-3">
-            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0b0b0d] text-white">
-              <span className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,rgba(220,38,38,0.55),transparent_60%)]" />
+            <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-b from-accent to-accent/80 text-white">
               <UMAssistant size={18} strokeWidth={1.75} className="relative" />
             </span>
             <div className="min-w-0 flex-1">
