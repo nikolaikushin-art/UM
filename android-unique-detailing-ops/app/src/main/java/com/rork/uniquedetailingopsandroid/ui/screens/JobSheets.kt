@@ -601,12 +601,18 @@ fun NewOrderSheet(
         )
     }
     var startHour by remember { mutableStateOf(10) }
+    // Bookings are made for a day, not only today (0 = today … 13 = in two weeks).
+    var dayOffset by remember { mutableStateOf(0) }
 
     val service = state.services.firstOrNull { it.id == serviceID }
+    val slotStart = Fmt.at(startHour, 0, dayOffset)
+    val slotEnd = slotStart + ((service?.hours ?: 1.0) * 3_600_000).toLong()
+    val bayClash = state.jobs.filter { it.bay == bay && it.status != JobStatus.DONE && it.start < slotEnd && slotStart < it.end }
+    val masterClash = state.jobs.filter { master.isNotEmpty() && it.assignedTo == master && it.status != JobStatus.DONE && it.start < slotEnd && slotStart < it.end }
     // The order's price starts from the catalogue and can be agreed per car.
     var priceText by remember(serviceID) { mutableStateOf(Fmt.moneyInput(service?.price ?: 0)) }
     val canSubmit = name.isNotBlank() && phone.isNotBlank() &&
-        vehicle.isNotBlank() && service != null
+        vehicle.isNotBlank() && service != null && bayClash.isEmpty()
 
     BrandSheet(
         title = if (lead != null) L10n.t("Registruoti klientą", "Book client", "Записать клиента") else L10n.t("Nauja rezervacija", "New booking", "Новая запись"),
@@ -668,6 +674,24 @@ fun NewOrderSheet(
         }
 
         Text(
+            text = L10n.t("DIENA", "DAY", "ДЕНЬ"),
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 0.5.sp,
+            color = Brand.colors.textSecondary,
+        )
+        ChoiceRow(
+            options = (0..13).map { offset ->
+                offset to when (offset) {
+                    0 -> L10n.t("Šiandien", "Today", "Сегодня")
+                    1 -> L10n.t("Rytoj", "Tomorrow", "Завтра")
+                    else -> Fmt.longDate(Fmt.at(12, 0, offset))
+                }
+            },
+            selection = dayOffset,
+        ) { dayOffset = it }
+
+        Text(
             text = L10n.t("PRADŽIA", "START", "НАЧАЛО"),
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
@@ -678,6 +702,18 @@ fun NewOrderSheet(
             options = listOf(9, 11, 13, 15, 17, 19).map { it to "$it:00" },
             selection = startHour,
         ) { startHour = it }
+
+        if (bayClash.isNotEmpty()) {
+            Text(
+                text = L10n.t(
+                    "Boksas $bay tuo metu užimtas: ${bayClash.joinToString { "${it.vehicle} ${Fmt.timeRange(it.start, it.end)}" }}. Pasirinkite kitą laiką ar boksą.",
+                    "Bay $bay is taken then: ${bayClash.joinToString { "${it.vehicle} ${Fmt.timeRange(it.start, it.end)}" }}. Pick another time or bay.",
+                    "Бокс $bay в это время занят: ${bayClash.joinToString { "${it.vehicle} ${Fmt.timeRange(it.start, it.end)}" }}. Выберите другое время или бокс.",
+                ),
+                fontSize = 13.sp,
+                color = Brand.colors.accent,
+            )
+        }
 
         Text(
             text = L10n.t("MEISTRAS", "TECHNICIAN", "МАСТЕР"),
@@ -690,6 +726,13 @@ fun NewOrderSheet(
             options = state.staff.filter { it.isActive }.map { it.fullName to it.fullName },
             selection = master,
         ) { master = it }
+        if (masterClash.isNotEmpty()) {
+            Text(
+                text = L10n.t("$master tuo metu dirba su ${masterClash.first().vehicle}.", "$master is busy with ${masterClash.first().vehicle} then.", "$master в это время занят ${masterClash.first().vehicle}."),
+                fontSize = 12.sp,
+                color = Brand.colors.warning,
+            )
+        }
 
         service?.let {
             Row(
@@ -731,7 +774,7 @@ fun NewOrderSheet(
         ) {
             val chosen = service ?: return@PrimaryButton
             val customer = store.findOrCreateCustomer(name.trim(), phone.trim())
-            val start = Fmt.at(startHour, 0)
+            val start = slotStart
             val job = Job(
                 vehicle = vehicle.trim(),
                 plate = plate.trim().uppercase(),
