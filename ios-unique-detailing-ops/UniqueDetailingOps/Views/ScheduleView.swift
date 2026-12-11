@@ -9,60 +9,291 @@ struct ScheduleContentView: View {
     @Environment(\.isWideLayout) private var isWideLayout
 
     @State private var selectedDate: Date = Date()
+    @State private var mode: CalendarMode = .day
+    @State private var editing: Job?
+    @State private var masterFilter = ""
+    @State private var statusFilter: JobStatus?
 
-    private let bays: [Int] = [1, 2, 3]
-    private let startHour: Int = 9
-    private let endHour: Int = 19
+    private var bays: [Int] { Array(Set([1, 2, 3] + store.jobs.map(\.bay))).filter { $0 > 0 }.sorted() }
+    private let startHour: Int = 8
+    private let endHour: Int = 20
     private let hourHeight: CGFloat = 68
     private let compactColumnWidth: CGFloat = 150
 
-    private var days: [Date] {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
-        return (-1...4).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
+    /// The Monday-to-Sunday week around the selected day.
+    private var days: [Date] { CalendarLogic.days(from: CalendarLogic.startOfWeek(selectedDate), count: 7) }
+
+    private var filteredJobs: [Job] {
+        store.jobs.filter {
+            (masterFilter.isEmpty || $0.assignedTo == masterFilter) && (statusFilter == nil || $0.status == statusFilter)
+        }
     }
 
-    private var dayJobs: [Job] { store.jobs(on: selectedDate) }
+    private func jobs(on day: Date) -> [Job] {
+        filteredJobs.filter { Calendar.current.isDate($0.start, inSameDayAs: day) }.sorted { $0.start < $1.start }
+    }
+
+    private var dayJobs: [Job] { jobs(on: selectedDate) }
+
+    private var masters: [String] { Array(Set(store.staff.filter(\.isActive).map(\.fullName))).sorted() }
 
     var body: some View {
         VStack(spacing: 0) {
-            dayStrip
+            header
             Divider().background(Theme.divider)
 
-            if dayJobs.isEmpty {
-                EmptyStateView(
-                    systemImage: "calendar.badge.exclamationmark",
-                    title: L10n.t("Rezervacijų nėra", "No bookings", "Нет записей"),
-                    message: L10n.t("Pasirinktą dieną boksai laisvi.", "The bays are free on the selected day.", "На выбранный день боксы свободны.")
-                )
-                Spacer()
-            } else {
-                timeline
+            switch mode {
+            case .day:
+                if dayJobs.isEmpty {
+                    EmptyStateView(
+                        systemImage: "calendar.badge.exclamationmark",
+                        title: L10n.t("Rezervacijų nėra", "No bookings", "Нет записей"),
+                        message: L10n.t("Pasirinktą dieną boksai laisvi.", "The bays are free on the selected day.", "На выбранный день боксы свободны.")
+                    )
+                    Spacer()
+                } else {
+                    timeline
+                }
+            case .week:
+                dayList(days)
+            case .agenda:
+                dayList(CalendarLogic.days(from: selectedDate, count: 14))
+            case .month:
+                monthGrid
             }
 
             legend
+        }
+        .sheet(item: $editing) { job in
+            BookingEditSheet(job: job)
+        }
+    }
+
+    // MARK: - Header: navigation, views, filters
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                navButton("chevron.left", label: L10n.t("Ankstesnis", "Previous", "Назад")) { shift(-1) }
+                Button(L10n.t("Šiandien", "Today", "Сегодня")) {
+                    withAnimation { selectedDate = Date() }
+                }
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.textPrimary)
+                .padding(.horizontal, 12)
+                .frame(height: 36)
+                .background(Theme.surface, in: .rect(cornerRadius: 10))
+                .buttonStyle(.pressable)
+                navButton("chevron.right", label: L10n.t("Kitas", "Next", "Вперёд")) { shift(1) }
+                Spacer(minLength: 4)
+                DatePicker("", selection: $selectedDate, displayedComponents: .date)
+                    .labelsHidden()
+                    .datePickerStyle(.compact)
+                filterMenu
+            }
+            .padding(.horizontal, Theme.gutter)
+
+            Text(periodTitle)
+                .font(.system(size: 17, weight: .bold))
+                .foregroundStyle(Theme.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .padding(.horizontal, Theme.gutter)
+
+            Picker("", selection: $mode) {
+                ForEach(CalendarMode.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal, Theme.gutter)
+
+            if mode == .day { dayStrip }
+        }
+        .padding(.vertical, 10)
+    }
+
+    private func navButton(_ icon: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Theme.textPrimary)
+                .frame(width: 36, height: 36)
+                .background(Theme.surface, in: .rect(cornerRadius: 10))
+        }
+        .buttonStyle(.pressable)
+        .accessibilityLabel(label)
+    }
+
+    private var filterMenu: some View {
+        Menu {
+            Picker(L10n.t("Meistras", "Master", "Мастер"), selection: $masterFilter) {
+                Text(L10n.t("Visi meistrai", "All masters", "Все мастера")).tag("")
+                ForEach(masters, id: \.self) { Text($0).tag($0) }
+            }
+            Picker(L10n.t("Būsena", "Status", "Статус"), selection: $statusFilter) {
+                Text(L10n.t("Visos būsenos", "All statuses", "Все статусы")).tag(JobStatus?.none)
+                ForEach(JobStatus.allCases) { Text($0.title).tag(JobStatus?.some($0)) }
+            }
+            if !masterFilter.isEmpty || statusFilter != nil {
+                Button(L10n.t("Išvalyti filtrus", "Clear filters", "Сбросить фильтры"), role: .destructive) {
+                    masterFilter = ""
+                    statusFilter = nil
+                }
+            }
+        } label: {
+            Image(systemName: masterFilter.isEmpty && statusFilter == nil
+                  ? "line.3.horizontal.decrease.circle"
+                  : "line.3.horizontal.decrease.circle.fill")
+                .font(.system(size: 22))
+                .foregroundStyle(masterFilter.isEmpty && statusFilter == nil ? Theme.textPrimary : Theme.accent)
+                .frame(width: 36, height: 36)
+        }
+        .accessibilityLabel(L10n.t("Filtrai", "Filters", "Фильтры"))
+    }
+
+    private func shift(_ direction: Int) {
+        let calendar = Calendar.current
+        let next: Date?
+        switch mode {
+        case .day: next = calendar.date(byAdding: .day, value: direction, to: selectedDate)
+        case .week: next = calendar.date(byAdding: .day, value: 7 * direction, to: selectedDate)
+        case .agenda: next = calendar.date(byAdding: .day, value: 14 * direction, to: selectedDate)
+        case .month: next = calendar.date(byAdding: .month, value: direction, to: selectedDate)
+        }
+        if let next { withAnimation { selectedDate = next } }
+        UISelectionFeedbackGenerator().selectionChanged()
+    }
+
+    private var periodTitle: String {
+        switch mode {
+        case .day:
+            return "\(Formatters.weekdayName(selectedDate)), \(Formatters.longDate(selectedDate))"
+        case .week:
+            return "\(Formatters.longDate(days.first ?? selectedDate)) – \(Formatters.longDate(days.last ?? selectedDate))"
+        case .agenda:
+            let range = CalendarLogic.days(from: selectedDate, count: 14)
+            return "\(Formatters.longDate(range.first ?? selectedDate)) – \(Formatters.longDate(range.last ?? selectedDate))"
+        case .month:
+            let formatter = DateFormatter()
+            formatter.locale = L10n.locale
+            formatter.setLocalizedDateFormatFromTemplate("LLLLyyyy")
+            return formatter.string(from: selectedDate).capitalized(with: L10n.locale)
+        }
+    }
+
+    // MARK: - Week and agenda: days with their bookings
+
+    private func dayList(_ range: [Date]) -> some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 12) {
+                ForEach(range, id: \.self) { day in
+                    let items = jobs(on: day)
+                    if mode == .week || !items.isEmpty {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Button {
+                                selectedDate = day
+                                mode = .day
+                            } label: {
+                                HStack {
+                                    Text("\(Formatters.weekdayName(day)), \(Formatters.longDate(day))")
+                                        .font(.system(size: 14, weight: .bold))
+                                        .foregroundStyle(Calendar.current.isDateInToday(day) ? Theme.accent : Theme.textPrimary)
+                                    Spacer()
+                                    Text(items.isEmpty ? L10n.t("laisva", "free", "свободно") : String(format: "%d · %.1f h", items.count, CalendarLogic.hours(items)))
+                                        .font(.system(size: 12))
+                                        .monospacedDigit()
+                                        .foregroundStyle(Theme.textTertiary)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            ForEach(items) { job in
+                                Button { router.push(.job(job.id)) } label: { CalendarJobRow(job: job) }
+                                    .buttonStyle(.plain)
+                                    .contextMenu { jobMenu(job) }
+                            }
+                        }
+                        .padding(12)
+                        .background(Theme.surface, in: .rect(cornerRadius: 14))
+                    }
+                }
+                if mode == .agenda && range.allSatisfy({ jobs(on: $0).isEmpty }) {
+                    EmptyStateView(
+                        systemImage: "calendar",
+                        title: L10n.t("Rezervacijų nėra", "No bookings", "Нет записей"),
+                        message: L10n.t("Per šias dvi savaites rezervacijų nėra.", "No bookings in these two weeks.", "За эти две недели записей нет.")
+                    )
+                }
+            }
+            .padding(Theme.gutter)
+        }
+    }
+
+    // MARK: - Month
+
+    private var monthGrid: some View {
+        let grid = CalendarLogic.monthGrid(selectedDate)
+        let month = Calendar.current.component(.month, from: selectedDate)
+        return ScrollView {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 4) {
+                ForEach(grid.prefix(7), id: \.self) { day in
+                    Text(Formatters.shortWeekday(day))
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(Theme.textTertiary)
+                }
+                ForEach(grid, id: \.self) { day in
+                    let items = jobs(on: day)
+                    let inMonth = Calendar.current.component(.month, from: day) == month
+                    Button {
+                        selectedDate = day
+                        mode = .day
+                    } label: {
+                        VStack(spacing: 4) {
+                            Text(dayNumber(day))
+                                .font(.system(size: 14, weight: .semibold))
+                                .monospacedDigit()
+                                .foregroundStyle(Calendar.current.isDateInToday(day) ? .white : Theme.textPrimary)
+                                .frame(width: 28, height: 28)
+                                .background(Calendar.current.isDateInToday(day) ? Theme.accent : .clear, in: Circle())
+                            HStack(spacing: 2) {
+                                ForEach(items.prefix(3)) { job in
+                                    Circle().fill(job.status.tint).frame(width: 5, height: 5)
+                                }
+                            }
+                            .frame(height: 6)
+                            Text(items.isEmpty ? " " : "\(items.count)")
+                                .font(.system(size: 10, weight: .medium))
+                                .foregroundStyle(Theme.textSecondary)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 64)
+                        .background(Theme.surface.opacity(inMonth ? 1 : 0.35), in: .rect(cornerRadius: 10))
+                        .opacity(inMonth ? 1 : 0.5)
+                    }
+                    .buttonStyle(.pressable)
+                }
+            }
+            .padding(Theme.gutter)
+        }
+    }
+
+    @ViewBuilder
+    private func jobMenu(_ job: Job) -> some View {
+        Button {
+            router.push(.job(job.id))
+        } label: {
+            Label(L10n.t("Atidaryti užsakymą", "Open order", "Открыть заказ"), systemImage: "doc.text")
+        }
+        if store.can(.ordersCreate) {
+            Button {
+                editing = job
+            } label: {
+                Label(L10n.t("Keisti laiką, boksą, meistrą", "Change time, bay, master", "Изменить время, бокс, мастера"), systemImage: "calendar.badge.clock")
+            }
         }
     }
 
     // MARK: - Day strip
 
     private var dayStrip: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(L10n.t("Boksų grafikas", "Bay schedule", "График по боксам"))
-                        .font(.system(size: 20, weight: .bold))
-                        .foregroundStyle(Theme.textPrimary)
-                    AccentRule(width: 34)
-                }
-                Spacer()
-                Text(Formatters.longDate(selectedDate))
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(Theme.textSecondary)
-            }
-            .padding(.horizontal, Theme.gutter)
-
-            ScrollView(.horizontal, showsIndicators: false) {
+        ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(days, id: \.self) { day in
                         let isSelected = Calendar.current.isDate(day, inSameDayAs: selectedDate)
@@ -80,11 +311,11 @@ struct ScheduleContentView: View {
                                     .monospacedDigit()
                             }
                             .foregroundStyle(isSelected ? .white : Theme.textSecondary)
-                            .frame(width: 62, height: 54)
-                            .background(isSelected ? Theme.accent : Theme.surface, in: .rect(cornerRadius: 14))
+                            .frame(width: 46, height: 50)
+                            .background(isSelected ? Theme.accent : Theme.surface, in: .rect(cornerRadius: 12))
                             .overlay {
                                 if !isSelected {
-                                    RoundedRectangle(cornerRadius: 14)
+                                    RoundedRectangle(cornerRadius: 12)
                                         .strokeBorder(Theme.divider, lineWidth: 1)
                                 }
                             }
@@ -94,8 +325,6 @@ struct ScheduleContentView: View {
                 }
             }
             .contentMargins(.horizontal, Theme.gutter)
-        }
-        .padding(.vertical, 10)
     }
 
     private func dayNumber(_ date: Date) -> String {
@@ -206,6 +435,7 @@ struct ScheduleContentView: View {
                         scheduleBlock(job, width: width)
                     }
                     .buttonStyle(.pressable)
+                    .contextMenu { jobMenu(job) }
                     .offset(y: offset(for: job.start))
                 }
             }
@@ -289,14 +519,14 @@ struct ScheduleContentView: View {
     // MARK: - Legend
 
     private var legend: some View {
-        HStack(spacing: 18) {
-            legendItem(color: Theme.success, title: L10n.t("Užregistruotas", "Booked", "Записан"))
-            legendItem(color: Theme.warning, title: L10n.t("Priimtas", "Checked in", "Принят"))
-            legendItem(color: Theme.accent, title: L10n.t("Vykdoma", "In progress", "В работе"))
-            legendItem(color: Theme.success, title: L10n.t("Atiduotas", "Handed over", "Выдан"))
-            Spacer()
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 16) {
+                ForEach(JobStatus.allCases) { status in
+                    legendItem(color: status.tint, title: status.title)
+                }
+            }
+            .padding(.horizontal, Theme.gutter)
         }
-        .padding(.horizontal, Theme.gutter)
         .padding(.vertical, 12)
         .background(Theme.canvas)
         .overlay(alignment: .top) {

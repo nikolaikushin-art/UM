@@ -1,5 +1,9 @@
 package com.rork.uniquedetailingopsandroid.ui.screens
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.combinedClickable
 import com.rork.uniquedetailingopsandroid.data.L10n
 import com.rork.uniquedetailingopsandroid.data.Tr
 
@@ -147,14 +151,15 @@ fun OrdersScreen(
                 }
             }
         } else {
-            ScheduleCard(todayJobs, onOpenJob)
+            BookingCalendar(store, state, onOpenJob)
         }
     }
 }
 
 /** The bay schedule: every bay fits without sideways scrolling. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ScheduleCard(jobs: List<Job>, onOpenJob: (String) -> Unit) {
+internal fun ScheduleCard(jobs: List<Job>, onOpenJob: (String) -> Unit, onLongPress: ((Job) -> Unit)? = null) {
     if (jobs.isEmpty()) {
         BrandCard {
             EmptyState(
@@ -166,7 +171,7 @@ private fun ScheduleCard(jobs: List<Job>, onOpenJob: (String) -> Unit) {
         return
     }
 
-    val bays = jobs.map { it.bay }.distinct().sorted().ifEmpty { listOf(1, 2, 3) }
+    val bays = (listOf(1, 2, 3) + jobs.map { it.bay }).distinct().sorted()
     val startHour = 8
     val endHour = 21
     val span = (endHour - startHour).toFloat()
@@ -220,14 +225,8 @@ private fun ScheduleCard(jobs: List<Job>, onOpenJob: (String) -> Unit) {
                                     .width(trackWidth * duration)
                                     .height(38.dp)
                                     .clip(RoundedCornerShape(9.dp))
-                                    .background(
-                                        when (job.status) {
-                                            JobStatus.DONE -> Brand.colors.success
-                                            JobStatus.IN_PROGRESS -> Brand.colors.accent
-                                            else -> Brand.colors.surfaceElevated
-                                        },
-                                    )
-                                    .pressable { onOpenJob(job.id) }
+                                    .background(statusColor(job.status).copy(alpha = if (job.status == JobStatus.SCHEDULED) 0.35f else 0.9f))
+                                    .combinedClickable(onClick = { onOpenJob(job.id) }, onLongClick = { onLongPress?.invoke(job) })
                                     .padding(horizontal = 6.dp),
                                 contentAlignment = Alignment.CenterStart,
                             ) {
@@ -235,11 +234,7 @@ private fun ScheduleCard(jobs: List<Job>, onOpenJob: (String) -> Unit) {
                                     text = job.vehicle,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = when (job.status) {
-                                        JobStatus.SCHEDULED, JobStatus.CHECKED_IN ->
-                                            Brand.colors.textPrimary
-                                        else -> Color.White
-                                    },
+                                    color = if (job.status == JobStatus.SCHEDULED) Brand.colors.textPrimary else Color.White,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -249,10 +244,8 @@ private fun ScheduleCard(jobs: List<Job>, onOpenJob: (String) -> Unit) {
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Legend(Brand.colors.surfaceElevated, L10n.t("Užregistruotas", "Booked", "Записан"))
-                Legend(Brand.colors.accent, L10n.t("Vykdoma", "In progress", "В работе"))
-                Legend(Brand.colors.success, L10n.t("Atiduotas", "Handed over", "Выдан"))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                JobStatus.entries.forEach { Legend(statusColor(it), it.title) }
             }
         }
     }
