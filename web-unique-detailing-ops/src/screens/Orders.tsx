@@ -19,6 +19,7 @@ import {
   type Column,
 } from "@/components/DataTable";
 import { Screen } from "@/components/Shell";
+import { Calendar } from "@/screens/Calendar";
 import {
   canSeeMoney,
   completedStepCount,
@@ -66,7 +67,7 @@ export function Orders({
   onNewOrder,
 }: {
   onOpenJob: (id: string) => void;
-  onNewOrder: () => void;
+  onNewOrder: (prefill?: { start: Date; bay: number }) => void;
 }) {
   const store = useStore();
   const [filter, setFilter] = useState<Filter>("all");
@@ -214,7 +215,7 @@ export function Orders({
       wide
       actionBar={
         store.can("orders.create") ? (
-          <PrimaryButton icon={Plus} onClick={onNewOrder}>
+          <PrimaryButton icon={Plus} onClick={() => onNewOrder()}>
             {L10n.t("Nauja rezervacija", "New booking", "Новая запись")}
           </PrimaryButton>
         ) : undefined
@@ -337,7 +338,7 @@ export function Orders({
             </div>
           </>
         ) : (
-          <Schedule onOpenJob={onOpenJob} />
+          <Calendar onOpenJob={onOpenJob} onCreateAt={(start, bay) => onNewOrder({ start, bay })} />
         )}
       </div>
     </Screen>
@@ -345,116 +346,5 @@ export function Orders({
 }
 
 /** The bay schedule: every bay fits without sideways scrolling on a tablet. */
-function Schedule({ onOpenJob }: { onOpenJob: (id: string) => void }) {
-  const store = useStore();
-  const jobs = store.todayJobs;
-  const bays = useMemo(() => {
-    const set = new Set<number>(jobs.map((job) => job.bay));
-    if (set.size === 0) return [1, 2, 3];
-    return Array.from(set).sort((a, b) => a - b);
-  }, [jobs]);
-
-  const START_HOUR = 8;
-  const END_HOUR = 21;
-  const hours = END_HOUR - START_HOUR;
-
-  const offset = (iso: string): number => {
-    const date = new Date(iso);
-    return ((date.getHours() + date.getMinutes() / 60 - START_HOUR) / hours) * 100;
-  };
-  const span = (start: string, end: string): number => {
-    const from = new Date(start).getTime();
-    const to = new Date(end).getTime();
-    return Math.max(((to - from) / 3_600_000 / hours) * 100, 4);
-  };
-
-  if (jobs.length === 0) {
-    return (
-      <BrandCard>
-        <EmptyState
-          icon={CalendarDays}
-          title={L10n.t("Grafikas tuščias", "Schedule is empty", "График пуст")}
-          message={L10n.t("Šiandien boksuose suplanuotų automobilių nėra.", "No cars scheduled in the bays today.", "Сегодня в боксах нет запланированных машин.")}
-        />
-      </BrandCard>
-    );
-  }
-
-  return (
-    <BrandCard>
-      <div className="flex flex-col gap-3">
-        {/* Hour ruler */}
-        <div className="flex pl-[68px]">
-          {Array.from({ length: hours }, (_, index) => (
-            <span
-              key={index}
-              className="tnum flex-1 text-[10px] text-ink-tertiary"
-              style={{ minWidth: 0 }}
-            >
-              {`${START_HOUR + index}`.padStart(2, "0")}
-            </span>
-          ))}
-        </div>
-
-        {bays.map((bay) => (
-          <div key={bay} className="flex items-center gap-3">
-            <span className="w-[56px] shrink-0 text-[12px] font-semibold text-ink-secondary">
-              {L10n.t("Boksas", "Bay", "Бокс")}{" "}{bay}
-            </span>
-            <div className="relative h-12 min-w-0 flex-1 overflow-hidden rounded-control bg-canvas">
-              {jobs
-                .filter((job) => job.bay === bay)
-                .map((job) => (
-                  <button
-                    key={job.id}
-                    type="button"
-                    onClick={() => onOpenJob(job.id)}
-                    title={`${job.vehicle} · ${fmt.timeRange(job.start, job.end)}`}
-                    className={`brand-pressable absolute top-1 flex h-10 items-center overflow-hidden rounded-[9px] px-2 text-left ${
-                      job.status === "done"
-                        ? "bg-success/85"
-                        : job.status === "inProgress"
-                          ? "bg-accent"
-                          : "bg-elevated"
-                    }`}
-                    style={{
-                      left: `${Math.max(offset(job.start), 0)}%`,
-                      width: `${span(job.start, job.end)}%`,
-                    }}
-                  >
-                    <span
-                      className={`truncate text-[11px] font-semibold ${
-                        job.status === "scheduled" || job.status === "checkedIn"
-                          ? "text-ink"
-                          : "text-white"
-                      }`}
-                    >
-                      {job.vehicle}
-                    </span>
-                  </button>
-                ))}
-            </div>
-          </div>
-        ))}
-
-        <div className="flex flex-wrap gap-3 border-t border-divider pt-2.5 text-[11px] text-ink-secondary">
-          <Legend tone="bg-elevated" label={L10n.t("Užregistruotas", "Booked", "Записан")} />
-          <Legend tone="bg-accent" label={L10n.t("Vykdoma", "In progress", "В работе")} />
-          <Legend tone="bg-success/85" label={L10n.t("Atiduotas", "Handed over", "Выдан")} />
-        </div>
-      </div>
-    </BrandCard>
-  );
-}
-
-function Legend({ tone, label }: { tone: string; label: string }) {
-  return (
-    <span className="flex items-center gap-1.5">
-      <span className={`h-2.5 w-4 rounded-[3px] ${tone}`} />
-      {label}
-    </span>
-  );
-}
-
 export { List as ListIcon };
 export type { JobStatus };

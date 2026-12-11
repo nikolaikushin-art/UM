@@ -49,7 +49,7 @@ export default function Index() {
   const store = useStore();
   const [tab, setTab] = useState<AppTab>("today");
   const [detail, setDetail] = useState<Detail>(null);
-  const [isCreatingOrder, setCreatingOrder] = useState(false);
+  const [isCreatingOrder, setCreatingOrder] = useState<false | { start?: Date; bay?: number }>(false);
   const [isShowingNotifications, setShowingNotifications] = useState(false);
   const [isSearching, setSearching] = useState(false);
   const [studioPick, setStudioPick] = useState<StudioRoute | null>(null);
@@ -184,12 +184,12 @@ export default function Index() {
         return (
           <Today
             onOpenJob={openJob}
-            onNewOrder={() => setCreatingOrder(true)}
+            onNewOrder={() => setCreatingOrder({})}
             onOpenNotifications={() => setShowingNotifications(true)}
           />
         );
       case "orders":
-        return <Orders onOpenJob={openJob} onNewOrder={() => setCreatingOrder(true)} />;
+        return <Orders onOpenJob={openJob} onNewOrder={(prefill) => setCreatingOrder(prefill ?? {})} />;
       case "clients":
         return (
           <Clients
@@ -244,6 +244,8 @@ export default function Index() {
 
       {isCreatingOrder ? (
         <NewOrderSheet
+          initialStart={isCreatingOrder.start}
+          initialBay={isCreatingOrder.bay}
           onClose={() => setCreatingOrder(false)}
           onCreated={(id) => {
             setTab("orders");

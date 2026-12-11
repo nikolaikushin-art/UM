@@ -75,18 +75,16 @@ import com.rork.uniquedetailingopsandroid.ui.screens.SupplierOrdersSheet
 import com.rork.uniquedetailingopsandroid.ui.theme.Brand
 import com.rork.uniquedetailingopsandroid.ui.theme.UMIcons
 
-private val Ink = Color(0xFF0B0B0D)
-private val Glow = Brush.radialGradient(listOf(Color(0x8CDC2626), Color.Transparent))
-
-/** The studio mark for the assistant: black with the brand's red glow. */
+/** The assistant mark in brand chrome: the same solid red as the primary buttons. */
 @Composable
 private fun AssistantBadge(size: Int, iconSize: Int) {
+    val accent = Brand.colors.accent
     Box(
         Modifier
             .size(size.dp)
             .clip(CircleShape)
-            .background(Ink)
-            .background(Glow),
+            .background(Brush.verticalGradient(listOf(accent, accent.copy(alpha = 0.82f))))
+            .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Icon(UMIcons.Assistant, contentDescription = null, tint = Color.White, modifier = Modifier.size(iconSize.dp))
@@ -112,10 +110,10 @@ fun AssistantButton(onClick: () -> Unit, modifier: Modifier = Modifier, attentio
                     .align(Alignment.TopEnd)
                     .size(20.dp)
                     .clip(CircleShape)
-                    .background(Brand.colors.accent),
+                    .background(Color.White),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(if (attention > 9) "9+" else attention.toString(), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(if (attention > 9) "9+" else attention.toString(), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Brand.colors.accent)
             }
         }
     }

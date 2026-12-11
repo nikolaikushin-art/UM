@@ -6,17 +6,18 @@ private struct AssistantBadge: View {
     let size: CGFloat
     let iconSize: CGFloat
 
+    // Brand chrome: the same solid red as the primary buttons ("Nauja
+    // rezervacija"), with a hairline highlight — not a dark disc with a glow.
     var body: some View {
         ZStack {
-            Circle().fill(Color(red: 0.043, green: 0.043, blue: 0.051))
             Circle().fill(
-                RadialGradient(
-                    colors: [Color(red: 0.86, green: 0.15, blue: 0.15).opacity(0.55), .clear],
-                    center: UnitPoint(x: 0.5, y: 1.2),
-                    startRadius: 0,
-                    endRadius: size * 0.75
+                LinearGradient(
+                    colors: [Theme.accent, Theme.accent.opacity(0.82)],
+                    startPoint: .top,
+                    endPoint: .bottom
                 )
             )
+            Circle().strokeBorder(.white.opacity(0.18), lineWidth: 1)
             Image("UMAssistant")
                 .renderingMode(.template)
                 .resizable()
@@ -45,15 +46,15 @@ struct AssistantFloatingButton: View {
             isOpen = true
         } label: {
             AssistantBadge(size: 52, iconSize: 22)
-                .shadow(color: .black.opacity(0.35), radius: 12, y: 6)
+                .shadow(color: Theme.accent.opacity(0.35), radius: 10, y: 4)
                 .overlay(alignment: .topTrailing) {
                     if attention > 0 && !isOpen {
                         Text(attention > 9 ? "9+" : "\(attention)")
                             .font(.system(size: 11, weight: .bold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Theme.accent)
                             .padding(.horizontal, 5)
                             .frame(minWidth: 18, minHeight: 18)
-                            .background(Theme.warning, in: Capsule())
+                            .background(.white, in: Capsule())
                             .offset(x: 4, y: -4)
                     }
                 }

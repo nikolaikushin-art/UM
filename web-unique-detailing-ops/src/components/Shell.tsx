@@ -536,7 +536,8 @@ export function Screen({
 
       {actionBar ? (
         <div className="shrink-0 border-t border-divider bg-canvas/95 px-4 py-3 backdrop-blur lg:px-7">
-          <div className={cn("mx-auto", width)}>{actionBar}</div>
+          {/* Right padding keeps the bar's button clear of Senis' floating button. */}
+          <div className={cn("mx-auto pr-[68px] lg:pr-[76px]", width)}>{actionBar}</div>
         </div>
       ) : null}
     </div>
