@@ -345,8 +345,18 @@ struct BrandToolbar: ToolbarContent {
     var onAdd: (() -> Void)?
 
     var body: some ToolbarContent {
-        ToolbarItem(placement: .principal) {
-            BrandMark()
+        // The wordmark sits at the leading edge: centred, it collided with the
+        // trailing buttons on 375-pt iPhones (mini, SE) and looked off-centre.
+        if #available(iOS 26.0, *) {
+            ToolbarItem(placement: .topBarLeading) {
+                BrandMark(height: 30)
+            }
+            // A logo is not a button: no Liquid Glass capsule behind it.
+            .sharedBackgroundVisibility(.hidden)
+        } else {
+            ToolbarItem(placement: .topBarLeading) {
+                BrandMark(height: 30)
+            }
         }
         ToolbarItem(placement: .topBarTrailing) {
             HStack(spacing: 10) {
@@ -358,7 +368,7 @@ struct BrandToolbar: ToolbarContent {
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
                             .frame(width: 34, height: 34)
-                            .background(Theme.surface, in: Circle())
+                            .toolbarDisc()
                         if store.unreadNotificationCount > 0 {
                             Text("\(min(store.unreadNotificationCount, 9))")
                                 .font(.system(size: 10, weight: .bold))
@@ -379,7 +389,7 @@ struct BrandToolbar: ToolbarContent {
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
                             .frame(width: 34, height: 34)
-                            .background(Theme.surface, in: Circle())
+                            .toolbarDisc()
                             // Disc stays 34pt; the tap area meets the 44pt minimum.
                             .frame(width: 44, height: 44)
                             .contentShape(.rect)
@@ -387,6 +397,19 @@ struct BrandToolbar: ToolbarContent {
                     .accessibilityLabel(L10n.t("Pridėti", "Add", "Добавить"))
                 }
             }
+        }
+    }
+}
+
+extension View {
+    /// The round backdrop behind a toolbar icon. iOS 26 draws its own Liquid Glass
+    /// group behind toolbar buttons, so a second disc there doubled the chrome.
+    @ViewBuilder
+    func toolbarDisc() -> some View {
+        if #available(iOS 26.0, *) {
+            self
+        } else {
+            self.background(Theme.surface, in: Circle())
         }
     }
 }

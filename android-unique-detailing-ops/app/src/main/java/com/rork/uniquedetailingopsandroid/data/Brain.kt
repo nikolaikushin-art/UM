@@ -61,4 +61,18 @@ object Brain {
             }.getOrNull()
         }
     }
+
+    /** Splits the AI answer into the text to show and the "DO: …" commands for the device engine. */
+    fun splitCommands(answer: String): Pair<String, List<String>> {
+        val commands = mutableListOf<String>()
+        val pattern = Regex("^\\s*[-•]?\\s*DO:\\s*(.+?)\\s*$", RegexOption.IGNORE_CASE)
+        val kept = answer.lines().filter { line ->
+            val match = pattern.find(line)
+            if (match != null) {
+                if (commands.size < 3) commands.add(match.groupValues[1].trim('"', '„', '“', '”'))
+                false
+            } else true
+        }
+        return kept.joinToString("\n").trim() to commands
+    }
 }

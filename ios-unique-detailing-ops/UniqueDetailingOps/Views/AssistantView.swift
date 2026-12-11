@@ -398,7 +398,22 @@ private struct AssistantSheet: View {
             let name = store.account?.fullName ?? ""
             Task { @MainActor in
                 let text = await Brain.ask(config: config, question: clean, history: Array(history), role: role, name: name)
-                let final = text.map { AssistantReply(text: $0, plain: true) } ?? reply
+                var final = reply
+                if let text {
+                    // The AI may prepare actions as "DO: <command>"; the device engine turns
+                    // each into its usual reply with a confirm button — nothing runs unconfirmed.
+                    let split = Brain.splitCommands(text)
+                    let done = split.commands.map { AssistantEngine.answer(ctx, $0) }.filter { !$0.unknown }
+                    final = AssistantReply(
+                        text: ([split.text] + done.map(\.text)).filter { !$0.isEmpty }.joined(separator: "\n\n"),
+                        items: done.flatMap(\.items),
+                        actions: done.flatMap(\.actions),
+                        suggestions: done.last?.suggestions ?? [],
+                        supplierOrders: done.flatMap(\.supplierOrders),
+                        plain: true
+                    )
+                    if !final.supplierOrders.isEmpty { orders = final.supplierOrders }
+                }
                 if let index = messages.firstIndex(where: { $0.id == placeholder.id }) {
                     messages[index].text = final.text
                     messages[index].reply = final

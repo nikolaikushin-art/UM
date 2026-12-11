@@ -42,3 +42,17 @@ export const askBrain = async (question: string, history: BrainTurn[], role: str
     clearTimeout(timer);
   }
 };
+
+/** Splits the AI answer into the text to show and the "DO: …" commands for the device engine. */
+export const splitCommands = (answer: string): { text: string; commands: string[] } => {
+  const commands: string[] = [];
+  const lines = answer.split(/\r?\n/).filter((line) => {
+    const match = /^\s*[-•]?\s*DO:\s*(.+?)\s*$/i.exec(line);
+    if (match) {
+      if (commands.length < 3) commands.push(match[1].replace(/^["„“]|["“”]$/g, ""));
+      return false;
+    }
+    return true;
+  });
+  return { text: lines.join("\n").trim(), commands };
+};

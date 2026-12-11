@@ -1149,4 +1149,20 @@ struct AssistantNluCasesTests {
         let p = AssistantNlu.understand("кто работает сегодня", data: Self.data, now: Self.now)
         #expect(p.intent == "team")
     }
+    @Test func case261() {
+        let p = AssistantNlu.understand("tell me what you could do?", data: Self.data, now: Self.now)
+        #expect(p.intent == "help")
+    }
+    @Test func case262() {
+        let p = AssistantNlu.understand("send all you could do", data: Self.data, now: Self.now)
+        #expect(p.intent == "help")
+    }
+    @Test func case263() {
+        let p = AssistantNlu.understand("ką tu gali daryti?", data: Self.data, now: Self.now)
+        #expect(p.intent == "help")
+    }
+    @Test func case264() {
+        let p = AssistantNlu.understand("что ты умеешь?", data: Self.data, now: Self.now)
+        #expect(p.intent == "help")
+    }
 }

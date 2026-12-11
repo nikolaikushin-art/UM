@@ -4,7 +4,7 @@ import { L10n, type SupplierOrder } from "@/lib/domain";
 import { useStore } from "@/lib/store";
 import { answer, newSession, welcome, type AssistantAction, type AssistantContext, type AssistantReply } from "@/lib/assistant";
 import { attentionCount, dueReminders, logChat } from "@/lib/senis";
-import { askBrain } from "@/lib/brain";
+import { askBrain, splitCommands } from "@/lib/brain";
 import { UMAssistant } from "@/components/icons";
 import { SupplierOrdersSheet } from "@/screens/StudioPages";
 import { cn } from "@/lib/utils";
@@ -122,7 +122,22 @@ export function Assistant({ onOpenJob, onNavigate }: { onOpenJob: (id: string) =
       const history = messages.slice(-6).map((m) => ({ from: m.from === "me" ? ("me" as const) : ("senis" as const), text: m.text }));
       setMessages((list) => [...list, { id, from: "assistant", text: L10n.t("Galvoju…", "Thinking…", "Думаю…"), reply: { text: "" } }]);
       void askBrain(clean, history, store.role ?? "", store.account?.fullName ?? "").then((text) => {
-        const final: AssistantReply = text ? { text, plain: true } : reply;
+        let final: AssistantReply = reply;
+        if (text) {
+          // The AI may prepare actions as "DO: <command>"; the device engine turns
+          // each into its usual reply with a confirm button — nothing runs unconfirmed.
+          const { text: said, commands } = splitCommands(text);
+          const done = commands.map((command) => answer(baseContext(), command)).filter((r) => !r.unknown);
+          final = {
+            text: [said, ...done.map((r) => r.text)].filter(Boolean).join("\n\n"),
+            plain: true,
+            items: done.flatMap((r) => r.items ?? []),
+            actions: done.flatMap((r) => r.actions ?? []),
+            suggestions: done.length ? done[done.length - 1].suggestions : undefined,
+            supplierOrders: done.flatMap((r) => r.supplierOrders ?? []),
+          };
+          if (final.supplierOrders?.length) setOrders(final.supplierOrders);
+        }
         setMessages((list) => list.map((m) => (m.id === id ? { ...m, text: final.text, reply: final } : m)));
         logChat(baseContext(), [{ from: "me", text: clean }, { from: "senis", text: final.text }]);
       });
@@ -171,7 +186,7 @@ export function Assistant({ onOpenJob, onNavigate }: { onOpenJob: (id: string) =
         <section
           role="dialog"
           aria-label={title}
-          title={L10n.t("Duomenys niekur nesiunčiami", "Nothing is sent anywhere", "Данные никуда не отправляются")}
+          title={L10n.t("Paprastos komandos — šiame įrenginyje; sudėtingi klausimai — studijos serveryje", "Simple commands run on this device; harder questions go to the studio server", "Простые команды — на устройстве; сложные вопросы — на сервере студии")}
           data-testid="assistant-panel"
           className="animate-fade fixed inset-x-2 z-50 flex max-h-[min(640px,calc(100dvh-110px))] flex-col overflow-hidden rounded-[22px] border border-divider bg-surface shadow-[0_24px_60px_-12px_rgba(0,0,0,0.45)] sm:inset-x-auto sm:right-4 sm:w-[400px] lg:right-6"
           style={{ bottom: "calc(var(--assistant-offset, 88px) + env(safe-area-inset-bottom))" }}

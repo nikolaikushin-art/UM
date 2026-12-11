@@ -110,7 +110,9 @@ struct ClientsView: View {
                     PrimaryActionButton(title: L10n.t("Nauja užklausa", "New lead", "Новая заявка"), systemImage: "plus") {
                         isAddingLead = true
                     }
-                    .padding(.horizontal, 44)
+                    // Room on the right for Senis' floating button.
+                    .padding(.leading, 16)
+                    .padding(.trailing, 84)
                     .padding(.top, 16)
                     .padding(.bottom, 12)
                     .frame(maxWidth: .infinity)

@@ -74,34 +74,44 @@ struct ContentView: View {
     private var signedInShell: some View {
         let isWide = shellWidth >= 700
 
-        // The sections are stacked plainly and the canvas is a *background*, not a
-        // ZStack child. A child that ignores the safe area stretches the stack past
-        // the screen, and the bottom bar is then inset against that taller frame —
-        // which is exactly how the last row of a list ended up sliced by the bar.
-        return ZStack {
-            TodayView()
-                .tabVisible(router.selection == .today)
-            OrdersView()
-                .tabVisible(router.selection == .orders)
-            ClientsView()
-                .tabVisible(router.selection == .clients)
-            TeamView()
-                .tabVisible(router.selection == .team)
-            StudioView()
-                .tabVisible(router.selection == .studio)
-        }
-        // The assistant floats bottom-right above the tab bar; it steps aside
-        // while a full-screen card is open so it never covers its actions.
-        .overlay(alignment: .bottomTrailing) {
+        // The tab bar sits *below* the sections in a VStack instead of being a
+        // bottom safe-area inset. On iOS 26 a NavigationStack inside the sections
+        // doesn't honour an ancestor's safeAreaInset, so its own bottom buttons
+        // (e.g. "Nauja rezervacija") and the last list rows slid under the bar on
+        // smaller iPhones. A plain stack gives the sections a frame that ends at
+        // the bar's top edge on every device, whatever the iOS version.
+        return VStack(spacing: 0) {
+            ZStack {
+                TodayView()
+                    .tabVisible(router.selection == .today)
+                OrdersView()
+                    .tabVisible(router.selection == .orders)
+                ClientsView()
+                    .tabVisible(router.selection == .clients)
+                TeamView()
+                    .tabVisible(router.selection == .team)
+                StudioView()
+                    .tabVisible(router.selection == .studio)
+            }
+            // The assistant floats bottom-right above the tab bar; it steps aside
+            // while a full-screen card is open so it never covers its actions.
+            .overlay(alignment: .bottomTrailing) {
+                if !router.isDetailPresented {
+                    AssistantFloatingButton()
+                        .transition(.opacity)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
             if !router.isDetailPresented {
-                AssistantFloatingButton()
-                    .transition(.opacity)
+                BottomTabBar(tabs: tabs, selection: router.selection, isWide: isWide) { tab in
+                    router.select(tab)
+                }
+                .transition(.move(edge: .bottom))
             }
         }
         .background(Theme.canvas.ignoresSafeArea())
-        // Measured in the background so the reader never wraps the content: a
-        // GeometryReader around the whole shell swallows the bottom safe-area
-        // inset before the sections inside it can read it.
+        // Measured in the background so the reader never wraps the content.
         .background {
             GeometryReader { proxy in
                 Color.clear
@@ -109,14 +119,6 @@ struct ContentView: View {
                     .onChange(of: proxy.size.width) { _, width in
                         shellWidth = width
                     }
-            }
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !router.isDetailPresented {
-                BottomTabBar(tabs: tabs, selection: router.selection, isWide: isWide) { tab in
-                    router.select(tab)
-                }
-                .transition(.move(edge: .bottom))
             }
         }
         .animation(.easeInOut(duration: 0.2), value: router.isDetailPresented)
