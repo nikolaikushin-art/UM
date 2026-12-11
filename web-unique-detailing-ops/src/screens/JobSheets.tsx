@@ -21,6 +21,7 @@ import * as fmt from "@/lib/format";
 import { useStore } from "@/lib/store";
 
 import { L10n } from "@/lib/domain";
+import { bayConflicts, fromDateInput, staffConflicts, toDateInput, toTimeInput } from "@/lib/calendar";
 /* -------------------------------------------------------------------------- */
 /* Check-in                                                                   */
 /* -------------------------------------------------------------------------- */
@@ -525,10 +526,15 @@ export function NewOrderSheet({
   onClose,
   onCreated,
   lead,
+  initialStart,
+  initialBay,
 }: {
   onClose: () => void;
   onCreated: (jobID: string) => void;
   lead?: { id: string; fullName: string; phone: string; vehicleModel: string; serviceName: string };
+  /** Prefill from the calendar: the slot that was clicked. */
+  initialStart?: Date;
+  initialBay?: number;
 }) {
   const store = useStore();
   const [name, setName] = useState(lead?.fullName ?? "");
@@ -540,24 +546,36 @@ export function NewOrderSheet({
       store.services[0]?.id ??
       "",
   );
-  const [bay, setBay] = useState("1");
+  const [bay, setBay] = useState(String(initialBay ?? 1));
+  const [date, setDate] = useState(toDateInput(initialStart ?? new Date()));
   const [master, setMaster] = useState(
     store.staff.find((member) => member.role === "master" && member.isActive)?.fullName ??
       store.staff.find((member) => member.isActive)?.fullName ??
       "",
   );
-  const [startHour, setStartHour] = useState("10:00");
+  const [startHour, setStartHour] = useState(initialStart ? toTimeInput(initialStart) : "10:00");
 
   const service = store.services.find((entry) => entry.id === serviceID);
-  const canSubmit = name.trim() && phone.trim() && vehicle.trim() && service;
+  // The booking's real slot: a date (not always today) plus the start time.
+  const slotStart = (() => {
+    const day = fromDateInput(date);
+    if (!day) return null;
+    const [hour, minute] = startHour.split(":").map((part) => Number.parseInt(part, 10));
+    day.setHours(Number.isFinite(hour) ? hour : 10, Number.isFinite(minute) ? minute : 0, 0, 0);
+    return day;
+  })();
+  const slotEnd = slotStart && service ? new Date(slotStart.getTime() + service.hours * 3_600_000) : null;
+  const bayNumber = Number.parseInt(bay, 10) || 1;
+  const bayClash = slotStart && slotEnd ? bayConflicts(store.jobs, bayNumber, slotStart, slotEnd) : [];
+  const masterClash = slotStart && slotEnd ? staffConflicts(store.jobs, master, slotStart, slotEnd) : [];
+  const canSubmit = name.trim() && phone.trim() && vehicle.trim() && service && slotStart && bayClash.length === 0;
 
   const submit = () => {
     if (!service) return;
+    if (!slotStart || !slotEnd || bayClash.length) return;
     const customer = store.findOrCreateCustomer(name.trim(), phone.trim());
-    const [hour, minute] = startHour.split(":").map((part) => Number.parseInt(part, 10));
-    const start = new Date();
-    start.setHours(hour || 10, minute || 0, 0, 0);
-    const end = new Date(start.getTime() + service.hours * 3_600_000);
+    const start = slotStart;
+    const end = slotEnd;
 
     const created = {
       id: crypto.randomUUID(),
@@ -661,6 +679,10 @@ export function NewOrderSheet({
           </select>
         </Field>
 
+        <Field label={L10n.t("Data", "Date", "Дата")}>
+          <input type="date" className={inputClass} value={date} onChange={(event) => setDate(event.target.value)} />
+        </Field>
+
         <div className="grid grid-cols-2 gap-3">
           <Field label={L10n.t("Boksas", "Bay", "Бокс")}>
             <select
@@ -668,7 +690,7 @@ export function NewOrderSheet({
               value={bay}
               onChange={(event) => setBay(event.target.value)}
             >
-              {[1, 2, 3].map((entry) => (
+              {Array.from(new Set([1, 2, 3, bayNumber])).sort((a, b) => a - b).map((entry) => (
                 <option key={entry} value={entry}>
                   {L10n.t("Boksas", "Bay", "Бокс")}{" "}{entry}
                 </option>
@@ -709,6 +731,25 @@ export function NewOrderSheet({
             <span className="flex-1" />
             <span className="tnum font-bold">{fmt.servicePrice(service.price)}</span>
           </div>
+        ) : null}
+
+        {bayClash.length ? (
+          <p className="rounded-control border border-accent/40 p-3 text-[13px] text-accent">
+            {L10n.t(
+              `Boksas ${bayNumber} tuo metu užimtas: ${bayClash.map((j) => `${j.vehicle} ${fmt.timeRange(j.start, j.end)}`).join(", ")}. Pasirinkite kitą laiką ar boksą.`,
+              `Bay ${bayNumber} is taken then: ${bayClash.map((j) => `${j.vehicle} ${fmt.timeRange(j.start, j.end)}`).join(", ")}. Pick another time or bay.`,
+              `Бокс ${bayNumber} в это время занят: ${bayClash.map((j) => `${j.vehicle} ${fmt.timeRange(j.start, j.end)}`).join(", ")}. Выберите другое время или бокс.`,
+            )}
+          </p>
+        ) : null}
+        {masterClash.length ? (
+          <p className="text-[12px] text-warning">
+            {L10n.t(
+              `${master} tuo metu dirba su ${masterClash[0].vehicle}.`,
+              `${master} is busy with ${masterClash[0].vehicle} then.`,
+              `${master} в это время занят ${masterClash[0].vehicle}.`,
+            )}
+          </p>
         ) : null}
 
         <PrimaryButton onClick={submit} disabled={!canSubmit}>
