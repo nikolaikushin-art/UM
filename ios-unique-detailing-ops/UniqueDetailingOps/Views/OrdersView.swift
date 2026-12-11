@@ -238,7 +238,10 @@ struct OrdersView: View {
             PrimaryActionButton(title: L10n.t("Nauja rezervacija", "New booking", "Новая запись"), systemImage: "plus") {
                 isCreating = true
             }
-            .padding(.horizontal, isCompact ? 44 : 20)
+            // Leaves room on the right for Senis' floating button (52 pt + 16 pt
+            // margin), so the two never overlap on a 375-pt iPhone.
+            .padding(.leading, isCompact ? 16 : 20)
+            .padding(.trailing, isCompact ? 84 : 20)
             .padding(.top, 16)
             .padding(.bottom, 12)
             .frame(maxWidth: .infinity)
@@ -283,14 +286,19 @@ struct OrdersView: View {
     private var summaryHeader: some View {
         HStack(alignment: .center, spacing: 0) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(L10n.t("Šiandien, \(Formatters.longDate(Date()))", "Today, \(Formatters.longDate(Date()))", "Сегодня, \(Formatters.longDate(Date()))"))
+                // "Šiandien, gruodžio 11 d." didn't fit next to the stats on a
+                // 375-pt iPhone and was cut to "Šiandien, gr…": the date gets its
+                // own line, "Šiandien · weekday" the caption.
+                Text(Formatters.longDate(Date()))
                     .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                Text(Formatters.weekdayName(Date()))
+                    .minimumScaleFactor(0.7)
+                Text(L10n.t("Šiandien", "Today", "Сегодня") + " · " + Formatters.weekdayName(Date()))
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 

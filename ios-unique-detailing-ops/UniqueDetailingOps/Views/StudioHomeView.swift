@@ -88,7 +88,7 @@ struct StudioView: View {
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                     .frame(width: 34, height: 34)
-                    .background(Theme.surface, in: Circle())
+                    .toolbarDisc()
                 if store.unreadNotificationCount > 0 {
                     Text("\(min(store.unreadNotificationCount, 9))")
                         .font(.system(size: 10, weight: .bold))
