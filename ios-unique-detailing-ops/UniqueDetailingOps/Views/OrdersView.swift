@@ -272,6 +272,7 @@ struct OrdersView: View {
             }
         }
         .pickerStyle(.segmented)
+        .accessibilityIdentifier("orders.mode")
         .tint(Theme.surfaceElevated)
     }
 

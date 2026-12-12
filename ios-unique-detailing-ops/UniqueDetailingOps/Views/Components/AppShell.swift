@@ -186,6 +186,7 @@ struct BottomTabBar: View {
                 .buttonStyle(.plain)
                 .frame(maxWidth: .infinity)
                 .accessibilityLabel(tab.title)
+                .accessibilityIdentifier("tab.\(tab.rawValue)")
                 .accessibilityAddTraits(selection == tab ? [.isSelected, .isButton] : .isButton)
             }
         }

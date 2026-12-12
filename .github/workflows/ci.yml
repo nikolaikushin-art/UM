@@ -128,4 +128,5 @@ jobs:
             -project UniqueDetailingOps.xcodeproj \
             -scheme UniqueDetailingOps \
             -destination "id=$SIM" \
+            -skip-testing:UniqueDetailingOpsUITests/ScreenshotTests \
             CODE_SIGNING_ALLOWED=NO

@@ -1,0 +1,92 @@
+name: iOS screenshots
+
+# Captures every main screen on a small iPhone, a large iPhone and an iPad in
+# LT / EN / RU (debug build, in-memory demo data) and commits the images to the
+# `screenshots` branch for design review.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: ios-unique-detailing-ops
+    steps:
+      - uses: actions/checkout@v5
+      - name: Pick simulators
+        run: |
+          xcrun simctl list devices available -j > /tmp/devices.json
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import json, re
+          d = json.load(open("/tmp/devices.json"))["devices"]
+          devs = [x for k, v in d.items() if "iOS" in k for x in v]
+          def pick(pattern, fallback=None):
+              for x in devs:
+                  if re.search(pattern, x["name"]):
+                      return x
+              return fallback
+          small = pick(r"iPhone SE") or pick(r"iPhone \d+e$") or pick(r"mini") or pick(r"^iPhone \d+$")
+          large = pick(r"Pro Max") or pick(r"Plus")
+          ipad = pick(r"iPad Pro") or pick(r"iPad")
+          for key, dev in (("SIM_SMALL", small), ("SIM_LARGE", large), ("SIM_IPAD", ipad)):
+              if dev:
+                  print(f"{key}={dev['udid']}")
+                  print(f"{key}_NAME={dev['name'].replace(' ', '_')}")
+          PY
+          cat "$GITHUB_ENV"
+      - name: Build for testing
+        run: |
+          xcodebuild build-for-testing \
+            -project UniqueDetailingOps.xcodeproj \
+            -scheme UniqueDetailingOps \
+            -destination "id=$SIM_SMALL" \
+            -derivedDataPath /tmp/dd \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Capture
+        run: |
+          mkdir -p /tmp/shots
+          for pair in "SMALL:$SIM_SMALL:$SIM_SMALL_NAME" "LARGE:$SIM_LARGE:$SIM_LARGE_NAME" "IPAD:$SIM_IPAD:$SIM_IPAD_NAME"; do
+            IFS=: read -r tag udid name <<< "$pair"
+            [ -n "$udid" ] || continue
+            for lang in lt en ru; do
+              rm -rf /tmp/r.xcresult
+              SCREENSHOT_LANG=$lang TEST_RUNNER_SCREENSHOT_LANG=$lang xcodebuild test-without-building \
+                -project UniqueDetailingOps.xcodeproj \
+                -scheme UniqueDetailingOps \
+                -destination "id=$udid" \
+                -derivedDataPath /tmp/dd \
+                -only-testing:UniqueDetailingOpsUITests/ScreenshotTests \
+                -resultBundlePath /tmp/r.xcresult \
+                CODE_SIGNING_ALLOWED=NO || true
+              out="/tmp/shots/$name/$lang"
+              mkdir -p "$out"
+              xcrun xcresulttool export attachments --path /tmp/r.xcresult --output-path "$out" || true
+              # Name files after the attachment names from the manifest.
+              python3 - "$out" <<'PY'
+          import json, os, sys
+          out = sys.argv[1]
+          m = os.path.join(out, "manifest.json")
+          if os.path.exists(m):
+              for test in json.load(open(m)):
+                  for a in test.get("attachments", []):
+                      src = os.path.join(out, a["exportedFileName"])
+                      name = a.get("suggestedHumanReadableName", a["exportedFileName"]).split("_0_")[0]
+                      if os.path.exists(src):
+                          os.replace(src, os.path.join(out, name + ".png"))
+          PY
+            done
+          done
+          find /tmp/shots -name "*.png" | wc -l
+      - name: Commit to the screenshots branch
+        working-directory: /tmp/shots
+        run: |
+          git init -q
+          git checkout -q -b screenshots
+          git add -A
+          git -c user.name="ci" -c user.email="ci@users.noreply.github.com" commit -q -m "Screenshots for ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" screenshots
