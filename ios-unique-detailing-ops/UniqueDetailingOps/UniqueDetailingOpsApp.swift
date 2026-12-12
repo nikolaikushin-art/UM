@@ -26,6 +26,7 @@ struct UniqueDetailingOpsApp: App {
                 store.setLanguage(language)
             }
             try? store.signIn(email: "mantas@uniquemotorworks.lt", password: "unique2026", deviceName: "UI tests")
+            for type in ConsentType.allCases { store.grantConsent(type) }
             return store
         }
         #endif
