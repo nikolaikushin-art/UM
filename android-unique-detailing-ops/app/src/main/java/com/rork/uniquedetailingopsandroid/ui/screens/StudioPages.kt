@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -470,10 +471,11 @@ private fun PricesPage(store: AppStore, state: StudioState, onBack: () -> Unit) 
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Column(horizontalAlignment = Alignment.End) {
+                    Column(Modifier.widthIn(max = 110.dp), horizontalAlignment = Alignment.End) {
                         Text(
                             text = Fmt.servicePrice(service.price),
-                            fontSize = 15.sp,
+                            fontSize = if (service.price > 0) 15.sp else 12.sp,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.End,
                             fontWeight = FontWeight.Bold,
                             color = Brand.colors.textPrimary,
                         )
