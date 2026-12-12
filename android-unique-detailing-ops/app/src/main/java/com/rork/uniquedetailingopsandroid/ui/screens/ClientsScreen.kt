@@ -78,6 +78,7 @@ fun ClientsScreen(
     var segment by remember { mutableStateOf(ClientSegment.CLIENTS) }
     var query by remember { mutableStateOf("") }
     var isAddingLead by remember { mutableStateOf(false) }
+    var isAddingClient by remember { mutableStateOf(false) }
 
     val needle = query.trim().lowercase()
     val clients = state.customers
@@ -96,10 +97,16 @@ fun ClientsScreen(
         wide = true,
         // The action bar belongs to the segment that can use it — a button that
         // responds to touch and goes nowhere is the worst failure in the app.
-        actionBar = if (segment == ClientSegment.LEADS && state.can(Permission.CLIENTS_CREATE)) {
+        actionBar = if (state.can(Permission.CLIENTS_CREATE)) {
             {
-                PrimaryButton(title = L10n.t("Nauja užklausa", "New lead", "Новая заявка"), icon = Icons.Filled.Add) {
-                    isAddingLead = true
+                if (segment == ClientSegment.LEADS) {
+                    PrimaryButton(title = L10n.t("Nauja užklausa", "New lead", "Новая заявка"), icon = Icons.Filled.Add) {
+                        isAddingLead = true
+                    }
+                } else {
+                    PrimaryButton(title = L10n.t("Naujas klientas", "New client", "Новый клиент"), icon = Icons.Filled.Add) {
+                        isAddingClient = true
+                    }
                 }
             }
         } else {
@@ -153,6 +160,9 @@ fun ClientsScreen(
 
     if (isAddingLead) {
         AddLeadSheet(store, state) { isAddingLead = false }
+    }
+    if (isAddingClient) {
+        EditClientSheet(store, state, null, onCreated = onOpenClient) { isAddingClient = false }
     }
 }
 
@@ -500,7 +510,7 @@ fun ClientDetailScreen(
         AddVehicleSheet(store, customer.id) { isAddingVehicle = false }
     }
     if (isEditing) {
-        EditClientSheet(store, customer) { isEditing = false }
+        EditClientSheet(store, state, customer) { isEditing = false }
     }
 }
 
@@ -598,29 +608,63 @@ private fun AddVehicleSheet(store: AppStore, customerID: String, onDismiss: () -
     }
 }
 
+/** Create (customer == null) or edit a client, with validation and a duplicate-phone check. */
 @Composable
-private fun EditClientSheet(store: AppStore, customer: Customer, onDismiss: () -> Unit) {
-    var fullName by remember { mutableStateOf(customer.fullName) }
-    var phone by remember { mutableStateOf(customer.phone) }
-    var email by remember { mutableStateOf(customer.email) }
-    var note by remember { mutableStateOf(customer.note) }
+private fun EditClientSheet(
+    store: AppStore,
+    state: StudioState,
+    customer: Customer?,
+    onCreated: (String) -> Unit = {},
+    onDismiss: () -> Unit,
+) {
+    var fullName by remember { mutableStateOf(customer?.fullName ?: "") }
+    var phone by remember { mutableStateOf(customer?.phone ?: "") }
+    var email by remember { mutableStateOf(customer?.email ?: "") }
+    var note by remember { mutableStateOf(customer?.note ?: "") }
+    var tried by remember { mutableStateOf(false) }
 
-    BrandSheet(title = L10n.t("Kliento duomenys", "Client data", "Данные клиента"), onDismiss = onDismiss) {
-        BrandField(L10n.t("Vardas", "Name", "Имя"), fullName) { fullName = it }
-        BrandField(L10n.t("Telefonas", "Phone", "Телефон"), phone, keyboardType = KeyboardType.Phone) { phone = it }
+    val normalized = Fmt.normalizePhone(phone.trim())
+    val duplicate = state.customers.firstOrNull { it.id != customer?.id && normalized.isNotEmpty() && it.phone == normalized }
+    val error = when {
+        fullName.trim().length < 2 -> L10n.t("Įveskite vardą ir pavardę.", "Enter the full name.", "Введите имя и фамилию.")
+        normalized.count { it.isDigit() } < 8 -> L10n.t("Įveskite telefono numerį.", "Enter a phone number.", "Введите номер телефона.")
+        duplicate != null -> L10n.t("Šis numeris jau priklauso klientui ${duplicate.fullName}.", "This number already belongs to ${duplicate.fullName}.", "Этот номер уже у клиента ${duplicate.fullName}.")
+        email.isNotBlank() && !Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$").matches(email.trim()) -> L10n.t("Neteisingas el. pašto adresas.", "Invalid email address.", "Неверный адрес почты.")
+        else -> null
+    }
+
+    BrandSheet(
+        title = if (customer == null) L10n.t("Naujas klientas", "New client", "Новый клиент") else L10n.t("Kliento duomenys", "Client data", "Данные клиента"),
+        onDismiss = onDismiss,
+    ) {
+        BrandField(L10n.t("Vardas, pavardė *", "Full name *", "Имя, фамилия *"), fullName) { fullName = it }
+        BrandField(L10n.t("Telefonas *", "Phone *", "Телефон *"), phone, keyboardType = KeyboardType.Phone) { phone = it }
         BrandField(L10n.t("El. paštas", "Email", "Почта"), email, keyboardType = KeyboardType.Email) { email = it }
         BrandField(L10n.t("Pastaba", "Note", "Заметка"), note, minLines = 3) { note = it }
 
-        PrimaryButton(title = L10n.t("Išsaugoti", "Save", "Сохранить")) {
-            store.updateCustomer(
-                customer.copy(
-                    fullName = fullName.trim(),
-                    phone = phone.trim(),
-                    email = email.trim(),
-                    note = note.trim(),
-                ),
+        if (tried && error != null) {
+            Text(error, fontSize = 13.sp, color = Brand.colors.accent)
+        }
+
+        PrimaryButton(title = if (customer == null) L10n.t("Sukurti klientą", "Create client", "Создать клиента") else L10n.t("Išsaugoti", "Save", "Сохранить")) {
+            tried = true
+            if (error != null) return@PrimaryButton
+            val fields = Customer(
+                id = customer?.id ?: newId(),
+                fullName = fullName.trim(),
+                phone = normalized,
+                email = email.trim(),
+                note = note.trim(),
+                createdAt = customer?.createdAt ?: System.currentTimeMillis(),
             )
-            onDismiss()
+            if (customer != null) {
+                store.updateCustomer(fields)
+                onDismiss()
+            } else {
+                store.addCustomer(fields)
+                onDismiss()
+                onCreated(fields.id)
+            }
         }
     }
 }
