@@ -11,6 +11,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -205,7 +206,12 @@ private fun SignedInShell(
                 // On a tablet the rail is permanent — it never covers content and
                 // never hides while a card is open, because there is room for both.
                 NavigationRail(tabs = tabs, selection = tab) { tab = it; detail = null }
-                Box(Modifier.weight(1f)) {
+                // No bottom tab bar here, so the content itself keeps clear of the
+                // system bar (the tablet taskbar would cover the action bar).
+                Box(Modifier.weight(1f).navigationBarsPadding()) {
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        com.rork.uniquedetailingopsandroid.ui.components.LocalAssistantInset provides (detail == null),
+                    ) {
                     ShellContent(
                         store = store,
                         state = state,
@@ -216,6 +222,7 @@ private fun SignedInShell(
                         onOpenNotifications = { isShowingNotifications = true },
                         onConvertLead = { convertingLeadID = it },
                     )
+                    }
                     if (detail == null) {
                         AssistantButton(
                             attention = attention,
@@ -228,6 +235,9 @@ private fun SignedInShell(
         } else {
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f)) {
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        com.rork.uniquedetailingopsandroid.ui.components.LocalAssistantInset provides (detail == null),
+                    ) {
                     ShellContent(
                         store = store,
                         state = state,
@@ -238,6 +248,7 @@ private fun SignedInShell(
                         onOpenNotifications = { isShowingNotifications = true },
                         onConvertLead = { convertingLeadID = it },
                     )
+                    }
                     if (detail == null) {
                         AssistantButton(
                             attention = attention,

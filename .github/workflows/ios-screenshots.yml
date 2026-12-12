@@ -12,7 +12,11 @@ permissions:
 jobs:
   screenshots:
     runs-on: xcode-27
-    timeout-minutes: 90
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [SMALL, LARGE, IPAD]
     defaults:
       run:
         working-directory: ios-unique-detailing-ops
@@ -44,15 +48,17 @@ jobs:
           xcodebuild build-for-testing \
             -project UniqueDetailingOps.xcodeproj \
             -scheme UniqueDetailingOps \
-            -destination "id=$SIM_SMALL" \
+            -destination "id=${{ matrix.size == 'SMALL' && '$SIM_SMALL' || matrix.size == 'LARGE' && '$SIM_LARGE' || '$SIM_IPAD' }}" \
             -derivedDataPath /tmp/dd \
             CODE_SIGNING_ALLOWED=NO
       - name: Capture
+        timeout-minutes: 55
         run: |
           mkdir -p /tmp/shots
-          for pair in "SMALL:$SIM_SMALL:$SIM_SMALL_NAME" "LARGE:$SIM_LARGE:$SIM_LARGE_NAME" "IPAD:$SIM_IPAD:$SIM_IPAD_NAME"; do
-            IFS=: read -r tag udid name <<< "$pair"
-            [ -n "$udid" ] || continue
+          udid_var="SIM_${{ matrix.size }}"; name_var="SIM_${{ matrix.size }}_NAME"
+          udid="${!udid_var:-}"; name="${!name_var:-}"
+          [ -n "$udid" ] || { echo "no simulator for ${{ matrix.size }}"; exit 0; }
+          xcrun simctl boot "$udid" || true
             for lang in lt en ru; do
               rm -rf /tmp/r.xcresult
               SCREENSHOT_LANG=$lang TEST_RUNNER_SCREENSHOT_LANG=$lang xcodebuild test-without-building \
@@ -80,13 +86,13 @@ jobs:
                           os.replace(src, os.path.join(out, name + ".png"))
           PY
             done
-          done
           find /tmp/shots -name "*.png" | wc -l
       - name: Commit to the screenshots branch
+        if: always()
         working-directory: /tmp/shots
         run: |
           git init -q
-          git checkout -q -b screenshots
+          git checkout -q -b screenshots-ios-${{ matrix.size }}
           git add -A
           git -c user.name="ci" -c user.email="ci@users.noreply.github.com" commit -q -m "Screenshots for ${GITHUB_SHA::7}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" screenshots
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD

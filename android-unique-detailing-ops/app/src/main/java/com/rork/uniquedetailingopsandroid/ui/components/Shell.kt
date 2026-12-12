@@ -299,6 +299,9 @@ private fun RailItem(tab: AppTab, isActive: Boolean, onSelect: () -> Unit) {
 /* Screens                                                                    */
 /* -------------------------------------------------------------------------- */
 
+/** True while the floating Senis button sits over the current screen. */
+val LocalAssistantInset = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 /**
  * Every screen is built from this: a header, a scrolling body capped to a
  * readable measure, and an optional action bar.
@@ -356,6 +359,7 @@ fun Screen(
             toolbar?.invoke()
         }
 
+        val fabInset = LocalAssistantInset.current
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val measure = if (wide) 1100.dp else 820.dp
             Column(
@@ -365,7 +369,7 @@ fun Screen(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = Metrics.gutter)
-                    .padding(top = 4.dp, bottom = 16.dp),
+                    .padding(top = 4.dp, bottom = if (fabInset && actionBar == null) 84.dp else 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 content = content,
             )
@@ -376,7 +380,9 @@ fun Screen(
                 Modifier
                     .fillMaxWidth()
                     .background(Brand.colors.canvas)
-                    .padding(horizontal = Metrics.gutter, vertical = 10.dp),
+                    .padding(horizontal = Metrics.gutter, vertical = 10.dp)
+                    // Leave the corner to the floating Senis button.
+                    .padding(end = if (fabInset) 68.dp else 0.dp),
             ) {
                 actionBar()
             }
