@@ -113,7 +113,11 @@ export function AppShell({
         />
         {/* The canvas is the scroll container's background, never a sibling that
             ignores the safe area — that is what sliced the last row on iOS. */}
-        <main className="thin-scroll min-h-0 flex-1 overflow-y-auto bg-canvas">{children}</main>
+        <main className="thin-scroll min-h-0 flex-1 overflow-y-auto bg-canvas">
+          {children}
+          {/* Room so the floating Senis button never covers the last row. */}
+          <div aria-hidden className="h-20" />
+        </main>
       </div>
 
       <MobileTabBar tabs={tabs} selection={selection} onSelect={onSelect} />

@@ -80,7 +80,10 @@ fun OrdersScreen(
     onNewOrder: () -> Unit,
 ) {
     var filter by remember { mutableStateOf(OrderFilter.ALL) }
-    var mode by remember { mutableStateOf(OrderMode.LIST) }
+    var mode by remember {
+        val shot = com.rork.uniquedetailingopsandroid.UiScreenshots
+        mutableStateOf(if (shot.enabled && shot.screen.startsWith("schedule")) OrderMode.SCHEDULE else OrderMode.LIST)
+    }
     var query by remember { mutableStateOf("") }
 
     val todayJobs = store.todayJobs()

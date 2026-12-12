@@ -112,7 +112,13 @@ internal fun statusColor(status: JobStatus): Color = when (status) {
 
 @Composable
 fun BookingCalendar(store: AppStore, state: StudioState, onOpenJob: (String) -> Unit) {
-    var mode by remember { mutableStateOf(CalendarMode.DAY) }
+    var mode by remember {
+        val shot = com.rork.uniquedetailingopsandroid.UiScreenshots
+        mutableStateOf(
+            if (!shot.enabled) CalendarMode.DAY
+            else CalendarMode.entries.firstOrNull { shot.screen.endsWith("-" + it.name.lowercase()) } ?: CalendarMode.DAY
+        )
+    }
     var anchor by remember { mutableStateOf(Fmt.startOfDay(state.now)) }
     var editing by remember { mutableStateOf<Job?>(null) }
     val canEdit = state.can(Permission.ORDERS_CREATE)

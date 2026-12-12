@@ -110,12 +110,32 @@ private fun SignedInShell(
     state: com.rork.uniquedetailingopsandroid.data.StudioState,
 ) {
     val tabs = AppTab.forRole(state.role)
-    var tab by remember { mutableStateOf(AppTab.TODAY) }
-    var detail by remember { mutableStateOf<Detail?>(null) }
-    var isCreatingOrder by remember { mutableStateOf(false) }
+    val shot = com.rork.uniquedetailingopsandroid.UiScreenshots
+    var tab by remember {
+        mutableStateOf(
+            if (!shot.enabled) AppTab.TODAY else when {
+                shot.screen.startsWith("orders") || shot.screen.startsWith("schedule") -> AppTab.ORDERS
+                shot.screen.startsWith("client") -> AppTab.CLIENTS
+                shot.screen == "team" -> AppTab.TEAM
+                shot.screen == "studio" || shot.screen == "inventory" || shot.screen == "prices" -> AppTab.STUDIO
+                else -> AppTab.TODAY
+            }
+        )
+    }
+    var detail by remember {
+        mutableStateOf<Detail?>(
+            when {
+                !shot.enabled -> null
+                shot.screen == "inventory" -> Detail.Studio(StudioRoute.INVENTORY)
+                shot.screen == "prices" -> Detail.Studio(StudioRoute.PRICES)
+                else -> null
+            }
+        )
+    }
+    var isCreatingOrder by remember { mutableStateOf(shot.enabled && shot.screen == "neworder") }
     var convertingLeadID by remember { mutableStateOf<String?>(null) }
     var isShowingNotifications by remember { mutableStateOf(false) }
-    var isShowingAssistant by remember { mutableStateOf(false) }
+    var isShowingAssistant by remember { mutableStateOf(shot.enabled && shot.screen == "senis") }
     val assistantSession = remember { AssistantEngine.Session() }
     val androidContext = LocalContext.current
     var attention by remember { mutableIntStateOf(0) }

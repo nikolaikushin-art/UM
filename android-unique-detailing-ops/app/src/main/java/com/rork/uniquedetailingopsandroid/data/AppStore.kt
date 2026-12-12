@@ -77,7 +77,8 @@ class AppStore(application: Application) : AndroidViewModel(application) {
      * Demonstration data exists outside production only. A production build
      * starts empty — a real studio must never find invented clients in its books.
      */
-    private val usesDemoData: Boolean = false  // no demo data in any build: logins are provided
+    // No demo data in any build (logins are provided) — except the debug-only screenshot mode.
+    private val usesDemoData: Boolean = com.rork.uniquedetailingopsandroid.UiScreenshots.enabled
     val showsTestAccounts: Boolean get() = usesDemoData
 
     companion object {
@@ -220,6 +221,14 @@ class AppStore(application: Application) : AndroidViewModel(application) {
     init {
         load()
         registerSync()
+        if (com.rork.uniquedetailingopsandroid.UiScreenshots.enabled) {
+            val shots = com.rork.uniquedetailingopsandroid.UiScreenshots
+            setLanguage(AppLanguage.entries.firstOrNull { it.name.equals(shots.language, true) } ?: AppLanguage.LT)
+            viewModelScope.launch {
+                signIn("mantas@uniquemotorworks.lt", SeedData.DEMO_PASSWORD)
+                ConsentType.entries.forEach { grantConsent(it) }
+            }
+        }
         // One clock for the whole app, so every timer ticks together.
         viewModelScope.launch {
             while (true) {
