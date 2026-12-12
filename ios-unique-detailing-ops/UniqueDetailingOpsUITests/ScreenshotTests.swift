@@ -23,8 +23,14 @@ final class ScreenshotTests: XCTestCase {
         snap("02-orders-list")
         if segment("orders.mode", index: 1) {
             snap("03-calendar-day")
-            for (index, name) in ["04-calendar-week", "05-calendar-month", "06-calendar-agenda"].enumerated() {
-                if segment("calendar.mode", index: index + 1) { snap(name) }
+            // The calendar's own view picker is the second segmented control.
+            let calendarModes = app.segmentedControls.element(boundBy: 1)
+            if calendarModes.waitForExistence(timeout: 3) {
+                for (index, name) in ["04-calendar-week", "05-calendar-month", "06-calendar-agenda"].enumerated()
+                where calendarModes.buttons.count > index + 1 {
+                    calendarModes.buttons.element(boundBy: index + 1).tap()
+                    snap(name)
+                }
             }
             _ = segment("orders.mode", index: 0)
         }
