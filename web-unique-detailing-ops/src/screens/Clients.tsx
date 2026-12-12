@@ -61,6 +61,7 @@ export function Clients({
   const [segment, setSegment] = useState<Segment>("clients");
   const [query, setQuery] = useState("");
   const [isAddingLead, setAddingLead] = useState(false);
+  const [isAddingClient, setAddingClient] = useState(false);
   const [convertingLead, setConvertingLead] = useState<Lead | null>(null);
 
   const filteredClients = useMemo(() => {
@@ -153,11 +154,15 @@ export function Clients({
           // The action bar belongs to the segment that can actually use it —
           // a button that responds to touch and goes nowhere is the worst
           // failure in the app.
-          segment === "leads" && store.can("clients.create") ? (
+          !store.can("clients.create") ? undefined : segment === "leads" ? (
             <PrimaryButton icon={Plus} onClick={() => setAddingLead(true)}>
               {L10n.t("Nauja užklausa", "New lead", "Новая заявка")}
             </PrimaryButton>
-          ) : undefined
+          ) : (
+            <PrimaryButton icon={Plus} onClick={() => setAddingClient(true)}>
+              {L10n.t("Naujas klientas", "New client", "Новый клиент")}
+            </PrimaryButton>
+          )
         }
       >
         <div className="flex flex-col gap-3">
@@ -322,6 +327,7 @@ export function Clients({
       </Screen>
 
       {isAddingLead ? <AddLeadSheet onClose={() => setAddingLead(false)} /> : null}
+      {isAddingClient ? <EditClientSheet onClose={() => setAddingClient(false)} onCreated={onOpenClient} /> : null}
       {convertingLead ? (
         <NewOrderSheet
           lead={convertingLead}
@@ -683,46 +689,72 @@ function AddVehicleSheet({
   );
 }
 
+/** Create (no customerID) or edit a client, with validation and duplicate checks. */
 function EditClientSheet({
   customerID,
   onClose,
+  onCreated,
 }: {
-  customerID: string;
+  customerID?: string;
   onClose: () => void;
+  onCreated?: (id: string) => void;
 }) {
   const store = useStore();
-  const customer = store.customer(customerID);
+  const customer = customerID ? store.customer(customerID) : undefined;
   const [fullName, setName] = useState(customer?.fullName ?? "");
   const [phone, setPhone] = useState(customer?.phone ?? "");
   const [email, setEmail] = useState(customer?.email ?? "");
   const [note, setNote] = useState(customer?.note ?? "");
+  const [tried, setTried] = useState(false);
 
-  if (!customer) return null;
+  if (customerID && !customer) return null;
+
+  const normalized = fmt.normalizePhone(phone.trim());
+  const duplicate = normalized
+    ? store.customers.find((entry) => entry.id !== customer?.id && entry.phone === normalized)
+    : undefined;
+  const nameError = fullName.trim().length < 2 ? L10n.t("Įveskite vardą ir pavardę.", "Enter the full name.", "Введите имя и фамилию.") : "";
+  const phoneError = normalized.replace(/\D/g, "").length < 8
+    ? L10n.t("Įveskite telefono numerį.", "Enter a phone number.", "Введите номер телефона.")
+    : duplicate
+      ? L10n.t(`Šis numeris jau priklauso klientui ${duplicate.fullName}.`, `This number already belongs to ${duplicate.fullName}.`, `Этот номер уже у клиента ${duplicate.fullName}.`)
+      : "";
+  const emailError = email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+    ? L10n.t("Neteisingas el. pašto adresas.", "Invalid email address.", "Неверный адрес почты.")
+    : "";
+  const valid = !nameError && !phoneError && !emailError;
+
+  const save = () => {
+    setTried(true);
+    if (!valid) return;
+    const fields = { fullName: fullName.trim(), phone: normalized, email: email.trim(), note: note.trim() };
+    if (customer) {
+      store.updateCustomer({ ...customer, ...fields });
+      onClose();
+    } else {
+      const created = store.addCustomer({ id: crypto.randomUUID(), createdAt: new Date().toISOString(), ...fields });
+      onClose();
+      onCreated?.(created.id);
+    }
+  };
+
+  const error = (message: string) => (tried && message ? <p className="pt-1 text-[12px] text-accent">{message}</p> : null);
 
   return (
-    <Sheet title={L10n.t("Kliento duomenys", "Client data", "Данные клиента")} onClose={onClose}>
+    <Sheet title={customer ? L10n.t("Kliento duomenys", "Client data", "Данные клиента") : L10n.t("Naujas klientas", "New client", "Новый клиент")} onClose={onClose}>
       <div className="flex flex-col gap-4">
-        <Field label={L10n.t("Vardas", "Name", "Имя")}>
-          <input
-            className={inputClass}
-            value={fullName}
-            onChange={(event) => setName(event.target.value)}
-          />
+        <Field label={L10n.t("Vardas, pavardė *", "Full name *", "Имя, фамилия *")}>
+          <input className={inputClass} value={fullName} onChange={(event) => setName(event.target.value)} autoFocus={!customer} />
+          {error(nameError)}
         </Field>
-        <Field label={L10n.t("Telefonas", "Phone", "Телефон")}>
-          <input
-            className={inputClass}
-            value={phone}
-            onChange={(event) => setPhone(event.target.value)}
-          />
+        <Field label={L10n.t("Telefonas *", "Phone *", "Телефон *")}>
+          <input className={inputClass} type="tel" inputMode="tel" value={phone} placeholder="+370 600 00000" onChange={(event) => setPhone(event.target.value)} />
+          {error(phoneError)}
+          {!tried && duplicate ? <p className="pt-1 text-[12px] text-warning">{phoneError}</p> : null}
         </Field>
         <Field label={L10n.t("El. paštas", "Email", "Почта")}>
-          <input
-            type="email"
-            className={inputClass}
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-          />
+          <input type="email" className={inputClass} value={email} onChange={(event) => setEmail(event.target.value)} />
+          {error(emailError)}
         </Field>
         <Field label={L10n.t("Pastaba", "Note", "Заметка")}>
           <textarea
@@ -731,20 +763,8 @@ function EditClientSheet({
             onChange={(event) => setNote(event.target.value)}
           />
         </Field>
-
-        <PrimaryButton
-          onClick={() => {
-            store.updateCustomer({
-              ...customer,
-              fullName: fullName.trim(),
-              phone: phone.trim(),
-              email: email.trim(),
-              note: note.trim(),
-            });
-            onClose();
-          }}
-        >
-          {L10n.t("Išsaugoti", "Save", "Сохранить")}
+        <PrimaryButton onClick={save}>
+          {customer ? L10n.t("Išsaugoti", "Save", "Сохранить") : L10n.t("Sukurti klientą", "Create client", "Создать клиента")}
         </PrimaryButton>
       </div>
     </Sheet>

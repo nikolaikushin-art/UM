@@ -10,6 +10,7 @@ struct ClientsView: View {
     @State private var segment: Segment = .clients
     @State private var search: String = ""
     @State private var isAddingLead: Bool = false
+    @State private var isAddingClient: Bool = false
     @State private var isShowingNotifications: Bool = false
 
     private enum Segment: String, CaseIterable, Identifiable {
@@ -103,12 +104,13 @@ struct ClientsView: View {
             // the system text size) is added to the list's scroll inset, so the last
             // client is always reachable instead of sitting under the button.
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                // Only the leads segment gets an action. A client is created by
-                // booking a lead or an order, so a "New client" button here had
-                // nothing to open and did nothing when tapped — worse than absent.
-                if segment == .leads {
-                    PrimaryActionButton(title: L10n.t("Nauja užklausa", "New lead", "Новая заявка"), systemImage: "plus") {
-                        isAddingLead = true
+                // Each segment's own action: a new lead, or a client added by hand.
+                if store.can(.clientsCreate) {
+                    PrimaryActionButton(
+                        title: segment == .leads ? L10n.t("Nauja užklausa", "New lead", "Новая заявка") : L10n.t("Naujas klientas", "New client", "Новый клиент"),
+                        systemImage: "plus"
+                    ) {
+                        if segment == .leads { isAddingLead = true } else { isAddingClient = true }
                     }
                     // Room on the right for Senis' floating button.
                     .padding(.leading, 16)
@@ -137,6 +139,9 @@ struct ClientsView: View {
             }
             .sheet(isPresented: $isAddingLead) {
                 AddLeadSheet()
+            }
+            .sheet(isPresented: $isAddingClient) {
+                ClientEditSheet { id in router.push(.client(id)) }
             }
             .sheet(isPresented: $isShowingNotifications) {
                 NotificationsSheet()
@@ -379,6 +384,7 @@ struct ClientDetailView: View {
     @State private var isCreatingOrder: Bool = false
     @State private var exportPayload: ExportPayload?
     @State private var isConfirmingAnonymize: Bool = false
+    @State private var isEditing: Bool = false
 
     private var customer: Customer? { store.customer(id: customerID) }
 
@@ -429,11 +435,19 @@ struct ClientDetailView: View {
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if store.can(.clientsUpdate), customer != nil {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(L10n.t("Redaguoti", "Edit", "Изменить")) { isEditing = true }
+                }
+            }
             if store.can(.dataExport) || store.can(.dataPurge) {
                 ToolbarItem(placement: .topBarTrailing) {
                     dataMenu
                 }
             }
+        }
+        .sheet(isPresented: $isEditing) {
+            if let customer { ClientEditSheet(customer: customer) }
         }
         .toolbarBackground(Theme.canvas, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
