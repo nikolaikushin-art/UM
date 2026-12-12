@@ -7,10 +7,29 @@ import SwiftUI
 
 @main
 struct UniqueDetailingOpsApp: App {
-    @State private var store = AppStore()
+    @State private var store = UniqueDetailingOpsApp.makeStore()
 
     init() {
         configureAppearance()
+    }
+
+    /// Debug builds launched with `-uiScreenshots` (the screenshot UI test) start
+    /// on in-memory demo data, signed in, in the language passed with `-lang`.
+    /// Release builds (TestFlight, App Store) never take this path.
+    private static func makeStore() -> AppStore {
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("-uiScreenshots") {
+            let store = AppStore.ephemeral()
+            if let index = arguments.firstIndex(of: "-lang"), index + 1 < arguments.count,
+               let language = AppLanguage(rawValue: arguments[index + 1]) {
+                store.setLanguage(language)
+            }
+            try? store.signIn(email: "mantas@uniquemotorworks.lt", password: "unique2026", deviceName: "UI tests")
+            return store
+        }
+        #endif
+        return AppStore()
     }
 
     var body: some Scene {

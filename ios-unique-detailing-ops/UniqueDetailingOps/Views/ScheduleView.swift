@@ -104,6 +104,7 @@ struct ScheduleContentView: View {
                 ForEach(CalendarMode.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
+            .accessibilityIdentifier("calendar.mode")
             .padding(.horizontal, Theme.gutter)
 
             if mode == .day { dayStrip }

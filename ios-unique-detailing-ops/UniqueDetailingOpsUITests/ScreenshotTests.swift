@@ -1,0 +1,85 @@
+import XCTest
+
+/// Captures every main screen in one language for design review. Run by the
+/// "iOS screenshots" workflow on a small iPhone, a large iPhone and an iPad.
+final class ScreenshotTests: XCTestCase {
+    private var app: XCUIApplication!
+    private var language = "lt"
+
+    override func setUpWithError() throws {
+        continueAfterFailure = true
+        language = ProcessInfo.processInfo.environment["SCREENSHOT_LANG"] ?? "lt"
+        app = XCUIApplication()
+        app.launchArguments = ["-uiScreenshots", "-lang", language]
+        app.launch()
+    }
+
+    @MainActor
+    func testCaptureScreens() throws {
+        dismissInterruptions()
+        snap("01-today")
+
+        tap("tab.orders")
+        snap("02-orders-list")
+        if segment("orders.mode", index: 1) {
+            snap("03-calendar-day")
+            for (index, name) in ["04-calendar-week", "05-calendar-month", "06-calendar-agenda"].enumerated() {
+                if segment("calendar.mode", index: index + 1) { snap(name) }
+            }
+            _ = segment("orders.mode", index: 0)
+        }
+
+        tap("tab.clients")
+        snap("07-clients")
+        let firstClient = app.scrollViews.buttons.firstMatch
+        if firstClient.waitForExistence(timeout: 2) {
+            firstClient.tap()
+            snap("08-client-profile")
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+        }
+
+        tap("tab.team")
+        snap("09-team")
+
+        tap("tab.studio")
+        snap("10-studio")
+
+        tap("tab.today")
+        let assistant = app.buttons["assistant.open"]
+        if assistant.waitForExistence(timeout: 2) {
+            assistant.tap()
+            snap("11-senis")
+        }
+    }
+
+    // MARK: - Helpers
+
+    private func tap(_ identifier: String) {
+        let button = app.buttons[identifier]
+        if button.waitForExistence(timeout: 4) { button.tap() }
+        dismissInterruptions()
+    }
+
+    private func segment(_ identifier: String, index: Int) -> Bool {
+        let control = app.segmentedControls[identifier]
+        guard control.waitForExistence(timeout: 3), control.buttons.count > index else { return false }
+        control.buttons.element(boundBy: index).tap()
+        return true
+    }
+
+    /// Consent and notification prompts would hide the screens.
+    private func dismissInterruptions() {
+        for label in ["Tęsti", "Continue", "Продолжить", "Allow", "Leisti", "Разрешить", "Sutinku", "I agree", "Согласен"] {
+            let button = app.buttons[label]
+            if button.exists && button.isHittable { button.tap() }
+        }
+    }
+
+    private func snap(_ name: String) {
+        sleep(1)
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "\(language)-\(name)"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

@@ -60,6 +60,7 @@ struct AssistantFloatingButton: View {
                 }
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("assistant.open")
         .accessibilityLabel(attention > 0
             ? L10n.t("Senis, dėmesio reikia: \(attention)", "Senis, needs attention: \(attention)", "Сенис, требует внимания: \(attention)")
             : L10n.t("Senis", "Senis", "Сенис"))
