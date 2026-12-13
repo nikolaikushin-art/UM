@@ -1356,3 +1356,55 @@ struct ZoneStructureTests {
         #expect(store.zones.count == before)
     }
 }
+
+// MARK: - Order rules (same cases as web rules.test.ts / Android RulesTest)
+
+@MainActor
+struct OrderRuleTests {
+    private func manager() throws -> AppStore {
+        let store = AppStore.ephemeral()
+        try store.signIn(email: "mantas@uniquemotorworks.lt", password: "unique2026", deviceName: "iPad")
+        return store
+    }
+
+    private func booking(_ store: AppStore) throws -> Job {
+        let bay = try #require(store.bookableBays.first)
+        let job = Job(vehicle: "Audi A4", plate: "RUL 001", customerName: "Taisyklių Testas", customerPhone: "+37060000002",
+                      service: "Poliravimas", bay: bay.number, bayId: bay.id, start: Date(), end: Date().addingTimeInterval(3600),
+                      price: 10_000, status: .scheduled, assetName: "", assignedTo: "", steps: [ChecklistStep(title: "A")])
+        store.addJob(job)
+        return job
+    }
+
+    @Test func lifecycleCannotSkipSteps() throws {
+        let store = try manager()
+        let job = try booking(store)
+        store.handOver(jobID: job.id, receivedBy: "Test")
+        #expect(store.job(id: job.id)?.status == .scheduled)
+        store.setStatus(jobID: job.id, status: .done)
+        #expect(store.job(id: job.id)?.status == .scheduled)
+        store.completeWork(jobID: job.id)
+        #expect(store.job(id: job.id)?.status == .scheduled)
+        store.checkInVehicle(jobID: job.id, mileage: 1000, damageNotes: "", signature: nil, by: "Test")
+        store.completeWork(jobID: job.id)
+        #expect(store.job(id: job.id)?.status == .ready)
+        store.handOver(jobID: job.id, receivedBy: "Test")
+        #expect(store.job(id: job.id)?.status == .done)
+    }
+
+    @Test func paidOrderIsNeverDeleted() throws {
+        let store = try manager()
+        let job = try booking(store)
+        _ = try store.addPayment(jobID: job.id, amount: 1_000, method: .card, note: "")
+        #expect(store.deleteJob(id: job.id) == .payments)
+        #expect(store.job(id: job.id) != nil)
+    }
+
+    @Test func materialLimitedToStock() throws {
+        let store = try manager()
+        let job = try booking(store)
+        let item = try #require(store.inventory.first)
+        store.addMaterial(jobID: job.id, item: item, quantity: item.quantity + 1)
+        #expect(store.job(id: job.id)?.materials.isEmpty == true)
+    }
+}

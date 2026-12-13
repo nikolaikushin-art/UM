@@ -958,7 +958,7 @@ enum AssistantEngine {
                 items: items,
                 actions: [AssistantAction(label: T("Patvirtinti", "Confirm", "Подтвердить"), kind: .confirm) {
                     switch target {
-                    case .done: store.handOver(jobID: jobID, receivedBy: receivedBy)
+                    case .done: store.handOver(jobID: jobID, receivedBy: receivedBy, finishFirst: true)
                     case .ready: store.completeWork(jobID: jobID)
                     default: store.setStatus(jobID: jobID, status: target)
                     }

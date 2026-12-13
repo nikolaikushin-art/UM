@@ -66,6 +66,7 @@ import {
   saveSyncConfig,
 } from "./sync";
 import { seedServices } from "./priceList";
+import { canCheckIn, canCompleteWork, canHandOver, canRefund, deleteJobBlock, directStatuses, fitsStock, type DeleteJobBlock } from "./rules";
 import {
   checkDeleteBay, checkDeleteZone, placeLabel, bayNameError, missingStructure, nextBayNames, nextOrder, reorder,
   visibleZones, zoneBays, zoneNameError, type Bay, type DeleteCheck, type StructureError, type Zone,
@@ -178,7 +179,8 @@ interface StoreValue {
   // Order mutations
   addJob: (job: Job) => void;
   updateJob: (job: Job) => void;
-  deleteJob: (id: UUID) => void;
+  /** Refuses (and returns why) when payments or an invoice exist. */
+  deleteJob: (id: UUID) => DeleteJobBlock;
   toggleStep: (jobID: UUID, stepID: UUID) => void;
   toggleStepTimer: (jobID: UUID, stepID: UUID) => void;
   setStatus: (jobID: UUID, status: JobStatus) => void;
@@ -190,19 +192,21 @@ interface StoreValue {
     signature: string | null,
   ) => void;
   completeWork: (jobID: UUID) => void;
-  handOver: (jobID: UUID) => void;
+  /** Hands over a finished car; `finishFirst` also closes the work in one step. */
+  handOver: (jobID: UUID, options?: { finishFirst?: boolean }) => void;
   reopenJob: (jobID: UUID) => void;
   addPayment: (
     jobID: UUID,
     amount: number,
     method: PaymentMethod,
     note: string,
-  ) => Payment;
+  ) => Payment | null;
   refundPayment: (paymentID: UUID, reason: string) => void;
   issueInvoice: (jobID: UUID, sentTo: string) => void;
   addPhoto: (jobID: UUID, stage: "before" | "after", data: string) => void;
   removePhoto: (jobID: UUID, photoID: UUID) => void;
-  addMaterial: (jobID: UUID, item: InventoryItem, quantity: number) => void;
+  /** False when the shelf does not hold that much. */
+  addMaterial: (jobID: UUID, item: InventoryItem, quantity: number) => boolean;
   removeMaterial: (jobID: UUID, materialID: UUID) => void;
 
   // Clients & leads
@@ -1168,8 +1172,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const deleteJob = useCallback(
-    (id: UUID) => {
-      const entry = jobs.find((item) => item.id === id);
+    (id: UUID): DeleteJobBlock => {
+      const entry = latest.current.jobs.find((item) => item.id === id);
+      if (!entry) return null;
+      const block = deleteJobBlock(entry, latest.current.payments);
+      if (block) return block;
       setJobs((current) => current.filter((item) => item.id !== id));
       if (entry) {
         logAudit("jobDeleted", {
@@ -1177,8 +1184,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           objectID: entry.id,
         });
       }
+      return null;
     },
-    [jobs, logAudit],
+    [logAudit],
   );
 
   const toggleStep = useCallback(
@@ -1239,7 +1247,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const setStatus = useCallback(
     (jobID: UUID, status: JobStatus) => {
-      mutateJob(jobID, (draft) => ({ ...draft, status }));
+      // "Ready" and "handed over" have their own flows (completeWork, handOver):
+      // they close steps, stamp times and feed reports. Never a bare status flip.
+      if (!directStatuses.includes(status)) return;
+      mutateJob(jobID, (draft) => (draft.status === "done" ? draft : { ...draft, status }));
     },
     [mutateJob],
   );
@@ -1253,6 +1264,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const checkInVehicle = useCallback(
     (jobID: UUID, mileage: number, damageNotes: string, signature: string | null) => {
+      const current = latest.current.jobs.find((item) => item.id === jobID);
+      if (!current || !canCheckIn(current.status)) return;
       mutateJob(jobID, (draft) => {
         const next = appendEvent(
           {
@@ -1286,6 +1299,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const completeWork = useCallback(
     (jobID: UUID) => {
+      const current = latest.current.jobs.find((item) => item.id === jobID);
+      if (!current || !canCompleteWork(current.status)) return;
       mutateJob(jobID, (draft) => {
         const steps = draft.steps.map((step) => ({
           ...step,
@@ -1314,13 +1329,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const handOver = useCallback(
-    (jobID: UUID) => {
-      const entry = jobs.find((item) => item.id === jobID);
-      const due = entry ? dueAmount(entry) : 0;
+    (jobID: UUID, options?: { finishFirst?: boolean }) => {
+      const entry = latest.current.jobs.find((item) => item.id === jobID);
+      if (!entry) return;
+      const finish = !canHandOver(entry.status) && options?.finishFirst && canCompleteWork(entry.status);
+      if (!canHandOver(entry.status) && !finish) return;
+      const due = dueAmount(entry);
       mutateJob(jobID, (draft) =>
         appendEvent(
           {
             ...draft,
+            steps: finish
+              ? draft.steps.map((step) => ({
+                  ...step,
+                  isDone: true,
+                  elapsedSeconds: step.startedAt ? step.elapsedSeconds + Math.floor((Date.now() - Date.parse(step.startedAt)) / 1000) : step.elapsedSeconds,
+                  startedAt: null,
+                }))
+              : draft.steps,
             status: "done",
             completedAt: new Date().toISOString(),
             handover: {
@@ -1362,7 +1388,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const addPayment = useCallback(
-    (jobID: UUID, amount: number, method: PaymentMethod, note: string): Payment => {
+    (jobID: UUID, amount: number, method: PaymentMethod, note: string): Payment | null => {
+      if (!(amount > 0) || !latest.current.jobs.some((entry) => entry.id === jobID)) return null;
       const payment: Payment = {
         id: uuid(),
         jobID,
@@ -1395,8 +1422,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const refundPayment = useCallback(
     (paymentID: UUID, reason: string) => {
-      const original = payments.find((entry) => entry.id === paymentID);
-      if (!original) return;
+      const original = latest.current.payments.find((entry) => entry.id === paymentID);
+      // One refund per payment, and never a refund of a refund.
+      if (!original || !canRefund(original, latest.current.payments)) return;
       // A refund is a linked negative payment, never an edit or a deletion.
       const refund: Payment = {
         ...original,
@@ -1418,13 +1446,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         objectID: original.jobID,
       });
     },
-    [actor, logAudit, mutateJob, payments],
+    [actor, logAudit, mutateJob],
   );
 
   const issueInvoice = useCallback(
     (jobID: UUID, sentTo: string) => {
-      const number = invoiceCounter + 1;
-      setInvoiceCounter(number);
+      // An order has one invoice: sending it again keeps its number.
+      const existing = latest.current.jobs.find((entry) => entry.id === jobID)?.invoice;
+      const number = existing?.number ?? invoiceCounter + 1;
+      if (!existing) setInvoiceCounter(number);
       mutateJob(jobID, (draft) =>
         appendEvent(
           {
@@ -1547,7 +1577,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const addMaterial = useCallback(
-    (jobID: UUID, item: InventoryItem, quantity: number) => {
+    (jobID: UUID, item: InventoryItem, quantity: number): boolean => {
+      const onHand = latest.current.inventory.find((entry) => entry.id === item.id)?.quantity ?? 0;
+      if (!fitsStock(onHand, quantity)) return false;
       mutateJob(jobID, (draft) => ({
         ...draft,
         materials: [
@@ -1557,6 +1589,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }));
       const entry = jobs.find((candidate) => candidate.id === jobID);
       consumeStock(item.id, quantity, entry ? `${entry.vehicle} · ${entry.plate}` : L10n.t("Nurašymas", "Write-off", "Списание"));
+      return true;
     },
     [consumeStock, jobs, mutateJob],
   );
@@ -1711,6 +1744,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const convertLead = useCallback(
     (leadID: UUID, entry: Job) => {
+      // A lead becomes one order: a second tap must not book the car twice.
+      if (latest.current.leads.find((lead) => lead.id === leadID)?.isConverted) return;
       setJobs((current) => [...current, entry]);
       setLeads((current) =>
         current.map((lead) =>
@@ -1928,6 +1963,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const startShift = useCallback(() => {
     if (!account) return;
+    // One open shift per person: a second tap must not start a parallel one.
+    if (latest.current.shifts.some((shift) => shift.staffID === account.id && shift.end == null)) return;
     setShifts((current) => [
       ...current,
       { id: uuid(), staffID: account.id, start: new Date().toISOString(), end: null },
@@ -1957,17 +1994,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const updateStaffRole = useCallback(
     (id: UUID, nextRole: StaffRole) => {
+      // Nobody changes their own role: a studio can never lock its last manager out.
+      if (id === account?.id) return;
       setStaff((current) =>
         current.map((member) => (member.id === id ? { ...member, role: nextRole } : member)),
       );
       const member = staff.find((entry) => entry.id === id);
       logAudit("staffUpdated", { object: member?.fullName ?? "", details: nextRole });
     },
-    [logAudit, staff],
+    [account, logAudit, staff],
   );
 
   const deactivateStaff = useCallback(
     (id: UUID) => {
+      if (id === account?.id) return;
       const member = staff.find((entry) => entry.id === id);
       setStaff((current) =>
         current.map((entry) => (entry.id === id ? { ...entry, isActive: false } : entry)),
@@ -1977,7 +2017,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         logAudit("staffDeactivated", { object: member.fullName });
       }
     },
-    [logAudit, staff],
+    [account, logAudit, staff],
   );
 
   const reissuePassword = useCallback(

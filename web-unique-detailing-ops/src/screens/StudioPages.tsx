@@ -29,6 +29,7 @@ import {
 import { useMemo, useState } from "react";
 
 import { placeLabel, zoneStats } from "@/lib/zones";
+import { canRefund } from "@/lib/rules";
 import { type StudioRoute } from "./Studio";
 import { ZonesPage } from "./ZonesPage";
 import { SyncPage } from "./SyncPage";
@@ -1691,7 +1692,7 @@ function Payments({ onBack }: { onBack: () => void }) {
                       >
                         {fmt.money(payment.amount)}
                       </span>
-                      {payment.amount > 0 && store.can("payments.refund") ? (
+                      {canRefund(payment, store.payments) && store.can("payments.refund") ? (
                         <button
                           type="button"
                           onClick={() => setRefunding(payment.id)}

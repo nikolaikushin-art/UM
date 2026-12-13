@@ -366,6 +366,7 @@ export function StaffManagement({ onBack }: { onBack: () => void }) {
   const store = useStore();
   const [isAdding, setAdding] = useState(false);
   const [reissueFor, setReissueFor] = useState<string | null>(null);
+  const [closing, setClosing] = useState<string | null>(null);
 
   const active = store.staff
     .filter((member) => member.isActive)
@@ -422,14 +423,37 @@ export function StaffManagement({ onBack }: { onBack: () => void }) {
                     {L10n.t("Naujas slaptažodis", "New password", "Новый пароль")}
                   </button>
                   {member.id !== store.account?.id ? (
-                    <button
-                      type="button"
-                      onClick={() => store.deactivateStaff(member.id)}
-                      className="brand-pressable flex min-h-[36px] items-center gap-1.5 rounded-[9px] border border-accent/30 px-2.5 text-[12px] font-semibold text-accent"
-                    >
-                      <UserMinus size={13} />
-                      {L10n.t("Uždaryti prieigą", "Close access", "Закрыть доступ")}
-                    </button>
+                    closing === member.id ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            store.deactivateStaff(member.id);
+                            setClosing(null);
+                          }}
+                          className="brand-pressable flex min-h-[36px] items-center gap-1.5 rounded-[9px] bg-accent px-2.5 text-[12px] font-semibold text-white"
+                        >
+                          <UserMinus size={13} />
+                          {L10n.t(`Uždaryti ${member.fullName.split(" ")[0]} prieigą`, `Close ${member.fullName.split(" ")[0]}'s access`, `Закрыть доступ: ${member.fullName.split(" ")[0]}`)}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setClosing(null)}
+                          className="brand-pressable min-h-[36px] rounded-[9px] border border-divider px-2.5 text-[12px] font-semibold text-ink-secondary"
+                        >
+                          {L10n.t("Atšaukti", "Cancel", "Отмена")}
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setClosing(member.id)}
+                        className="brand-pressable flex min-h-[36px] items-center gap-1.5 rounded-[9px] border border-accent/30 px-2.5 text-[12px] font-semibold text-accent"
+                      >
+                        <UserMinus size={13} />
+                        {L10n.t("Uždaryti prieigą", "Close access", "Закрыть доступ")}
+                      </button>
+                    )
                   ) : null}
                 </div>
               </div>

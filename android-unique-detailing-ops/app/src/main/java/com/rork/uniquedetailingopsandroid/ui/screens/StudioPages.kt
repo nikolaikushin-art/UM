@@ -1467,7 +1467,7 @@ private fun PaymentsPage(store: AppStore, state: StudioState, onBack: () -> Unit
                                 color = if (payment.amount < 0) Brand.colors.accent
                                 else Brand.colors.textPrimary,
                             )
-                            if (payment.amount > 0 && state.can(Permission.PAYMENTS_REFUND)) {
+                            if (com.rork.uniquedetailingopsandroid.data.Rules.canRefund(payment, state.payments) && state.can(Permission.PAYMENTS_REFUND)) {
                                 SecondaryButton(L10n.t("Grąžinti", "Refund", "Вернуть")) { refunding = payment.id }
                             }
                         }

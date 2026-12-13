@@ -83,6 +83,7 @@ fun JobDetailScreen(
 ) {
     val job = state.jobs.firstOrNull { it.id == jobID }
     var sheet by remember { mutableStateOf<JobSheet?>(null) }
+    var confirmDelete by remember { mutableStateOf(false) }
 
     if (job == null) {
         DetailScreen(title = L10n.t("Užsakymas", "Order", "Заказ"), onBack = onBack) {
@@ -487,15 +488,17 @@ fun JobDetailScreen(
             ) { store.reopenJob(job.id) }
         }
 
-        if (state.can(Permission.ORDERS_DELETE)) {
+        // Orders with money or an invoice are bookkeeping and are never deleted.
+        if (state.can(Permission.ORDERS_DELETE) && com.rork.uniquedetailingopsandroid.data.Rules.deleteJobBlock(job, state.payments) == null) {
             SecondaryButton(
-                L10n.t("Pašalinti užsakymą", "Delete order", "Удалить заказ"),
+                if (confirmDelete) L10n.t("Patvirtinkite: pašalinti visam laikui", "Confirm: delete for good", "Подтвердите: удалить навсегда")
+                else L10n.t("Pašalinti užsakymą", "Delete order", "Удалить заказ"),
                 icon = Icons.Filled.Delete,
                 modifier = Modifier.fillMaxWidth(),
                 tint = Brand.colors.accent,
             ) {
-                store.deleteJob(job.id)
-                onBack()
+                if (!confirmDelete) confirmDelete = true
+                else if (store.deleteJob(job.id) == null) onBack()
             }
         }
     }

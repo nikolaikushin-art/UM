@@ -43,6 +43,7 @@ import com.rork.uniquedetailingopsandroid.data.L10n
 import com.rork.uniquedetailingopsandroid.data.Permission
 import com.rork.uniquedetailingopsandroid.data.StudioState
 import com.rork.uniquedetailingopsandroid.data.Zones
+import com.rork.uniquedetailingopsandroid.data.Rules
 import com.rork.uniquedetailingopsandroid.ui.components.ZoneBayPicker
 import com.rork.uniquedetailingopsandroid.ui.components.BrandCard
 import com.rork.uniquedetailingopsandroid.ui.components.BrandSheet
@@ -403,6 +404,7 @@ private fun BookingEditSheet(store: AppStore, state: StudioState, job: Job, onDi
     var master by remember { mutableStateOf(job.assignedTo) }
     var status by remember { mutableStateOf(job.status) }
     var confirmCancel by remember { mutableStateOf(false) }
+    var cancelBlocked by remember { mutableStateOf(false) }
 
     val start = Fmt.at(hour, minute, dayOffset)
     val end = start + (hours * 3_600_000).toLong()
@@ -452,7 +454,9 @@ private fun BookingEditSheet(store: AppStore, state: StudioState, job: Job, onDi
         FilterPills(options = masters.map { PillOption(it, it) }, selection = master) { master = it }
 
         Label(L10n.t("BŪSENA", "STATUS", "СТАТУС"))
-        FilterPills(options = JobStatus.entries.map { PillOption(it, it.title) }, selection = status) { status = it }
+        // "Ready" and "handed over" come from the order's own flow, never from here.
+        val statusOptions = if (job.status in Rules.directStatuses) Rules.directStatuses else listOf(job.status)
+        FilterPills(options = statusOptions.map { PillOption(it, it.title) }, selection = status) { status = it }
 
         bayClash.firstOrNull()?.let {
             Text(
@@ -470,10 +474,17 @@ private fun BookingEditSheet(store: AppStore, state: StudioState, job: Job, onDi
         }
 
         PrimaryButton(title = L10n.t("Išsaugoti", "Save", "Сохранить"), enabled = bayClash.isEmpty()) {
-            store.updateJob(job.copy(start = start, end = end, bay = bayOption?.number ?: job.bay, bayId = bay, assignedTo = master, status = status))
+            store.updateJob(job.copy(start = start, end = end, bay = bayOption?.number ?: job.bay, bayId = bay, assignedTo = master, status = if (status in Rules.directStatuses) status else job.status))
             onDismiss()
         }
 
+        if (cancelBlocked) {
+            Text(
+                L10n.t("Rezervacija turi mokėjimą — pirmiausia jį grąžinkite.", "The booking has a payment — refund it first.", "У записи есть оплата — сначала оформите возврат."),
+                fontSize = 13.sp,
+                color = Brand.colors.accent,
+            )
+        }
         val canCancel = (job.status == JobStatus.SCHEDULED || job.status == JobStatus.CHECKED_IN) && state.can(Permission.ORDERS_DELETE)
         if (canCancel) {
             Text(
@@ -487,8 +498,8 @@ private fun BookingEditSheet(store: AppStore, state: StudioState, job: Job, onDi
                 color = Brand.colors.accent,
                 modifier = Modifier.fillMaxWidth().pressable {
                     if (confirmCancel) {
-                        store.deleteJob(job.id)
-                        onDismiss()
+                        // A booking with a deposit is refunded first; the store refuses otherwise.
+                        if (store.deleteJob(job.id) == null) onDismiss() else cancelBlocked = true
                     } else {
                         confirmCancel = true
                     }

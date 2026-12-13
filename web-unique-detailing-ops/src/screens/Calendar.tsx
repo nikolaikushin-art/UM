@@ -48,6 +48,7 @@ import {
 import { L10n, jobStatusTitle, type Job, type JobStatus } from "@/lib/domain";
 import * as fmt from "@/lib/format";
 import { useStore } from "@/lib/store";
+import { directStatuses } from "@/lib/rules";
 import { activeZones, jobBayID, placeLabel } from "@/lib/zones";
 import { ZoneBayPicker } from "@/components/ZoneBayPicker";
 import { cn } from "@/lib/utils";
@@ -945,8 +946,12 @@ function BookingSheet({
   };
 
   const cancelBooking = () => {
-    store.deleteJob(job.id);
-    onSaved(L10n.t(`Rezervacija atšaukta: ${job.vehicle}.`, `Booking cancelled: ${job.vehicle}.`, `Запись отменена: ${job.vehicle}.`));
+    if (store.deleteJob(job.id)) {
+      // A deposit was taken: the money has to be refunded first, then the booking goes.
+      onSaved(L10n.t(`${job.vehicle}: rezervacija turi mokėjimą — pirmiausia jį grąžinkite.`, `${job.vehicle}: the booking has a payment — refund it first.`, `${job.vehicle}: у записи есть оплата — сначала оформите возврат.`));
+    } else {
+      onSaved(L10n.t(`Rezervacija atšaukta: ${job.vehicle}.`, `Booking cancelled: ${job.vehicle}.`, `Запись отменена: ${job.vehicle}.`));
+    }
     onClose();
   };
 
@@ -995,8 +1000,15 @@ function BookingSheet({
             </select>
           </Field>
           <Field label={L10n.t("Būsena", "Status", "Статус")}>
-            <select className={inputClass} value={status} onChange={(e) => setStatus(e.target.value as JobStatus)}>
-              {STATUS_ORDER.map((value) => (
+            {/* "Ready" and "handed over" are reached through the order's own flow
+                (finish work, hand over), never by picking them here. */}
+            <select
+              className={inputClass}
+              value={status}
+              disabled={!directStatuses.includes(job.status)}
+              onChange={(e) => setStatus(e.target.value as JobStatus)}
+            >
+              {(directStatuses.includes(job.status) ? STATUS_ORDER.filter((value) => directStatuses.includes(value)) : [job.status]).map((value) => (
                 <option key={value} value={value}>
                   {jobStatusTitle[value]}
                 </option>

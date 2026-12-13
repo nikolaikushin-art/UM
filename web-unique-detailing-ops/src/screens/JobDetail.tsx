@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { deleteJobBlock } from "@/lib/rules";
 
 import { AddMaterialSheet, CheckInSheet, InvoiceSheet, PaymentSheet } from "./JobSheets";
 import {
@@ -57,6 +58,8 @@ export function JobDetail({ jobID, onBack }: { jobID: string; onBack: () => void
   const job = store.job(jobID);
   const [sheet, setSheet] = useState<ActiveSheet>(null);
   const [notes, setNotes] = useState(job?.notes ?? "");
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isEditingNotes, setEditingNotes] = useState(false);
 
   if (!job) {
@@ -499,19 +502,40 @@ export function JobDetail({ jobID, onBack }: { jobID: string; onBack: () => void
             </SecondaryButton>
           ) : null}
 
-          {store.can("orders.delete") ? (
-            <button
-              type="button"
-              onClick={() => {
-                store.deleteJob(job.id);
-                onBack();
-              }}
-              className="brand-pressable flex min-h-[44px] items-center justify-center gap-2 rounded-control border border-accent/30 text-[14px] font-semibold text-accent"
-            >
-              <Trash2 size={15} />
-              {L10n.t("Pašalinti užsakymą", "Delete order", "Удалить заказ")}
-            </button>
+          {/* Orders with money or an invoice are bookkeeping and are never deleted. */}
+          {store.can("orders.delete") && !deleteJobBlock(job, store.payments) ? (
+            confirmDelete ? (
+              <div className="flex flex-col gap-2 rounded-control border border-accent/40 bg-accent/5 p-3" data-testid="confirm-delete-order">
+                <span className="text-[13px]">
+                  {L10n.t(`Pašalinti užsakymą ${job.vehicle} ${job.plate}? To atšaukti nebus galima.`, `Delete order ${job.vehicle} ${job.plate}? This cannot be undone.`, `Удалить заказ ${job.vehicle} ${job.plate}? Отменить будет нельзя.`)}
+                </span>
+                <div className="flex gap-2">
+                  <PrimaryButton
+                    onClick={() => {
+                      const block = store.deleteJob(job.id);
+                      if (block) {
+                        setDeleteError(L10n.t("Užsakymas turi mokėjimų arba sąskaitą — jo pašalinti negalima.", "The order has payments or an invoice — it cannot be deleted.", "У заказа есть оплаты или счёт — удалить нельзя."));
+                        setConfirmDelete(false);
+                      } else onBack();
+                    }}
+                  >
+                    {L10n.t("Pašalinti", "Delete", "Удалить")}
+                  </PrimaryButton>
+                  <SecondaryButton onClick={() => setConfirmDelete(false)}>{L10n.t("Atšaukti", "Cancel", "Отмена")}</SecondaryButton>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(true)}
+                className="brand-pressable flex min-h-[44px] items-center justify-center gap-2 rounded-control border border-accent/30 text-[14px] font-semibold text-accent"
+              >
+                <Trash2 size={15} />
+                {L10n.t("Pašalinti užsakymą", "Delete order", "Удалить заказ")}
+              </button>
+            )
           ) : null}
+          {deleteError ? <p className="text-[13px] text-accent">{deleteError}</p> : null}
         </div>
       </DetailScreen>
 

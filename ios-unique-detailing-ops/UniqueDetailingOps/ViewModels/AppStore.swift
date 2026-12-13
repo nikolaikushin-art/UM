@@ -793,8 +793,12 @@ final class AppStore {
         )
     }
 
-    func deleteJob(id: UUID) {
-        guard can(.ordersDelete), let job = job(id: id) else { return }
+    /// Returns why the order cannot be deleted, or nil once it is.
+    @discardableResult
+    func deleteJob(id: UUID) -> Rules.DeleteBlock? {
+        guard can(.ordersDelete), let job = job(id: id) else { return nil }
+        // Orders with money or an invoice are bookkeeping: refund instead.
+        if let block = Rules.deleteJobBlock(job, payments: payments) { return block }
         for photo in job.photos {
             store.deletePhoto(fileName: photo.fileName)
         }
@@ -806,6 +810,7 @@ final class AppStore {
             details: job.service,
             objectID: job.id
         )
+        return nil
     }
 
     func updateJob(_ job: Job) {
@@ -878,12 +883,13 @@ final class AppStore {
         }
     }
 
+    /// Only statuses without their own flow are set directly: "ready" and
+    /// "handed over" go through completeWork / handOver, which close the steps,
+    /// stamp the times and feed the reports.
     func setStatus(jobID: UUID, status: JobStatus) {
+        guard Rules.directStatuses.contains(status) else { return }
         mutate(jobID: jobID) { job in
-            job.status = status
-            if status == .done {
-                job.completedAt = Date()
-            }
+            if job.status != .done { job.status = status }
         }
     }
 
@@ -899,7 +905,7 @@ final class AppStore {
         signature: Data?,
         by name: String
     ) {
-        guard can(.ordersCheckIn) else { return }
+        guard can(.ordersCheckIn), let current = job(id: jobID), Rules.canCheckIn(current.status) else { return }
         mutate(jobID: jobID) { job in
             job.status = .checkedIn
             job.checkIn = CheckInRecord(
@@ -933,6 +939,7 @@ final class AppStore {
 
     /// Master finished the work: all steps banked, the car is ready for handover.
     func completeWork(jobID: UUID) {
+        guard let current = job(id: jobID), Rules.canCompleteWork(current.status) else { return }
         mutate(jobID: jobID) { job in
             for index in job.steps.indices {
                 if let startedAt = job.steps[index].startedAt {
@@ -960,9 +967,20 @@ final class AppStore {
     }
 
     /// Car left the studio: final inspection done, optional payment collected.
-    func handOver(jobID: UUID, receivedBy name: String) {
-        guard can(.ordersHandover) else { return }
+    func handOver(jobID: UUID, receivedBy name: String, finishFirst: Bool = false) {
+        guard can(.ordersHandover), let current = job(id: jobID) else { return }
+        let finish = !Rules.canHandOver(current.status) && finishFirst && Rules.canCompleteWork(current.status)
+        guard Rules.canHandOver(current.status) || finish else { return }
         mutate(jobID: jobID) { job in
+            if finish {
+                for index in job.steps.indices {
+                    if let startedAt = job.steps[index].startedAt {
+                        job.steps[index].elapsedSeconds += Int(Date().timeIntervalSince(startedAt))
+                        job.steps[index].startedAt = nil
+                    }
+                    job.steps[index].isDone = true
+                }
+            }
             job.status = .done
             job.completedAt = Date()
             job.handover = HandoverRecord(inspectionDone: true, handedAt: Date(), receivedBy: name)
@@ -1259,7 +1277,8 @@ final class AppStore {
         bay: BayOption,
         master: String
     ) -> Job? {
-        guard let index = leads.firstIndex(where: { $0.id == leadID }) else { return nil }
+        // A lead becomes one order: a second tap must not book the car twice.
+        guard let index = leads.firstIndex(where: { $0.id == leadID }), !leads[index].isConverted else { return nil }
         let lead = leads[index]
 
         let customer = findOrCreateCustomer(name: lead.fullName, phone: lead.phone)
@@ -1339,7 +1358,9 @@ final class AppStore {
 
     /// Logs material consumption on a job and decrements warehouse stock.
     func addMaterial(jobID: UUID, item: InventoryItem, quantity: Double) {
-        guard quantity > 0 else { return }
+        // Only what is on the shelf can be written off.
+        let onHand = inventory.first(where: { $0.id == item.id })?.quantity ?? 0
+        guard Rules.fitsStock(onHand: onHand, quantity: quantity) else { return }
         mutate(jobID: jobID) { job in
             if let index = job.materials.firstIndex(where: { $0.itemID == item.id }) {
                 job.materials[index].quantity += quantity

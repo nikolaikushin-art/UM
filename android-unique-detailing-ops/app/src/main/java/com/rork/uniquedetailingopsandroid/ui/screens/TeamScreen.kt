@@ -379,6 +379,7 @@ internal fun ChangePasswordSheet(store: AppStore, onDismiss: () -> Unit) {
 fun StaffManagementScreen(store: AppStore, state: StudioState, onBack: () -> Unit) {
     var isAdding by remember { mutableStateOf(false) }
     var reissueFor by remember { mutableStateOf<String?>(null) }
+    var closing by remember { mutableStateOf<String?>(null) }
 
     val active = state.staff.filter { it.isActive }.sortedBy { it.role.sortOrder }
     val former = state.staff.filter { !it.isActive }
@@ -411,10 +412,16 @@ fun StaffManagementScreen(store: AppStore, state: StudioState, onBack: () -> Uni
                         ) { reissueFor = member.id }
                         if (member.id != state.account?.id) {
                             SecondaryButton(
-                                title = L10n.t("Uždaryti prieigą", "Close access", "Закрыть доступ"),
+                                title = if (closing == member.id) L10n.t("Patvirtinti: uždaryti prieigą", "Confirm: close access", "Подтвердить: закрыть доступ")
+                                else L10n.t("Uždaryti prieigą", "Close access", "Закрыть доступ"),
                                 icon = Icons.Filled.PersonRemove,
                                 tint = Brand.colors.accent,
-                            ) { store.deactivateStaff(member.id) }
+                            ) {
+                                if (closing == member.id) {
+                                    store.deactivateStaff(member.id)
+                                    closing = null
+                                } else closing = member.id
+                            }
                         }
                     }
                     if (member.id != state.account?.id) {
