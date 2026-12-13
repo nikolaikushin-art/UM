@@ -29,6 +29,7 @@ import {
   type JobStatus,
 } from "@/lib/domain";
 import * as fmt from "@/lib/format";
+import { placeLabel } from "@/lib/zones";
 import { useStore } from "@/lib/store";
 
 import { L10n, live } from "@/lib/domain";
@@ -67,7 +68,7 @@ export function Orders({
   onNewOrder,
 }: {
   onOpenJob: (id: string) => void;
-  onNewOrder: (prefill?: { start: Date; bay: number }) => void;
+  onNewOrder: (prefill?: { start: Date; bay: string }) => void;
 }) {
   const store = useStore();
   const [filter, setFilter] = useState<Filter>("all");
@@ -128,10 +129,10 @@ export function Orders({
       },
       {
         id: "bay",
-        header: L10n.t("Boksas", "Bay", "Бокс"),
-        width: "w-[72px]",
-        sortValue: (job) => job.bay,
-        cell: (job) => <span className="tnum text-ink-secondary">{job.bay}</span>,
+        header: L10n.t("Zona · boksas", "Zone · bay", "Зона · бокс"),
+        width: "w-[180px]",
+        sortValue: (job) => placeLabel(store.zones, store.bays, job),
+        cell: (job) => <span className="text-ink-secondary">{placeLabel(store.zones, store.bays, job)}</span>,
       },
       {
         id: "service",
@@ -300,7 +301,7 @@ export function Orders({
                             <StatusBadge status={job.status} compact />
                           </div>
                           <div className="flex flex-col gap-1 text-[13px] text-ink-secondary">
-                            <span className="truncate">{L10n.t("Boksas", "Bay", "Бокс")}{" "}{job.bay} · {job.assignedTo}</span>
+                            <span className="truncate">{placeLabel(store.zones, store.bays, job)} · {job.assignedTo}</span>
                             <span className="tnum">{fmt.timeRange(job.start, job.end)}</span>
                             <span className="truncate">{job.service}</span>
                           </div>

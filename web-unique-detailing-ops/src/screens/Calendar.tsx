@@ -37,7 +37,8 @@ import {
   snapToSlot,
   staffConflicts,
   startOfDay,
-  studioBays,
+  calendarBays,
+  type BayOption,
   toDateInput,
   toTimeInput,
   viewDays,
@@ -47,6 +48,8 @@ import {
 import { L10n, jobStatusTitle, type Job, type JobStatus } from "@/lib/domain";
 import * as fmt from "@/lib/format";
 import { useStore } from "@/lib/store";
+import { activeZones, jobBayID, placeLabel } from "@/lib/zones";
+import { ZoneBayPicker } from "@/components/ZoneBayPicker";
 import { cn } from "@/lib/utils";
 
 const HOURS = WORK_END - WORK_START;
@@ -143,7 +146,7 @@ export function Calendar({
   onCreateAt,
 }: {
   onOpenJob: (id: string) => void;
-  onCreateAt?: (start: Date, bay: number) => void;
+  onCreateAt?: (start: Date, bayID: string) => void;
 }) {
   const store = useStore();
   const [view, setView] = useState<CalendarView>("day");
@@ -155,8 +158,16 @@ export function Calendar({
   const canEdit = store.can("orders.create");
 
   const allJobs = store.jobs;
-  const jobs = useMemo(() => applyFilters(allJobs, filters), [allJobs, filters]);
-  const bays = useMemo(() => studioBays(allJobs), [allJobs]);
+  const jobs = useMemo(() => applyFilters(allJobs, filters, store.bays), [allJobs, filters, store.bays]);
+  // Bays come from Studio → Zones and bays; a bay kept only for old bookings still shows them.
+  const allBays = useMemo(() => calendarBays(store.zones, store.bays, allJobs), [store.zones, store.bays, allJobs]);
+  const bays = useMemo(
+    () => allBays.filter((bay) => (!filters.zone || bay.zoneId === filters.zone) && (!filters.bay || bay.id === filters.bay)),
+    [allBays, filters.zone, filters.bay],
+  );
+  const bookable = useMemo(() => allBays.filter((bay) => bay.bookable), [allBays]);
+  const zonesInUse = useMemo(() => activeZones(store.zones), [store.zones]);
+  const label = (job: Job) => placeLabel(store.zones, store.bays, job, L10n.t("Boksas", "Bay", "Бокс"));
   const days = viewDays(view, anchor);
   const masters = useMemo(
     () => Array.from(new Set(store.staff.filter((m) => m.isActive).map((m) => m.fullName))).sort(),
@@ -166,18 +177,22 @@ export function Calendar({
   const filterCount = activeFilterCount(filters);
 
   /** Reschedules after checking bay clashes; master clashes only warn. */
-  const reschedule = (job: Job, start: Date, bay?: number) => {
+  const reschedule = (job: Job, start: Date, bay?: BayOption) => {
+    if (bay && !bay.bookable) {
+      setNotice({ kind: "error", text: L10n.t(`${bay.label} išjungtas — rezervuoti negalima.`, `${bay.label} is deactivated — no bookings.`, `${bay.label} отключён — запись невозможна.`) });
+      return;
+    }
     const moved = moveJob(job, start, bay);
     const from = new Date(moved.start);
     const to = new Date(moved.end);
-    const clash = bayConflicts(allJobs, moved.bay, from, to, job.id);
+    const clash = bayConflicts(allJobs, jobBayID(moved), from, to, job.id);
     if (clash.length) {
       setNotice({
         kind: "error",
         text: L10n.t(
-          `Boksas ${moved.bay} užimtas: ${clash[0].vehicle} ${fmt.timeRange(clash[0].start, clash[0].end)}.`,
-          `Bay ${moved.bay} is taken: ${clash[0].vehicle} ${fmt.timeRange(clash[0].start, clash[0].end)}.`,
-          `Бокс ${moved.bay} занят: ${clash[0].vehicle} ${fmt.timeRange(clash[0].start, clash[0].end)}.`,
+          `${label(moved)} užimtas: ${clash[0].vehicle} ${fmt.timeRange(clash[0].start, clash[0].end)}.`,
+          `${label(moved)} is taken: ${clash[0].vehicle} ${fmt.timeRange(clash[0].start, clash[0].end)}.`,
+          `${label(moved)} занят: ${clash[0].vehicle} ${fmt.timeRange(clash[0].start, clash[0].end)}.`,
         ),
       });
       return;
@@ -193,9 +208,9 @@ export function Calendar({
             `Перенесено, но ${moved.assignedTo} в это время занят ${busy[0].vehicle}.`,
           )
         : L10n.t(
-            `${moved.vehicle}: ${fmt.longDate(from)} ${fmt.timeRange(moved.start, moved.end)}, boksas ${moved.bay}.`,
-            `${moved.vehicle}: ${fmt.longDate(from)} ${fmt.timeRange(moved.start, moved.end)}, bay ${moved.bay}.`,
-            `${moved.vehicle}: ${fmt.longDate(from)} ${fmt.timeRange(moved.start, moved.end)}, бокс ${moved.bay}.`,
+            `${moved.vehicle}: ${fmt.longDate(from)} ${fmt.timeRange(moved.start, moved.end)}, ${label(moved)}.`,
+            `${moved.vehicle}: ${fmt.longDate(from)} ${fmt.timeRange(moved.start, moved.end)}, ${label(moved)}.`,
+            `${moved.vehicle}: ${fmt.longDate(from)} ${fmt.timeRange(moved.start, moved.end)}, ${label(moved)}.`,
           ),
     });
   };
@@ -210,9 +225,10 @@ export function Calendar({
     return allJobs.find((job) => job.id === id);
   };
 
-  const firstFreeBay = (start: Date): number => {
+  const firstFreeBay = (start: Date): string => {
     const end = new Date(start.getTime() + 2 * 3_600_000);
-    return bays.find((bay) => bayConflicts(allJobs, bay, start, end).length === 0) ?? bays[0] ?? 1;
+    const pool = bays.filter((bay) => bay.bookable).length ? bays.filter((bay) => bay.bookable) : bookable;
+    return (pool.find((bay) => bayConflicts(allJobs, bay.id, start, end).length === 0) ?? pool[0])?.id ?? "";
   };
 
   const viewOptions: { id: CalendarView; label: string }[] = [
@@ -290,7 +306,7 @@ export function Calendar({
           </div>
 
           {showFilters ? (
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5" data-testid="calendar-filters">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6" data-testid="calendar-filters">
               <input
                 className={cn(inputClass, "min-h-[40px] text-[14px]")}
                 placeholder={L10n.t("Klientas, auto, numeris, tel.", "Client, car, plate, phone", "Клиент, авто, номер, тел.")}
@@ -336,19 +352,34 @@ export function Calendar({
                   </option>
                 ))}
               </select>
+              <select
+                className={cn(inputClass, "min-h-[40px] text-[14px]")}
+                value={filters.zone}
+                aria-label={L10n.t("Zona", "Zone", "Зона")}
+                onChange={(e) => setFilters((f) => ({ ...f, zone: e.target.value, bay: "" }))}
+              >
+                <option value="">{L10n.t("Visos zonos", "All zones", "Все зоны")}</option>
+                {zonesInUse.map((zone) => (
+                  <option key={zone.id} value={zone.id}>
+                    {zone.name}
+                  </option>
+                ))}
+              </select>
               <div className="flex gap-2">
                 <select
                   className={cn(inputClass, "min-h-[40px] text-[14px]")}
                   value={filters.bay}
                   aria-label={L10n.t("Boksas", "Bay", "Бокс")}
-                  onChange={(e) => setFilters((f) => ({ ...f, bay: Number(e.target.value) }))}
+                  onChange={(e) => setFilters((f) => ({ ...f, bay: e.target.value }))}
                 >
-                  <option value={0}>{L10n.t("Visi boksai", "All bays", "Все боксы")}</option>
-                  {bays.map((bay) => (
-                    <option key={bay} value={bay}>
-                      {L10n.t(`Boksas ${bay}`, `Bay ${bay}`, `Бокс ${bay}`)}
-                    </option>
-                  ))}
+                  <option value="">{L10n.t("Visi boksai", "All bays", "Все боксы")}</option>
+                  {allBays
+                    .filter((bay) => !filters.zone || bay.zoneId === filters.zone)
+                    .map((bay) => (
+                      <option key={bay.id} value={bay.id}>
+                        {filters.zone ? bay.bayName : bay.label}
+                      </option>
+                    ))}
                 </select>
                 {filterCount ? (
                   <button
@@ -376,7 +407,7 @@ export function Calendar({
         <DayView
           day={days[0]}
           jobs={jobsOnDay(jobs, days[0])}
-          bays={filters.bay ? [filters.bay] : bays}
+          bays={bays.filter((bay) => bay.bookable || jobsOnDay(jobs, days[0]).some((job) => jobBayID(job) === bay.id))}
           canEdit={canEdit}
           onOpen={(job) => (canEdit ? setEditing(job) : onOpenJob(job.id))}
           onDragStart={onDragStart}
@@ -384,7 +415,7 @@ export function Calendar({
             const job = dropped(event);
             if (job) reschedule(job, snapToSlot(days[0], hour), bay);
           }}
-          onCreate={(bay, hour) => onCreateAt?.(snapToSlot(days[0], hour), bay)}
+          onCreate={(bay, hour) => onCreateAt?.(snapToSlot(days[0], hour), bay.id)}
         />
       ) : null}
 
@@ -445,7 +476,7 @@ export function Calendar({
       {editing ? (
         <BookingSheet
           job={editing}
-          bays={bays}
+          bays={allBays.filter((bay) => bay.bookable || bay.id === jobBayID(editing))}
           masters={masters}
           onClose={() => setEditing(null)}
           onOpenOrder={() => {
@@ -476,12 +507,12 @@ function DayView({
 }: {
   day: Date;
   jobs: Job[];
-  bays: number[];
+  bays: BayOption[];
   canEdit: boolean;
   onOpen: (job: Job) => void;
   onDragStart: (event: DragEvent, job: Job) => void;
-  onDrop: (event: DragEvent, bay: number, hour: number) => void;
-  onCreate: (bay: number, hour: number) => void;
+  onDrop: (event: DragEvent, bay: BayOption, hour: number) => void;
+  onCreate: (bay: BayOption, hour: number) => void;
 }) {
   const hourAt = (event: { clientX: number; currentTarget: EventTarget }) => {
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
@@ -506,35 +537,44 @@ function DayView({
               )}
             </span>
           </div>
-          <div className="flex pl-[68px]">
+          <div className="flex pl-[108px]">
             {Array.from({ length: HOURS }, (_, i) => (
               <span key={i} className="tnum flex-1 text-[10px] text-ink-tertiary">
                 {`${WORK_START + i}`.padStart(2, "0")}
               </span>
             ))}
           </div>
-          {bays.map((bay) => (
-            <div key={bay} className="flex items-center gap-3">
-              <span className="w-[56px] shrink-0 text-[12px] font-semibold text-ink-secondary">
-                {L10n.t(`Boksas ${bay}`, `Bay ${bay}`, `Бокс ${bay}`)}
+          {bays.map((bay, index) => (
+            <div key={bay.id} className="flex flex-col gap-1">
+              {bay.zoneName && bay.zoneId !== bays[index - 1]?.zoneId ? (
+                <span className="pt-2 text-[11px] font-bold uppercase tracking-wide text-ink-tertiary" data-testid={`zone-header-${bay.zoneId}`}>
+                  {bay.zoneName}
+                </span>
+              ) : null}
+            <div className="flex items-center gap-3">
+              <span
+                className={cn("w-[96px] shrink-0 truncate text-[12px] font-semibold", bay.bookable ? "text-ink-secondary" : "text-ink-tertiary line-through")}
+                title={bay.label}
+              >
+                {bay.bayName}
               </span>
               <div
-                data-testid={`bay-row-${bay}`}
+                data-testid={`bay-row-${bay.id}`}
                 className="relative h-14 min-w-0 flex-1 overflow-hidden rounded-control bg-canvas"
                 style={{
                   backgroundImage: `repeating-linear-gradient(to right, rgb(var(--divider)) 0 1px, transparent 1px calc(100% / ${HOURS}))`,
                 }}
-                onDragOver={(event) => canEdit && event.preventDefault()}
+                onDragOver={(event) => canEdit && bay.bookable && event.preventDefault()}
                 onDrop={(event) => canEdit && onDrop(event, bay, hourAt(event))}
                 onClick={(event) => {
-                  if (canEdit && event.target === event.currentTarget) onCreate(bay, hourAt(event));
+                  if (canEdit && bay.bookable && event.target === event.currentTarget) onCreate(bay, hourAt(event));
                 }}
               >
                 {nowPct >= 0 && nowPct <= 100 ? (
                   <span className="pointer-events-none absolute inset-y-0 w-0.5 bg-accent" style={{ left: `${nowPct}%` }} />
                 ) : null}
                 {jobs
-                  .filter((job) => job.bay === bay)
+                  .filter((job) => jobBayID(job) === bay.id)
                   .map((job) => (
                     <button
                       key={job.id}
@@ -561,7 +601,17 @@ function DayView({
                   ))}
               </div>
             </div>
+            </div>
           ))}
+          {bays.length === 0 ? (
+            <p className="pt-1 text-center text-[12px] text-ink-tertiary">
+              {L10n.t(
+                "Nėra aktyvių boksų. Juos sukonfigūruokite: Studija → Zonos ir boksai.",
+                "No active bays. Set them up in Studio → Zones and bays.",
+                "Нет активных боксов. Настройте их: Студия → Зоны и боксы.",
+              )}
+            </p>
+          ) : null}
           {jobs.length === 0 ? (
             <p className="pt-1 text-center text-[12px] text-ink-tertiary">
               {L10n.t(
@@ -600,6 +650,7 @@ function WeekView({
   onCreate: (day: Date, hour: number) => void;
   onPickDay: (day: Date) => void;
 }) {
+  const store = useStore();
   const hourAt = (event: { clientY: number; currentTarget: EventTarget }) => {
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
     return WORK_START + (event.clientY - rect.top) / HOUR_PX;
@@ -675,7 +726,7 @@ function WeekView({
                       >
                         <span className="block truncate text-[11px] font-semibold">{job.vehicle}</span>
                         <span className="block truncate text-[10px] opacity-80">
-                          {fmt.time(job.start)} · {L10n.t(`B${job.bay}`, `B${job.bay}`, `Б${job.bay}`)}
+                          {fmt.time(job.start)} · {placeLabel(store.zones, store.bays, job)}
                         </span>
                       </button>
                     );
@@ -773,6 +824,7 @@ function AgendaView({
   onOpen: (job: Job) => void;
   onEdit?: (job: Job) => void;
 }) {
+  const store = useStore();
   const groups = days.map((day) => ({ day, jobs: jobsOnDay(jobs, day) })).filter((group) => group.jobs.length);
   if (!groups.length) {
     return (
@@ -802,7 +854,7 @@ function AgendaView({
                     {job.vehicle} <span className="font-normal text-ink-secondary">{job.plate}</span>
                   </span>
                   <span className="block truncate text-[12px] text-ink-secondary">
-                    {job.service} · {job.customerName} · {L10n.t(`boksas ${job.bay}`, `bay ${job.bay}`, `бокс ${job.bay}`)} · {job.assignedTo}
+                    {job.service} · {job.customerName} · {placeLabel(store.zones, store.bays, job)} · {job.assignedTo}
                   </span>
                 </button>
                 <StatusBadge status={job.status} />
@@ -839,7 +891,7 @@ function BookingSheet({
   onSaved,
 }: {
   job: Job;
-  bays: number[];
+  bays: BayOption[];
   masters: string[];
   onClose: () => void;
   onOpenOrder: () => void;
@@ -852,7 +904,9 @@ function BookingSheet({
     const d = durationHours(job);
     return DURATIONS.includes(d) ? d : Math.round(d * 2) / 2;
   });
-  const [bay, setBay] = useState(job.bay);
+  const [bay, setBay] = useState(jobBayID(job));
+  const bayOption = bays.find((option) => option.id === bay);
+  const where = bayOption?.label ?? placeLabel(store.zones, store.bays, job);
   const [assignee, setAssignee] = useState(job.assignedTo);
   const [status, setStatus] = useState<JobStatus>(job.status);
   const [notes, setNotes] = useState(job.notes);
@@ -870,13 +924,21 @@ function BookingSheet({
 
   const save = () => {
     if (!start || !end || bayClash.length) return;
-    store.updateJob({ ...job, start: start.toISOString(), end: end.toISOString(), bay, assignedTo: assignee, notes });
+    store.updateJob({
+      ...job,
+      start: start.toISOString(),
+      end: end.toISOString(),
+      bay: bayOption?.number ?? job.bay,
+      bayId: bay,
+      assignedTo: assignee,
+      notes,
+    });
     if (status !== job.status) store.setStatus(job.id, status);
     onSaved(
       L10n.t(
-        `Išsaugota: ${job.vehicle}, ${fmt.longDate(start)} ${fmt.timeRange(start, end)}, boksas ${bay}.`,
-        `Saved: ${job.vehicle}, ${fmt.longDate(start)} ${fmt.timeRange(start, end)}, bay ${bay}.`,
-        `Сохранено: ${job.vehicle}, ${fmt.longDate(start)} ${fmt.timeRange(start, end)}, бокс ${bay}.`,
+        `Išsaugota: ${job.vehicle}, ${fmt.longDate(start)} ${fmt.timeRange(start, end)}, ${where}.`,
+        `Saved: ${job.vehicle}, ${fmt.longDate(start)} ${fmt.timeRange(start, end)}, ${where}.`,
+        `Сохранено: ${job.vehicle}, ${fmt.longDate(start)} ${fmt.timeRange(start, end)}, ${where}.`,
       ),
     );
     onClose();
@@ -921,15 +983,7 @@ function BookingSheet({
               ))}
             </select>
           </Field>
-          <Field label={L10n.t("Boksas", "Bay", "Бокс")}>
-            <select className={inputClass} value={bay} onChange={(e) => setBay(Number(e.target.value))}>
-              {bays.map((value) => (
-                <option key={value} value={value}>
-                  {L10n.t(`Boksas ${value}`, `Bay ${value}`, `Бокс ${value}`)}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <ZoneBayPicker options={bays} value={bay} onChange={setBay} selectClass={inputClass} />
           <Field label={L10n.t("Meistras", "Master", "Мастер")}>
             <select className={inputClass} value={assignee} onChange={(e) => setAssignee(e.target.value)}>
               <option value="">{L10n.t("Nepriskirta", "Unassigned", "Не назначен")}</option>
@@ -957,9 +1011,9 @@ function BookingSheet({
         {bayClash.length ? (
           <ErrorBanner
             message={L10n.t(
-              `Boksas ${bay} tuo metu užimtas: ${bayClash.map((j) => `${j.vehicle} ${fmt.timeRange(j.start, j.end)}`).join(", ")}.`,
-              `Bay ${bay} is taken then: ${bayClash.map((j) => `${j.vehicle} ${fmt.timeRange(j.start, j.end)}`).join(", ")}.`,
-              `Бокс ${bay} в это время занят: ${bayClash.map((j) => `${j.vehicle} ${fmt.timeRange(j.start, j.end)}`).join(", ")}.`,
+              `${where} tuo metu užimtas: ${bayClash.map((j) => `${j.vehicle} ${fmt.timeRange(j.start, j.end)}`).join(", ")}.`,
+              `${where} is taken then: ${bayClash.map((j) => `${j.vehicle} ${fmt.timeRange(j.start, j.end)}`).join(", ")}.`,
+              `${where} в это время занят: ${bayClash.map((j) => `${j.vehicle} ${fmt.timeRange(j.start, j.end)}`).join(", ")}.`,
             )}
           />
         ) : null}

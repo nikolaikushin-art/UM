@@ -5,6 +5,7 @@ import Foundation
 /// the app cannot open.
 nonisolated enum StudioDestination: String, Hashable, Sendable {
     case inventory
+    case zones
     case priceList
     case requisites
     case reports
@@ -86,6 +87,16 @@ nonisolated enum StudioCatalog {
             destination: .inventory,
             permission: .inventoryRead,
             keywords: [L10n.t("medžiaga", "material", "материал"), L10n.t("likutis", "stock", "остаток"), L10n.t("pirkimas", "purchase", "закупка"), "stock", L10n.t("sandėlis", "warehouse", "склад")]
+        ),
+        StudioSection(
+            id: "zones",
+            title: L10n.t("Zonos ir boksai", "Zones and bays", "Зоны и боксы"),
+            subtitle: L10n.t("Plovykla, Detailingas, Klijavimas ir jų boksai", "Wash, detailing, wrapping and their bays", "Мойка, детейлинг, оклейка и их боксы"),
+            symbol: "UMRequisites",
+            group: .workspace,
+            destination: .zones,
+            permission: .ordersRead,
+            keywords: [L10n.t("zona", "zone", "зона"), L10n.t("boksas", "bay", "бокс"), "plovykla", "detailingas", "klijavimas"]
         ),
         StudioSection(
             id: "priceList",

@@ -1256,7 +1256,9 @@ struct FullModuleTests {
         let store = try manager()
         let lead = Lead(fullName: "Eglė Užklausaitė", phone: "861111111", vehicleModel: "BMW X5", serviceName: "Kėbulo priežiūra")
         store.addLead(lead)
-        let job = try #require(store.convertLead(leadID: lead.id, date: Date(), bay: 2, master: "Tomas Kazlauskas"))
+        let bay = try #require(store.bookableBays.first { $0.id == "bay-2" })
+        let job = try #require(store.convertLead(leadID: lead.id, date: Date(), bay: bay, master: "Tomas Kazlauskas"))
+        #expect(job.bayId == "bay-2" && job.bay == 2)
         #expect(job.assetName == vehicleAsset(for: "BMW X5")) // stock car photos are no longer used
         #expect(job.price == 41_140)
         #expect(store.leads.first { $0.id == lead.id }?.isConverted == true)
@@ -1296,5 +1298,61 @@ struct FullModuleTests {
         store.setAppLock(false)
         store.toggleStudioPin("inventory")
         #expect(store.isStudioPinned("inventory"))
+    }
+}
+
+// MARK: - Zones and bays (Zona → Boksas)
+
+@MainActor
+struct ZoneStructureTests {
+    private func manager() throws -> AppStore {
+        let store = AppStore.ephemeral()
+        try store.signIn(email: "mantas@uniquemotorworks.lt", password: "unique2026", deviceName: "iPad")
+        return store
+    }
+
+    @Test func signInCreatesDefaultZonesAndMapsLegacyBays() throws {
+        let store = try manager()
+        #expect(Zones.visibleZones(store.zones).map(\.name) == ["Plovykla", "Detailingas", "Klijavimas"])
+        // Demo jobs only carry bay numbers: each number has its Detailingas bay.
+        for job in store.jobs {
+            #expect(store.placeLabel(job).hasPrefix("Detailingas · ") || job.bayId != nil)
+        }
+    }
+
+    @Test func managerConfiguresZonesAndBays() throws {
+        let store = try manager()
+        #expect(store.addZone("Poliravimas") == nil)
+        #expect(store.addZone(" poliravimas ") == .duplicate)
+        let zone = try #require(store.zones.first { $0.name == "Poliravimas" })
+        #expect(store.addBays(to: zone.id, count: 3) == 3)
+        let bays = Zones.zoneBays(store.bays, zoneID: zone.id)
+        #expect(bays.map(\.name) == ["Boksas 1", "Boksas 2", "Boksas 3"])
+        #expect(store.renameBay(bays[1].id, to: "Boksas B") == nil)
+        #expect(store.renameBay(bays[0].id, to: "boksas b") == .duplicate)
+        store.setBayActive(bays[0].id, false)
+        #expect(!store.bookableBays.contains { $0.id == bays[0].id })
+        #expect(store.bookableBays.filter { $0.zoneId == zone.id }.count == 2)
+        #expect(store.moveBay(bays[2].id, toZone: Zones.wrap) == .duplicate || store.bays.first { $0.id == bays[2].id }?.zoneId == Zones.wrap)
+    }
+
+    @Test func zoneWithUnfinishedOrderCannotBeDeleted() throws {
+        let store = try manager()
+        let bay = try #require(store.bookableBays.first { $0.zoneId == Zones.wash })
+        let job = Job(vehicle: "BMW X5", plate: "ZON 001", customerName: "Zonų Testas", customerPhone: "+37060000001",
+                      service: "Poliravimas", bay: bay.number, bayId: bay.id, start: Date(), end: Date().addingTimeInterval(3600),
+                      price: 1000, status: .scheduled, assetName: "", assignedTo: "", steps: [])
+        store.addJob(job)
+        #expect(store.deleteZone(Zones.wash) == .blocked(activeJobs: 1))
+        #expect(store.placeLabel(job) == "Plovykla · \(bay.bayName)")
+        #expect(Zones.bayConflicts(store.jobs, bayID: bay.id, start: Date(), end: Date().addingTimeInterval(60)).count == 1)
+    }
+
+    @Test func masterCannotChangeTheStructure() throws {
+        let store = AppStore.ephemeral()
+        try store.signIn(email: "tomas@uniquemotorworks.lt", password: "unique2026", deviceName: "iPad")
+        let before = store.zones.count
+        store.addZone("Nauja")
+        #expect(store.zones.count == before)
     }
 }

@@ -11,6 +11,8 @@
  * The same engine exists in Kotlin (AssistantEngine.kt) and Swift
  * (AssistantEngine.swift) with the same intents and replies.
  */
+import { calendarBays, type BayOption } from "./calendar";
+import { jobBayID, placeLabel } from "./zones";
 import {
   L10n,
   type AppLanguage,
@@ -199,7 +201,7 @@ export const jobLine = (store: Store, job: Job): AssistantItem => {
 export const timeLine = (store: Store, job: Job): AssistantItem => ({
   ...jobLine(store, job),
   title: `${fmt.time(job.start)}–${fmt.time(job.end)} · ${job.plate || job.vehicle}`,
-  detail: `${job.vehicle} · ${job.service} · ${job.assignedTo || "—"} · ${T("boksas", "bay", "бокс")} ${job.bay}`,
+  detail: `${job.vehicle} · ${job.service} · ${job.assignedTo || "—"} · ${placeLabel(store.zones, store.bays, job)}`,
 });
 
 export const normPlate = (plate: string): string => plate.replace(/[\s-]/g, "").toUpperCase();
@@ -211,13 +213,10 @@ export const findJobByPlate = (store: Store, plate: string): Job | null =>
 
 /* ---------------------------------------------------------------- schedule */
 
-const bayList = (jobs: Job[]): number[] => {
-  const set = new Set<number>([1, 2, 3]);
-  for (const job of jobs) set.add(job.bay);
-  return Array.from(set).sort((a, b) => a - b);
-};
+/** Bookable bays from Studio → Zones and bays, zone by zone. */
+const bayList = (store: Store): BayOption[] => calendarBays(store.zones, store.bays).filter((bay) => bay.bookable);
 
-interface Slot { bay: number; start: Date; end: Date }
+interface Slot { bay: BayOption; start: Date; end: Date }
 
 /** Free windows in the bay schedule (the app's schedule grid runs 8:00–21:00). */
 export const freeSlots = (store: Store, offset: number, hours: number, now: Date): Slot[] => {
@@ -231,9 +230,9 @@ export const freeSlots = (store: Store, offset: number, hours: number, now: Date
   }
   const need = Math.max(0.5, hours) * 3_600_000;
   const slots: Slot[] = [];
-  for (const bay of bayList(jobs)) {
+  for (const bay of bayList(store)) {
     const busy = jobs
-      .filter((job) => job.bay === bay)
+      .filter((job) => jobBayID(job) === bay.id)
       .map((job) => [Date.parse(job.start), Date.parse(job.end)] as const)
       .sort((a, b) => a[0] - b[0]);
     let cursor = open;
@@ -243,11 +242,11 @@ export const freeSlots = (store: Store, offset: number, hours: number, now: Date
     }
     if (close - cursor >= need) slots.push({ bay, start: new Date(cursor), end: new Date(close) });
   }
-  return slots.sort((a, b) => a.start.getTime() - b.start.getTime() || a.bay - b.bay);
+  return slots.sort((a, b) => a.start.getTime() - b.start.getTime());
 };
 
-const conflictAt = (store: Store, bay: number, start: Date, end: Date): Job | null =>
-  store.jobsOn(start).find((job) => job.bay === bay && Date.parse(job.start) < end.getTime() && Date.parse(job.end) > start.getTime()) ?? null;
+const conflictAt = (store: Store, bay: BayOption, start: Date, end: Date): Job | null =>
+  store.jobsOn(start).find((job) => jobBayID(job) === bay.id && job.status !== "done" && Date.parse(job.start) < end.getTime() && Date.parse(job.end) > start.getTime()) ?? null;
 
 /* ================================================================ intents */
 
@@ -332,7 +331,7 @@ const slotsReply = (ctx: AssistantContext, offset: number, service: ServiceItem 
       `Free time ${label}${service ? ` (${service.name}, ${hours} h)` : ""}:`,
       `Свободно ${label}${service ? ` (${service.name}, ${hours} ч)` : ""}:`,
     ),
-    items: slots.slice(0, 8).map((slot) => ({ title: `${fmt.time(slot.start)}–${fmt.time(slot.end)}`, detail: `${T("boksas", "bay", "бокс")} ${slot.bay}`, tone: "ok" as const })),
+    items: slots.slice(0, 8).map((slot) => ({ title: `${fmt.time(slot.start)}–${fmt.time(slot.end)}`, detail: slot.bay.label, tone: "ok" as const })),
   };
 };
 
@@ -696,13 +695,17 @@ const booking = (ctx: AssistantContext, parsed: Parsed, now: Date): AssistantRep
   const hours = Math.max(0.5, service.hours);
   let offset = parsed.dayOffset ?? 0;
   let start: Date;
-  let bay = 1;
+  const options = bayList(store);
+  if (!options.length) {
+    return { text: T("Nėra aktyvių boksų. Juos pridėkite: Studija → Zonos ir boksai.", "There are no active bays. Add them in Studio → Zones and bays.", "Нет активных боксов. Добавьте их: Студия → Зоны и боксы.") };
+  }
+  let bay: BayOption = options[0];
   let note = "";
   if (parsed.hour !== null) {
     start = new Date(startOfDay(now, offset).getTime() + (parsed.hour * 60 + (parsed.minute ?? 0)) * 60_000);
     const wanted = start;
     const end = new Date(start.getTime() + hours * 3_600_000);
-    const free = bayList(store.jobsOn(start)).find((candidate) => !conflictAt(store, candidate, wanted, end));
+    const free = options.find((candidate) => !conflictAt(store, candidate, wanted, end));
     if (free !== undefined) bay = free;
     else {
       const all = freeSlots(store, offset, hours, now);
@@ -733,7 +736,7 @@ const booking = (ctx: AssistantContext, parsed: Parsed, now: Date): AssistantRep
     items: [
       { title: name, detail: `${phone} · ${existing ? T("esamas klientas", "existing client", "существующий клиент") : T("naujas klientas", "new client", "новый клиент")}` },
       { title: `${vehicle}${plate ? ` · ${plate}` : ""}`, detail: `${chosen.name}${canSeeMoney(store.role) ? ` · ${fmt.servicePrice(chosen.price)}` : ""}` },
-      { title: `${fmt.weekdayName(start)}, ${fmt.longDate(start)} · ${fmt.time(start)}–${fmt.time(end)}`, detail: `${T("boksas", "bay", "бокс")} ${bay} · ${master || "—"}` },
+      { title: `${fmt.weekdayName(start)}, ${fmt.longDate(start)} · ${fmt.time(start)}–${fmt.time(end)}`, detail: `${bay.label} · ${master || "—"}` },
     ],
     actions: [{
       label: T("Sukurti rezervaciją", "Create booking", "Создать запись"),
@@ -744,13 +747,13 @@ const booking = (ctx: AssistantContext, parsed: Parsed, now: Date): AssistantRep
         store.addJob({
           id, vehicle, plate,
           customerName: customer.fullName, customerPhone: customer.phone,
-          service: chosen.name, bay,
+          service: chosen.name, bay: bay.number, bayId: bay.id,
           start: start.toISOString(), end: end.toISOString(),
           price: chosen.price, status: "scheduled", assetName: vehicleAsset(vehicle), assignedTo: master,
           steps: chosen.steps.map((title) => ({ id: crypto.randomUUID(), title, isDone: false, elapsedSeconds: 0, startedAt: null })),
           materials: [], photos: [], notes: "", completedAt: null, clientID: customer.id, vehicleID: null, discount: 0,
           checkIn: null, handover: null, invoice: null,
-          history: [{ id: crypto.randomUUID(), date: new Date().toISOString(), title: T("Užsakymas sukurtas", "Order created", "Заказ создан"), detail: T(`${chosen.name}, boksas ${bay} · asistentas`, `${chosen.name}, bay ${bay} · assistant`, `${chosen.name}, бокс ${bay} · ассистент`), actor: store.account?.fullName ?? "" }],
+          history: [{ id: crypto.randomUUID(), date: new Date().toISOString(), title: T("Užsakymas sukurtas", "Order created", "Заказ создан"), detail: T(`${chosen.name}, ${bay.label} · asistentas`, `${chosen.name}, ${bay.label} · assistant`, `${chosen.name}, ${bay.label} · ассистент`), actor: store.account?.fullName ?? "" }],
         });
         ctx.session.lastJobID = id;
         ctx.session.lastCustomerID = customer.id;
@@ -918,7 +921,7 @@ export const orderActions = (ctx: AssistantContext, job: Job, parsed: Parsed): A
   const items: AssistantItem[] = [
     jobLine(store, job),
     { title: T("Klientas", "Client", "Клиент"), detail: `${job.customerName} · ${job.customerPhone}` },
-    { title: T("Laikas", "Time", "Время"), detail: `${fmt.longDate(job.start)} ${fmt.time(job.start)}–${fmt.time(job.end)} · ${T("boksas", "bay", "бокс")} ${job.bay}` },
+    { title: T("Laikas", "Time", "Время"), detail: `${fmt.longDate(job.start)} ${fmt.time(job.start)}–${fmt.time(job.end)} · ${placeLabel(store.zones, store.bays, job)}` },
     { title: T("Eiga", "Progress", "Ход работ"), detail: `${Math.round(jobProgress(job) * 100)} % · ${doneSteps}/${job.steps.length}${nextStep ? ` · ${T("toliau", "next", "далее")}: ${nextStep.title}` : ""}` },
   ];
   if (canSeeMoney(store.role)) items.push({ title: T("Apmokėta", "Paid", "Оплачено"), detail: `${fmt.money(store.paidAmount(job))} / ${jobTotal(job) > 0 ? fmt.money(jobTotal(job)) : fmt.servicePrice(0)}${due > 0 ? ` · ${T("liko", "due", "осталось")} ${fmt.money(due)}` : ""}`, tone: due > 0 ? "warn" : "ok" });

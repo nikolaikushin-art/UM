@@ -26,6 +26,7 @@ struct StudioDestinationView: View {
     private var content: some View {
         switch destination {
         case .inventory: InventoryView()
+        case .zones: ZonesView()
         case .priceList: ServiceCatalogView()
         case .requisites: StudioRequisitesView()
         case .reports: ReportsView()

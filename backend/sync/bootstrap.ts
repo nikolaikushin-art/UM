@@ -13,6 +13,7 @@
  *    (150 000 rounds), and it must be changed at the first sign-in.
  */
 import { seedServices } from "../../web-unique-detailing-ops/src/lib/priceList.ts";
+import { defaultBays, defaultZones } from "../../web-unique-detailing-ops/src/lib/zones.ts";
 
 export const STUDIO_ID = "82c242fc01fcb0da6433af5f96d7f653844556b0fe28771b2443a2582191cf7d";
 
@@ -48,4 +49,8 @@ export const BOOTSTRAP_ROWS: Array<{ collection: string; id: string; data: unkno
     },
   },
   ...seedServices.map((service) => ({ collection: "services", id: service.id, data: service })),
+  // Starting operational structure (Zona → Boksas); the administrator edits it
+  // in Studio → Zones and bays. Inserted once, never overwritten or revived.
+  ...defaultZones().map((zone) => ({ collection: "zones", id: zone.id, data: zone })),
+  ...defaultBays().map((bay) => ({ collection: "bays", id: bay.id, data: bay })),
 ];

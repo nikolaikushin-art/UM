@@ -41,6 +41,7 @@ import {
   stepLiveSeconds,
 } from "@/lib/domain";
 import * as fmt from "@/lib/format";
+import { placeLabel } from "@/lib/zones";
 import { useStore } from "@/lib/store";
 
 import { L10n } from "@/lib/domain";
@@ -120,7 +121,7 @@ export function JobDetail({ jobID, onBack }: { jobID: string; onBack: () => void
     <>
       <DetailScreen
         title={job.vehicle}
-        subtitle={L10n.t(`${job.plate} · Boksas ${job.bay}`, `${job.plate} · Bay ${job.bay}`, `${job.plate} · Бокс ${job.bay}`)}
+        subtitle={`${job.plate ? `${job.plate} · ` : ""}${placeLabel(store.zones, store.bays, job)}`}
         onBack={onBack}
         actionBar={primaryAction}
       >

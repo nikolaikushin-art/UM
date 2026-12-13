@@ -39,6 +39,10 @@ struct SearchHit: Identifiable, Hashable, Sendable {
 final class AppStore {
     var account: StaffMember?
     var jobs: [Job] = []
+    var zones: [Zone] = Zones.defaultZones()
+    var bays: [Bay] = Zones.defaultBays()
+    func placeLabel(_ job: Job) -> String { Zones.placeLabel(zones: zones, bays: bays, job: job) }
+    var bookableBays: [BayOption] { Zones.calendarBays(zones: zones, bays: bays).filter(\.bookable) }
     var customers: [Customer] = []
     var vehiclesList: [Vehicle] = []
     var leads: [Lead] = []

@@ -23,7 +23,7 @@ struct NewOrderSheet: View {
 
     // Service & schedule
     @State private var selectedService: ServiceItem?
-    @State private var bay: Int = 1
+    @State private var bay: String = ""
     @State private var start: Date = Date()
     @State private var durationHours: Double = 2
     @State private var priceText: String = ""
@@ -42,7 +42,13 @@ struct NewOrderSheet: View {
         isNewClient ? nil : (preselectedCustomerID ?? selectedCustomerID)
     }
 
+    private var bayOption: BayOption? { store.bookableBays.first { $0.id == bay } }
+    private var bayClash: [Job] {
+        bayOption.map { Zones.bayConflicts(store.jobs, bayID: $0.id, start: start, end: start.addingTimeInterval(durationHours * 3600)) } ?? []
+    }
+
     private var canSave: Bool {
+        guard bayOption != nil, bayClash.isEmpty else { return false }
         if isNewClient {
             return !newClientName.trimmingCharacters(in: .whitespaces).isEmpty
                 && !newVehicleModel.trimmingCharacters(in: .whitespaces).isEmpty
@@ -206,18 +212,22 @@ struct NewOrderSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             SectionHeader(title: L10n.t("Grafikas", "Schedule", "Расписание"))
 
-            HStack {
-                Text(L10n.t("Boksas", "Bay", "Бокс"))
-                    .font(.system(size: 14))
-                    .foregroundStyle(Theme.textSecondary)
-                Spacer()
-                Picker(L10n.t("Boksas", "Bay", "Бокс"), selection: $bay) {
-                    ForEach(1...3, id: \.self) { number in
-                        Text(L10n.t("Boksas \(number)", "Bay \(number)", "Бокс \(number)")).tag(number)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .frame(width: 230)
+            if store.bookableBays.isEmpty {
+                Text(L10n.t("Nėra aktyvių boksų — juos pridėkite: Studija → Zonos ir boksai.", "No active bays — add them in Studio → Zones and bays.", "Нет активных боксов — добавьте их: Студия → Зоны и боксы."))
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.accent)
+            } else {
+                ZoneBayPicker(options: store.bookableBays, selection: $bay, labelledRows: true)
+            }
+
+            if let clash = bayClash.first, let bayOption {
+                Text(L10n.t(
+                    "\(bayOption.label) tuo metu užimtas: \(clash.vehicle) \(clash.timeRangeText). Pasirinkite kitą laiką ar boksą.",
+                    "\(bayOption.label) is taken then: \(clash.vehicle) \(clash.timeRangeText). Pick another time or bay.",
+                    "\(bayOption.label) в это время занят: \(clash.vehicle) \(clash.timeRangeText). Выберите другое время или бокс."
+                ))
+                .font(.system(size: 13))
+                .foregroundStyle(Theme.accent)
             }
 
             DatePicker(L10n.t("Pradžia", "Start", "Начало"), selection: $start)
@@ -283,6 +293,7 @@ struct NewOrderSheet: View {
 
     private func setup() {
         assignedTo = store.assignableStaff.first?.fullName ?? ""
+        if bay.isEmpty { bay = store.bookableBays.first?.id ?? "" }
         if let preselectedCustomerID, let customer = store.customer(id: preselectedCustomerID) {
             selectedCustomerID = preselectedCustomerID
             selectedVehicleID = store.vehicles(for: preselectedCustomerID).first?.id
@@ -387,7 +398,8 @@ struct NewOrderSheet: View {
             customerName: customer.fullName,
             customerPhone: customer.phone,
             service: service?.name ?? L10n.t("Studijos paslauga", "Studio service", "Услуга студии"),
-            bay: bay,
+            bay: bayOption?.number ?? 1,
+            bayId: bayOption?.id,
             start: start,
             end: start.addingTimeInterval(durationHours * 3600),
             price: price,
@@ -415,7 +427,7 @@ struct ConvertLeadSheet: View {
     let lead: Lead
 
     @State private var start: Date = Date()
-    @State private var bay: Int = 1
+    @State private var bay: String = ""
     @State private var master: String = ""
 
     var body: some View {
@@ -451,19 +463,7 @@ struct ConvertLeadSheet: View {
                                 .foregroundStyle(Theme.textSecondary)
                                 .tint(Theme.accent)
 
-                            HStack {
-                                Text(L10n.t("Boksas", "Bay", "Бокс"))
-                                    .font(.system(size: 14))
-                                    .foregroundStyle(Theme.textSecondary)
-                                Spacer()
-                                Picker(L10n.t("Boksas", "Bay", "Бокс"), selection: $bay) {
-                                    ForEach(1...3, id: \.self) { number in
-                                        Text(L10n.t("Boksas \(number)", "Bay \(number)", "Бокс \(number)")).tag(number)
-                                    }
-                                }
-                                .pickerStyle(.segmented)
-                                .frame(width: 230)
-                            }
+                            ZoneBayPicker(options: store.bookableBays, selection: $bay, labelledRows: true)
 
                             HStack {
                                 Text(L10n.t("Meistras", "Technician", "Мастер"))
@@ -508,6 +508,7 @@ struct ConvertLeadSheet: View {
         .presentationContentInteraction(.scrolls)
         .onAppear {
             master = store.assignableStaff.first?.fullName ?? ""
+            if bay.isEmpty { bay = store.bookableBays.first?.id ?? "" }
         }
     }
 
@@ -541,7 +542,8 @@ struct ConvertLeadSheet: View {
     }
 
     private func save() {
-        store.convertLead(leadID: lead.id, date: start, bay: bay, master: master)
+        guard let option = store.bookableBays.first(where: { $0.id == bay }) ?? store.bookableBays.first else { return }
+        store.convertLead(leadID: lead.id, date: start, bay: option, master: master)
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         dismiss()
     }

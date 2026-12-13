@@ -1,5 +1,6 @@
 package com.rork.uniquedetailingopsandroid.ui.screens
 
+import com.rork.uniquedetailingopsandroid.data.Zones
 import com.rork.uniquedetailingopsandroid.data.L10n
 import com.rork.uniquedetailingopsandroid.data.Tr
 
@@ -102,7 +103,7 @@ fun JobDetailScreen(
 
     DetailScreen(
         title = job.vehicle,
-        subtitle = L10n.t("${job.plate} · Boksas ${job.bay}", "${job.plate} · Bay ${job.bay}", "${job.plate} · Бокс ${job.bay}"),
+        subtitle = (if (job.plate.isNotEmpty()) "${job.plate} · " else "") + Zones.placeLabel(state.zones, state.bays, job),
         onBack = onBack,
         actionBar = {
             when {

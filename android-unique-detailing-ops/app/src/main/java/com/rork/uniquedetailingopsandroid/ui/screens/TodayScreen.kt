@@ -1,5 +1,6 @@
 package com.rork.uniquedetailingopsandroid.ui.screens
 
+import com.rork.uniquedetailingopsandroid.data.Zones
 import com.rork.uniquedetailingopsandroid.data.L10n
 import com.rork.uniquedetailingopsandroid.data.Tr
 
@@ -193,7 +194,7 @@ private fun TodayWork(
         }
     } else {
         myJobs.forEach { job ->
-            JobCard(job = job, showsPrice = showsMoney) { onOpenJob(job.id) }
+            JobCard(job = job, showsPrice = showsMoney, place = Zones.placeLabel(state.zones, state.bays, job)) { onOpenJob(job.id) }
         }
     }
 }
@@ -203,7 +204,7 @@ private fun TodayWork(
  * progress and status. Masters see the card without money.
  */
 @Composable
-fun JobCard(job: Job, showsPrice: Boolean, onClick: () -> Unit) {
+fun JobCard(job: Job, showsPrice: Boolean, place: String = "", onClick: () -> Unit) {
     BrandCard(onClick = onClick) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             VehicleThumb(assetName = job.assetName, plate = job.plate)
@@ -234,7 +235,7 @@ fun JobCard(job: Job, showsPrice: Boolean, onClick: () -> Unit) {
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    MetaLine(L10n.t("Boksas ${job.bay}", "Bay ${job.bay}", "Бокс ${job.bay}"))
+                    MetaLine(place.ifEmpty { L10n.t("Boksas ${job.bay}", "Bay ${job.bay}", "Бокс ${job.bay}") })
                     MetaLine(Fmt.timeRange(job.start, job.end))
                     MetaLine(job.service)
                 }

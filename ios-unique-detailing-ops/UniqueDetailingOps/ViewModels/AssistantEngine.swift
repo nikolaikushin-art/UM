@@ -181,7 +181,7 @@ enum AssistantEngine {
     private static func timeLine(_ ctx: AssistantContext, _ job: Job) -> AssistantItem {
         var item = jobLine(ctx, job)
         item.title = "\(Formatters.time(job.start))–\(Formatters.time(job.end)) · \(tagOf(job))"
-        item.detail = "\(job.vehicle) · \(job.service) · \(job.assignedTo.isEmpty ? "—" : job.assignedTo) · \(T("boksas", "bay", "бокс")) \(job.bay)"
+        item.detail = "\(job.vehicle) · \(job.service) · \(job.assignedTo.isEmpty ? "—" : job.assignedTo) · \(ctx.store.placeLabel(job))"
         return item
     }
 
@@ -200,9 +200,10 @@ enum AssistantEngine {
 
     // MARK: - Schedule
 
-    private static func bayList(_ jobs: [Job]) -> [Int] { Array(Set([1, 2, 3] + jobs.map(\.bay))).sorted() }
+    /// Bookable bays from Studio → Zones and bays, zone by zone.
+    private static func bayList(_ ctx: AssistantContext) -> [BayOption] { ctx.store.bookableBays }
 
-    struct Slot { let bay: Int; let start: Date; let end: Date }
+    struct Slot { let bay: BayOption; let start: Date; let end: Date }
 
     /// Free windows in the bay schedule (the app's schedule grid runs 8:00–21:00).
     private static func freeSlots(_ ctx: AssistantContext, _ offset: Int, _ hours: Double, _ now: Date) -> [Slot] {
@@ -216,19 +217,19 @@ enum AssistantEngine {
         }
         let need = max(0.5, hours) * 3_600
         var slots: [Slot] = []
-        for bay in bayList(jobs) {
+        for bay in bayList(ctx) {
             var cursor = open
-            for job in jobs.filter({ $0.bay == bay }).sorted(by: { $0.start < $1.start }) {
+            for job in jobs.filter({ Zones.jobBayID($0) == bay.id }).sorted(by: { $0.start < $1.start }) {
                 if job.start.timeIntervalSince(cursor) >= need { slots.append(Slot(bay: bay, start: cursor, end: job.start)) }
                 cursor = max(cursor, job.end)
             }
             if close.timeIntervalSince(cursor) >= need { slots.append(Slot(bay: bay, start: cursor, end: close)) }
         }
-        return slots.sorted { $0.start != $1.start ? $0.start < $1.start : $0.bay < $1.bay }
+        return slots.sorted { $0.start < $1.start }
     }
 
-    private static func conflictAt(_ ctx: AssistantContext, _ bay: Int, _ start: Date, _ end: Date) -> Job? {
-        ctx.store.jobs(on: start).first { $0.bay == bay && $0.start < end && $0.end > start }
+    private static func conflictAt(_ ctx: AssistantContext, _ bay: BayOption, _ start: Date, _ end: Date) -> Job? {
+        Zones.bayConflicts(ctx.store.jobs(on: start), bayID: bay.id, start: start, end: end).first
     }
 
     // MARK: - Intents
@@ -317,7 +318,7 @@ enum AssistantEngine {
         let extra = service.map { T(" (\($0.name), \(h) val.)", " (\($0.name), \(h) h)", " (\($0.name), \(h) ч)") } ?? ""
         return AssistantReply(
             text: T("Laisvas laikas \(label)\(extra):", "Free time \(label)\(extra):", "Свободно \(label)\(extra):"),
-            items: slots.prefix(8).map { AssistantItem(title: "\(Formatters.time($0.start))–\(Formatters.time($0.end))", detail: "\(T("boksas", "bay", "бокс")) \($0.bay)", tone: .ok) }
+            items: slots.prefix(8).map { AssistantItem(title: "\(Formatters.time($0.start))–\(Formatters.time($0.end))", detail: $0.bay.label, tone: .ok) }
         )
     }
 
@@ -696,13 +697,16 @@ enum AssistantEngine {
         let h = hoursText(hours)
         var offset = parsed.dayOffset ?? 0
         var start: Date
-        var bay = 1
+        let options = bayList(ctx)
+        guard var bay = options.first else {
+            return AssistantReply(text: T("Nėra aktyvių boksų. Juos pridėkite: Studija → Zonos ir boksai.", "There are no active bays. Add them in Studio → Zones and bays.", "Нет активных боксов. Добавьте их: Студия → Зоны и боксы."))
+        }
         var note = ""
         if let hour = parsed.hour {
             let wanted = startOfDay(now, offset).addingTimeInterval(Double(hour * 60 + (parsed.minute ?? 0)) * 60)
             start = wanted
             let end = wanted.addingTimeInterval(hours * 3_600)
-            if let free = bayList(store.jobs(on: wanted)).first(where: { conflictAt(ctx, $0, wanted, end) == nil }) {
+            if let free = options.first(where: { conflictAt(ctx, $0, wanted, end) == nil }) {
                 bay = free
             } else {
                 let all = freeSlots(ctx, offset, hours, now)
@@ -735,7 +739,6 @@ enum AssistantEngine {
             ?? store.staff.first(where: { $0.role == .master && $0.isActive })?.fullName
             ?? store.account?.fullName ?? ""
         let existing = byPhone ?? known
-        let bayWord = T("boksas", "bay", "бокс")
         let finalStart = start
         let finalBay = bay
         return AssistantReply(
@@ -743,7 +746,7 @@ enum AssistantEngine {
             items: [
                 AssistantItem(title: name, detail: "\(phone) · \(existing != nil ? T("esamas klientas", "existing client", "существующий клиент") : T("naujas klientas", "new client", "новый клиент"))"),
                 AssistantItem(title: "\(vehicle)\(plate.isEmpty ? "" : " · \(plate)")", detail: "\(service.name)\(ctx.money ? " · \(Formatters.servicePrice(service.price))" : "")"),
-                AssistantItem(title: "\(Formatters.weekdayName(start)), \(Formatters.longDate(start)) · \(Formatters.time(start))–\(Formatters.time(end))", detail: "\(bayWord) \(bay) · \(master.isEmpty ? "—" : master)"),
+                AssistantItem(title: "\(Formatters.weekdayName(start)), \(Formatters.longDate(start)) · \(Formatters.time(start))–\(Formatters.time(end))", detail: "\(bay.label) · \(master.isEmpty ? "—" : master)"),
             ],
             actions: [AssistantAction(label: T("Sukurti rezervaciją", "Create booking", "Создать запись"), kind: .confirm) {
                 let customer = store.findOrCreateCustomer(name: name, phone: phone)
@@ -753,7 +756,8 @@ enum AssistantEngine {
                     customerName: customer.fullName,
                     customerPhone: customer.phone,
                     service: service.name,
-                    bay: finalBay,
+                    bay: finalBay.number,
+                    bayId: finalBay.id,
                     start: finalStart,
                     end: end,
                     price: service.price,
@@ -763,7 +767,7 @@ enum AssistantEngine {
                     steps: service.steps.map { ChecklistStep(title: $0) },
                     clientID: customer.id
                 )
-                job.history = [JobEvent(title: T("Užsakymas sukurtas", "Order created", "Заказ создан"), detail: "\(service.name), \(bayWord) \(finalBay) · \(T("asistentas", "assistant", "ассистент"))", actor: store.account?.fullName ?? "")]
+                job.history = [JobEvent(title: T("Užsakymas sukurtas", "Order created", "Заказ создан"), detail: "\(service.name), \(finalBay.label) · \(T("asistentas", "assistant", "ассистент"))", actor: store.account?.fullName ?? "")]
                 store.addJob(job)
                 ctx.session.lastJobID = job.id
                 ctx.session.lastCustomerID = customer.id
@@ -972,7 +976,7 @@ enum AssistantEngine {
         var items = [
             jobLine(ctx, job),
             AssistantItem(title: T("Klientas", "Client", "Клиент"), detail: "\(job.customerName) · \(job.customerPhone)"),
-            AssistantItem(title: T("Laikas", "Time", "Время"), detail: "\(Formatters.longDate(job.start)) \(Formatters.time(job.start))–\(Formatters.time(job.end)) · \(T("boksas", "bay", "бокс")) \(job.bay)"),
+            AssistantItem(title: T("Laikas", "Time", "Время"), detail: "\(Formatters.longDate(job.start)) \(Formatters.time(job.start))–\(Formatters.time(job.end)) · \(ctx.store.placeLabel(job))"),
             AssistantItem(title: T("Eiga", "Progress", "Ход работ"), detail: "\(Int((job.progress * 100).rounded())) % · \(doneSteps)/\(job.steps.count)\(nextStep.map { " · \(T("toliau", "next", "далее")): \($0.title)" } ?? "")"),
         ]
         if ctx.money {

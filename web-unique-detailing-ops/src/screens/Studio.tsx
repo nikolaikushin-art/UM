@@ -32,6 +32,7 @@ import { L10n, live } from "@/lib/domain";
 /** Every Studio destination the app can open. */
 export type StudioRoute =
   | "inventory"
+  | "zones"
   | "requisites"
   | "prices"
   | "reports"
@@ -68,6 +69,7 @@ interface StudioSection {
  */
 const catalog: StudioSection[] = live(() => ([
   { id: "inventory", title: L10n.t("Sandėlis", "Warehouse", "Склад"), detail: L10n.t("Medžiagos, nurašymai, judėjimas", "Materials, write-offs, movement", "Материалы, списания, движение"), icon: UMInventory, tint: "info", group: "workspace", permission: "inventory.read" },
+  { id: "zones", title: L10n.t("Zonos ir boksai", "Zones and bays", "Зоны и боксы"), detail: L10n.t("Plovykla, Detailingas, Klijavimas ir jų boksai", "Wash, detailing, wrapping and their bays", "Мойка, детейлинг, оклейка и их боксы"), icon: UMRequisites, tint: "warning", group: "workspace", permission: "orders.read" },
   { id: "prices", title: L10n.t("Paslaugų kainoraštis", "Service prices", "Прайс услуг"), detail: L10n.t("Kainos, trukmė, kontroliniai sąrašai", "Prices, duration, checklists", "Цены, длительность, чек-листы"), icon: UMPrices, tint: "accent", group: "workspace", permission: "prices.read" },
   { id: "requisites", title: L10n.t("Studijos rekvizitai", "Studio details", "Реквизиты студии"), detail: L10n.t("Pavadinimas, juridinis asmuo, kontaktai dokumentuose", "Name, legal entity, document contacts", "Название, юрлицо, контакты в документах"), icon: UMRequisites, tint: "neutral", group: "workspace", permission: "staff.manage" },
   { id: "sync", title: L10n.t("Sinchronizavimas", "Sync between devices", "Синхронизация"), detail: L10n.t("iPhone, Android ir kompiuteriai kartu", "iPhone, Android and computers together", "iPhone, Android и компьютеры вместе"), icon: UMSync, tint: "info", group: "workspace" },
