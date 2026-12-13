@@ -46,6 +46,8 @@ final class AppStore {
     /// Operational structure (Zona → Boksas), edited in Studio → Zones and bays.
     private(set) var zones: [Zone] = []
     private(set) var bays: [Bay] = []
+    /// Passkeys of the studio (public keys only), see Models/Passkey.swift.
+    private(set) var passkeys: [PasskeyRecord] = []
     private(set) var payments: [Payment] = []
     private(set) var invoiceCounter: Int = 4100
     private(set) var account: StaffMember?
@@ -148,6 +150,7 @@ final class AppStore {
         services = store.load([ServiceItem].self, key: "services") ?? SeedData.services
         zones = store.load([Zone].self, key: "zones") ?? []
         bays = store.load([Bay].self, key: "bays") ?? []
+        passkeys = store.load([PasskeyRecord].self, key: "passkeys") ?? []
         payments = store.load([Payment].self, key: "payments") ?? (demo ? SeedData.payments : [])
         jobs = store.load([Job].self, key: "jobs") ?? (demo ? SeedData.jobs(inventory: inventory) : [])
         movements = store.load([StockMovement].self, key: "movements") ?? []
@@ -291,11 +294,16 @@ final class AppStore {
             throw AuthError.invalidCredentials
         }
 
+        rateLimiter.reset("signin:\(trimmed)")
+        completeSignIn(member, mustChangePassword: credential.mustChangePassword, deviceName: deviceName, method: "")
+    }
+
+    /// What every successful sign-in does (password or passkey).
+    private func completeSignIn(_ member: StaffMember, mustChangePassword: Bool, deviceName: String, method: String) {
         failedSignInAttempts = 0
         lockoutUntil = nil
-        rateLimiter.reset("signin:\(trimmed)")
         account = member
-        requiresPasswordChange = credential.mustChangePassword
+        requiresPasswordChange = mustChangePassword
         secureStore.save(member, key: "account")
 
         let session = SessionRecord(
@@ -308,7 +316,7 @@ final class AppStore {
         currentSessionID = session.id
         isLocked = false
         persistSecurity()
-        logAudit(.signIn, object: member.fullName, details: "\(member.role.title) · \(deviceName)")
+        logAudit(.signIn, object: member.fullName, details: "\(member.role.title) · \(deviceName)\(method.isEmpty ? "" : " · \(method)")")
         ensureStructure()
         analytics.track(.signInSuccess, screen: "sign_in", role: member.role, isAllowed: hasConsent(.analytics))
         pushNotification(
@@ -2486,6 +2494,9 @@ final class AppStore {
         let email = staff[index].email
         persistStaff()
         credentials.remove(email: email)
+        // Closed access closes every way in: passwords and passkeys.
+        passkeys.removeAll { $0.email == email.lowercased() }
+        store.save(passkeys, key: "passkeys")
 
         // Any session that person had open dies with their access.
         for sessionIndex in sessions.indices
@@ -2682,6 +2693,7 @@ extension AppStore {
                 store.zones = next
                 store.ensureStructure()
             }),
+            listAdapter("passkeys", key: "passkeys", read: { $0.passkeys }, write: { $0.passkeys = $1 }),
             listAdapter("bays", key: "bays", read: { $0.bays }, write: { store, next in
                 store.bays = next
                 store.ensureStructure()
@@ -2785,7 +2797,8 @@ extension AppStore {
         senis = []
         zones = []
         bays = []
-        for key in ["jobs", "customers", "vehicles", "leads", "services", "zones", "bays", "payments", "inventory",
+        passkeys = []
+        for key in ["jobs", "customers", "vehicles", "leads", "services", "zones", "bays", "passkeys", "payments", "inventory",
                     "movements", "shifts", "staff", "audit", "consents", "dataRequests", "senis"] {
             store.save([String](), key: key)
         }
@@ -2977,5 +2990,44 @@ extension AppStore {
         }
         saveStructure(name, L10n.t("Boksas pašalintas", "Bay deleted", "Бокс удалён"))
         return check
+    }
+}
+
+
+// MARK: - Passkeys
+
+extension AppStore {
+    /// Face ID / Touch ID sign-in. Throws a readable error.
+    func signInWithPasskey(service: PasskeyService, deviceName: String) async throws {
+        if let lockoutUntil, lockoutUntil > Date() {
+            throw AuthError.temporarilyLocked(Int(lockoutUntil.timeIntervalSinceNow))
+        }
+        let record = try await service.signIn(records: passkeys)
+        guard let member = staff.first(where: { $0.email.lowercased() == record.email && $0.isActive }) else {
+            throw AuthError.invalidCredentials
+        }
+        if let index = passkeys.firstIndex(where: { $0.id == record.id }) {
+            passkeys[index].lastUsedAt = Date()
+            store.save(passkeys, key: "passkeys")
+        }
+        // A passkey proves the person; a temporary password must still be replaced.
+        completeSignIn(member, mustChangePassword: credentials.credential(for: member.email)?.mustChangePassword ?? false, deviceName: deviceName, method: "passkey")
+    }
+
+    func addPasskey(service: PasskeyService, deviceName: String) async throws {
+        guard let account else { return }
+        let record = try await service.register(email: account.email, displayName: account.fullName, userID: account.id.uuidString.lowercased(), deviceName: deviceName)
+        passkeys.removeAll { $0.id == record.id }
+        passkeys.append(record)
+        store.save(passkeys, key: "passkeys")
+        logAudit(.profileUpdated, object: "Passkey", details: L10n.t("Pridėtas · \(deviceName)", "Added · \(deviceName)", "Добавлен · \(deviceName)"))
+    }
+
+    func removePasskey(id: String) {
+        guard let account, let record = passkeys.first(where: { $0.id == id }),
+              record.email == account.email.lowercased() || can(.staffManage) else { return }
+        passkeys.removeAll { $0.id == id }
+        store.save(passkeys, key: "passkeys")
+        logAudit(.profileUpdated, object: "Passkey", details: L10n.t("Pašalintas · \(record.deviceName)", "Removed · \(record.deviceName)", "Удалён · \(record.deviceName)"))
     }
 }

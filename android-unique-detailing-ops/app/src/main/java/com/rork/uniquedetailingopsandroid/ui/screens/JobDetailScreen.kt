@@ -325,6 +325,16 @@ fun JobDetailScreen(
                         Icons.Filled.Speed, L10n.t("Likutis", "Balance", "Остаток"), Fmt.money(due),
                         if (due > 0) Brand.colors.accent else Brand.colors.success,
                     )
+                    // Paid more than the order now costs (price lowered after payment).
+                    val overpaid = (paid - job.total).coerceAtLeast(0)
+                    if (overpaid > 0) {
+                        InfoRow(
+                            Icons.Filled.Speed,
+                            L10n.t("Permoka — grąžinkite klientui", "Overpaid — refund the client", "Переплата — верните клиенту"),
+                            Fmt.money(overpaid),
+                            Brand.colors.accent,
+                        )
+                    }
 
                     val payments = store.paymentsFor(job.id)
                     if (payments.isNotEmpty()) {

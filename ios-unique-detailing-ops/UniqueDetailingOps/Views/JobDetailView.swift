@@ -441,6 +441,16 @@ struct JobDetailView: View {
                 moneyStat(L10n.t("Likutis", "Balance", "Остаток"), Formatters.money(due), tint: due > 0 ? Theme.warning : Theme.success)
             }
 
+            // Paid more than the order now costs (price lowered after payment).
+            if paid - job.total > 0 {
+                HStack(spacing: 6) {
+                    Image(systemName: "arrow.uturn.backward.circle.fill")
+                    Text(L10n.t("Permoka \(Formatters.money(paid - job.total)) — grąžinkite klientui", "Overpaid \(Formatters.money(paid - job.total)) — refund the client", "Переплата \(Formatters.money(paid - job.total)) — верните клиенту"))
+                }
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.accent)
+            }
+
             if due > 0 && isFrontDesk {
                 PrimaryActionButton(title: L10n.t("Priimti mokėjimą", "Take payment", "Принять оплату"), systemImage: "eurosign.circle.fill") {
                     isShowingPayment = true

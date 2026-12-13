@@ -18,7 +18,8 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
-import { deleteJobBlock } from "@/lib/rules";
+import { canRefund, deleteJobBlock } from "@/lib/rules";
+import { RefundSheet } from "./StudioPages";
 
 import { AddMaterialSheet, CheckInSheet, InvoiceSheet, PaymentSheet } from "./JobSheets";
 import {
@@ -59,6 +60,7 @@ export function JobDetail({ jobID, onBack }: { jobID: string; onBack: () => void
   const [sheet, setSheet] = useState<ActiveSheet>(null);
   const [notes, setNotes] = useState(job?.notes ?? "");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [refunding, setRefunding] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isEditingNotes, setEditingNotes] = useState(false);
 
@@ -80,6 +82,8 @@ export function JobDetail({ jobID, onBack }: { jobID: string; onBack: () => void
   const isFrontDesk = runsFrontDesk(store.role);
   const paid = store.paidAmount(job);
   const due = store.dueAmount(job);
+  // Paid more than the order now costs (price lowered or a discount after payment).
+  const overpaid = Math.max(paid - jobTotal(job), 0);
   const progress = jobProgress(job);
 
   const primaryAction = (() => {
@@ -267,6 +271,14 @@ export function JobDetail({ jobID, onBack }: { jobID: string; onBack: () => void
                     value={fmt.money(due)}
                     tone={due > 0 ? "accent" : "success"}
                   />
+                  {overpaid > 0 ? (
+                    <InfoRow
+                      icon={RotateCcw}
+                      title={L10n.t("Permoka — grąžinkite klientui", "Overpaid — refund the client", "Переплата — верните клиенту")}
+                      value={fmt.money(overpaid)}
+                      tone="accent"
+                    />
+                  ) : null}
                 </div>
 
                 {store.paymentsFor(job.id).length > 0 ? (
@@ -283,6 +295,15 @@ export function JobDetail({ jobID, onBack }: { jobID: string; onBack: () => void
                         >
                           {fmt.money(payment.amount)}
                         </span>
+                        {canRefund(payment, store.payments) && store.can("payments.refund") ? (
+                          <button
+                            type="button"
+                            onClick={() => setRefunding(payment.id)}
+                            className="min-h-[32px] shrink-0 text-[12px] font-semibold text-ink-secondary"
+                          >
+                            {L10n.t("Grąžinti", "Refund", "Вернуть")}
+                          </button>
+                        ) : null}
                       </div>
                     ))}
                   </div>
@@ -538,6 +559,8 @@ export function JobDetail({ jobID, onBack }: { jobID: string; onBack: () => void
           {deleteError ? <p className="text-[13px] text-accent">{deleteError}</p> : null}
         </div>
       </DetailScreen>
+
+      {refunding ? <RefundSheet paymentID={refunding} onClose={() => setRefunding(null)} /> : null}
 
       {sheet === "checkIn" ? (
         <CheckInSheet jobID={job.id} onClose={() => setSheet(null)} />

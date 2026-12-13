@@ -3,6 +3,7 @@
 //  UniqueDetailingOpsTests
 //
 
+import CryptoKit
 import Foundation
 import Testing
 @testable import UniqueDetailingOps
@@ -1406,5 +1407,42 @@ struct OrderRuleTests {
         let item = try #require(store.inventory.first)
         store.addMaterial(jobID: job.id, item: item, quantity: item.quantity + 1)
         #expect(store.job(id: job.id)?.materials.isEmpty == true)
+    }
+}
+
+// MARK: - Passkeys (same checks as web passkeys.test.ts)
+
+
+struct PasskeyVerificationTests {
+    private func assertion(rp: String = Passkeys.relyingParty, flags: UInt8 = 0x05, challenge: Data) throws -> (PasskeyRecord, Data, Data, Data) {
+        let key = P256.Signing.PrivateKey()
+        let raw = key.publicKey.x963Representation
+        let record = PasskeyRecord(id: "cred", email: "a@b.lt",
+                                   x: Passkeys.base64URL(raw.subdata(in: 1..<33)),
+                                   y: Passkeys.base64URL(raw.subdata(in: 33..<65)),
+                                   deviceName: "test")
+        let authData = Data(SHA256.hash(data: Data(rp.utf8))) + Data([flags, 0, 0, 0, 1])
+        let client = try JSONSerialization.data(withJSONObject: ["type": "webauthn.get", "challenge": Passkeys.base64URL(challenge), "origin": "https://\(rp)"])
+        let signature = try key.signature(for: authData + Data(SHA256.hash(data: client))).derRepresentation
+        return (record, authData, client, signature)
+    }
+
+    @Test func genuineAssertionIsAccepted() throws {
+        let challenge = Data((0..<32).map { _ in UInt8.random(in: 0...255) })
+        let (record, auth, client, signature) = try assertion(challenge: challenge)
+        #expect(PasskeyService.verify(record: record, challenge: challenge, authenticatorData: auth, clientDataJSON: client, signature: signature))
+    }
+
+    @Test func forgedAssertionsAreRefused() throws {
+        let challenge = Data((0..<32).map { _ in UInt8.random(in: 0...255) })
+        let (record, auth, client, signature) = try assertion(challenge: challenge)
+        #expect(!PasskeyService.verify(record: record, challenge: Data(repeating: 1, count: 32), authenticatorData: auth, clientDataJSON: client, signature: signature))
+        var tampered = auth
+        tampered[36] ^= 1
+        #expect(!PasskeyService.verify(record: record, challenge: challenge, authenticatorData: tampered, clientDataJSON: client, signature: signature))
+        let other = try assertion(rp: "evil.example", challenge: challenge)
+        #expect(!PasskeyService.verify(record: other.0, challenge: challenge, authenticatorData: other.1, clientDataJSON: other.2, signature: other.3))
+        let noUV = try assertion(flags: 0x01, challenge: challenge)
+        #expect(!PasskeyService.verify(record: noUV.0, challenge: challenge, authenticatorData: noUV.1, clientDataJSON: noUV.2, signature: noUV.3))
     }
 }

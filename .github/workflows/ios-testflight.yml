@@ -76,6 +76,21 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}"
 
+      # Passkeys need the Associated Domains capability on the App ID, and the
+      # archive (built unsigned) must carry the entitlements so the App Store
+      # signature below includes them.
+      - name: Capabilities and entitlements
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography requests 2>/dev/null || python3 -m pip install --quiet pyjwt cryptography requests
+          python3 ../scripts/asc_capability.py
+          APP=$(ls -d "$RUNNER_TEMP/UniqueDetailingOps.xcarchive/Products/Applications/"*.app | head -1)
+          codesign --force --sign - --entitlements UniqueDetailingOps.entitlements --timestamp=none "$APP"
+          codesign -d --entitlements - "$APP" 2>/dev/null | grep -q "webcredentials:umw-web.vercel.app"
+
       - name: Sign for App Store and upload
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}

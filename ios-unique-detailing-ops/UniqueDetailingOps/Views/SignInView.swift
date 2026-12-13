@@ -13,6 +13,7 @@ struct SignInView: View {
     @State private var errorMessage: String?
     @State private var isSubmitting: Bool = false
     @State private var isLinking: Bool = false
+    @State private var passkeys = PasskeyService()
 
     private var trimmedEmail: String { email.trimmingCharacters(in: .whitespaces) }
 
@@ -50,6 +51,21 @@ struct SignInView: View {
                 passwordStep
             } else {
                 emailStep
+            }
+
+            if !store.passkeys.isEmpty {
+                Button {
+                    signInWithPasskey()
+                } label: {
+                    Label(L10n.t("Prisijungti su passkey", "Sign in with a passkey", "Войти с passkey"), systemImage: "faceid")
+                        .font(.system(size: 16, weight: .semibold))
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .foregroundStyle(Theme.textPrimary)
+                        .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.divider, lineWidth: 1) }
+                }
+                .buttonStyle(.plain)
+                .disabled(isSubmitting || store.lockoutRemaining > 0)
+                .accessibilityIdentifier("passkey.signIn")
             }
 
             Text(L10n.t("Prieiga tik vadovo pakvietimu", "Access by manager invitation only", "Доступ только по приглашению руководителя"))
@@ -142,6 +158,24 @@ struct SignInView: View {
             asksPassword = true
         } else {
             errorMessage = L10n.t("Patikrinkite el. pašto adresą.", "Check the e-mail address.", "Проверьте адрес почты.")
+        }
+    }
+
+    private func signInWithPasskey() {
+        guard !isSubmitting else { return }
+        isSubmitting = true
+        errorMessage = nil
+        Task {
+            do {
+                try await store.signInWithPasskey(service: passkeys, deviceName: UIDevice.current.name)
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+            } catch PasskeyService.PasskeyError.cancelled {
+                // The person closed the Face ID sheet: nothing to report.
+            } catch {
+                errorMessage = L10n.t("Passkey patikrinti nepavyko. Prisijunkite slaptažodžiu.", "The passkey could not be verified. Sign in with your password.", "Не удалось проверить passkey. Войдите по паролю.")
+                UINotificationFeedbackGenerator().notificationOccurred(.error)
+            }
+            isSubmitting = false
         }
     }
 

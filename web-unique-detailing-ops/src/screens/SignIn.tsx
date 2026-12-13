@@ -2,6 +2,8 @@ import { TriangleAlert } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
 import { BrandMark, ErrorBanner, Field, LanguageSwitcher, PrimaryButton, inputClass } from "@/components/brand";
+import { Fingerprint } from "lucide-react";
+import { passkeysSupported } from "@/lib/passkeys";
 import { cn } from "@/lib/utils";
 import { L10n } from "@/lib/domain";
 import { useStore } from "@/lib/store";
@@ -130,6 +132,29 @@ export function SignIn() {
             ? L10n.t("Tikrinama…", "Checking…", "Проверяем…")
             : L10n.t("Prisijungti", "Sign in", "Войти")}
       </PrimaryButton>
+
+      {passkeysSupported() && store.passkeys.length > 0 ? (
+        <button
+          type="button"
+          data-testid="passkey-sign-in"
+          disabled={isBusy || isLockedOut}
+          onClick={async () => {
+            setError(null);
+            setBusy(true);
+            try {
+              await store.signInWithPasskey();
+            } catch (cause) {
+              setError(cause instanceof Error ? cause.message : L10n.t("Nepavyko prisijungti.", "Could not sign in.", "Не удалось войти."));
+            } finally {
+              setBusy(false);
+            }
+          }}
+          className="brand-pressable flex min-h-[52px] items-center justify-center gap-2 rounded-control border border-divider text-[15px] font-semibold"
+        >
+          <Fingerprint size={18} />
+          {L10n.t("Prisijungti su passkey", "Sign in with a passkey", "Войти с passkey")}
+        </button>
+      ) : null}
 
       <p className="text-center text-[13px] text-ink-tertiary">
         {L10n.t("Prieiga tik vadovo pakvietimu", "Access by manager invitation only", "Доступ только по приглашению руководителя")}

@@ -66,6 +66,7 @@ import {
   saveSyncConfig,
 } from "./sync";
 import { seedServices } from "./priceList";
+import { createPasskey, signInWithPasskey as verifyPasskey, type PasskeyRecord } from "./passkeys";
 import { canCheckIn, canCompleteWork, canHandOver, canRefund, deleteJobBlock, directStatuses, fitsStock, type DeleteJobBlock } from "./rules";
 import {
   checkDeleteBay, checkDeleteZone, placeLabel, bayNameError, missingStructure, nextBayNames, nextOrder, reorder,
@@ -129,6 +130,13 @@ interface StoreValue {
   // Auth
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => void;
+  /** Passkeys of the studio (public keys only). */
+  passkeys: PasskeyRecord[];
+  /** Adds a passkey for the signed-in person on this device. */
+  addPasskey: () => Promise<void>;
+  removePasskey: (id: string) => void;
+  /** Face ID / Touch ID sign-in; throws a readable message on failure. */
+  signInWithPasskey: () => Promise<void>;
   createOwnerAccount: (
     fullName: string,
     email: string,
@@ -337,6 +345,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     () => loadValue<ServiceItem[]>("services") ?? seedServices,
   );
   const [zones, setZones] = useState<Zone[]>(() => loadValue<Zone[]>("zones") ?? []);
+  const [passkeys, setPasskeys] = useState<PasskeyRecord[]>(() => loadValue<PasskeyRecord[]>("passkeys") ?? []);
   const [bays, setBays] = useState<Bay[]>(() => loadValue<Bay[]>("bays") ?? []);
   const [payments, setPayments] = useState<Payment[]>(() =>
     initial("payments", null, []),
@@ -401,6 +410,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => saveValue("senis", senis), [senis]);
   useEffect(() => saveValue("services", services), [services]);
   useEffect(() => saveValue("zones", zones), [zones]);
+  useEffect(() => saveValue("passkeys", passkeys), [passkeys]);
   useEffect(() => saveValue("bays", bays), [bays]);
   useEffect(() => saveValue("payments", payments), [payments]);
   useEffect(() => saveValue("inventory", inventory), [inventory]);
@@ -423,11 +433,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(syncEngine.status);
   const [syncConfig, setSyncConfig] = useState<SyncConfig | null>(() => loadSyncConfig());
   const latest = useRef({
-    jobs, customers, vehicles, leads, services, zones, bays, payments, inventory, movements,
+    jobs, customers, vehicles, leads, services, zones, bays, passkeys, payments, inventory, movements,
     staff, shifts, auditEvents, consents, dataRequests, studioProfile, invoiceCounter, senis,
   });
   latest.current = {
-    jobs, customers, vehicles, leads, services, zones, bays, payments, inventory, movements,
+    jobs, customers, vehicles, leads, services, zones, bays, passkeys, payments, inventory, movements,
     staff, shifts, auditEvents, consents, dataRequests, studioProfile, invoiceCounter, senis,
   };
 
@@ -454,7 +464,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
     });
     const refKey: Record<string, string> = {
-      jobs: "jobs", customers: "customers", vehicles: "vehicles", leads: "leads", services: "services", zones: "zones", bays: "bays",
+      jobs: "jobs", customers: "customers", vehicles: "vehicles", leads: "leads", services: "services", zones: "zones", bays: "bays", passkeys: "passkeys",
       payments: "payments", inventory: "inventory", movements: "movements", staff: "staff", shifts: "shifts",
       audit: "auditEvents", consents: "consents", dataRequests: "dataRequests", senis: "senis",
     };
@@ -467,6 +477,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       listOf("services", () => L().services, setServices),
       listOf("zones", () => L().zones, setZones),
       listOf("bays", () => L().bays, setBays),
+      listOf("passkeys", () => L().passkeys, setPasskeys),
       listOf("payments", () => L().payments, setPayments, byDateDesc((payment) => payment.date)),
       listOf("inventory", () => L().inventory, setInventory),
       listOf("movements", () => L().movements, setMovements, byDateDesc((movement) => movement.date)),
@@ -525,7 +536,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // Any local edit to shared data is pushed within a second.
   useEffect(() => {
     syncEngine.schedulePush();
-  }, [jobs, customers, vehicles, leads, services, zones, bays, payments, inventory, movements,
+  }, [jobs, customers, vehicles, leads, services, zones, bays, passkeys, payments, inventory, movements,
       staff, shifts, auditEvents, consents, dataRequests, studioProfile, invoiceCounter]);
 
   const connectSync = useCallback(async (config: SyncConfig) => {
@@ -540,12 +551,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     // A joining device takes the studio's data as it is: anything typed on this
     // device before (tests, an old install) must not leak into the studio.
     const cleared = {
-      jobs: [], customers: [], vehicles: [], leads: [], services: [], zones: [], bays: [], payments: [], inventory: [],
+      jobs: [], customers: [], vehicles: [], leads: [], services: [], zones: [], bays: [], passkeys: [], payments: [], inventory: [],
       movements: [], staff: [], shifts: [], auditEvents: [], consents: [], dataRequests: [], senis: [],
     };
     latest.current = { ...latest.current, ...cleared };
     setSenis([]);
-    setJobs([]); setCustomers([]); setVehicles([]); setLeads([]); setServices([]); setZones([]); setBays([]); setPayments([]);
+    setJobs([]); setCustomers([]); setVehicles([]); setLeads([]); setServices([]); setZones([]); setBays([]); setPasskeys([]); setPayments([]);
     setInventory([]); setMovements([]); setStaff([]); setShifts([]); setAuditEvents([]); setConsents([]);
     setDataRequests([]);
     credentials.clear();
@@ -693,6 +704,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         throw new Error(L10n.t("Neteisingas el. paštas arba slaptažodis.", "Wrong e-mail or password.", "Неверная почта или пароль."));
       }
 
+      completeSignIn(member, "");
+    },
+    [failedAttempts, lockoutUntil, logAudit, staff],
+  );
+
+  /** What every successful sign-in does (password or passkey). */
+  const completeSignIn = useCallback(
+    (member: StaffMember, details: string) => {
       const session: SessionRecord = {
         id: uuid(),
         accountEmail: member.email,
@@ -721,13 +740,56 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           actor: member.fullName,
           actorRole: member.role,
           object: member.email,
-          details: "",
+          details,
           objectID: null,
         },
         ...current,
       ]);
     },
-    [failedAttempts, lockoutUntil, logAudit, staff],
+    [],
+  );
+
+  const signInWithPasskey = useCallback(async () => {
+    let record: PasskeyRecord;
+    try {
+      record = await verifyPasskey(latest.current.passkeys);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : "";
+      if (reason === "cancelled" || (error instanceof DOMException && error.name === "NotAllowedError")) {
+        throw new Error(L10n.t("Prisijungimas atšauktas.", "Sign-in cancelled.", "Вход отменён."));
+      }
+      if (reason === "unknown passkey") {
+        throw new Error(L10n.t("Šis passkey neužregistruotas studijoje. Prisijunkite slaptažodžiu ir pridėkite jį paskyroje.", "This passkey is not registered with the studio. Sign in with your password and add it in your account.", "Этот passkey не зарегистрирован в студии. Войдите по паролю и добавьте его в аккаунте."));
+      }
+      logAudit("signInFailed", { object: "passkey", details: reason });
+      throw new Error(L10n.t("Passkey patikrinti nepavyko.", "The passkey could not be verified.", "Не удалось проверить passkey."));
+    }
+    const member = latest.current.staff.find((entry) => entry.email.toLowerCase() === record.email && entry.isActive);
+    if (!member) throw new Error(L10n.t("Ši paskyra uždaryta.", "This account is closed.", "Этот аккаунт закрыт."));
+    setPasskeys((current) => current.map((entry) => (entry.id === record.id ? { ...entry, lastUsedAt: new Date().toISOString() } : entry)));
+    setFailedAttempts(0);
+    setLockoutUntil(null);
+    completeSignIn(member, "passkey");
+    // A passkey proves the person, but a temporary password must still be replaced.
+  }, [completeSignIn, logAudit]);
+
+  const addPasskey = useCallback(async () => {
+    if (!account) return;
+    const device = navigator.userAgent.includes("iPhone") ? "iPhone" : navigator.userAgent.includes("Mac") ? "Mac" : navigator.userAgent.includes("Windows") ? "Windows" : navigator.userAgent.includes("Android") ? "Android" : L10n.t("Naršyklė", "Browser", "Браузер");
+    const record = await createPasskey(account.email, account.fullName, account.id, device);
+    setPasskeys((current) => [...current.filter((entry) => entry.id !== record.id), record]);
+    logAudit("settingsChanged", { object: "Passkey", details: L10n.t(`Pridėtas · ${device}`, `Added · ${device}`, `Добавлен · ${device}`) });
+  }, [account, logAudit]);
+
+  const removePasskey = useCallback(
+    (id: string) => {
+      const record = latest.current.passkeys.find((entry) => entry.id === id);
+      // Only the owner or a staff manager removes a passkey.
+      if (!record || !account || (record.email !== account.email.toLowerCase() && !roleCan(account.role, "staff.manage"))) return;
+      setPasskeys((current) => current.filter((entry) => entry.id !== id));
+      logAudit("settingsChanged", { object: "Passkey", details: L10n.t(`Pašalintas · ${record.deviceName}`, `Removed · ${record.deviceName}`, `Удалён · ${record.deviceName}`) });
+    },
+    [account, logAudit],
   );
 
   const signOut = useCallback(() => {
@@ -2014,6 +2076,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       );
       if (member) {
         credentials.remove(member.email);
+        // Closed access closes every way in: passwords and passkeys.
+        setPasskeys((current) => current.filter((entry) => entry.email !== member.email.toLowerCase()));
         logAudit("staffDeactivated", { object: member.fullName });
       }
     },
@@ -2376,6 +2440,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       updateService,
       addZone, renameZone, setZoneActive, moveZone, deleteZone,
       addBays, renameBay, setBayActive, moveBay, moveBayToZone, deleteBay,
+      passkeys, addPasskey, removePasskey, signInWithPasskey,
 
       addInventoryItem,
       updateInventoryItem,
@@ -2425,6 +2490,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       jobs, customers, vehicles, leads, services, zones, bays, payments, inventory, movements,
       addZone, renameZone, setZoneActive, moveZone, deleteZone,
       addBays, renameBay, setBayActive, moveBay, moveBayToZone, deleteBay,
+      passkeys, addPasskey, removePasskey, signInWithPasskey,
       shifts, staff, notifications, auditEvents, consents, sessions, dataRequests, senis, addSenis, updateSenis, removeSenis, pushNotification,
       settings, studioProfile, account, invoiceCounter, needsOwnerSetup, isLocked,
       requiresPasswordChange, role, lockoutRemaining, now, signIn, signOut,

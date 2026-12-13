@@ -93,6 +93,45 @@ for (;;) {
 }
 check("paged pull reaches every record", total === 604, `${total}`);
 
+// Bookkeeping rules enforced by the server.
+const C = newKey();
+const tc = Date.now();
+await push(C, [
+  row(C, "jobs", "job-paid", { id: "job-paid", price: 10000 }, tc),
+  row(C, "jobs", "job-free", { id: "job-free", price: 5000 }, tc),
+  row(C, "payments", "pay-1", { id: "pay-1", jobID: "JOB-PAID", amount: 4000, method: "card", status: "paid", refundOf: null }, tc),
+  row(C, "audit", "ev-1", { id: "ev-1", action: "paymentTaken" }, tc),
+]);
+const rejectedHeader = async (response: Response) => Number(response.headers.get("x-sync-rejected") ?? 0);
+let r = await push(C, [row(C, "payments", "pay-1", null, tc + 1000, true)]);
+let c = await pull(C);
+check("a payment cannot be deleted", (await rejectedHeader(r)) === 1 && c.rows.find((x) => x.id === "pay-1")?.deleted === false);
+r = await push(C, [row(C, "payments", "pay-1", { id: "pay-1", jobID: "job-paid", amount: 1, method: "card", status: "paid", refundOf: null }, tc + 2000)]);
+c = await pull(C);
+check("a payment amount cannot change", (await rejectedHeader(r)) === 1 && (c.rows.find((x) => x.id === "pay-1")?.data as { amount: number }).amount === 4000);
+r = await push(C, [row(C, "payments", "pay-1", { id: "pay-1", jobID: "job-paid", amount: 4000, method: "card", status: "paid", refundOf: null, note: "same" }, tc + 2500)]);
+check("re-sending the same payment (id case differs) is fine", (await rejectedHeader(r)) === 0);
+r = await push(C, [row(C, "jobs", "job-paid", null, tc + 3000, true), row(C, "jobs", "job-free", null, tc + 3000, true)]);
+c = await pull(C);
+check("an order with payments is not deleted, an unpaid one is", (await rejectedHeader(r)) === 1 &&
+  c.rows.find((x) => x.id === "job-paid")?.deleted === false && c.rows.find((x) => x.id === "job-free")?.deleted === true);
+r = await push(C, [row(C, "payments", "ref-1", { id: "ref-1", jobID: "job-paid", amount: -4000, method: "card", status: "paid", refundOf: "PAY-1" }, tc + 4000)]);
+check("a refund of a paid payment is accepted", (await rejectedHeader(r)) === 0);
+r = await push(C, [row(C, "payments", "ref-2", { id: "ref-2", jobID: "job-paid", amount: -4000, method: "card", status: "paid", refundOf: "pay-1" }, tc + 5000)]);
+check("a second refund of the same payment is refused", (await rejectedHeader(r)) === 1);
+r = await push(C, [row(C, "payments", "bad-1", { id: "bad-1", jobID: "job-paid", amount: -50, method: "card", status: "paid", refundOf: null }, tc + 6000)]);
+check("a negative payment that is not a refund is refused", (await rejectedHeader(r)) === 1);
+r = await push(C, [row(C, "audit", "ev-1", null, tc + 7000, true)]);
+c = await pull(C);
+check("the audit journal cannot be deleted", (await rejectedHeader(r)) === 1 && c.rows.find((x) => x.id === "ev-1")?.deleted === false);
+
+r = await push(C, [row(C, "audit", "ev-old", { id: "ev-old", action: "signIn", date: "2025-01-01T00:00:00.000Z" }, tc + 8000)]);
+r = await push(C, [row(C, "audit", "ev-old", null, tc + 9000, true)]);
+check("journal entries past retention may be dropped", (await rejectedHeader(r)) === 0);
+r = await push(C, [row(C, "jobs", "job-paid", null, tc + 10000, true), row(C, "payments", "pay-1", null, tc + 10000, true), row(C, "payments", "ref-1", null, tc + 10000, true)]);
+c = await pull(C);
+check("a full purge removes the order with its payments", (await rejectedHeader(r)) === 0 && c.rows.find((x) => x.id === "job-paid")?.deleted === true);
+
 const cors = await fetch(endpoint, { method: "OPTIONS" });
 check("CORS preflight for browsers", cors.status === 204 && cors.headers.get("access-control-allow-headers")?.includes("x-studio-key") === true);
 
