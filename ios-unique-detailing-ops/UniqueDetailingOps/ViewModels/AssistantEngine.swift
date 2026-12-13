@@ -1311,7 +1311,10 @@ enum AssistantEngine {
         case "dateTime": return SenisCore.dateTime(now)
         case "howAreYou": return SenisCore.howAreYou(ctx, now)
         case "vague": return SenisCore.vague(ctx)
-        case "summary": return summary(ctx, now)
+        // "How are we doing this week/month?" is a report for that period, not today's summary.
+        case "summary":
+            if let period = parsed.period, period != "day" { return report(ctx, period, now) }
+            return summary(ctx, now)
         case "schedule": return schedule(ctx, parsed.dayOffset ?? 0, now)
         case "freeSlots": return slotsReply(ctx, parsed.dayOffset ?? 0, store.services.indices.contains(parsed.service) ? store.services[parsed.service] : nil, now)
         case "revenue": return revenue(ctx, parsed.period ?? "day", now)

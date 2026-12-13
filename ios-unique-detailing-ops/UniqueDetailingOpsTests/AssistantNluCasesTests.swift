@@ -1165,4 +1165,38 @@ struct AssistantNluCasesTests {
         let p = AssistantNlu.understand("что ты умеешь?", data: Self.data, now: Self.now)
         #expect(p.intent == "help")
     }
+    @Test func case265() {
+        let p = AssistantNlu.understand("Kas šiandien dirba?", data: Self.data, now: Self.now)
+        #expect(p.intent == "team")
+    }
+    @Test func case266() {
+        let p = AssistantNlu.understand("Кто сегодня работает?", data: Self.data, now: Self.now)
+        #expect(p.intent == "team")
+    }
+    @Test func case267() {
+        let p = AssistantNlu.understand("Kurie klientai skolingi?", data: Self.data, now: Self.now)
+        #expect(p.intent == "debts")
+    }
+    @Test func case268() {
+        let p = AssistantNlu.understand("Which clients owe money?", data: Self.data, now: Self.now)
+        #expect(p.intent == "debts")
+    }
+    @Test func case269() {
+        let p = AssistantNlu.understand("Какие клиенты должны деньги?", data: Self.data, now: Self.now)
+        #expect(p.intent == "debts")
+    }
+    @Test func case270() {
+        let p = AssistantNlu.understand("What is low in stock?", data: Self.data, now: Self.now)
+        #expect(p.intent == "stock")
+    }
+    @Test func case271() {
+        let p = AssistantNlu.understand("Kaip sekasi studijai šią savaitę?", data: Self.data, now: Self.now)
+        #expect(p.intent == "summary")
+        #expect(p.period == "week")
+    }
+    @Test func case272() {
+        let p = AssistantNlu.understand("How is the studio doing this week?", data: Self.data, now: Self.now)
+        #expect(p.intent == "summary")
+        #expect(p.period == "week")
+    }
 }

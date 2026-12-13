@@ -1141,7 +1141,8 @@ object AssistantEngine {
             "dateTime" -> return SenisCore.dateTime(now)
             "howAreYou" -> return SenisCore.howAreYou(ctx, now)
             "vague" -> return SenisCore.vague(ctx)
-            "summary" -> return summary(ctx, now)
+            // "How are we doing this week/month?" is a report for that period, not today's summary.
+            "summary" -> return parsed.period?.takeIf { it != "day" }?.let { report(ctx, it, now) } ?: summary(ctx, now)
             "schedule" -> return schedule(ctx, parsed.dayOffset ?: 0, now)
             "freeSlots" -> return slotsReply(ctx, parsed.dayOffset ?: 0, state.services.getOrNull(parsed.service), now)
             "revenue" -> return revenue(ctx, parsed.period ?: "day", now)
