@@ -790,12 +790,13 @@ class AppStore(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun deleteJob(id: String) {
-        val job = job(id)
+    /** Returns why the order cannot be deleted, or null once it is. */
+    fun deleteJob(id: String): Rules.DeleteBlock? {
+        val job = job(id) ?: return null
+        Rules.deleteJobBlock(job, state.value.payments)?.let { return it }
         mutate { current -> current.copy(jobs = current.jobs.filterNot { it.id == id }) }
-        job?.let {
-            logAudit(AuditAction.JOB_DELETED, objectName = "${it.vehicle} · ${it.plate}", objectID = id)
-        }
+        logAudit(AuditAction.JOB_DELETED, objectName = "${job.vehicle} · ${job.plate}", objectID = id)
+        return null
     }
 
     fun toggleStep(jobID: String, stepID: String) {
@@ -844,6 +845,7 @@ class AppStore(application: Application) : AndroidViewModel(application) {
     fun updateNotes(jobID: String, notes: String) = mutateJob(jobID) { it.copy(notes = notes) }
 
     fun checkInVehicle(jobID: String, mileage: Int, damages: String, signature: ByteArray?) {
+        if (job(jobID)?.status?.let(Rules::canCheckIn) != true) return
         val signatureFile = signature?.let { store.writePhoto(it) }
         mutateJob(jobID) { job ->
             job.copy(
@@ -871,6 +873,7 @@ class AppStore(application: Application) : AndroidViewModel(application) {
     }
 
     fun completeWork(jobID: String) {
+        if (job(jobID)?.status?.let(Rules::canCompleteWork) != true) return
         mutateJob(jobID) { job ->
             job.copy(
                 steps = job.steps.map {
@@ -887,11 +890,15 @@ class AppStore(application: Application) : AndroidViewModel(application) {
         )
     }
 
-    fun handOver(jobID: String) {
+    /** Hands over a finished car; [finishFirst] also closes the work in one step. */
+    fun handOver(jobID: String, finishFirst: Boolean = false) {
         val job = job(jobID) ?: return
+        val finish = !Rules.canHandOver(job.status) && finishFirst && Rules.canCompleteWork(job.status)
+        if (!Rules.canHandOver(job.status) && !finish) return
         val due = dueAmount(job)
         mutateJob(jobID) { current ->
             current.copy(
+                steps = if (finish) current.steps.map { it.copy(isDone = true, elapsedSeconds = it.liveSeconds(), startedAt = null) } else current.steps,
                 status = JobStatus.DONE,
                 completedAt = System.currentTimeMillis(),
                 handover = HandoverRecord(receivedBy = actorName),
@@ -922,6 +929,7 @@ class AppStore(application: Application) : AndroidViewModel(application) {
     }
 
     fun addPayment(jobID: String, amount: Int, method: PaymentMethod, note: String) {
+        if (amount <= 0 || job(jobID) == null) return
         val payment = Payment(
             jobID = jobID,
             amount = amount,
@@ -950,6 +958,8 @@ class AppStore(application: Application) : AndroidViewModel(application) {
 
     fun refundPayment(paymentID: String, reason: String) {
         val original = state.value.payments.firstOrNull { it.id == paymentID } ?: return
+        // One refund per payment, and never a refund of a refund.
+        if (!Rules.canRefund(original, state.value.payments)) return
         // A refund is a linked negative payment, never an edit or a deletion.
         val refund = original.copy(
             id = newId(),
@@ -972,8 +982,10 @@ class AppStore(application: Application) : AndroidViewModel(application) {
     }
 
     fun issueInvoice(jobID: String, sentTo: String) {
-        val number = state.value.invoiceCounter + 1
-        mutate { it.copy(invoiceCounter = number) }
+        // An order has one invoice: sending it again keeps its number.
+        val existing = job(jobID)?.invoice
+        val number = existing?.number ?: (state.value.invoiceCounter + 1)
+        if (existing == null) mutate { it.copy(invoiceCounter = number) }
         mutateJob(jobID) { job ->
             job.copy(invoice = InvoiceRecord(number = number, sentTo = sentTo))
                 .withEvent(L10n.t("Sąskaita Nr. ${number}", "Invoice No. ${number}", "Счёт № ${number}"), if (sentTo.isEmpty()) "" else L10n.t("Išsiųsta: ${sentTo}", "Sent: ${sentTo}", "Отправлен: ${sentTo}"), actorName)
@@ -993,7 +1005,10 @@ class AppStore(application: Application) : AndroidViewModel(application) {
         logAudit(AuditAction.PHOTO_REMOVED, objectID = jobID)
     }
 
-    fun addMaterial(jobID: String, item: InventoryItem, quantity: Double) {
+    /** False when the shelf does not hold that much. */
+    fun addMaterial(jobID: String, item: InventoryItem, quantity: Double): Boolean {
+        val onHand = state.value.inventory.firstOrNull { it.id == item.id }?.quantity ?: 0.0
+        if (!Rules.fitsStock(onHand, quantity)) return false
         mutateJob(jobID) {
             it.copy(
                 materials = it.materials + MaterialUse(
@@ -1003,6 +1018,7 @@ class AppStore(application: Application) : AndroidViewModel(application) {
         }
         val job = job(jobID)
         consumeStock(item.id, quantity, job?.let { "${it.vehicle} · ${it.plate}" } ?: L10n.t("Nurašymas", "Write-off", "Списание"))
+        return true
     }
 
     fun removeMaterial(jobID: String, materialID: String) {
@@ -1155,6 +1171,8 @@ class AppStore(application: Application) : AndroidViewModel(application) {
     }
 
     fun convertLead(leadID: String, job: Job) {
+        // A lead becomes one order: a second tap must not book the car twice.
+        if (state.value.leads.firstOrNull { it.id == leadID }?.isConverted == true) return
         mutate { current ->
             current.copy(
                 jobs = current.jobs + job,
@@ -1325,6 +1343,8 @@ class AppStore(application: Application) : AndroidViewModel(application) {
 
     fun startShift() {
         val id = state.value.account?.id ?: return
+        // One open shift per person.
+        if (state.value.shifts.any { it.staffID == id && it.end == null }) return
         mutate {
             it.copy(shifts = it.shifts + ShiftRecord(staffID = id, start = System.currentTimeMillis()))
         }
@@ -1354,6 +1374,8 @@ class AppStore(application: Application) : AndroidViewModel(application) {
     }
 
     fun updateStaffRole(id: String, role: StaffRole) {
+        // Nobody changes their own role: the studio never loses its last manager.
+        if (id == state.value.account?.id) return
         val member = staffMember(id)
         mutate { current ->
             current.copy(staff = current.staff.map { if (it.id == id) it.copy(role = role) else it })
@@ -1362,6 +1384,7 @@ class AppStore(application: Application) : AndroidViewModel(application) {
     }
 
     fun deactivateStaff(id: String) {
+        if (id == state.value.account?.id) return
         val member = staffMember(id) ?: return
         viewModelScope.launch(Dispatchers.IO) { credentials.remove(member.email) }
         mutate { current ->

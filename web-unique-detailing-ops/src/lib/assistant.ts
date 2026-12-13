@@ -903,7 +903,7 @@ export const orderActions = (ctx: AssistantContext, job: Job, parsed: Parsed): A
         label: T("Patvirtinti", "Confirm", "Подтвердить"),
         kind: "confirm",
         run: () => {
-          if (target === "done") store.handOver(job.id);
+          if (target === "done") store.handOver(job.id, { finishFirst: true });
           else if (target === "ready") store.completeWork(job.id);
           else store.setStatus(job.id, target);
           return {

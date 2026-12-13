@@ -67,6 +67,7 @@ struct BookingEditSheet: View {
     @State private var status: JobStatus
     @State private var notes: String
     @State private var confirmCancel = false
+    @State private var cancelBlocked = false
 
     init(job: Job) {
         self.job = job
@@ -108,6 +109,13 @@ struct BookingEditSheet: View {
                         Text(L10n.t("Trukmė: \(hoursText)", "Duration: \(hoursText)", "Длительность: \(hoursText)"))
                     }
                 }
+                if cancelBlocked {
+                    Section {
+                        Text(L10n.t("Rezervacija turi mokėjimą — pirmiausia jį grąžinkite.", "The booking has a payment — refund it first.", "У записи есть оплата — сначала оформите возврат."))
+                            .font(.system(size: 13))
+                            .foregroundStyle(Theme.accent)
+                    }
+                }
                 Section(L10n.t("Priskyrimas", "Assignment", "Назначение")) {
                     ZoneBayPicker(options: bays, selection: $bay)
                     Picker(L10n.t("Meistras", "Master", "Мастер"), selection: $master) {
@@ -115,7 +123,8 @@ struct BookingEditSheet: View {
                         ForEach(masters, id: \.self) { Text($0).tag($0) }
                     }
                     Picker(L10n.t("Būsena", "Status", "Статус"), selection: $status) {
-                        ForEach(JobStatus.allCases) { Text($0.title).tag($0) }
+                        // "Ready" and "handed over" come from the order's own flow.
+                        ForEach(Rules.directStatuses.contains(job.status) ? Rules.directStatuses : [job.status]) { Text($0.title).tag($0) }
                     }
                 }
                 Section(L10n.t("Vidinės pastabos", "Internal notes", "Внутренние заметки")) {
@@ -167,8 +176,8 @@ struct BookingEditSheet: View {
                 titleVisibility: .visible
             ) {
                 Button(L10n.t("Taip, atšaukti", "Yes, cancel", "Да, отменить"), role: .destructive) {
-                    store.deleteJob(id: job.id)
-                    dismiss()
+                    // A booking with a deposit is refunded first; the store refuses otherwise.
+                    if store.deleteJob(id: job.id) == nil { dismiss() } else { cancelBlocked = true }
                 }
             } message: {
                 Text(L10n.t("Ji bus pašalinta iš grafiko visuose įrenginiuose.", "It will be removed from the schedule on every device.", "Она исчезнет из графика на всех устройствах."))

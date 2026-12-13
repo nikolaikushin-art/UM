@@ -91,7 +91,7 @@ final class AppStore {
     func setStatus(jobID: UUID, status: JobStatus) { if let i = jobs.firstIndex(where: { $0.id == jobID }) { jobs[i].status = status } }
     func updateNotes(jobID: UUID, notes: String) { if let i = jobs.firstIndex(where: { $0.id == jobID }) { jobs[i].notes = notes } }
     func completeWork(jobID: UUID) { setStatus(jobID: jobID, status: .ready) }
-    func handOver(jobID: UUID, receivedBy name: String) { setStatus(jobID: jobID, status: .done) }
+    func handOver(jobID: UUID, receivedBy name: String, finishFirst: Bool = false) { setStatus(jobID: jobID, status: .done) }
     func reopenJob(jobID: UUID) { setStatus(jobID: jobID, status: .inProgress) }
     @discardableResult func addPayment(jobID: UUID, amount: Int, method: PaymentMethod, note: String) throws -> Payment {
         let p = Payment(jobID: jobID, amount: amount, method: method, note: note); payments.append(p); return p

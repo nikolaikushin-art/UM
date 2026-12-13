@@ -16,6 +16,7 @@ struct JobDetailView: View {
 
     @State private var isAddingMaterial: Bool = false
     @State private var isEditingNotes: Bool = false
+    @State private var confirmDelete = false
     @State private var photoStage: PhotoStage = .before
     @State private var photoItem: PhotosPickerItem?
     @State private var isShowingCamera: Bool = false
@@ -88,6 +89,15 @@ struct JobDetailView: View {
         }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog(
+            L10n.t("Pašalinti užsakymą? To atšaukti nebus galima.", "Delete the order? This cannot be undone.", "Удалить заказ? Отменить будет нельзя."),
+            isPresented: $confirmDelete,
+            titleVisibility: .visible
+        ) {
+            Button(L10n.t("Pašalinti", "Delete", "Удалить"), role: .destructive) {
+                if store.deleteJob(id: jobID) == nil, !isEmbedded { dismiss() }
+            }
+        }
         .toolbar {
             if !isEmbedded {
                 ToolbarItem(placement: .principal) { BrandMark(height: 34) }
@@ -235,12 +245,15 @@ struct JobDetailView: View {
     private var jobMenu: some View {
         if let job {
             Menu {
-                Picker(L10n.t("Būsena", "Status", "Статус"), selection: Binding(
-                    get: { job.status },
-                    set: { store.setStatus(jobID: jobID, status: $0) }
-                )) {
-                    ForEach(JobStatus.allCases) { status in
-                        Text(status.title).tag(status)
+                // "Ready" and "handed over" come from the order's own flow.
+                if Rules.directStatuses.contains(job.status) {
+                    Picker(L10n.t("Būsena", "Status", "Статус"), selection: Binding(
+                        get: { job.status },
+                        set: { store.setStatus(jobID: jobID, status: $0) }
+                    )) {
+                        ForEach(Rules.directStatuses) { status in
+                            Text(status.title).tag(status)
+                        }
                     }
                 }
                 Button {
@@ -260,11 +273,13 @@ struct JobDetailView: View {
                         Label(L10n.t("Atliktų darbų aktas", "Certificate of completed work", "Акт выполненных работ"), systemImage: "doc.text")
                     }
                 }
-                Button(role: .destructive) {
-                    store.deleteJob(id: jobID)
-                    if !isEmbedded { dismiss() }
-                } label: {
-                    Label(L10n.t("Pašalinti užsakymą", "Delete order", "Удалить заказ"), systemImage: "trash")
+                // Orders with money or an invoice are bookkeeping and are never deleted.
+                if store.can(.ordersDelete), Rules.deleteJobBlock(job, payments: store.payments) == nil {
+                    Button(role: .destructive) {
+                        confirmDelete = true
+                    } label: {
+                        Label(L10n.t("Pašalinti užsakymą", "Delete order", "Удалить заказ"), systemImage: "trash")
+                    }
                 }
             } label: {
                 Image(systemName: "ellipsis")

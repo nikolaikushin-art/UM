@@ -11,6 +11,7 @@ struct OrdersView: View {
     @State private var filter: OrderFilter = .all
     @State private var displayMode: DisplayMode = .list
     @State private var isCreating: Bool = false
+    @State private var pendingDelete: Job?
     @State private var isShowingNotifications: Bool = false
 
     private enum DisplayMode: String, CaseIterable, Identifiable {
@@ -92,6 +93,16 @@ struct OrdersView: View {
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: NavRoute.self) { route in
                 destination(route)
+            }
+            .confirmationDialog(
+                L10n.t("Pašalinti užsakymą? To atšaukti nebus galima.", "Delete the order? This cannot be undone.", "Удалить заказ? Отменить будет нельзя."),
+                isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
+                titleVisibility: .visible
+            ) {
+                Button(L10n.t("Pašalinti", "Delete", "Удалить"), role: .destructive) {
+                    if let job = pendingDelete { store.deleteJob(id: job.id) }
+                    pendingDelete = nil
+                }
             }
             .sheet(isPresented: $isCreating) {
                 NewOrderSheet()
@@ -215,10 +226,12 @@ struct OrdersView: View {
                                             Label(L10n.t("Grąžinti į darbą", "Reopen", "Вернуть в работу"), systemImage: "arrow.uturn.backward")
                                         }
                                     }
-                                    Button(role: .destructive) {
-                                        store.deleteJob(id: job.id)
-                                    } label: {
-                                        Label(L10n.t("Pašalinti", "Delete", "Удалить"), systemImage: "trash")
+                                    if store.can(.ordersDelete), Rules.deleteJobBlock(job, payments: store.payments) == nil {
+                                        Button(role: .destructive) {
+                                            pendingDelete = job
+                                        } label: {
+                                            Label(L10n.t("Pašalinti", "Delete", "Удалить"), systemImage: "trash")
+                                        }
                                     }
                                 }
                             }

@@ -829,11 +829,12 @@ object AssistantEngine {
                 items,
                 actions = listOf(Action(T("Patvirtinti", "Confirm", "Подтвердить"), Kind.CONFIRM) {
                     when (target) {
-                        JobStatus.DONE -> store.handOver(job.id)
+                        JobStatus.DONE -> store.handOver(job.id, finishFirst = true)
                         JobStatus.READY -> store.completeWork(job.id)
                         else -> {
                             val fresh = store.job(job.id) ?: job
-                            store.updateJob(fresh.copy(status = target))
+                            // Only statuses without their own flow are set directly.
+                            if (target in Rules.directStatuses && fresh.status != JobStatus.DONE) store.updateJob(fresh.copy(status = target))
                         }
                     }
                     Reply(
