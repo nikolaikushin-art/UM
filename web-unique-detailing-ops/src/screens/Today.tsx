@@ -33,7 +33,7 @@ import * as fmt from "@/lib/format";
 import { placeLabel } from "@/lib/zones";
 import { useStore } from "@/lib/store";
 
-import { L10n } from "@/lib/domain";
+import { jobTotal, L10n } from "@/lib/domain";
 /**
  * Today — what is happening right now, answered differently for each role.
  * Master: shift clock, low stock, their cars. Reception: search, counters,
@@ -185,7 +185,7 @@ export function Today({
                     <span className="flex-1" />
                     {showsMoney ? (
                       <span className="tnum text-[13px] font-semibold">
-                        {fmt.money(job.price)}
+                        {fmt.money(jobTotal(job))}
                       </span>
                     ) : null}
                   </div>

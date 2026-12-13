@@ -54,6 +54,8 @@ nonisolated enum AuditAction: String, Codable, CaseIterable, Sendable, Hashable 
     case invoiceIssued
     case priceChanged
     case structureChanged
+    case discountApplied
+    case offerChanged
     case clientCreated
     case clientUpdated
     case vehicleAdded
@@ -102,6 +104,8 @@ nonisolated enum AuditAction: String, Codable, CaseIterable, Sendable, Hashable 
         case .invoiceIssued: return L10n.t("Sąskaita išrašyta", "Invoice issued", "Счёт выставлен")
         case .priceChanged: return L10n.t("Kaina pakeista", "Price changed", "Цена изменена")
         case .structureChanged: return L10n.t("Pakeistos zonos ir boksai", "Zones and bays changed", "Изменены зоны и боксы")
+        case .discountApplied: return L10n.t("Pritaikyta nuolaida", "Discount applied", "Применена скидка")
+        case .offerChanged: return L10n.t("Pakeista akcija", "Offer changed", "Изменена акция")
         case .clientCreated: return L10n.t("Klientas pridėtas", "Client added", "Клиент добавлен")
         case .clientUpdated: return L10n.t("Kliento kortelė pakeista", "Client card updated", "Карточка клиента изменена")
         case .vehicleAdded: return L10n.t("Automobilis pridėtas", "Car added", "Автомобиль добавлен")
@@ -146,6 +150,7 @@ nonisolated enum AuditAction: String, Codable, CaseIterable, Sendable, Hashable 
         case .invoiceIssued: return "doc.text"
         case .priceChanged: return "eurosign.circle"
         case .structureChanged: return "square.grid.3x2"
+        case .discountApplied, .offerChanged: return "percent"
         case .clientCreated: return "person.crop.circle.badge.plus"
         case .clientUpdated: return "person.text.rectangle"
         case .vehicleAdded: return "car.badge.plus"
@@ -193,7 +198,7 @@ nonisolated enum AuditAction: String, Codable, CaseIterable, Sendable, Hashable 
              .languageChanged, .staffAdded, .staffRoleChanged, .staffDeactivated,
              .passwordChanged, .passwordReset, .profileUpdated:
             return .security
-        case .paymentReceived, .paymentRefunded, .invoiceIssued, .priceChanged:
+        case .paymentReceived, .paymentRefunded, .invoiceIssued, .priceChanged, .discountApplied, .offerChanged:
             return .money
         default:
             return .operations

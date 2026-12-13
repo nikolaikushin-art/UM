@@ -61,7 +61,7 @@ enum DocumentExport {
             y += 10
             y = drawDivider(at: y)
             if job.discount > 0 {
-                y = drawRow(L10n.t("Nuolaida", "Discount", "Скидка"), "− " + Formatters.money(job.discount), at: y)
+                y = drawRow(L10n.t("Nuolaida", "Discount", "Скидка") + (job.offerName.map { " (\($0))" } ?? ""), "− " + Formatters.money(job.discount), at: y)
             }
             y = drawRow(L10n.t("Iš viso", "Total", "Итого"), Formatters.money(job.total), at: y, isEmphasised: true)
             if !profile.ogrn.isEmpty {

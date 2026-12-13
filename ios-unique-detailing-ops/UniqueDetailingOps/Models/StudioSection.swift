@@ -6,6 +6,7 @@ import Foundation
 nonisolated enum StudioDestination: String, Hashable, Sendable {
     case inventory
     case zones
+    case offers
     case priceList
     case requisites
     case reports
@@ -97,6 +98,16 @@ nonisolated enum StudioCatalog {
             destination: .zones,
             permission: .ordersRead,
             keywords: [L10n.t("zona", "zone", "зона"), L10n.t("boksas", "bay", "бокс"), "plovykla", "detailingas", "klijavimas"]
+        ),
+        StudioSection(
+            id: "offers",
+            title: L10n.t("Akcijos ir nuolaidos", "Offers and discounts", "Акции и скидки"),
+            subtitle: L10n.t("Akcijos, kodai, nuolaidos nuolatiniams klientams", "Promotions, codes, loyalty discounts", "Акции, коды, скидки постоянным клиентам"),
+            symbol: "UMPayments",
+            group: .workspace,
+            destination: .offers,
+            permission: .pricesRead,
+            keywords: [L10n.t("akcija", "offer", "акция"), L10n.t("nuolaida", "discount", "скидка"), L10n.t("kodas", "code", "код"), "promo"]
         ),
         StudioSection(
             id: "priceList",

@@ -175,7 +175,7 @@ private fun SignedInShell(
         val route = runCatching { StudioRoute.valueOf(target.uppercase()) }.getOrNull() ?: return@navigate false
         val needs = when (route) {
             StudioRoute.INVENTORY -> Permission.INVENTORY_READ
-            StudioRoute.PRICES -> Permission.PRICES_READ
+            StudioRoute.PRICES, StudioRoute.OFFERS -> Permission.PRICES_READ
             StudioRoute.REQUISITES, StudioRoute.STAFF, StudioRoute.PERMISSIONS -> Permission.STAFF_MANAGE
             StudioRoute.REPORTS -> Permission.REPORTS_READ
             StudioRoute.PAYMENTS -> Permission.PAYMENTS_READ

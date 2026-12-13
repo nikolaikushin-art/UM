@@ -4,9 +4,10 @@ Date: 13 December 2026 · Scope: web/desktop, iOS, Android, sync backend.
 
 How each item was checked, so nothing is marked done on code reading alone:
 
-- **Web:** automated browser runs at phone (390 px) and desktop (1280 px) widths, plus 285 unit tests. The runs cover sign-in, every section, page errors, horizontal overflow and untranslated keys.
+- **Web:** automated browser runs at phone (390 px) and desktop (1280 px) widths, plus 316 unit tests and scripted scenarios for zones (25 checks), order rules (5), passkeys (5) and offers/discounts/cash-up (11, at both widths). The runs cover sign-in, every section, page errors, horizontal overflow and untranslated keys.
 - **iOS:** CI build plus unit tests on every change. Automated screenshots of every main screen on iPhone 17e (small), a Pro Max and an iPad, in LT / EN / RU (`iOS screenshots` workflow).
 - **Android:** CI unit tests plus debug/release builds. Automated emulator screenshots on a small phone and a tablet, in LT / EN / RU (`Android screenshots` workflow).
+- **Sync server:** 32 automated checks against a real Postgres, including the money rules below.
 - **Assistant:** the device logic is tested on Linux (Swift and Kotlin harnesses). The server endpoint was tested against the live AI gateway.
 
 Status key:
@@ -19,10 +20,14 @@ Status key:
 | Module | Status | What was done / verified |
 |---|---|---|
 | Sign-in and device linking | COMPLETE AND VERIFIED | E-mail and password sign-in; studio code links a device; lockout after 5 attempts; consent gate on first sign-in. |
-| Passkeys (WebAuthn) | NOT DONE | Needs a WebAuthn server endpoint, an associated domain (iOS) and Digital Asset Links (Android). Planned as the next item; the password login stays in place. |
+| Passkeys (Face ID / Touch ID / Windows Hello) | COMPLETE AND VERIFIED (web, iOS) | Account → Passkeys: add one per device, sign in without a password. The signature is checked on the device against the stored public key; a forged one is refused (tested). Closing a staff member's access removes their passkeys. iOS: associated domain enabled, TestFlight build 11. Android: AWAITING EXTERNAL CONFIGURATION (needs the Play release signing key). |
 | Today (dashboard) | IMPROVED AND VERIFIED | Shift timer, money summary, counters, search, low-stock warning. Room added so the Senis button never covers the last row (web, Android). |
 | Zones and bays (Zona → Boksas) | COMPLETE AND VERIFIED | Studio → Zones and bays: add, rename, activate/deactivate, reorder, delete zones; add any number of bays, rename, reorder, move between zones. Defaults Plovykla / Detailingas / Klijavimas. Old orders keep working: their bay numbers map to Detailingas without rewriting any record. Deleting is blocked while unfinished orders use a bay; bays used only by finished orders are archived, so history keeps its labels. Manager-only. Web: full browser scenario, 25/25 checks on desktop, tablet and phone. Android and iOS: build and unit tests in CI. |
-| Orders – list | COMPLETE AND VERIFIED | Status filters, search, job cards with progress and amount. |
+| Orders – list | IMPROVED AND VERIFIED | Status filters, search, job cards with progress. The card now shows the amount after discount, not the list price (web, Android, iOS). |
+| Order rules | COMPLETE AND VERIFIED | The lifecycle cannot skip steps (booked → checked in → in work → ready → handed over). A paid order cannot be deleted; an invoice keeps its number; a material cannot be written off beyond stock; one open shift per person; a lead converts once; nobody changes their own role or closes their own access. Same rules on all three apps, with unit tests on each. |
+| Payments and refunds | IMPROVED AND VERIFIED | Payments are never edited or deleted: a refund is a separate negative record, at most one per payment and never more than the payment. Overpayment (after a discount or price change) is shown with a refund button. **The sync server enforces the same rules**, so an old or modified device cannot rewrite money: rejected changes are reverted on that device on its next sync. Rate limit per studio. |
+| Offers and discounts (new) | COMPLETE AND VERIFIED | Studio → Offers and discounts (manager): percent or amount off, for all or chosen services, with start/end dates, optional code, and loyalty after N completed visits. New booking suggests the best offer for that client and day (can be unticked, code can be entered). On an order: apply an offer or a manual discount with a reason; the front desk may give up to 10 %, more needs a manager; after handover only a manager may change it; never above the price (also enforced by the server). The offer is copied onto the order, so editing or deleting it later never changes priced orders. Every change is in the order history and the audit journal; the invoice shows the offer name. Web: offers editor, booking suggestion, discount sheet. Android and iOS: discount sheet in the order with the same limits; offers sync from web/desktop. |
+| Cash-up (new) | COMPLETE AND VERIFIED | Reports → Cash-up: the day's takings by payment method, refunds and net, with previous/next day on web; today's on Android. The cash line is what the drawer should hold at closing. Reports also show discounts given this month by offer, and the CSV export has price, discount and offer columns. |
 | Orders – calendar | IMPROVED AND VERIFIED | Bays grouped by zone, zone filter, clashes per bay (same bay name in two zones never clashes). Day / Week / (Work week on web) / Month / Agenda views, previous/today/next, filters by bay, master and status, create from a slot, drag to reschedule (web), long-press to edit (Android), context menu (iOS), conflict detection on bay and master. Booking can be made for any day, not only today. |
 | New booking | IMPROVED AND VERIFIED | Zone first, then only that zone's active bays. Real date field (web) or 14-day choice (Android/iOS), bay/master clash blocking, price-list service picker. |
 | Clients | IMPROVED AND VERIFIED | Create and edit on all platforms, validation, duplicate-phone check, profile with vehicles and history, leads list. |
@@ -42,7 +47,8 @@ Status key:
 
 ## Known limits, stated plainly
 
-- Passkeys are not implemented yet (see above).
+- Passkeys on Android need the Play release signing key first.
+- Offers are created and edited on web/desktop (Studio → Offers and discounts). Phones apply them and see them sync in.
 - The day view on a small phone shows short bookings as compact coloured blocks without text. Tapping one opens the booking.
 - The service and warehouse names are the studio's own data in Lithuanian, so they stay in Lithuanian when the interface language changes.
 

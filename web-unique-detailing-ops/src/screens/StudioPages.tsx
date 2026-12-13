@@ -26,6 +26,7 @@ import {
   Mail,
   Truck,
 } from "lucide-react";
+import { cashUp } from "@/lib/pricing";
 import { useMemo, useState } from "react";
 
 import { placeLabel, zoneStats } from "@/lib/zones";
@@ -34,6 +35,7 @@ import { passkeysSupported } from "@/lib/passkeys";
 import { Fingerprint } from "lucide-react";
 import { type StudioRoute } from "./Studio";
 import { ZonesPage } from "./ZonesPage";
+import { OffersPage } from "./OffersPage";
 import { SyncPage } from "./SyncPage";
 import { ChangePasswordSheet } from "./Team";
 import {
@@ -86,6 +88,7 @@ import {
   roleCan,
   roleTitle,
   sessionEndReasonTitle,
+  type PaymentMethod,
   type SupplierOrder,
 } from "@/lib/domain";
 import * as fmt from "@/lib/format";
@@ -95,6 +98,7 @@ import { APP_LANGUAGES, L10n, live } from "@/lib/domain";
 const titles: Record<StudioRoute, string> = live(() => ({
   inventory: L10n.t("Sandėlis", "Warehouse", "Склад"),
   zones: L10n.t("Zonos ir boksai", "Zones and bays", "Зоны и боксы"),
+  offers: L10n.t("Akcijos ir nuolaidos", "Offers and discounts", "Акции и скидки"),
   requisites: L10n.t("Studijos rekvizitai", "Studio details", "Реквизиты студии"),
   prices: L10n.t("Paslaugų kainoraštis", "Service prices", "Прайс услуг"),
   reports: L10n.t("Ataskaitos", "Reports", "Отчёты"),
@@ -130,6 +134,8 @@ export function StudioPage({
       return <Inventory onBack={onBack} />;
     case "zones":
       return <ZonesPage onBack={onBack} />;
+    case "offers":
+      return <OffersPage onBack={onBack} />;
     case "prices":
       return <Prices onBack={onBack} />;
     case "reports":
@@ -750,6 +756,22 @@ function Reports({ onBack }: { onBack: () => void }) {
   const monthJobs = store.jobsCompleted(fmt.startOfMonth(), new Date());
   const monthStart = fmt.startOfMonth();
   const byZone = zoneStats(store.zones, store.bays, store.jobs, monthStart, new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 1));
+  // Cash-up: what came in per payment method on the chosen day (refunds included).
+  const [cashDay, setCashDay] = useState(() => fmt.startOfDay(new Date()));
+  const cash = cashUp(store.payments, cashDay, new Date(cashDay.getTime() + 86_400_000));
+  const isToday = cashDay.getTime() === fmt.startOfDay(new Date()).getTime();
+  const shiftDay = (days: number) => setCashDay((current) => fmt.startOfDay(new Date(current.getTime() + days * 86_400_000 + 3_600_000 * 12)));
+  // Discounts given this month: how much revenue offers and manual discounts cost.
+  const monthEnd = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 1);
+  const discounted = store.jobs.filter((job) => job.discount > 0 && Date.parse(job.start) >= monthStart.getTime() && Date.parse(job.start) < monthEnd.getTime());
+  const discountTotal = discounted.reduce((sum, job) => sum + job.discount, 0);
+  const byOffer = Object.entries(
+    discounted.reduce<Record<string, { count: number; amount: number }>>((acc, job) => {
+      const key = job.offerName ?? L10n.t("Rankinė nuolaida", "Manual discount", "Ручная скидка");
+      acc[key] = { count: (acc[key]?.count ?? 0) + 1, amount: (acc[key]?.amount ?? 0) + job.discount };
+      return acc;
+    }, {}),
+  ).sort((a, b) => b[1].amount - a[1].amount);
   const average =
     monthJobs.length > 0
       ? Math.round(
@@ -760,7 +782,7 @@ function Reports({ onBack }: { onBack: () => void }) {
   /** Excel-compatible CSV: semicolon separator + UTF-8 BOM, which Excel with a Lithuanian locale needs. */
   const exportCSV = () => {
     const rows = [
-      [L10n.t("Data", "Date", "Дата"), L10n.t("Automobilis", "Car", "Автомобиль"), L10n.t("Valst. numeris", "Plate", "Госномер"), L10n.t("Klientas", "Client", "Клиент"), L10n.t("Paslauga", "Service", "Услуга"), L10n.t("Zona · boksas", "Zone · bay", "Зона · бокс"), L10n.t("Meistras", "Technician", "Мастер"), L10n.t("Iš viso", "Total", "Итого"), L10n.t("Apmokėta", "Paid", "Оплачено"), L10n.t("Likutis", "Balance", "Остаток")],
+      [L10n.t("Data", "Date", "Дата"), L10n.t("Automobilis", "Car", "Автомобиль"), L10n.t("Valst. numeris", "Plate", "Госномер"), L10n.t("Klientas", "Client", "Клиент"), L10n.t("Paslauga", "Service", "Услуга"), L10n.t("Zona · boksas", "Zone · bay", "Зона · бокс"), L10n.t("Meistras", "Technician", "Мастер"), L10n.t("Kaina", "Price", "Цена"), L10n.t("Nuolaida", "Discount", "Скидка"), L10n.t("Akcija / priežastis", "Offer / reason", "Акция / причина"), L10n.t("Iš viso", "Total", "Итого"), L10n.t("Apmokėta", "Paid", "Оплачено"), L10n.t("Likutis", "Balance", "Остаток")],
       ...store.jobs.map((job) => [
         fmt.invoiceDate(job.start),
         job.vehicle,
@@ -769,6 +791,9 @@ function Reports({ onBack }: { onBack: () => void }) {
         job.service,
         placeLabel(store.zones, store.bays, job),
         job.assignedTo,
+        fmt.moneyExport(job.price),
+        fmt.moneyExport(job.discount),
+        job.offerName ?? job.discountReason ?? "",
         fmt.moneyExport(jobTotal(job)),
         fmt.moneyExport(store.paidAmount(job)),
         fmt.moneyExport(store.dueAmount(job)),
@@ -796,6 +821,56 @@ function Reports({ onBack }: { onBack: () => void }) {
               <StatBlock caption={L10n.t("Per savaitę", "This week", "За неделю")} value={fmt.money(store.revenueThisWeek)} />
               <StatBlock caption={L10n.t("Per mėnesį", "This month", "За месяц")} value={fmt.money(store.revenueThisMonth)} />
             </div>
+          </div>
+        </BrandCard>
+
+        <BrandCard>
+          <div className="flex flex-col gap-3" data-testid="cash-up">
+            <div className="flex items-center gap-2">
+              <span className="flex-1">
+                <SectionHeader title={L10n.t("Kasos suvestinė", "Cash-up", "Кассовая сводка")} trailing={isToday ? L10n.t("šiandien", "today", "сегодня") : fmt.invoiceDate(cashDay.toISOString())} />
+              </span>
+              <button type="button" className="brand-pressable min-h-[36px] rounded-control px-3 text-[15px] text-ink-secondary" onClick={() => shiftDay(-1)} aria-label={L10n.t("Ankstesnė diena", "Previous day", "Предыдущий день")}>‹</button>
+              <button type="button" disabled={isToday} className="brand-pressable min-h-[36px] rounded-control px-3 text-[15px] text-ink-secondary disabled:opacity-30" onClick={() => shiftDay(1)} aria-label={L10n.t("Kita diena", "Next day", "Следующий день")}>›</button>
+            </div>
+            <div className="flex gap-3">
+              <StatBlock caption={L10n.t("Gauta", "Received", "Получено")} value={fmt.money(cash.received)} />
+              <StatBlock caption={L10n.t("Grąžinta", "Refunded", "Возвращено")} value={cash.refunded > 0 ? `−${fmt.money(cash.refunded)}` : fmt.money(0)} />
+              <StatBlock caption={L10n.t("Grynoji", "Net", "Итого")} value={fmt.money(cash.net)} />
+            </div>
+            {cash.count === 0 ? (
+              <span className="text-[13px] text-ink-tertiary">{L10n.t("Šią dieną mokėjimų nebuvo.", "No payments that day.", "В этот день оплат не было.")}</span>
+            ) : (
+              <div className="flex flex-col divide-y divide-divider">
+                {(Object.keys(paymentMethodTitle) as PaymentMethod[])
+                  .filter((method) => cash.byMethod[method] !== undefined)
+                  .map((method) => (
+                    <div key={method} className="flex items-center justify-between py-2 text-[14px]">
+                      <span>{paymentMethodTitle[method]}</span>
+                      <span className="tnum font-semibold">{fmt.money(cash.byMethod[method] ?? 0)}</span>
+                    </div>
+                  ))}
+              </div>
+            )}
+            <span className="text-[12px] text-ink-tertiary">
+              {L10n.t("Grynųjų suma turi sutapti su kasos stalčiumi dienos pabaigoje.", "The cash line should match the drawer at closing.", "Сумма наличных должна совпасть с кассой при закрытии.")}
+            </span>
+          </div>
+        </BrandCard>
+
+        <BrandCard>
+          <div className="flex flex-col gap-3" data-testid="discount-report">
+            <SectionHeader title={L10n.t("Nuolaidos (šį mėnesį)", "Discounts (this month)", "Скидки (этот месяц)")} trailing={discountTotal > 0 ? `−${fmt.money(discountTotal)}` : undefined} />
+            {byOffer.length === 0 ? (
+              <span className="text-[13px] text-ink-tertiary">{L10n.t("Nuolaidų nesuteikta.", "No discounts given.", "Скидок не было.")}</span>
+            ) : (
+              byOffer.map(([name, stat]) => (
+                <div key={name} className="flex items-center justify-between text-[14px]">
+                  <span className="min-w-0 flex-1 truncate">{name} · {stat.count}</span>
+                  <span className="tnum font-semibold text-accent">−{fmt.money(stat.amount)}</span>
+                </div>
+              ))
+            )}
           </div>
         </BrandCard>
 

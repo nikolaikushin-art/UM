@@ -1,4 +1,5 @@
 import { Eraser, PenLine } from "lucide-react";
+import { applicableOffers, clientVisits, FRONT_DESK_MANUAL_LIMIT_PERCENT, type DiscountBlock, type Offer } from "@/lib/pricing";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -7,6 +8,7 @@ import {
   PrimaryButton,
   SecondaryButton,
   inputClass,
+  Segmented,
 } from "@/components/brand";
 import { Sheet } from "@/components/Shell";
 import {
@@ -370,7 +372,7 @@ export function InvoiceSheet({ jobID, onClose }: { jobID: string; onClose: () =>
           <div className="flex flex-col gap-1 border-t border-divider pt-3 text-[13px]">
             <Line label={job.service} value={fmt.money(job.price)} />
             {job.discount > 0 ? (
-              <Line label={L10n.t("Nuolaida", "Discount", "Скидка")} value={`− ${fmt.money(job.discount)}`} />
+              <Line label={`${L10n.t("Nuolaida", "Discount", "Скидка")}${job.offerName ? ` (${job.offerName})` : ""}`} value={`− ${fmt.money(job.discount)}`} />
             ) : null}
             {job.materials.length > 0 ? (
               <Line
@@ -577,6 +579,14 @@ export function NewOrderSheet({
   const bayClash = slotStart && slotEnd && bay ? bayConflicts(store.jobs, bay, slotStart, slotEnd) : [];
   const masterClash = slotStart && slotEnd ? staffConflicts(store.jobs, master, slotStart, slotEnd) : [];
   const canSubmit = name.trim() && phone.trim() && vehicle.trim() && service && slotStart && bayOption && bayClash.length === 0;
+  // Best offer for this client, service and day: suggested, never forced.
+  const [promoCode, setPromoCode] = useState("");
+  const [skipOffer, setSkipOffer] = useState(false);
+  const visits = phone.trim() ? clientVisits(store.jobs, { id: null, phone: phone.trim() }) : 0;
+  const suggested = service
+    ? applicableOffers(store.offers, { service: service.name, date: slotStart ?? new Date(), clientVisits: visits, code: promoCode }, service.price)[0] ?? null
+    : null;
+  const offer = skipOffer ? null : suggested;
 
   const submit = () => {
     if (!service) return;
@@ -613,7 +623,10 @@ export function NewOrderSheet({
       completedAt: null,
       clientID: customer.id,
       vehicleID: null,
-      discount: 0,
+      discount: offer?.discount ?? 0,
+      offerId: offer?.offer.id ?? null,
+      offerName: offer?.offer.name ?? null,
+      discountReason: null,
       checkIn: null,
       handover: null,
       invoice: null,
@@ -622,7 +635,7 @@ export function NewOrderSheet({
           id: crypto.randomUUID(),
           date: new Date().toISOString(),
           title: L10n.t("Užsakymas sukurtas", "Order created", "Заказ создан"),
-          detail: `${service.name}, ${bayOption.label}`,
+          detail: `${service.name}, ${bayOption.label}${offer ? ` · ${offer.offer.name} −${fmt.money(offer.discount)}` : ""}`,
           actor: store.account?.fullName ?? "",
         },
       ],
@@ -687,6 +700,34 @@ export function NewOrderSheet({
             ))}
           </select>
         </Field>
+
+        {store.offers.some((entry) => entry.active) ? (
+          <div className="flex flex-col gap-2 rounded-control border border-divider p-3" data-testid="booking-offer">
+            {suggested ? (
+              <label className="flex items-center gap-2 text-[14px]">
+                <input type="checkbox" checked={!skipOffer} onChange={(e) => setSkipOffer(!e.target.checked)} />
+                <span className="min-w-0 flex-1 truncate">
+                  {L10n.t("Akcija", "Offer", "Акция")}: <span className="font-semibold">{suggested.offer.name}</span>
+                </span>
+                <span className="tnum font-bold text-accent">−{fmt.money(suggested.discount)}</span>
+              </label>
+            ) : (
+              <span className="text-[13px] text-ink-tertiary">{L10n.t("Akcijų šiam užsakymui nėra.", "No offers for this booking.", "Для этой записи акций нет.")}</span>
+            )}
+            <input
+              className={inputClass}
+              value={promoCode}
+              onChange={(e) => setPromoCode(e.target.value.toUpperCase().replace(/\s/g, ""))}
+              placeholder={L10n.t("Akcijos kodas (jei yra)", "Offer code (if any)", "Код акции (если есть)")}
+              data-testid="booking-promo"
+            />
+            {visits > 0 ? (
+              <span className="text-[12px] text-ink-secondary">
+                {L10n.t(`Nuolatinis klientas: ${visits} vizitai`, `Returning client: ${visits} visits`, `Постоянный клиент: визитов ${visits}`)}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
 
         <Field label={L10n.t("Data", "Date", "Дата")}>
           <input type="date" className={inputClass} value={date} onChange={(event) => setDate(event.target.value)} />
@@ -762,6 +803,127 @@ export function NewOrderSheet({
         <PrimaryButton onClick={submit} disabled={!canSubmit}>
           {lead ? L10n.t("Registruoti", "Book", "Записать") : L10n.t("Sukurti rezervaciją", "Create booking", "Создать запись")}
         </PrimaryButton>
+      </div>
+    </Sheet>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Discount: an offer from Studio → Offers, a manual discount, or none         */
+/* -------------------------------------------------------------------------- */
+
+export function DiscountSheet({ jobID, onClose }: { jobID: string; onClose: () => void }) {
+  const store = useStore();
+  const job = store.job(jobID);
+  const [code, setCode] = useState("");
+  const [mode, setMode] = useState<"offer" | "manual">("offer");
+  const [kind, setKind] = useState<"percent" | "amount">("percent");
+  const [valueText, setValueText] = useState("");
+  const [reason, setReason] = useState(job?.discountReason ?? "");
+  const [error, setError] = useState<string | null>(null);
+  if (!job) return null;
+
+  const visits = clientVisits(store.jobs, { id: job.clientID, phone: job.customerPhone }, job.id);
+  const context = { service: job.service, date: new Date(job.start), clientVisits: visits, code };
+  const offers = applicableOffers(store.offers, context, job.price);
+  const raw = kind === "percent" ? Number.parseFloat(valueText.replace(",", ".")) || 0 : fmt.parseMoney(valueText) ?? 0;
+  const manualAmount = kind === "percent" ? Math.round((job.price * Math.min(Math.max(raw, 0), 100)) / 100) : Math.round(raw);
+  const isManager = store.role === "manager";
+
+  const explain = (block: DiscountBlock): string =>
+    block === "needsManager"
+      ? L10n.t(`Administratorius gali suteikti iki ${FRONT_DESK_MANUAL_LIMIT_PERCENT} % — didesnei nuolaidai reikia vadovo.`, `The front desk may give up to ${FRONT_DESK_MANUAL_LIMIT_PERCENT}% — a bigger discount needs a manager.`, `Администратор может дать до ${FRONT_DESK_MANUAL_LIMIT_PERCENT} % — для большей скидки нужен руководитель.`)
+      : block === "reason"
+        ? L10n.t("Nurodykite nuolaidos priežastį.", "Give a reason for the discount.", "Укажите причину скидки.")
+        : block === "overPrice"
+          ? L10n.t("Nuolaida negali viršyti kainos.", "The discount cannot exceed the price.", "Скидка не может превышать цену.")
+          : block === "handedOver"
+            ? L10n.t("Atiduoto užsakymo nuolaidą keičia tik vadovas.", "Only a manager changes the discount of a handed-over order.", "Скидку выданного заказа меняет только руководитель.")
+            : L10n.t("Neteisinga suma.", "Invalid amount.", "Неверная сумма.");
+
+  const apply = (change: { amount: number; reason: string; offer?: Offer | null }) => {
+    const block = store.setDiscount(job.id, change);
+    if (block) setError(explain(block));
+    else onClose();
+  };
+
+  return (
+    <Sheet title={L10n.t("Nuolaida", "Discount", "Скидка")} onClose={onClose}>
+      <div className="flex flex-col gap-4" data-testid="discount-sheet">
+        <p className="text-[13px] text-ink-secondary">
+          {job.service} · {fmt.money(job.price)}
+          {job.discount > 0 ? ` · ${L10n.t("dabar", "now", "сейчас")} −${fmt.money(job.discount)}${job.offerName ? ` (${job.offerName})` : ""}` : ""}
+          {visits > 0 ? ` · ${L10n.t(`${visits}-as vizitas`, `visit ${visits + 1}`, `${visits + 1}-й визит`)}` : ""}
+        </p>
+        <Segmented
+          options={[
+            { id: "offer" as const, label: L10n.t("Akcija", "Offer", "Акция") },
+            { id: "manual" as const, label: L10n.t("Rankinė", "Manual", "Ручная") },
+          ]}
+          value={mode}
+          onChange={(value) => {
+            setMode(value);
+            setError(null);
+          }}
+        />
+        {mode === "offer" ? (
+          <>
+            <Field label={L10n.t("Akcijos kodas (jei klientas nurodė)", "Offer code (if the client named one)", "Код акции (если клиент назвал)")}>
+              <input className={inputClass} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="ZIEMA" />
+            </Field>
+            {offers.length === 0 ? (
+              <p className="text-[13px] text-ink-tertiary">{L10n.t("Šiam užsakymui akcijų nėra.", "No offers apply to this order.", "Для этого заказа акций нет.")}</p>
+            ) : (
+              offers.map(({ offer, discount }, index) => (
+                <button
+                  key={offer.id}
+                  type="button"
+                  data-testid={`apply-offer-${offer.id}`}
+                  onClick={() => apply({ amount: 0, reason: "", offer })}
+                  className="brand-pressable flex items-center gap-3 rounded-control border border-divider p-3 text-left"
+                >
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-[14px] font-semibold">
+                      {offer.name}
+                      {index === 0 ? <span className="ml-2 text-[11px] font-semibold text-success">{L10n.t("Geriausia", "Best", "Лучшая")}</span> : null}
+                    </span>
+                    <span className="text-[12px] text-ink-secondary">
+                      {offer.kind === "percent" ? `${offer.value} %` : fmt.money(offer.value)}
+                    </span>
+                  </span>
+                  <span className="tnum text-[15px] font-bold text-accent">−{fmt.money(discount)}</span>
+                </button>
+              ))
+            )}
+          </>
+        ) : (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label={L10n.t("Tipas", "Type", "Тип")}>
+                <select className={inputClass} value={kind} onChange={(e) => setKind(e.target.value as "percent" | "amount")}>
+                  <option value="percent">%</option>
+                  <option value="amount">€</option>
+                </select>
+              </Field>
+              <Field label={kind === "percent" ? "%" : "€"} hint={manualAmount > 0 ? `−${fmt.money(manualAmount)}` : undefined}>
+                <input className={inputClass} inputMode="decimal" value={valueText} onChange={(e) => setValueText(e.target.value)} data-testid="manual-discount-value" />
+              </Field>
+            </div>
+            <Field
+              label={L10n.t("Priežastis", "Reason", "Причина")}
+              hint={isManager ? undefined : L10n.t(`Administratorius — iki ${FRONT_DESK_MANUAL_LIMIT_PERCENT} %`, `Front desk — up to ${FRONT_DESK_MANUAL_LIMIT_PERCENT}%`, `Администратор — до ${FRONT_DESK_MANUAL_LIMIT_PERCENT} %`)}
+            >
+              <input className={inputClass} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={L10n.t("pvz. kompensacija už vėlavimą", "e.g. compensation for a delay", "напр. компенсация за задержку")} data-testid="manual-discount-reason" />
+            </Field>
+            <PrimaryButton onClick={() => apply({ amount: manualAmount, reason })} disabled={manualAmount <= 0}>
+              {L10n.t("Taikyti nuolaidą", "Apply discount", "Применить скидку")}
+            </PrimaryButton>
+          </>
+        )}
+        {job.discount > 0 ? (
+          <SecondaryButton onClick={() => apply({ amount: 0, reason: "" })}>{L10n.t("Panaikinti nuolaidą", "Remove discount", "Снять скидку")}</SecondaryButton>
+        ) : null}
+        {error ? <ErrorBanner message={error} /> : null}
       </div>
     </Sheet>
   );

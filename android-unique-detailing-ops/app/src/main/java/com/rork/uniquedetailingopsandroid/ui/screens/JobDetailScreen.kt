@@ -1,5 +1,6 @@
 package com.rork.uniquedetailingopsandroid.ui.screens
 
+import com.rork.uniquedetailingopsandroid.data.Pricing
 import com.rork.uniquedetailingopsandroid.data.Zones
 import com.rork.uniquedetailingopsandroid.data.L10n
 import com.rork.uniquedetailingopsandroid.data.Tr
@@ -67,7 +68,7 @@ import com.rork.uniquedetailingopsandroid.ui.components.pressable
 import com.rork.uniquedetailingopsandroid.ui.theme.Brand
 import com.rork.uniquedetailingopsandroid.ui.theme.Metrics
 
-private enum class JobSheet { CHECK_IN, PAYMENT, INVOICE, MATERIAL, NOTES }
+private enum class JobSheet { CHECK_IN, PAYMENT, INVOICE, MATERIAL, NOTES, DISCOUNT }
 
 /**
  * The order card: header, lifecycle prompt, checklist with per-step timers,
@@ -319,6 +320,13 @@ fun JobDetailScreen(
             BrandCard {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionHeader(L10n.t("Pinigai", "Money", "Деньги"))
+                    if (job.discount > 0) {
+                        InfoRow(
+                            Icons.Filled.Receipt,
+                            L10n.t("Nuolaida", "Discount", "Скидка") + ((job.offerName ?: job.discountReason)?.let { " · $it" } ?: ""),
+                            "−${Fmt.money(job.discount)} (${Pricing.discountPercent(job.price, job.discount)} %)",
+                        )
+                    }
                     InfoRow(Icons.Filled.Receipt, L10n.t("Iš viso", "Total", "Итого"), Fmt.money(job.total))
                     InfoRow(Icons.Filled.CreditCard, L10n.t("Apmokėta", "Paid", "Оплачено"), Fmt.money(paid), Brand.colors.success)
                     InfoRow(
@@ -367,6 +375,13 @@ fun JobDetailScreen(
                                 icon = Icons.Filled.CreditCard,
                                 modifier = Modifier.weight(1f),
                             ) { sheet = JobSheet.PAYMENT }
+                        }
+                        if (state.can(Permission.PAYMENTS_CREATE) && state.account?.role?.let { Pricing.canChangeDiscount(job, it) } == true) {
+                            SecondaryButton(
+                                L10n.t("Nuolaida", "Discount", "Скидка"),
+                                icon = Icons.Filled.Receipt,
+                                modifier = Modifier.weight(1f),
+                            ) { sheet = JobSheet.DISCOUNT }
                         }
                         if (state.can(Permission.INVOICES_ISSUE)) {
                             SecondaryButton(
@@ -516,6 +531,7 @@ fun JobDetailScreen(
     when (sheet) {
         JobSheet.CHECK_IN -> CheckInSheet(store, jobID) { sheet = null }
         JobSheet.PAYMENT -> PaymentSheet(store, jobID) { sheet = null }
+        JobSheet.DISCOUNT -> DiscountSheet(store, state, jobID) { sheet = null }
         JobSheet.INVOICE -> InvoiceSheet(store, state, jobID) { sheet = null }
         JobSheet.MATERIAL -> AddMaterialSheet(store, state, jobID) { sheet = null }
         JobSheet.NOTES -> NotesSheet(store, job.id, job.notes) { sheet = null }

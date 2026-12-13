@@ -16,12 +16,14 @@ import {
   Trash2,
   Wrench,
   X,
+  Percent,
 } from "lucide-react";
 import { useState } from "react";
 import { canRefund, deleteJobBlock } from "@/lib/rules";
 import { RefundSheet } from "./StudioPages";
 
-import { AddMaterialSheet, CheckInSheet, InvoiceSheet, PaymentSheet } from "./JobSheets";
+import { AddMaterialSheet, CheckInSheet, DiscountSheet, InvoiceSheet, PaymentSheet } from "./JobSheets";
+import { canChangeDiscount, discountPercent } from "@/lib/pricing";
 import {
   BrandCard,
   EmptyState,
@@ -47,7 +49,7 @@ import { placeLabel } from "@/lib/zones";
 import { useStore } from "@/lib/store";
 
 import { L10n } from "@/lib/domain";
-type ActiveSheet = "checkIn" | "payment" | "invoice" | "material" | null;
+type ActiveSheet = "checkIn" | "payment" | "invoice" | "material" | null | "discount";
 
 /**
  * The order card: photo header, lifecycle prompt, checklist with per-step
@@ -263,6 +265,13 @@ export function JobDetail({ jobID, onBack }: { jobID: string; onBack: () => void
               <div className="flex flex-col gap-3">
                 <SectionHeader title={L10n.t("Pinigai", "Money", "Деньги")} />
                 <div className="flex flex-col gap-1">
+                  {job.discount > 0 ? (
+                    <InfoRow
+                      icon={Percent}
+                      title={`${L10n.t("Nuolaida", "Discount", "Скидка")}${job.offerName ? ` · ${job.offerName}` : job.discountReason ? ` · ${job.discountReason}` : ""}`}
+                      value={`−${fmt.money(job.discount)} (${discountPercent(job.price, job.discount)} %)`}
+                    />
+                  ) : null}
                   <InfoRow icon={Receipt} title={L10n.t("Iš viso", "Total", "Итого")} value={fmt.money(jobTotal(job))} />
                   <InfoRow icon={CreditCard} title={L10n.t("Apmokėta", "Paid", "Оплачено")} value={fmt.money(paid)} tone="success" />
                   <InfoRow
@@ -313,6 +322,11 @@ export function JobDetail({ jobID, onBack }: { jobID: string; onBack: () => void
                   {store.can("payments.create") && due > 0 ? (
                     <SecondaryButton icon={CreditCard} onClick={() => setSheet("payment")}>
                       {L10n.t("Priimti mokėjimą", "Take payment", "Принять оплату")}
+                    </SecondaryButton>
+                  ) : null}
+                  {store.can("payments.create") && canChangeDiscount(job, store.role) ? (
+                    <SecondaryButton icon={Percent} onClick={() => setSheet("discount")}>
+                      {job.discount > 0 ? L10n.t("Keisti nuolaidą", "Change discount", "Изменить скидку") : L10n.t("Taikyti nuolaidą", "Apply discount", "Применить скидку")}
                     </SecondaryButton>
                   ) : null}
                   {store.can("invoices.issue") ? (
@@ -565,6 +579,7 @@ export function JobDetail({ jobID, onBack }: { jobID: string; onBack: () => void
       {sheet === "checkIn" ? (
         <CheckInSheet jobID={job.id} onClose={() => setSheet(null)} />
       ) : null}
+      {sheet === "discount" ? <DiscountSheet jobID={job.id} onClose={() => setSheet(null)} /> : null}
       {sheet === "payment" ? (
         <PaymentSheet jobID={job.id} onClose={() => setSheet(null)} />
       ) : null}

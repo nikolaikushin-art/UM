@@ -56,7 +56,7 @@ import com.rork.uniquedetailingopsandroid.ui.theme.UMIcons
 
 /** Every Studio destination the app can open. */
 enum class StudioRoute {
-    INVENTORY, ZONES, PRICES, REQUISITES, REPORTS, SECURITY, AUDIT, COMPLIANCE, REQUESTS, STAFF,
+    INVENTORY, ZONES, OFFERS, PRICES, REQUISITES, REPORTS, SECURITY, AUDIT, COMPLIANCE, REQUESTS, STAFF,
     APPEARANCE, NOTIFICATIONS, SESSIONS, PERMISSIONS, PAYMENTS, INTEGRATIONS,
     SYSTEM, SUPPORT, ACCOUNT, SYNC,
 }
@@ -91,6 +91,7 @@ private data class StudioSection(
 private fun catalog(): List<StudioSection> = listOf(
     StudioSection(StudioRoute.INVENTORY, L10n.t("Sandėlis", "Warehouse", "Склад"), L10n.t("Medžiagos, nurašymai, judėjimas", "Materials, write-offs, movement", "Материалы, списания, движение"), UMIcons.Inventory, Brand.colors.info, StudioGroup.WORKSPACE, Permission.INVENTORY_READ),
     StudioSection(StudioRoute.ZONES, L10n.t("Zonos ir boksai", "Zones and bays", "Зоны и боксы"), L10n.t("Plovykla, Detailingas, Klijavimas ir jų boksai", "Wash, detailing, wrapping and their bays", "Мойка, детейлинг, оклейка и их боксы"), UMIcons.Requisites, Brand.colors.warning, StudioGroup.WORKSPACE, Permission.ORDERS_READ),
+    StudioSection(StudioRoute.OFFERS, L10n.t("Akcijos ir nuolaidos", "Offers and discounts", "Акции и скидки"), L10n.t("Akcijos, kodai, nuolaidos nuolatiniams klientams", "Promotions, codes, loyalty discounts", "Акции, коды, скидки постоянным клиентам"), UMIcons.Payments, Brand.colors.success, StudioGroup.WORKSPACE, Permission.PRICES_READ),
     StudioSection(StudioRoute.PRICES, L10n.t("Paslaugų kainoraštis", "Service prices", "Прайс услуг"), L10n.t("Kainos, trukmė, kontroliniai sąrašai", "Prices, duration, checklists", "Цены, длительность, чек-листы"), UMIcons.Prices, Brand.colors.accent, StudioGroup.WORKSPACE, Permission.PRICES_READ),
     StudioSection(StudioRoute.REQUISITES, L10n.t("Studijos rekvizitai", "Studio details", "Реквизиты студии"), L10n.t("Pavadinimas, juridinis asmuo, kontaktai dokumentuose", "Name, legal entity, document contacts", "Название, юрлицо, контакты в документах"), UMIcons.Requisites, null, StudioGroup.WORKSPACE, Permission.STAFF_MANAGE),
     StudioSection(StudioRoute.SYNC, L10n.t("Sinchronizavimas", "Sync between devices", "Синхронизация"), L10n.t("iPhone, Android ir kompiuteriai kartu", "iPhone, Android and computers together", "iPhone, Android и компьютеры вместе"), UMIcons.Sync, Brand.colors.info, StudioGroup.WORKSPACE),

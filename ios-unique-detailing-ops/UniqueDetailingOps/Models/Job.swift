@@ -31,6 +31,11 @@ nonisolated struct Job: Identifiable, Codable, Hashable, Sendable {
     var clientID: UUID?
     var vehicleID: UUID?
     var discount: Int = 0
+    /// Offer the discount came from (snapshot: later offer edits never reprice the order).
+    var offerId: String? = nil
+    var offerName: String? = nil
+    /// Why a manual discount was given.
+    var discountReason: String? = nil
     var checkIn: CheckInRecord?
     var handover: HandoverRecord?
     var invoice: InvoiceRecord?
