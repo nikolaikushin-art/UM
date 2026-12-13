@@ -64,3 +64,21 @@ describe("zones", () => {
     expect(reorder(list, "zone-plovykla", -1)).toEqual([]);
   });
 });
+
+describe("zone stats", () => {
+  it("counts bookings, hours and handed-over revenue per zone in the period", async () => {
+    const { zoneStats } = await import("./zones");
+    const at = (h: number) => new Date(2026, 11, 14, h).toISOString();
+    const jobs = [
+      { bay: 1, status: "done", start: at(9), end: at(11), price: 10000, discount: 1000 },
+      { bay: 0, bayId: "bay-plovykla-1", status: "scheduled", start: at(10), end: at(11), price: 5000, discount: 0 },
+      { bay: 2, status: "done", start: new Date(2026, 10, 1).toISOString(), end: new Date(2026, 10, 1, 2).toISOString(), price: 999, discount: 0 },
+    ] as never[];
+    const stats = zoneStats(defaultZones(), defaultBays(), jobs, new Date(2026, 11, 1), new Date(2027, 0, 1));
+    expect(stats.map((s) => [s.name, s.bookings, s.completed, s.hours, s.revenue])).toEqual([
+      ["Plovykla", 1, 0, 1, 0],
+      ["Detailingas", 1, 1, 2, 9000],
+      ["Klijavimas", 0, 0, 0, 0],
+    ]);
+  });
+});

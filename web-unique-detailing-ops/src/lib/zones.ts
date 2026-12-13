@@ -224,3 +224,47 @@ export const reorder = <T extends { id: string; order: number }>(siblings: T[], 
   [list[index], list[target]] = [list[target], list[index]];
   return list.map((item, position) => ({ ...item, order: position + 1 })).filter((item, position) => item.order !== siblings.find((s) => s.id === item.id)!.order || position !== siblings.findIndex((s) => s.id === item.id));
 };
+
+/* ------------------------------------------------------------------------ */
+/* Reports                                                                  */
+/* ------------------------------------------------------------------------ */
+
+export interface ZoneStat {
+  zoneId: string;
+  name: string;
+  /** Bookings starting in the period (any status). */
+  bookings: number;
+  /** Handed-over orders in the period. */
+  completed: number;
+  /** Booked hours in the period. */
+  hours: number;
+  /** Total of handed-over orders, in cents. */
+  revenue: number;
+}
+
+/** Per-zone workload and revenue for jobs starting in [from, to). */
+export const zoneStats = (
+  zones: Zone[],
+  bays: Bay[],
+  jobs: Array<Pick<Job, "bay" | "status" | "start" | "end" | "price" | "discount"> & { bayId?: string | null }>,
+  from: Date,
+  to: Date,
+): ZoneStat[] => {
+  const zoneOfBay = new Map(bays.map((bay) => [bay.id, bay.zoneId]));
+  const stats = new Map<string, ZoneStat>(
+    visibleZones(zones).map((zone) => [zone.id, { zoneId: zone.id, name: zone.name, bookings: 0, completed: 0, hours: 0, revenue: 0 }]),
+  );
+  for (const job of jobs) {
+    const start = new Date(job.start).getTime();
+    if (start < from.getTime() || start >= to.getTime()) continue;
+    const stat = stats.get(zoneOfBay.get(jobBayID(job)) ?? "");
+    if (!stat) continue;
+    stat.bookings += 1;
+    stat.hours += Math.max(0, new Date(job.end).getTime() - start) / 3_600_000;
+    if (job.status === "done") {
+      stat.completed += 1;
+      stat.revenue += Math.max(job.price - (job.discount ?? 0), 0);
+    }
+  }
+  return Array.from(stats.values());
+};

@@ -19,7 +19,10 @@ struct ScheduleContentView: View {
     /// deactivated bay only on a day it still holds a booking.
     private var bays: [BayOption] {
         Zones.calendarBays(zones: store.zones, bays: store.bays, jobs: dayJobs)
-            .filter { (zoneFilter.isEmpty || $0.zoneId == zoneFilter) && ($0.bookable || dayJobs.contains(where: { job in Zones.jobBayID(job) == $0.id })) }
+            .filter { option in
+                (zoneFilter.isEmpty || option.zoneId == zoneFilter)
+                    && (option.bookable || dayJobs.contains { Zones.jobBayID($0) == option.id })
+            }
     }
 
     private func zoneOf(_ job: Job) -> String { store.bays.first { $0.id == Zones.jobBayID(job) }?.zoneId ?? "" }

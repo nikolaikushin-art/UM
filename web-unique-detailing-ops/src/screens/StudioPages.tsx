@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import { placeLabel, zoneStats } from "@/lib/zones";
 import { type StudioRoute } from "./Studio";
 import { ZonesPage } from "./ZonesPage";
 import { SyncPage } from "./SyncPage";
@@ -744,6 +745,8 @@ function Reports({ onBack }: { onBack: () => void }) {
   const peak = Math.max(...week.map((entry) => entry.count), 1);
   const services = store.topServices();
   const monthJobs = store.jobsCompleted(fmt.startOfMonth(), new Date());
+  const monthStart = fmt.startOfMonth();
+  const byZone = zoneStats(store.zones, store.bays, store.jobs, monthStart, new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 1));
   const average =
     monthJobs.length > 0
       ? Math.round(
@@ -754,13 +757,14 @@ function Reports({ onBack }: { onBack: () => void }) {
   /** Excel-compatible CSV: semicolon separator + UTF-8 BOM, which Excel with a Lithuanian locale needs. */
   const exportCSV = () => {
     const rows = [
-      [L10n.t("Data", "Date", "Дата"), L10n.t("Automobilis", "Car", "Автомобиль"), L10n.t("Valst. numeris", "Plate", "Госномер"), L10n.t("Klientas", "Client", "Клиент"), L10n.t("Paslauga", "Service", "Услуга"), L10n.t("Meistras", "Technician", "Мастер"), L10n.t("Iš viso", "Total", "Итого"), L10n.t("Apmokėta", "Paid", "Оплачено"), L10n.t("Likutis", "Balance", "Остаток")],
+      [L10n.t("Data", "Date", "Дата"), L10n.t("Automobilis", "Car", "Автомобиль"), L10n.t("Valst. numeris", "Plate", "Госномер"), L10n.t("Klientas", "Client", "Клиент"), L10n.t("Paslauga", "Service", "Услуга"), L10n.t("Zona · boksas", "Zone · bay", "Зона · бокс"), L10n.t("Meistras", "Technician", "Мастер"), L10n.t("Iš viso", "Total", "Итого"), L10n.t("Apmokėta", "Paid", "Оплачено"), L10n.t("Likutis", "Balance", "Остаток")],
       ...store.jobs.map((job) => [
         fmt.invoiceDate(job.start),
         job.vehicle,
         job.plate,
         job.customerName,
         job.service,
+        placeLabel(store.zones, store.bays, job),
         job.assignedTo,
         fmt.moneyExport(jobTotal(job)),
         fmt.moneyExport(store.paidAmount(job)),
@@ -808,6 +812,27 @@ function Reports({ onBack }: { onBack: () => void }) {
                 }
               />
             </div>
+          </div>
+        </BrandCard>
+
+        <BrandCard>
+          <div className="flex flex-col gap-3" data-testid="zone-report">
+            <SectionHeader title={L10n.t("Pagal zonas (šį mėnesį)", "By zone (this month)", "По зонам (этот месяц)")} />
+            {byZone.length === 0 ? (
+              <span className="text-[13px] text-ink-tertiary">{L10n.t("Zonų nėra.", "No zones.", "Зон нет.")}</span>
+            ) : (
+              <div className="flex flex-col divide-y divide-divider">
+                {byZone.map((zone) => (
+                  <div key={zone.zoneId} className="flex items-center gap-3 py-2">
+                    <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">{zone.name}</span>
+                    <span className="tnum text-[12px] text-ink-secondary">
+                      {L10n.t(`${zone.bookings} rez. · ${zone.hours.toFixed(1)} val. · baigta ${zone.completed}`, `${zone.bookings} bookings · ${zone.hours.toFixed(1)} h · done ${zone.completed}`, `${zone.bookings} зап. · ${zone.hours.toFixed(1)} ч · готово ${zone.completed}`)}
+                    </span>
+                    <span className="tnum w-[96px] text-right text-[14px] font-bold">{fmt.money(zone.revenue)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </BrandCard>
 
