@@ -30,6 +30,8 @@ import { useMemo, useState } from "react";
 
 import { placeLabel, zoneStats } from "@/lib/zones";
 import { canRefund } from "@/lib/rules";
+import { passkeysSupported } from "@/lib/passkeys";
+import { Fingerprint } from "lucide-react";
 import { type StudioRoute } from "./Studio";
 import { ZonesPage } from "./ZonesPage";
 import { SyncPage } from "./SyncPage";
@@ -1721,7 +1723,7 @@ function Payments({ onBack }: { onBack: () => void }) {
   );
 }
 
-function RefundSheet({ paymentID, onClose }: { paymentID: string; onClose: () => void }) {
+export function RefundSheet({ paymentID, onClose }: { paymentID: string; onClose: () => void }) {
   const store = useStore();
   const payment = store.payments.find((entry) => entry.id === paymentID);
   const [reason, setReason] = useState("");
@@ -1956,8 +1958,10 @@ function Account({ onBack }: { onBack: () => void }) {
   const store = useStore();
   const account = store.account;
   const [isChangingPassword, setChangingPassword] = useState(false);
+  const [passkeyNotice, setPasskeyNotice] = useState<{ ok: boolean; text: string } | null>(null);
 
   if (!account) return null;
+  const mine = store.passkeys.filter((entry) => entry.email === account.email.toLowerCase());
 
   return (
     <DetailScreen title={L10n.t("Paskyra", "Account", "Аккаунт")} onBack={onBack}>
@@ -1978,6 +1982,54 @@ function Account({ onBack }: { onBack: () => void }) {
         <GroupedList>
           <NavRow icon={KeyRound} title={L10n.t("Keisti slaptažodį", "Change password", "Сменить пароль")} onClick={() => setChangingPassword(true)} />
         </GroupedList>
+
+        <BrandCard>
+          <div className="flex flex-col gap-3" data-testid="passkeys">
+            <SectionHeader title="Passkeys" />
+            <p className="text-[13px] text-ink-secondary">
+              {L10n.t(
+                "Prisijungimas su Face ID, Touch ID ar Windows Hello — be slaptažodžio. Slaptažodis lieka atsarginiu būdu.",
+                "Sign in with Face ID, Touch ID or Windows Hello — no password. The password stays as the fallback.",
+                "Вход по Face ID, Touch ID или Windows Hello — без пароля. Пароль остаётся запасным способом.",
+              )}
+            </p>
+            {mine.map((entry) => (
+              <div key={entry.id} className="flex items-center gap-3 border-t border-divider pt-2">
+                <Fingerprint size={16} className="shrink-0 text-ink-secondary" />
+                <span className="min-w-0 flex-1 truncate text-[14px]">
+                  {entry.deviceName} · {fmt.historyDate(entry.createdAt)}
+                  {entry.lastUsedAt ? L10n.t(` · naudotas ${fmt.historyDate(entry.lastUsedAt)}`, ` · used ${fmt.historyDate(entry.lastUsedAt)}`, ` · использован ${fmt.historyDate(entry.lastUsedAt)}`) : ""}
+                </span>
+                <button type="button" className="text-[12px] font-semibold text-accent" onClick={() => store.removePasskey(entry.id)}>
+                  {L10n.t("Pašalinti", "Remove", "Удалить")}
+                </button>
+              </div>
+            ))}
+            {passkeysSupported() ? (
+              <SecondaryButton
+                icon={Fingerprint}
+                onClick={async () => {
+                  setPasskeyNotice(null);
+                  try {
+                    await store.addPasskey();
+                    setPasskeyNotice({ ok: true, text: L10n.t("Passkey pridėtas. Kitą kartą prisijunkite su juo.", "Passkey added. Use it next time you sign in.", "Passkey добавлен. В следующий раз входите с ним.") });
+                  } catch {
+                    setPasskeyNotice({ ok: false, text: L10n.t("Passkey nesukurtas.", "The passkey was not created.", "Passkey не создан.") });
+                  }
+                }}
+              >
+                {L10n.t("Pridėti passkey šiame įrenginyje", "Add a passkey on this device", "Добавить passkey на этом устройстве")}
+              </SecondaryButton>
+            ) : (
+              <span className="text-[12px] text-ink-tertiary">
+                {L10n.t("Passkey kuriamas naršyklėje umw-web.vercel.app arba iPhone programėlėje.", "Passkeys are created in the browser at umw-web.vercel.app or in the iPhone app.", "Passkey создаётся в браузере на umw-web.vercel.app или в приложении для iPhone.")}
+              </span>
+            )}
+            {passkeyNotice ? (
+              <span className={`text-[13px] ${passkeyNotice.ok ? "text-success" : "text-accent"}`}>{passkeyNotice.text}</span>
+            ) : null}
+          </div>
+        </BrandCard>
 
 
         <GroupedList>

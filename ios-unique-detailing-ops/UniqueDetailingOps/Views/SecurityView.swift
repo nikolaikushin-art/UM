@@ -15,6 +15,8 @@ struct SecurityView: View {
     /// Step-up confirmation before the account is wiped from the device.
     @State private var isConfirmingCode: Bool = false
     @State private var isChangingPassword: Bool = false
+    @State private var passkeyService = PasskeyService()
+    @State private var passkeyNotice: (ok: Bool, text: String)?
 
     private var biometric: BiometricAuth.Kind { BiometricAuth.available() }
 
@@ -28,6 +30,7 @@ struct SecurityView: View {
                     securityOverviewCard
                     storageCard
                     passwordCard
+                    passkeyCard
                     lockCard
                     sessionsCard
                     consentCard
@@ -235,6 +238,78 @@ struct SecurityView: View {
                 )
             }
             .buttonStyle(.pressable)
+        }
+        .brandCard()
+    }
+
+    // MARK: - Passkeys
+
+    private var myPasskeys: [PasskeyRecord] {
+        guard let email = store.account?.email.lowercased() else { return [] }
+        return store.passkeys.filter { $0.email == email }
+    }
+
+    private var passkeyCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeader(title: "Passkeys")
+            Text(L10n.t(
+                "Prisijungimas su Face ID — be slaptažodžio. Tas pats passkey tinka ir naršyklėje. Slaptažodis lieka atsarginiu būdu.",
+                "Sign in with Face ID — no password. The same passkey works in the browser too. The password stays as the fallback.",
+                "Вход по Face ID — без пароля. Тот же passkey работает и в браузере. Пароль остаётся запасным способом."
+            ))
+            .font(.system(size: 12))
+            .foregroundStyle(Theme.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+
+            ForEach(myPasskeys) { record in
+                HStack(spacing: 10) {
+                    Image(systemName: "person.badge.key")
+                        .foregroundStyle(Theme.textSecondary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(record.deviceName)
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(Theme.textPrimary)
+                        Text(Formatters.historyDate(record.createdAt))
+                            .font(.system(size: 11))
+                            .foregroundStyle(Theme.textTertiary)
+                    }
+                    Spacer()
+                    Button(L10n.t("Pašalinti", "Remove", "Удалить"), role: .destructive) {
+                        store.removePasskey(id: record.id)
+                    }
+                    .font(.system(size: 13, weight: .semibold))
+                }
+            }
+
+            if let passkeyNotice {
+                Text(passkeyNotice.text)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(passkeyNotice.ok ? Theme.success : Theme.accent)
+            }
+
+            Divider().background(Theme.divider)
+
+            Button {
+                Task {
+                    do {
+                        try await store.addPasskey(service: passkeyService, deviceName: UIDevice.current.name)
+                        passkeyNotice = (true, L10n.t("Passkey pridėtas. Kitą kartą prisijunkite su Face ID.", "Passkey added. Sign in with Face ID next time.", "Passkey добавлен. В следующий раз входите по Face ID."))
+                    } catch PasskeyService.PasskeyError.cancelled {
+                        passkeyNotice = nil
+                    } catch {
+                        passkeyNotice = (false, L10n.t("Passkey nesukurtas.", "The passkey was not created.", "Passkey не создан."))
+                    }
+                }
+            } label: {
+                actionRow(
+                    symbol: "faceid",
+                    title: L10n.t("Pridėti passkey", "Add a passkey", "Добавить passkey"),
+                    subtitle: L10n.t("Face ID šiame įrenginyje", "Face ID on this device", "Face ID на этом устройстве"),
+                    tint: Theme.textPrimary
+                )
+            }
+            .buttonStyle(.pressable)
+            .accessibilityIdentifier("passkey.add")
         }
         .brandCard()
     }

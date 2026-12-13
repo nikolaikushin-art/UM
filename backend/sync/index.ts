@@ -26,6 +26,7 @@ import { Pool } from "pg";
 import { BOOTSTRAP_ROWS, STUDIO_ID } from "./bootstrap.ts";
 import { MIGRATION_SQL } from "./migration.ts";
 import { assistant } from "./assistant.ts";
+import { checkIntegrity, touch } from "./integrity.ts";
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) throw new Error("DATABASE_URL is required");
@@ -41,10 +42,30 @@ const MAX_ROWS_PER_PUSH = 2000;
 const MAX_PAGE = 1000;
 const COLLECTION = /^[A-Za-z][A-Za-z0-9_]{0,39}$/;
 
+/**
+ * Per-studio rate limit (per isolate): a runaway device or a leaked key cannot
+ * flood the database. Generous for real use — devices sync every few seconds.
+ */
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX = Number(process.env.SYNC_RATE_PER_MINUTE ?? 600);
+const rateHits = new Map<string, { start: number; count: number }>();
+const rateLimited = (studio: string): boolean => {
+  const now = Date.now();
+  const entry = rateHits.get(studio);
+  if (!entry || now - entry.start > RATE_WINDOW_MS) {
+    rateHits.set(studio, { start: now, count: 1 });
+    if (rateHits.size > 10_000) rateHits.clear();
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > RATE_MAX;
+};
+
 const CORS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "apikey, authorization, content-type, prefer, x-studio-key",
+  "Access-Control-Expose-Headers": "x-sync-rejected",
   "Access-Control-Max-Age": "86400",
 };
 
@@ -166,6 +187,25 @@ async function push(request: Request, studio: string): Promise<Response> {
   }
   if (!rows.length) return new Response(null, { status: 201, headers: CORS });
 
+  // Bookkeeping rules (payments and journal append-only, paid orders kept).
+  const verdict = await checkIntegrity(
+    pool,
+    studio,
+    rows.map((row, index) => ({
+      collection: collections[index],
+      id: ids[index],
+      deleted: deleteds[index],
+      data: datas[index] === null ? null : (row.data as Record<string, unknown>),
+    })),
+  );
+  if (verdict.rejected.length) {
+    console.warn("sync rejected rows", JSON.stringify(verdict.rejected.map(({ collection, id, reason }) => ({ collection, id, reason }))));
+    await touch(pool, studio, verdict.rejected.filter((row) => row.touch));
+  }
+  const keep = (list: unknown[]) => verdict.accepted.map((index) => list[index]);
+  const headers = { ...CORS, "x-sync-rejected": String(verdict.rejected.length) };
+  if (!verdict.accepted.length) return new Response(null, { status: 201, headers });
+
   // One statement for the whole batch; a batch with the same key twice keeps the last.
   await pool.query(
     `insert into sync_records (studio, collection, id, data, deleted, client_ts, device)
@@ -176,9 +216,9 @@ async function push(request: Request, studio: string): Promise<Response> {
      on conflict (studio, collection, id) do update
         set data = excluded.data, deleted = excluded.deleted,
             client_ts = excluded.client_ts, device = excluded.device`,
-    [studios, collections, ids, datas, deleteds, stamps, devices],
+    [keep(studios), keep(collections), keep(ids), keep(datas), keep(deleteds), keep(stamps), keep(devices)],
   );
-  return new Response(null, { status: 201, headers: CORS });
+  return new Response(null, { status: 201, headers });
 }
 
 export default {
@@ -214,6 +254,10 @@ export default {
     if (!appKeyMatches(request)) return fail(401, "invalid apikey");
     const studio = studioOf(request);
     if (!studio) return fail(401, "missing or short x-studio-key");
+    if (rateLimited(studio)) return new Response(JSON.stringify({ message: "too many requests" }), {
+      status: 429,
+      headers: { ...CORS, "Content-Type": "application/json", "Retry-After": "30" },
+    });
 
     try {
       await ensureSchema();
