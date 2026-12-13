@@ -1,0 +1,29 @@
+name: iOS distribute
+
+# Gives a processed TestFlight build to the beta groups and submits it for
+# Beta App Review (needed once per version for the external public link).
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: "Build number (empty = latest upload)"
+        required: false
+        default: ""
+      whats_new:
+        description: "What to Test"
+        required: false
+        default: "Calendar (day/week/month/agenda), client create/edit, Senis assistant, layout fixes for small iPhones and iPad, full LT/EN/RU."
+
+jobs:
+  distribute:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install pyjwt cryptography requests
+      - env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          BUILD: ${{ inputs.build }}
+          WHATS_NEW: ${{ inputs.whats_new }}
+        run: python3 scripts/asc_distribute.py
