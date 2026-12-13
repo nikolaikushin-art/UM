@@ -276,25 +276,30 @@ export function Assistant({ onOpenJob, onNavigate }: { onOpenJob: (id: string) =
                       ))}
                     </div>
                   ) : null}
-                  {message.reply?.suggestions?.length && message.id === messages[messages.length - 1]?.id ? (
-                    <div className="flex flex-wrap gap-1.5 pt-0.5">
-                      {message.reply.suggestions.map((suggestion) => (
-                        <button
-                          key={suggestion}
-                          type="button"
-                          onClick={() => ask(suggestion)}
-                          className="rounded-full border border-divider px-3 py-1 text-[12px] font-medium text-ink-secondary hover:bg-elevated hover:text-ink"
-                        >
-                          {suggestion}
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
                 </div>
               ),
             )}
           </div>
 
+          {/* Quick commands sit right above the input, where the thumb is. */}
+          {(() => {
+            const last = [...messages].reverse().find((entry) => entry.from === "assistant");
+            const suggestions = last?.reply?.suggestions ?? [];
+            return suggestions.length ? (
+              <div className="flex gap-2 overflow-x-auto border-t border-divider px-3 py-2" data-testid="assistant-suggestions">
+                {suggestions.map((suggestion) => (
+                  <button
+                    key={suggestion}
+                    type="button"
+                    onClick={() => ask(suggestion)}
+                    className="brand-pressable shrink-0 rounded-full border border-divider bg-elevated px-3.5 py-1.5 text-[13px] font-medium text-ink hover:text-ink"
+                  >
+                    {suggestion}
+                  </button>
+                ))}
+              </div>
+            ) : null;
+          })()}
           <form onSubmit={submit} className="flex items-center gap-2 border-t border-divider px-3 py-2.5">
             <input
               ref={input}

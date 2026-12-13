@@ -77,8 +77,15 @@ final class AppStore {
     private(set) var currentSessionID: UUID?
     private(set) var failedSignInAttempts: Int = 0
     private(set) var lockoutUntil: Date?
-    /// True while the app is covered by the biometric lock screen.
+    /// True while the app is covered by the lock screen (Face ID / quick code).
     var isLocked: Bool = false
+    /// The quick-unlock code of the signed-in person on this device (hash only).
+    private(set) var passcode: AppPasscode?
+    private(set) var failedPasscodeAttempts: Int = 0
+    /// Offer to create the quick code once after a sign-in.
+    var needsPasscodeSetup: Bool = false
+    /// When the app went to the background, to lock it after a short absence.
+    private var backgroundedAt: Date?
 
     /// True while the signed-in person still uses a password a manager issued
     /// for them. They can sign in, but nothing else until they replace it.
@@ -191,7 +198,8 @@ final class AppStore {
             try? FileManager.default.removeItem(at: store.url(for: "account"))
         }
         currentSessionID = sessions.first { $0.accountEmail == account?.email && $0.isActive }?.id
-        isLocked = settings.isAppLockEnabled && account != nil
+        passcode = secureStore.load(AppPasscode.self, key: "appPasscode").flatMap { $0.email == account?.email.lowercased() ? $0 : nil }
+        isLocked = lockRequired && account != nil
 
         closeStaleSessions()
         // A session that ran out while the app was closed must not survive a
@@ -321,6 +329,12 @@ final class AppStore {
         sessions.insert(session, at: 0)
         currentSessionID = session.id
         isLocked = false
+        failedPasscodeAttempts = 0
+        if passcode?.email != member.email.lowercased() {
+            passcode = nil
+            secureStore.delete(key: "appPasscode")
+        }
+        needsPasscodeSetup = passcode == nil && !(store.load(Bool.self, key: "passcodeDeclined-\(member.email.lowercased())") ?? false)
         persistSecurity()
         logAudit(.signIn, object: member.fullName, details: "\(member.role.title) · \(deviceName)\(method.isEmpty ? "" : " · \(method)")")
         ensureStructure()
@@ -359,11 +373,6 @@ final class AppStore {
                 sessions[index].revokedAt = sessions[index].expiresAt
                 sessions[index].endReason = .expired
                 changed = true
-            } else if sessions[index].isIdleTimedOut {
-                sessions[index].revokedAt = sessions[index].lastActiveAt
-                    .addingTimeInterval(SessionRecord.idleTimeout)
-                sessions[index].endReason = .idleTimeout
-                changed = true
             }
         }
         if let currentSessionID, !sessions.contains(where: { $0.id == currentSessionID && $0.isActive }) {
@@ -389,6 +398,7 @@ final class AppStore {
         isLocked = false
         pendingCode = nil
         visibleTestCode = nil
+        clearPasscode()
         secureStore.delete(key: "account")
         persistSecurity()
     }
@@ -406,26 +416,106 @@ final class AppStore {
         isLocked = false
         pendingCode = nil
         visibleTestCode = nil
+        clearPasscode()
         secureStore.delete(key: "account")
         try? FileManager.default.removeItem(at: store.url(for: "account"))
         persistSecurity()
     }
 
-    /// Marks the current session as alive and rotates the short-lived token when
-    /// it is due. Called every time the app returns to the front.
+    /// Marks the current session as alive, slides its 30-day lifetime and
+    /// rotates the short-lived token when due. Called every time the app
+    /// returns to the front.
     func touchSession() {
         closeStaleSessions()
         guard let currentSessionID,
               let index = sessions.firstIndex(where: { $0.id == currentSessionID }) else {
-            // The session died while the app was away — the person signs in again.
-            if account != nil { signOutSilently(reason: .idleTimeout) }
+            // Only a revoked or month-old sign-in ends up here.
+            if account != nil { signOutSilently(reason: .expired) }
             return
         }
         if sessions[index].needsRotation {
             sessions[index].rotationCount += 1
         }
+        if lockRequired && sessions[index].isIdleTimedOut { isLocked = true }
         sessions[index].lastActiveAt = Date()
+        sessions[index].expiresAt = Date().addingTimeInterval(SessionRecord.lifetime)
         persistSecurity()
+    }
+
+    // MARK: - Quick unlock (Face ID / 6-digit code)
+
+    /// The app locks when the person set a quick code or turned on Face ID.
+    var lockRequired: Bool { passcode != nil || settings.isAppLockEnabled }
+    var hasPasscode: Bool { passcode != nil }
+
+    func appDidEnterBackground() {
+        backgroundedAt = Date()
+    }
+
+    /// Back after more than a minute away: lock, like a banking app. A quick
+    /// glance at another app does not ask for the code again.
+    func appDidBecomeActive() {
+        if let backgroundedAt, lockRequired, account != nil, Date().timeIntervalSince(backgroundedAt) > 60 {
+            isLocked = true
+        }
+        backgroundedAt = nil
+        touchSession()
+    }
+
+    func setPasscode(_ code: String, confirmation: String) throws {
+        guard let account else { throw OperationError.notAllowed }
+        if let problem = AppPasscode.problem(code) { throw problem }
+        guard code == confirmation else { throw AppPasscode.Problem.mismatch }
+        let record = AppPasscode.make(code, email: account.email)
+        secureStore.save(record, key: "appPasscode")
+        passcode = record
+        failedPasscodeAttempts = 0
+        needsPasscodeSetup = false
+        logAudit(.appLockChanged, details: L10n.t("Nustatytas greito atrakinimo kodas", "Quick-unlock code set", "Установлен код быстрой разблокировки"))
+    }
+
+    func removePasscode() {
+        guard passcode != nil else { return }
+        clearPasscode()
+        logAudit(.appLockChanged, details: L10n.t("Greito atrakinimo kodas pašalintas", "Quick-unlock code removed", "Код быстрой разблокировки удалён"))
+    }
+
+    /// The person chose not to create a code now; do not ask on every sign-in.
+    func declinePasscode() {
+        needsPasscodeSetup = false
+        if let email = account?.email.lowercased() { store.save(true, key: "passcodeDeclined-\(email)") }
+    }
+
+    /// Unlocks with the code. Five wrong codes in a row end the session, so a
+    /// lost phone falls back to the full e-mail and password.
+    @discardableResult
+    func unlock(passcode code: String) -> Bool {
+        guard let passcode else { return false }
+        if passcode.matches(code) {
+            failedPasscodeAttempts = 0
+            isLocked = false
+            touchSession()
+            return true
+        }
+        failedPasscodeAttempts += 1
+        if failedPasscodeAttempts >= AppPasscode.maxAttempts {
+            logAudit(.signInFailed, object: account?.fullName ?? "", details: L10n.t("5 neteisingi kodai — atsijungta", "5 wrong codes — signed out", "5 неверных кодов — выход"))
+            signOut()
+        }
+        return false
+    }
+
+    func unlockWithBiometrics() {
+        failedPasscodeAttempts = 0
+        isLocked = false
+        touchSession()
+    }
+
+    private func clearPasscode() {
+        passcode = nil
+        failedPasscodeAttempts = 0
+        needsPasscodeSetup = false
+        secureStore.delete(key: "appPasscode")
     }
 
     var accountSessions: [SessionRecord] {

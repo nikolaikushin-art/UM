@@ -20,6 +20,8 @@ struct SecurityView: View {
 
     private var biometric: BiometricAuth.Kind { BiometricAuth.available() }
 
+    @State private var isSettingPasscode = false
+
     var body: some View {
         Group {
             ScrollView {
@@ -318,31 +320,63 @@ struct SecurityView: View {
 
     private var lockCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(title: L10n.t("Programėlės užraktas", "App lock", "Блокировка приложения"))
+            SectionHeader(title: L10n.t("Greitas atrakinimas", "Quick unlock", "Быстрая разблокировка"))
+            Text(L10n.t(
+                "Slaptažodis reikalingas kartą per 30 dienų. Kasdien programėlė atsidaro su Face ID arba 6 skaitmenų kodu; po minutės kitoje programėlėje ji užsirakina.",
+                "The password is needed once every 30 days. Day to day the app opens with Face ID or a 6-digit code; it locks after a minute in another app.",
+                "Пароль нужен раз в 30 дней. Каждый день приложение открывается по Face ID или 6-значному коду; через минуту в другом приложении оно блокируется."
+            ))
+            .font(.system(size: 12))
+            .foregroundStyle(Theme.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
 
-            if biometric == .none {
-                Text(L10n.t("Šiame įrenginyje nenustatytas kodas, todėl užrakto įjungti negalima.", "No passcode is set on this device, so the lock cannot be enabled.", "На этом устройстве не настроен код-пароль, поэтому блокировку включить нельзя."))
-                    .font(.system(size: 13))
-                    .foregroundStyle(Theme.textSecondary)
-            } else {
+            Button {
+                isSettingPasscode = true
+            } label: {
+                actionRow(
+                    symbol: "circle.grid.3x3.fill",
+                    title: store.hasPasscode
+                        ? L10n.t("Keisti kodą", "Change code", "Сменить код")
+                        : L10n.t("Sukurti 6 skaitmenų kodą", "Create a 6-digit code", "Создать 6-значный код"),
+                    subtitle: store.hasPasscode
+                        ? L10n.t("Kodas nustatytas šiame įrenginyje", "Code set on this device", "Код установлен на этом устройстве")
+                        : L10n.t("Atrakinti be slaptažodžio", "Unlock without the password", "Открывать без пароля"),
+                    tint: Theme.textPrimary
+                )
+            }
+            .buttonStyle(.pressable)
+            .accessibilityIdentifier("passcode.set")
+
+            if store.hasPasscode {
+                Button(role: .destructive) {
+                    store.removePasscode()
+                } label: {
+                    Text(L10n.t("Pašalinti kodą", "Remove code", "Удалить код"))
+                        .font(.system(size: 14, weight: .semibold))
+                }
+            }
+
+            if biometric != .none && biometric != .passcode {
                 Toggle(isOn: Binding(
                     get: { store.settings.isAppLockEnabled },
                     set: { store.setAppLock($0) }
                 )) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(L10n.t("Prašyti \(biometric.title)", "Require \(biometric.title)", "Запрашивать \(biometric.title)"))
+                        Text(L10n.t("Atrakinti su \(biometric.title)", "Unlock with \(biometric.title)", "Разблокировка через \(biometric.title)"))
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
-                        Text(L10n.t("Kiekvieną kartą atidarant programėlę. Biometriją apdoroja iOS sistema, programėlė jos negauna.", "Every time the app opens. Biometrics are handled by iOS; the app never receives them.", "При каждом открытии приложения. Биометрия обрабатывается системой iOS, приложение её не получает."))
+                        Text(L10n.t("Biometriją apdoroja iOS, programėlė jos negauna.", "Biometrics are handled by iOS; the app never receives them.", "Биометрию обрабатывает iOS, приложение её не получает."))
                             .font(.system(size: 12))
                             .foregroundStyle(Theme.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .tint(Theme.accent)
             }
         }
         .brandCard(padding: 16)
+        .sheet(isPresented: $isSettingPasscode) {
+            PasscodeSetupSheet(isOptional: false)
+        }
     }
 
     // MARK: - Sessions

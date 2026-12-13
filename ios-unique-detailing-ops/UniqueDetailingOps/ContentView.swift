@@ -50,6 +50,13 @@ struct ContentView: View {
         )) {
             ChangePasswordSheet(isForced: true)
         }
+        // Once after sign-in: create the 6-digit quick-unlock code.
+        .sheet(isPresented: Binding(
+            get: { store.isSignedIn && !store.isLocked && !store.needsConsent && !store.requiresPasswordChange && store.needsPasscodeSetup },
+            set: { if !$0 && store.needsPasscodeSetup { store.declinePasscode() } }
+        )) {
+            PasscodeSetupSheet()
+        }
         .onChange(of: store.isSignedIn) { _, isSignedIn in
             if !isSignedIn { router.reset() }
         }
@@ -59,12 +66,11 @@ struct ContentView: View {
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .active:
-                store.touchSession()
+                // Back after more than a minute: Face ID or the quick code,
+                // never the full password (that is once a month).
+                store.appDidBecomeActive()
             case .background:
-                // Re-arm the lock so a device left on the counter stays closed.
-                if store.settings.isAppLockEnabled, store.isSignedIn {
-                    store.isLocked = true
-                }
+                store.appDidEnterBackground()
             default:
                 break
             }

@@ -162,6 +162,7 @@ private struct AssistantSheet: View {
             header
             Divider().overlay(Theme.divider)
             conversation
+            suggestionBar
             Divider().overlay(Theme.divider)
             composer
         }
@@ -223,6 +224,9 @@ private struct AssistantSheet: View {
                 }
                 .padding(16)
             }
+            // The conversation sits on the bottom edge, next to the keyboard.
+            .defaultScrollAnchor(.bottom)
+            .scrollDismissesKeyboard(.interactively)
             .onChange(of: messages.count) { _, _ in
                 withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo("bottom", anchor: .bottom) }
             }
@@ -255,23 +259,34 @@ private struct AssistantSheet: View {
                     }
                 }
             }
-            if let reply = message.reply, message.id == messages.last?.id, !reply.suggestions.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
-                        ForEach(reply.suggestions, id: \.self) { suggestion in
-                            Button { ask(suggestion) } label: {
-                                Text(suggestion)
-                                    .font(.system(size: 13, weight: .medium))
-                                    .foregroundStyle(Theme.textSecondary)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 7)
-                                    .overlay(Capsule().stroke(Theme.divider, lineWidth: 1))
-                            }
-                            .buttonStyle(.plain)
+        }
+    }
+
+    /// Quick commands sit right above the text field, where the thumb is —
+    /// like iMessage suggestions — and follow the latest reply.
+    @ViewBuilder
+    private var suggestionBar: some View {
+        let suggestions = messages.last(where: { !$0.fromMe })?.reply?.suggestions ?? []
+        if !suggestions.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(suggestions, id: \.self) { suggestion in
+                        Button { ask(suggestion) } label: {
+                            Text(suggestion)
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundStyle(Theme.textPrimary)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 9)
+                                .background(Theme.surfaceElevated, in: Capsule())
+                                .overlay(Capsule().stroke(Theme.divider, lineWidth: 1))
                         }
+                        .buttonStyle(.pressable)
                     }
                 }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
             }
+            .transition(.opacity)
         }
     }
 
