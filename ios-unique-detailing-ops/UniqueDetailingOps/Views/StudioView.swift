@@ -228,6 +228,7 @@ struct ReportsView: View {
                         InlineErrorBanner(message: exportError)
                     }
                     revenueCard
+                    CashUpCard()
                     ordersCard
                     debtsCard
                     teamCard

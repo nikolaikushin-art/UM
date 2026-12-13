@@ -746,17 +746,11 @@ function EditServiceSheet({
 }
 
 /* -------------------------------------------------------------------------- */
-/* Reports                                                                    */
+/* Cash-up and closing the drawer (Reports and Payments)                      */
 /* -------------------------------------------------------------------------- */
 
-function Reports({ onBack }: { onBack: () => void }) {
+function CashUpCard() {
   const store = useStore();
-  const week = store.weeklyCompletion();
-  const peak = Math.max(...week.map((entry) => entry.count), 1);
-  const services = store.topServices();
-  const monthJobs = store.jobsCompleted(fmt.startOfMonth(), new Date());
-  const monthStart = fmt.startOfMonth();
-  const byZone = zoneStats(store.zones, store.bays, store.jobs, monthStart, new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 1));
   // Cash-up: what came in per payment method on the chosen day (refunds included).
   const [cashDay, setCashDay] = useState(() => fmt.startOfDay(new Date()));
   // Next local midnight (calendar arithmetic, so DST days are 23 or 25 hours).
@@ -793,6 +787,96 @@ function Reports({ onBack }: { onBack: () => void }) {
     setClosingError(null);
     setCashDay((current) => new Date(current.getFullYear(), current.getMonth(), current.getDate() + days));
   };
+
+  return (
+    <BrandCard>
+      <div className="flex flex-col gap-3" data-testid="cash-up">
+        <div className="flex items-center gap-2">
+          <span className="flex-1">
+            <SectionHeader title={L10n.t("Kasos suvestinė", "Cash-up", "Кассовая сводка")} trailing={isToday ? L10n.t("šiandien", "today", "сегодня") : fmt.invoiceDate(cashDay.toISOString())} />
+          </span>
+          <button type="button" className="brand-pressable min-h-[36px] rounded-control px-3 text-[15px] text-ink-secondary" onClick={() => shiftDay(-1)} aria-label={L10n.t("Ankstesnė diena", "Previous day", "Предыдущий день")}>‹</button>
+          <button type="button" disabled={isToday} className="brand-pressable min-h-[36px] rounded-control px-3 text-[15px] text-ink-secondary disabled:opacity-30" onClick={() => shiftDay(1)} aria-label={L10n.t("Kita diena", "Next day", "Следующий день")}>›</button>
+        </div>
+        <div className="flex gap-3">
+          <StatBlock caption={L10n.t("Gauta", "Received", "Получено")} value={fmt.money(cash.received)} />
+          <StatBlock caption={L10n.t("Grąžinta", "Refunded", "Возвращено")} value={cash.refunded > 0 ? `−${fmt.money(cash.refunded)}` : fmt.money(0)} />
+          <StatBlock caption={L10n.t("Grynoji", "Net", "Итого")} value={fmt.money(cash.net)} />
+        </div>
+        {cash.count === 0 ? (
+          <span className="text-[13px] text-ink-tertiary">{L10n.t("Šią dieną mokėjimų nebuvo.", "No payments that day.", "В этот день оплат не было.")}</span>
+        ) : (
+          <div className="flex flex-col divide-y divide-divider">
+            {(Object.keys(paymentMethodTitle) as PaymentMethod[])
+              .filter((method) => cash.byMethod[method] !== undefined)
+              .map((method) => (
+                <div key={method} className="flex items-center justify-between py-2 text-[14px]">
+                  <span>{paymentMethodTitle[method]}</span>
+                  <span className="tnum font-semibold">{fmt.money(cash.byMethod[method] ?? 0)}</span>
+                </div>
+              ))}
+          </div>
+        )}
+        {closing ? (
+          <div className="flex flex-col gap-1 rounded-control border border-divider p-3 text-[13px]" data-testid="cash-closed">
+            <span className="font-semibold">
+              {L10n.t("Kasa uždaryta", "Drawer closed", "Касса закрыта")} · {closing.closedBy} · {fmt.time(closing.closedAt)}
+            </span>
+            <span className="text-ink-secondary">
+              {L10n.t("Suskaičiuota", "Counted", "Посчитано")} {fmt.money(closing.counted)} · {L10n.t("sistemoje", "system", "в системе")} {fmt.money(closing.expected)} ·{" "}
+              <span className={closing.difference === 0 ? "text-success" : "font-semibold text-accent"}>
+                {closing.difference === 0 ? L10n.t("sutampa", "matches", "совпадает") : `${closing.difference > 0 ? "+" : "−"}${fmt.money(Math.abs(closing.difference))}`}
+              </span>
+            </span>
+            {closing.note ? <span className="text-ink-secondary">{closing.note}</span> : null}
+          </div>
+        ) : closingOpen ? (
+          <div className="flex flex-col gap-2 rounded-control border border-divider p-3" data-testid="cash-closing-form">
+            <span className="text-[13px] text-ink-secondary">
+              {L10n.t("Grynųjų pagal sistemą", "Cash per the system", "Наличные по системе")}: <span className="tnum font-semibold text-ink">{fmt.money(expectedCash)}</span>
+            </span>
+            <Field label={L10n.t("Suskaičiuota kasoje, €", "Counted in the drawer, €", "Посчитано в кассе, €")}>
+              <input className={inputClass} inputMode="decimal" value={countedText} onChange={(e) => setCountedText(e.target.value)} data-testid="cash-counted" />
+            </Field>
+            {closingDiff !== null && closingDiff !== 0 ? (
+              <span className="text-[13px] font-semibold text-accent">
+                {closingDiff > 0 ? L10n.t("Perteklius", "Surplus", "Излишек") : L10n.t("Trūkumas", "Shortfall", "Недостача")} {fmt.money(Math.abs(closingDiff))}
+              </span>
+            ) : null}
+            <Field label={L10n.t("Pastaba (privaloma, jei nesutampa)", "Note (required if different)", "Комментарий (обязателен при расхождении)")}>
+              <input className={inputClass} value={closingNote} onChange={(e) => setClosingNote(e.target.value)} data-testid="cash-note" />
+            </Field>
+            {closingError ? <ErrorBanner message={closingError} /> : null}
+            <div className="flex gap-2">
+              <PrimaryButton onClick={submitClosing} disabled={counted === null}>{L10n.t("Uždaryti kasą", "Close the drawer", "Закрыть кассу")}</PrimaryButton>
+              <SecondaryButton onClick={() => setClosingOpen(false)}>{L10n.t("Atšaukti", "Cancel", "Отмена")}</SecondaryButton>
+            </div>
+          </div>
+        ) : store.can("payments.create") ? (
+          <SecondaryButton onClick={() => { setClosingOpen(true); setClosingError(null); }}>
+            {L10n.t("Uždaryti kasą", "Close the drawer", "Закрыть кассу")}
+          </SecondaryButton>
+        ) : null}
+        <span className="text-[12px] text-ink-tertiary">
+          {L10n.t("Dienos pabaigoje suskaičiuokite grynuosius ir uždarykite kasą: neatitikimas įrašomas į žurnalą ir praneša vadovui.", "At closing, count the cash and close the drawer: a difference goes to the journal and notifies the manager.", "В конце дня посчитайте наличные и закройте кассу: расхождение попадает в журнал и уведомляет руководителя.")}
+        </span>
+      </div>
+    </BrandCard>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Reports                                                                    */
+/* -------------------------------------------------------------------------- */
+
+function Reports({ onBack }: { onBack: () => void }) {
+  const store = useStore();
+  const week = store.weeklyCompletion();
+  const peak = Math.max(...week.map((entry) => entry.count), 1);
+  const services = store.topServices();
+  const monthJobs = store.jobsCompleted(fmt.startOfMonth(), new Date());
+  const monthStart = fmt.startOfMonth();
+  const byZone = zoneStats(store.zones, store.bays, store.jobs, monthStart, new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 1));
   // Discounts given this month: how much revenue offers and manual discounts cost.
   const monthEnd = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 1);
   const discounted = store.jobs.filter((job) => job.discount > 0 && Date.parse(job.start) >= monthStart.getTime() && Date.parse(job.start) < monthEnd.getTime());
@@ -856,79 +940,7 @@ function Reports({ onBack }: { onBack: () => void }) {
           </div>
         </BrandCard>
 
-        <BrandCard>
-          <div className="flex flex-col gap-3" data-testid="cash-up">
-            <div className="flex items-center gap-2">
-              <span className="flex-1">
-                <SectionHeader title={L10n.t("Kasos suvestinė", "Cash-up", "Кассовая сводка")} trailing={isToday ? L10n.t("šiandien", "today", "сегодня") : fmt.invoiceDate(cashDay.toISOString())} />
-              </span>
-              <button type="button" className="brand-pressable min-h-[36px] rounded-control px-3 text-[15px] text-ink-secondary" onClick={() => shiftDay(-1)} aria-label={L10n.t("Ankstesnė diena", "Previous day", "Предыдущий день")}>‹</button>
-              <button type="button" disabled={isToday} className="brand-pressable min-h-[36px] rounded-control px-3 text-[15px] text-ink-secondary disabled:opacity-30" onClick={() => shiftDay(1)} aria-label={L10n.t("Kita diena", "Next day", "Следующий день")}>›</button>
-            </div>
-            <div className="flex gap-3">
-              <StatBlock caption={L10n.t("Gauta", "Received", "Получено")} value={fmt.money(cash.received)} />
-              <StatBlock caption={L10n.t("Grąžinta", "Refunded", "Возвращено")} value={cash.refunded > 0 ? `−${fmt.money(cash.refunded)}` : fmt.money(0)} />
-              <StatBlock caption={L10n.t("Grynoji", "Net", "Итого")} value={fmt.money(cash.net)} />
-            </div>
-            {cash.count === 0 ? (
-              <span className="text-[13px] text-ink-tertiary">{L10n.t("Šią dieną mokėjimų nebuvo.", "No payments that day.", "В этот день оплат не было.")}</span>
-            ) : (
-              <div className="flex flex-col divide-y divide-divider">
-                {(Object.keys(paymentMethodTitle) as PaymentMethod[])
-                  .filter((method) => cash.byMethod[method] !== undefined)
-                  .map((method) => (
-                    <div key={method} className="flex items-center justify-between py-2 text-[14px]">
-                      <span>{paymentMethodTitle[method]}</span>
-                      <span className="tnum font-semibold">{fmt.money(cash.byMethod[method] ?? 0)}</span>
-                    </div>
-                  ))}
-              </div>
-            )}
-            {closing ? (
-              <div className="flex flex-col gap-1 rounded-control border border-divider p-3 text-[13px]" data-testid="cash-closed">
-                <span className="font-semibold">
-                  {L10n.t("Kasa uždaryta", "Drawer closed", "Касса закрыта")} · {closing.closedBy} · {fmt.time(closing.closedAt)}
-                </span>
-                <span className="text-ink-secondary">
-                  {L10n.t("Suskaičiuota", "Counted", "Посчитано")} {fmt.money(closing.counted)} · {L10n.t("sistemoje", "system", "в системе")} {fmt.money(closing.expected)} ·{" "}
-                  <span className={closing.difference === 0 ? "text-success" : "font-semibold text-accent"}>
-                    {closing.difference === 0 ? L10n.t("sutampa", "matches", "совпадает") : `${closing.difference > 0 ? "+" : "−"}${fmt.money(Math.abs(closing.difference))}`}
-                  </span>
-                </span>
-                {closing.note ? <span className="text-ink-secondary">{closing.note}</span> : null}
-              </div>
-            ) : closingOpen ? (
-              <div className="flex flex-col gap-2 rounded-control border border-divider p-3" data-testid="cash-closing-form">
-                <span className="text-[13px] text-ink-secondary">
-                  {L10n.t("Grynųjų pagal sistemą", "Cash per the system", "Наличные по системе")}: <span className="tnum font-semibold text-ink">{fmt.money(expectedCash)}</span>
-                </span>
-                <Field label={L10n.t("Suskaičiuota kasoje, €", "Counted in the drawer, €", "Посчитано в кассе, €")}>
-                  <input className={inputClass} inputMode="decimal" value={countedText} onChange={(e) => setCountedText(e.target.value)} data-testid="cash-counted" />
-                </Field>
-                {closingDiff !== null && closingDiff !== 0 ? (
-                  <span className="text-[13px] font-semibold text-accent">
-                    {closingDiff > 0 ? L10n.t("Perteklius", "Surplus", "Излишек") : L10n.t("Trūkumas", "Shortfall", "Недостача")} {fmt.money(Math.abs(closingDiff))}
-                  </span>
-                ) : null}
-                <Field label={L10n.t("Pastaba (privaloma, jei nesutampa)", "Note (required if different)", "Комментарий (обязателен при расхождении)")}>
-                  <input className={inputClass} value={closingNote} onChange={(e) => setClosingNote(e.target.value)} data-testid="cash-note" />
-                </Field>
-                {closingError ? <ErrorBanner message={closingError} /> : null}
-                <div className="flex gap-2">
-                  <PrimaryButton onClick={submitClosing} disabled={counted === null}>{L10n.t("Uždaryti kasą", "Close the drawer", "Закрыть кассу")}</PrimaryButton>
-                  <SecondaryButton onClick={() => setClosingOpen(false)}>{L10n.t("Atšaukti", "Cancel", "Отмена")}</SecondaryButton>
-                </div>
-              </div>
-            ) : store.can("payments.create") ? (
-              <SecondaryButton onClick={() => { setClosingOpen(true); setClosingError(null); }}>
-                {L10n.t("Uždaryti kasą", "Close the drawer", "Закрыть кассу")}
-              </SecondaryButton>
-            ) : null}
-            <span className="text-[12px] text-ink-tertiary">
-              {L10n.t("Dienos pabaigoje suskaičiuokite grynuosius ir uždarykite kasą: neatitikimas įrašomas į žurnalą ir praneša vadovui.", "At closing, count the cash and close the drawer: a difference goes to the journal and notifies the manager.", "В конце дня посчитайте наличные и закройте кассу: расхождение попадает в журнал и уведомляет руководителя.")}
-            </span>
-          </div>
-        </BrandCard>
+        <CashUpCard />
 
         <BrandCard>
           <div className="flex flex-col gap-3" data-testid="discount-report">
@@ -1799,6 +1811,8 @@ function Payments({ onBack }: { onBack: () => void }) {
         onBack={onBack}
       >
         <div className="flex flex-col gap-2">
+          {/* The front desk closes the drawer here (Reports are manager-only). */}
+          <CashUpCard />
           {store.payments.length === 0 ? (
             <BrandCard>
               <EmptyState

@@ -50,6 +50,8 @@ final class AppStore {
     private(set) var passkeys: [PasskeyRecord] = []
     /// Studio offers (synced `offers`, edited on web/desktop → Studio → Offers).
     private(set) var offers: [Offer] = []
+    /// End-of-day cash closings (append-only).
+    private(set) var cashClosings: [CashClosing] = []
     private(set) var payments: [Payment] = []
     private(set) var invoiceCounter: Int = 4100
     private(set) var account: StaffMember?
@@ -154,6 +156,7 @@ final class AppStore {
         bays = store.load([Bay].self, key: "bays") ?? []
         passkeys = store.load([PasskeyRecord].self, key: "passkeys") ?? []
         offers = store.load([Offer].self, key: "offers") ?? []
+        cashClosings = store.load([CashClosing].self, key: "cashClosings") ?? []
         payments = store.load([Payment].self, key: "payments") ?? (demo ? SeedData.payments : [])
         jobs = store.load([Job].self, key: "jobs") ?? (demo ? SeedData.jobs(inventory: inventory) : [])
         movements = store.load([StockMovement].self, key: "movements") ?? []
@@ -1035,6 +1038,56 @@ final class AppStore {
     /// The provider decides the resulting state — the app never marks an online
     /// payment as paid by itself.
     @discardableResult
+    /// Closes the drawer for `day`: counted cash against the system's cash.
+    func closeCash(day: String, counted: Int, note: String) throws {
+        guard can(.paymentsCreate), let account else { throw OperationError.notAllowed }
+        let (from, to) = CashClosings.dayRange(day)
+        let expected = Pricing.cashUp(payments, from: from, to: to).byMethod[.cash] ?? 0
+        if let block = CashClosings.block(cashClosings, day: day, expected: expected, counted: counted, note: note, today: CashClosings.dayKey(Date())) {
+            throw block
+        }
+        let closing = CashClosing(
+            day: day, expected: expected, counted: counted, difference: counted - expected,
+            note: note.trimmingCharacters(in: .whitespacesAndNewlines), closedBy: account.fullName,
+            closedAt: ISO8601DateFormatter().string(from: Date())
+        )
+        cashClosings.append(closing)
+        store.save(cashClosings, key: "cashClosings")
+        sync.schedulePush()
+        let diff = closing.difference == 0
+            ? L10n.t("sutampa", "matches", "совпадает")
+            : (closing.difference > 0 ? "+" : "−") + Formatters.money(abs(closing.difference))
+        logAudit(.cashClosed, object: day, details: "\(Formatters.money(counted)) / \(Formatters.money(expected)) · \(diff)" + (closing.note.isEmpty ? "" : " · \(closing.note)"))
+        if closing.difference != 0 {
+            pushNotification(kind: .payment, title: L10n.t("Kasos neatitikimas", "Cash difference", "Расхождение в кассе"), message: "\(day): \(diff) · \(closing.note)")
+        }
+    }
+
+    /// Creates or updates an offer (manager). Returns an error text, or nil.
+    func saveOffer(_ offer: Offer) -> String? {
+        guard can(.offersManage) else { return L10n.t("Keisti gali tik vadovas.", "Only a manager can change this.", "Изменять может только руководитель.") }
+        if let error = Pricing.offerError(offers, offer) { return error }
+        var clean = offer
+        clean.name = offer.name.trimmingCharacters(in: .whitespaces)
+        clean.code = offer.code.trimmingCharacters(in: .whitespaces).uppercased()
+        if clean.createdAt.isEmpty { clean.createdAt = ISO8601DateFormatter().string(from: Date()) }
+        if let index = offers.firstIndex(where: { $0.id == clean.id }) { offers[index] = clean } else { offers.append(clean) }
+        store.save(offers, key: "offers")
+        sync.schedulePush()
+        logAudit(.offerChanged, object: clean.name,
+                 details: (clean.kind == .percent ? "\(clean.value) %" : Formatters.money(clean.value)) + (clean.active ? "" : L10n.t(" · išjungta", " · off", " · выключена")))
+        return nil
+    }
+
+    func deleteOffer(id: String) {
+        guard can(.offersManage), let offer = offers.first(where: { $0.id == id }) else { return }
+        // Orders keep their own snapshot (offerName, discount): deleting never reprices them.
+        offers.removeAll { $0.id == id }
+        store.save(offers, key: "offers")
+        sync.schedulePush()
+        logAudit(.offerChanged, object: offer.name, details: L10n.t("Pašalinta", "Deleted", "Удалена"))
+    }
+
     /// Sets an order's discount: an offer (snapshotted), a manual amount with a
     /// reason, or 0 to remove it. Throws why it was refused.
     func setDiscount(jobID: UUID, amount: Int, reason: String, offer: Offer? = nil) throws {
@@ -1319,7 +1372,8 @@ final class AppStore {
         leadID: UUID,
         date: Date,
         bay: BayOption,
-        master: String
+        master: String,
+        offer: Offer? = nil
     ) -> Job? {
         // A lead becomes one order: a second tap must not book the car twice.
         guard let index = leads.firstIndex(where: { $0.id == leadID }), !leads[index].isConverted else { return nil }
@@ -1338,7 +1392,7 @@ final class AppStore {
         }
 
         let service = services.first { $0.name == lead.serviceName }
-        let job = Job(
+        var job = Job(
             vehicle: lead.vehicleModel.isEmpty ? L10n.t("Kliento automobilis", "Client's car", "Авто клиента") : lead.vehicleModel,
             plate: vehicle?.plate ?? "",
             customerName: customer.fullName,
@@ -1356,6 +1410,11 @@ final class AppStore {
             clientID: customer.id,
             vehicleID: vehicle?.id
         )
+        if let offer {
+            job.discount = Pricing.offerDiscount(offer, price: job.price)
+            job.offerId = offer.id
+            job.offerName = offer.name
+        }
         addJob(job)
         leads[index].isConverted = true
         leads[index].convertedJobID = job.id
@@ -2731,6 +2790,7 @@ extension AppStore {
             }),
             listAdapter("passkeys", key: "passkeys", read: { $0.passkeys }, write: { $0.passkeys = $1 }),
             listAdapter("offers", key: "offers", read: { $0.offers }, write: { $0.offers = $1 }),
+            listAdapter("cashClosings", key: "cashClosings", read: { $0.cashClosings }, write: { $0.cashClosings = $1 }),
             listAdapter("bays", key: "bays", read: { $0.bays }, write: { store, next in
                 store.bays = next
                 store.ensureStructure()
@@ -2836,7 +2896,8 @@ extension AppStore {
         bays = []
         passkeys = []
         offers = []
-        for key in ["jobs", "customers", "vehicles", "leads", "services", "zones", "bays", "passkeys", "offers", "payments", "inventory",
+        cashClosings = []
+        for key in ["jobs", "customers", "vehicles", "leads", "services", "zones", "bays", "passkeys", "offers", "cashClosings", "payments", "inventory",
                     "movements", "shifts", "staff", "audit", "consents", "dataRequests", "senis"] {
             store.save([String](), key: key)
         }

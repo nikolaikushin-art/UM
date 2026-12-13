@@ -1413,6 +1413,8 @@ private fun PaymentsPage(store: AppStore, state: StudioState, onBack: () -> Unit
         subtitle = L10n.t("Operacijų: ${state.payments.size}", "${state.payments.size} transactions", "${state.payments.size} операций"),
         onBack = onBack,
     ) {
+        // The front desk closes the drawer here (Reports are manager-only).
+        CashUpCard(store, state)
         if (state.payments.isEmpty()) {
             BrandCard {
                 EmptyState(

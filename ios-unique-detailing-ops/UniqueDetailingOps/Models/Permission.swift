@@ -38,6 +38,7 @@ nonisolated enum Permission: String, CaseIterable, Sendable, Hashable {
 
     case staffManage = "staff.manage"
     case structureManage = "structure.manage"
+    case offersManage = "offers.manage"
 
     var title: String {
         switch self {
@@ -67,6 +68,7 @@ nonisolated enum Permission: String, CaseIterable, Sendable, Hashable {
         case .dataRequestsManage: return L10n.t("Duomenų subjektų prašymai", "Data subject requests", "Обращения субъектов данных")
         case .staffManage: return L10n.t("Darbuotojų valdymas", "Staff management", "Управление сотрудниками")
         case .structureManage: return L10n.t("Zonų ir boksų valdymas", "Manage zones and bays", "Управление зонами и боксами")
+        case .offersManage: return L10n.t("Akcijų ir nuolaidų valdymas", "Manage offers and discounts", "Управление акциями и скидками")
         }
     }
 }

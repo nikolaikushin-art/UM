@@ -28,6 +28,20 @@ struct NewOrderSheet: View {
     @State private var durationHours: Double = 2
     @State private var priceText: String = ""
     @State private var assignedTo: String = ""
+    @State private var promoCode: String = ""
+    @State private var skipOffer: Bool = false
+
+    private var bookingPrice: Int {
+        Formatters.parseMoney(priceText).map { max($0, 0) } ?? selectedService?.price ?? 0
+    }
+    private var clientVisits: Int {
+        let phone = isNewClient ? newClientPhone : (activeCustomerID.flatMap { store.customer(id: $0)?.phone } ?? "")
+        return Pricing.clientVisits(jobs: store.jobs, clientID: activeCustomerID, phone: phone)
+    }
+    private var suggestedOffer: OfferMatch? {
+        guard let service = selectedService else { return nil }
+        return Pricing.applicableOffers(store.offers, service: service.name, date: start, clientVisits: clientVisits, price: bookingPrice, code: promoCode).first
+    }
 
     private var customerChoices: [Customer] {
         store.customers.sorted { $0.fullName < $1.fullName }
@@ -69,6 +83,7 @@ struct NewOrderSheet: View {
                         serviceCard
                         scheduleCard
                         priceCard
+                        BookingOfferPicker(suggestion: suggestedOffer, visits: clientVisits, code: $promoCode, skip: $skipOffer)
                     }
                     .padding(Theme.gutter)
                     .padding(.bottom, 16)
@@ -391,8 +406,9 @@ struct NewOrderSheet: View {
         }
 
         let service = selectedService
-        let price = Formatters.parseMoney(priceText).map { max($0, 0) } ?? service?.price ?? 0
-        let job = Job(
+        let price = bookingPrice
+        let offer = skipOffer ? nil : suggestedOffer
+        var job = Job(
             vehicle: vehicle?.model ?? newVehicleModel,
             plate: vehicle?.plate ?? newVehiclePlate.trimmingCharacters(in: .whitespaces).uppercased(),
             customerName: customer.fullName,
@@ -410,6 +426,11 @@ struct NewOrderSheet: View {
             clientID: customer.id,
             vehicleID: vehicle?.id
         )
+        if let offer {
+            job.discount = offer.discount
+            job.offerId = offer.offer.id
+            job.offerName = offer.offer.name
+        }
         store.addJob(job)
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         dismiss()
@@ -429,6 +450,14 @@ struct ConvertLeadSheet: View {
     @State private var start: Date = Date()
     @State private var bay: String = ""
     @State private var master: String = ""
+    @State private var promoCode: String = ""
+    @State private var skipOffer: Bool = false
+
+    private var leadVisits: Int { Pricing.clientVisits(jobs: store.jobs, clientID: nil, phone: lead.phone) }
+    private var suggestedOffer: OfferMatch? {
+        guard let service = store.services.first(where: { $0.name == lead.serviceName }) else { return nil }
+        return Pricing.applicableOffers(store.offers, service: service.name, date: start, clientVisits: leadVisits, price: service.price, code: promoCode).first
+    }
 
     var body: some View {
         NavigationStack {
@@ -480,6 +509,8 @@ struct ConvertLeadSheet: View {
                             }
                         }
                         .brandCard()
+
+                        BookingOfferPicker(suggestion: suggestedOffer, visits: leadVisits, code: $promoCode, skip: $skipOffer)
                     }
                     .padding(Theme.gutter)
                     .padding(.bottom, 16)
@@ -543,7 +574,7 @@ struct ConvertLeadSheet: View {
 
     private func save() {
         guard let option = store.bookableBays.first(where: { $0.id == bay }) ?? store.bookableBays.first else { return }
-        store.convertLead(leadID: lead.id, date: start, bay: option, master: master)
+        store.convertLead(leadID: lead.id, date: start, bay: option, master: master, offer: skipOffer ? nil : suggestedOffer?.offer)
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         dismiss()
     }

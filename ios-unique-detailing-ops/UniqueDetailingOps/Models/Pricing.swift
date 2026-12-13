@@ -168,3 +168,75 @@ nonisolated enum Pricing {
         return result
     }
 }
+
+/// End-of-day cash closing: the counted drawer against the system's cash for
+/// that day. Written once per day, never edited (the server keeps it append-only).
+nonisolated struct CashClosing: Identifiable, Codable, Hashable, Sendable {
+    var id: String = UUID().uuidString.lowercased()
+    /// Local day, yyyy-MM-dd.
+    var day: String
+    var expected: Int
+    var counted: Int
+    var difference: Int
+    var note: String = ""
+    var closedBy: String = ""
+    var closedAt: String = ""
+}
+
+nonisolated enum CashClosings {
+    enum Block: Error, LocalizedError, Sendable {
+        case alreadyClosed, future, negative, note
+
+        var errorDescription: String? {
+            switch self {
+            case .alreadyClosed: return L10n.t("Ši diena jau uždaryta.", "This day is already closed.", "Этот день уже закрыт.")
+            case .future: return L10n.t("Būsimos dienos uždaryti negalima.", "A future day cannot be closed.", "Нельзя закрыть будущий день.")
+            case .negative: return L10n.t("Įveskite suskaičiuotą sumą.", "Enter the counted amount.", "Введите посчитанную сумму.")
+            case .note: return L10n.t("Suma nesutampa — parašykite priežastį.", "The amounts differ — write the reason.", "Суммы не совпадают — укажите причину.")
+            }
+        }
+    }
+
+    static func dayKey(_ date: Date, calendar: Calendar = .current) -> String {
+        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    /// [start of day, start of next day) in local time, DST-safe.
+    static func dayRange(_ day: String, calendar: Calendar = .current) -> (Date, Date) {
+        let parts = day.split(separator: "-").compactMap { Int($0) }
+        let start = parts.count == 3
+            ? calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])) ?? calendar.startOfDay(for: Date())
+            : calendar.startOfDay(for: Date())
+        return (start, calendar.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400))
+    }
+
+    static func closing(_ closings: [CashClosing], day: String) -> CashClosing? {
+        closings.first { $0.day == day }
+    }
+
+    static func block(_ closings: [CashClosing], day: String, expected: Int, counted: Int, note: String, today: String) -> Block? {
+        if closing(closings, day: day) != nil { return .alreadyClosed }
+        if day > today { return .future }
+        if counted < 0 { return .negative }
+        if counted != expected && note.trimmingCharacters(in: .whitespaces).isEmpty { return .note }
+        return nil
+    }
+}
+
+extension Pricing {
+    /// Validation for the offer editor (same as web and Android).
+    static func offerError(_ offers: [Offer], _ offer: Offer) -> String? {
+        let name = offer.name.trimmingCharacters(in: .whitespaces)
+        if name.isEmpty { return L10n.t("Įveskite pavadinimą.", "Enter a name.", "Введите название.") }
+        if offer.kind == .percent && !(1...100).contains(offer.value) { return L10n.t("Procentas nuo 1 iki 100.", "Percent from 1 to 100.", "Процент от 1 до 100.") }
+        if offer.kind == .amount && offer.value <= 0 { return L10n.t("Suma turi būti didesnė už nulį.", "The amount must be above zero.", "Сумма должна быть больше нуля.") }
+        if let start = offer.startsOn, let end = offer.endsOn, end < start {
+            return L10n.t("Pabaiga negali būti anksčiau už pradžią.", "The end cannot be before the start.", "Конец не может быть раньше начала.")
+        }
+        if offers.contains(where: { $0.id != offer.id && $0.name.trimmingCharacters(in: .whitespaces).lowercased() == name.lowercased() }) {
+            return L10n.t("Tokia akcija jau yra.", "An offer with this name exists.", "Такая акция уже есть.")
+        }
+        return nil
+    }
+}

@@ -682,6 +682,9 @@ struct FinanceView: View {
 
     var body: some View {
         StudioPage(title: L10n.t("Mokėjimai ir grąžinimai", "Payments and refunds", "Оплаты и возвраты")) {
+            // The front desk closes the drawer here (Reports are manager-only).
+            CashUpCard()
+
             VStack(alignment: .leading, spacing: 14) {
                 SectionHeader(title: L10n.t("Suvestinė", "Totals", "Итоги"))
                 HStack(spacing: 0) {
