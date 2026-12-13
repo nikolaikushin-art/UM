@@ -1256,7 +1256,9 @@ struct FullModuleTests {
         let store = try manager()
         let lead = Lead(fullName: "Eglė Užklausaitė", phone: "861111111", vehicleModel: "BMW X5", serviceName: "Kėbulo priežiūra")
         store.addLead(lead)
-        let job = try #require(store.convertLead(leadID: lead.id, date: Date(), bay: 2, master: "Tomas Kazlauskas"))
+        let bay = try #require(store.bookableBays.first { $0.id == "bay-2" })
+        let job = try #require(store.convertLead(leadID: lead.id, date: Date(), bay: bay, master: "Tomas Kazlauskas"))
+        #expect(job.bayId == "bay-2" && job.bay == 2)
         #expect(job.assetName == vehicleAsset(for: "BMW X5")) // stock car photos are no longer used
         #expect(job.price == 41_140)
         #expect(store.leads.first { $0.id == lead.id }?.isConverted == true)
