@@ -27,6 +27,7 @@ struct UniqueDetailingOpsApp: App {
             }
             try? store.signIn(email: "mantas@uniquemotorworks.lt", password: "unique2026", deviceName: "UI tests")
             for type in ConsentType.allCases { store.grantConsent(type) }
+            store.needsPasscodeSetup = false
             return store
         }
         #endif

@@ -809,7 +809,7 @@ struct SessionTests {
         #expect(session.isExpired)
     }
 
-    @Test func idleSessionTimesOut() {
+    @Test func idleSessionLocksButStaysSignedIn() {
         let session = SessionRecord(
             accountEmail: "mantas@uniquemotorworks.lt",
             deviceName: "iPad",
@@ -818,7 +818,8 @@ struct SessionTests {
             lastActiveAt: Date().addingTimeInterval(-SessionRecord.idleTimeout - 60)
         )
         #expect(session.isIdleTimedOut)
-        #expect(!session.isActive)
+        // Idle locks the app (Face ID / quick code); it no longer ends the session.
+        #expect(session.isActive)
     }
 
     @Test func revokingTheCurrentSessionSignsOut() throws {
@@ -1543,5 +1544,57 @@ struct PricingTests {
         let cash = Pricing.cashUp(payments, from: now.addingTimeInterval(-60), to: now.addingTimeInterval(60))
         #expect(cash.received == 7_000 && cash.refunded == 2_000 && cash.net == 5_000)
         #expect(cash.byMethod[.cash] == 0)
+    }
+}
+
+// MARK: - Quick unlock (30-day sign-in, Face ID / 6-digit code)
+
+@MainActor
+struct QuickUnlockTests {
+    private func store() throws -> AppStore {
+        let store = AppStore.ephemeral()
+        try store.signIn(email: "mantas@uniquemotorworks.lt", password: "unique2026", deviceName: "iPhone")
+        return store
+    }
+
+    @Test func signInLastsThirtyDays() throws {
+        let store = try store()
+        let session = try #require(store.accountSessions.first)
+        #expect(session.expiresAt > Date().addingTimeInterval(29 * 24 * 3_600))
+    }
+
+    @Test func weakCodesAreRefused() {
+        #expect(AppPasscode.problem("123456") == .trivial)
+        #expect(AppPasscode.problem("111111") == .trivial)
+        #expect(AppPasscode.problem("654321") == .trivial)
+        #expect(AppPasscode.problem("12345") == .length)
+        #expect(AppPasscode.problem("48a913") == .length)
+        #expect(AppPasscode.problem("481936") == nil)
+    }
+
+    @Test func codeUnlocksAndFiveWrongCodesSignOut() throws {
+        let store = try store()
+        #expect(store.needsPasscodeSetup)
+        #expect(throws: AppPasscode.Problem.self) { try store.setPasscode("481936", confirmation: "481937") }
+        try store.setPasscode("481936", confirmation: "481936")
+        #expect(store.hasPasscode && store.lockRequired)
+        store.isLocked = true
+        #expect(store.unlock(passcode: "481936"))
+        #expect(!store.isLocked)
+        store.isLocked = true
+        for _ in 0..<4 { #expect(!store.unlock(passcode: "000001")) }
+        #expect(store.isSignedIn)
+        #expect(!store.unlock(passcode: "000001"))
+        #expect(!store.isSignedIn)
+        #expect(!store.hasPasscode)
+    }
+
+    @Test func coming_back_after_a_minute_locks_but_never_signs_out() throws {
+        let store = try store()
+        try store.setPasscode("481936", confirmation: "481936")
+        store.appDidEnterBackground()
+        store.appDidBecomeActive()
+        #expect(!store.isLocked) // a quick glance away does not ask again
+        #expect(store.isSignedIn)
     }
 }

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -280,6 +281,34 @@ fun AssistantPanel(
                 }
             }
 
+            // Quick commands right above the input, where the thumb is.
+            val suggestions = messages.lastOrNull { !it.fromMe }?.reply?.suggestions.orEmpty()
+            if (suggestions.isNotEmpty()) {
+                RowDivider()
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(androidx.compose.foundation.rememberScrollState())
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    suggestions.forEach { suggestion ->
+                        Text(
+                            suggestion,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Brand.colors.textPrimary,
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(Brand.colors.surfaceElevated)
+                                .border(1.dp, Brand.colors.divider, CircleShape)
+                                .pressable { ask(suggestion) }
+                                .padding(horizontal = 14.dp, vertical = 9.dp),
+                        )
+                    }
+                }
+            }
+
             // Composer
             RowDivider()
             Row(
@@ -385,24 +414,6 @@ private fun ReplyBubble(
                             .then(if (confirm) Modifier.background(Brand.colors.accent.copy(alpha = if (spent) 0.4f else 1f)) else Modifier.border(1.dp, Brand.colors.divider, CircleShape))
                             .pressable(enabled = !spent) { onAction(action) }
                             .padding(horizontal = 14.dp, vertical = 8.dp),
-                    )
-                }
-            }
-        }
-        if (reply != null && isLast && reply.suggestions.isNotEmpty()) {
-            Spacer(Modifier.size(2.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                reply.suggestions.forEach { suggestion ->
-                    Text(
-                        suggestion,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = Brand.colors.textSecondary,
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .border(1.dp, Brand.colors.divider, CircleShape)
-                            .pressable { onSuggestion(suggestion) }
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
                     )
                 }
             }

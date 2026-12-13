@@ -23,13 +23,16 @@ nonisolated struct SessionRecord: Identifiable, Codable, Hashable, Sendable {
     /// Why the session ended, shown in the sessions list.
     var endReason: SessionEndReason?
 
-    /// A session lives 12 hours — longer than a studio shift, shorter than a
-    /// forgotten tablet on a shelf.
-    static let lifetime: TimeInterval = 12 * 3_600
+    /// A sign-in lasts 30 days and slides forward with use, like Apple's own
+    /// apps: day to day the app opens with Face ID or the quick code, and the
+    /// full e-mail and password are needed again only after a month away.
+    static let lifetime: TimeInterval = 30 * 24 * 3_600
     /// The access token is rotated every 15 minutes of activity.
     static let rotationInterval: TimeInterval = 15 * 60
-    /// Idle time after which the session is closed automatically.
-    static let idleTimeout: TimeInterval = 30 * 60
+    /// Idle time after which the app locks (Face ID / quick code). The session
+    /// itself stays open — locking, not signing out, is what protects a phone
+    /// left on the counter.
+    static let idleTimeout: TimeInterval = 5 * 60
 
     var isExpired: Bool { Date() >= expiresAt }
 
@@ -37,9 +40,10 @@ nonisolated struct SessionRecord: Identifiable, Codable, Hashable, Sendable {
         Date().timeIntervalSince(lastActiveAt) > Self.idleTimeout
     }
 
-    /// Active means: not revoked, not expired and not idle for too long.
+    /// Active means: not revoked and not expired. Being idle locks the app
+    /// but does not end the session.
     var isActive: Bool {
-        revokedAt == nil && !isExpired && !isIdleTimedOut
+        revokedAt == nil && !isExpired
     }
 
     /// Revoked explicitly, as opposed to having simply run out.
