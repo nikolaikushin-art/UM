@@ -21,8 +21,9 @@ enum CalendarLogic {
         aStart < bEnd && bStart < aEnd
     }
 
-    static func bayConflicts(_ jobs: [Job], bay: Int, start: Date, end: Date, excluding id: UUID? = nil) -> [Job] {
-        jobs.filter { $0.id != id && $0.bay == bay && $0.status != .done && overlaps(start, end, $0.start, $0.end) }
+    /// Clashes go by bay id: "Boksas 1" in two zones are two different bays.
+    static func bayConflicts(_ jobs: [Job], bay: String, start: Date, end: Date, excluding id: UUID? = nil) -> [Job] {
+        Zones.bayConflicts(jobs, bayID: bay, start: start, end: end, excluding: id)
     }
 
     static func staffConflicts(_ jobs: [Job], master: String, start: Date, end: Date, excluding id: UUID? = nil) -> [Job] {
@@ -61,7 +62,7 @@ struct BookingEditSheet: View {
 
     @State private var start: Date
     @State private var hours: Double
-    @State private var bay: Int
+    @State private var bay: String
     @State private var master: String
     @State private var status: JobStatus
     @State private var notes: String
@@ -71,7 +72,7 @@ struct BookingEditSheet: View {
         self.job = job
         _start = State(initialValue: job.start)
         _hours = State(initialValue: max(0.5, (job.end.timeIntervalSince(job.start) / 3600 * 2).rounded() / 2))
-        _bay = State(initialValue: job.bay)
+        _bay = State(initialValue: Zones.jobBayID(job))
         _master = State(initialValue: job.assignedTo)
         _status = State(initialValue: job.status)
         _notes = State(initialValue: job.notes)
@@ -85,7 +86,12 @@ struct BookingEditSheet: View {
         if !job.assignedTo.isEmpty, !names.contains(job.assignedTo) { names.insert(job.assignedTo, at: 0) }
         return names
     }
-    private var bays: [Int] { Array(Set([1, 2, 3, job.bay] + store.jobs.map(\.bay))).filter { $0 > 0 }.sorted() }
+    /// Bookable bays, plus this booking's own bay even if it was deactivated since.
+    private var bays: [BayOption] {
+        Zones.calendarBays(zones: store.zones, bays: store.bays, jobs: [job]).filter { $0.bookable || $0.id == Zones.jobBayID(job) }
+    }
+    private var bayOption: BayOption? { bays.first { $0.id == bay } }
+    private var whereText: String { bayOption?.label ?? store.placeLabel(job) }
     private var canCancel: Bool { (job.status == .scheduled || job.status == .checkedIn) && store.can(.ordersDelete) }
 
     var body: some View {
@@ -103,9 +109,7 @@ struct BookingEditSheet: View {
                     }
                 }
                 Section(L10n.t("Priskyrimas", "Assignment", "Назначение")) {
-                    Picker(L10n.t("Boksas", "Bay", "Бокс"), selection: $bay) {
-                        ForEach(bays, id: \.self) { Text(L10n.t("Boksas \($0)", "Bay \($0)", "Бокс \($0)")).tag($0) }
-                    }
+                    ZoneBayPicker(options: bays, selection: $bay)
                     Picker(L10n.t("Meistras", "Master", "Мастер"), selection: $master) {
                         Text(L10n.t("Nepriskirta", "Unassigned", "Не назначен")).tag("")
                         ForEach(masters, id: \.self) { Text($0).tag($0) }
@@ -122,7 +126,7 @@ struct BookingEditSheet: View {
                     Section {
                         if let clash = bayClash.first {
                             Label(
-                                L10n.t("Boksas \(bay) užimtas: \(clash.vehicle) \(clash.timeRangeText)", "Bay \(bay) is taken: \(clash.vehicle) \(clash.timeRangeText)", "Бокс \(bay) занят: \(clash.vehicle) \(clash.timeRangeText)"),
+                                L10n.t("\(whereText) užimtas: \(clash.vehicle) \(clash.timeRangeText)", "\(whereText) is taken: \(clash.vehicle) \(clash.timeRangeText)", "\(whereText) занят: \(clash.vehicle) \(clash.timeRangeText)"),
                                 systemImage: "exclamationmark.triangle.fill"
                             )
                             .foregroundStyle(Theme.accent)
@@ -181,7 +185,8 @@ struct BookingEditSheet: View {
         var updated = job
         updated.start = start
         updated.end = end
-        updated.bay = bay
+        updated.bay = bayOption?.number ?? job.bay
+        updated.bayId = bay
         updated.assignedTo = master
         updated.notes = notes
         store.updateJob(updated)
@@ -193,6 +198,7 @@ struct BookingEditSheet: View {
 
 /// One row in the week and agenda lists.
 struct CalendarJobRow: View {
+    @Environment(AppStore.self) private var store
     let job: Job
 
     var body: some View {
@@ -205,7 +211,7 @@ struct CalendarJobRow: View {
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
-                Text("\(job.service) · \(L10n.t("boksas \(job.bay)", "bay \(job.bay)", "бокс \(job.bay)")) · \(job.assignedTo)")
+                Text("\(job.service) · \(store.placeLabel(job)) · \(job.assignedTo)")
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)

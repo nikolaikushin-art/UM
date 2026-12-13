@@ -3,6 +3,7 @@
  * All views read the same `store.jobs`, so a change in one is a change in all.
  */
 import type { Job, JobStatus } from "./domain";
+import { bookableBays, jobBayID, legacyNumber, placeOf, type Bay, type Zone } from "./zones";
 
 /** Studio working hours shown in the time grids. */
 export const WORK_START = 8;
@@ -88,12 +89,12 @@ export const overlaps = (aStart: number, aEnd: number, bStart: number, bEnd: num
 /** A job that no longer occupies its bay (handed over). */
 const freesBay = (status: JobStatus): boolean => status === "done";
 
-/** Bookings that would clash with a booking in `bay` from `start` to `end`. */
-export const bayConflicts = (jobs: Job[], bay: number, start: Date, end: Date, excludeID?: string): Job[] =>
+/** Bookings that would clash with a booking in bay `bayID` from `start` to `end`. */
+export const bayConflicts = (jobs: Job[], bayID: string, start: Date, end: Date, excludeID?: string): Job[] =>
   jobs.filter(
     (job) =>
       job.id !== excludeID &&
-      job.bay === bay &&
+      jobBayID(job) === bayID &&
       !freesBay(job.status) &&
       overlaps(start.getTime(), end.getTime(), new Date(job.start).getTime(), new Date(job.end).getTime()),
   );
@@ -117,12 +118,12 @@ export const outsideHours = (start: Date, end: Date): boolean => {
   return from < WORK_START || to > WORK_END;
 };
 
-/** Moves a booking keeping its duration. */
-export const moveJob = (job: Job, start: Date, bay?: number): Job => {
+/** Moves a booking keeping its duration (and optionally to another bay). */
+export const moveJob = (job: Job, start: Date, bay?: BayOption): Job => {
   const duration = new Date(job.end).getTime() - new Date(job.start).getTime();
   return {
     ...job,
-    bay: bay ?? job.bay,
+    ...(bay ? { bay: bay.number, bayId: bay.id } : {}),
     start: start.toISOString(),
     end: new Date(start.getTime() + duration).toISOString(),
   };
@@ -148,31 +149,70 @@ export const fromDateInput = (value: string): Date | null => {
 export const toTimeInput = (date: Date): string =>
   `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
 
-/** Bays the studio uses: every bay that appears in bookings, at least 1–3. */
-export const studioBays = (jobs: Job[]): number[] => {
-  const set = new Set<number>([1, 2, 3]);
-  for (const job of jobs) if (job.bay > 0) set.add(job.bay);
-  return Array.from(set).sort((a, b) => a - b);
+/** A bay as the calendar and booking forms use it. */
+export interface BayOption {
+  id: string;
+  /** Legacy number written to `job.bay` for older app versions. */
+  number: number;
+  zoneId: string;
+  zoneName: string;
+  bayName: string;
+  /** "Detailingas · Boksas 2" */
+  label: string;
+  bookable: boolean;
+}
+
+/**
+ * Bays for the calendar, zone by zone in the configured order: every bookable
+ * bay, plus any inactive or archived bay that still holds one of `jobs`, so no
+ * booking disappears from view.
+ */
+export const calendarBays = (zones: Zone[], bays: Bay[], jobs: Array<Pick<Job, "bay"> & { bayId?: string | null }> = []): BayOption[] => {
+  const option = (zone: Zone | null, bay: Bay, bookable: boolean): BayOption => ({
+    id: bay.id,
+    number: legacyNumber(bay),
+    zoneId: zone?.id ?? "",
+    zoneName: zone?.name ?? "",
+    bayName: bay.name,
+    label: zone ? `${zone.name} · ${bay.name}` : bay.name,
+    bookable,
+  });
+  const list = bookableBays(zones, bays).map(({ zone, bay }) => option(zone, bay, true));
+  for (const job of jobs) {
+    const id = jobBayID(job);
+    if (list.some((entry) => entry.id === id)) continue;
+    const { zone, bay } = placeOf(zones, bays, id);
+    list.push(bay ? option(zone, bay, false) : {
+      id, number: job.bay, zoneId: "", zoneName: "", bayName: `Boksas ${job.bay}`, label: `Boksas ${job.bay}`, bookable: false,
+    });
+  }
+  // Bookable bays come first in zone order; bays kept only for their bookings follow.
+  return list;
 };
 
 export interface CalendarFilters {
   assignee: string;
   service: string;
   status: JobStatus | "";
-  bay: number | 0;
+  /** Zone id, "" for every zone. */
+  zone: string;
+  /** Bay id, "" for every bay. */
+  bay: string;
   query: string;
 }
 
-export const emptyFilters: CalendarFilters = { assignee: "", service: "", status: "", bay: 0, query: "" };
+export const emptyFilters: CalendarFilters = { assignee: "", service: "", status: "", zone: "", bay: "", query: "" };
 
-export const applyFilters = (jobs: Job[], filters: CalendarFilters): Job[] => {
+export const applyFilters = (jobs: Job[], filters: CalendarFilters, bays: Bay[] = []): Job[] => {
   const q = filters.query.trim().toLowerCase();
+  const zoneOf = (job: Job) => bays.find((bay) => bay.id === jobBayID(job))?.zoneId ?? "";
   return jobs.filter(
     (job) =>
       (!filters.assignee || job.assignedTo === filters.assignee) &&
       (!filters.service || job.service === filters.service) &&
       (!filters.status || job.status === filters.status) &&
-      (!filters.bay || job.bay === filters.bay) &&
+      (!filters.zone || zoneOf(job) === filters.zone) &&
+      (!filters.bay || jobBayID(job) === filters.bay) &&
       (!q ||
         job.customerName.toLowerCase().includes(q) ||
         job.vehicle.toLowerCase().includes(q) ||
@@ -182,4 +222,4 @@ export const applyFilters = (jobs: Job[], filters: CalendarFilters): Job[] => {
 };
 
 export const activeFilterCount = (filters: CalendarFilters): number =>
-  [filters.assignee, filters.service, filters.status, filters.bay, filters.query.trim()].filter(Boolean).length;
+  [filters.assignee, filters.service, filters.status, filters.zone, filters.bay, filters.query.trim()].filter(Boolean).length;

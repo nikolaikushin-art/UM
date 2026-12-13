@@ -53,6 +53,7 @@ nonisolated enum AuditAction: String, Codable, CaseIterable, Sendable, Hashable 
     case paymentRefunded
     case invoiceIssued
     case priceChanged
+    case structureChanged
     case clientCreated
     case clientUpdated
     case vehicleAdded
@@ -100,6 +101,7 @@ nonisolated enum AuditAction: String, Codable, CaseIterable, Sendable, Hashable 
         case .paymentRefunded: return L10n.t("Mokėjimo grąžinimas", "Payment refund", "Возврат оплаты")
         case .invoiceIssued: return L10n.t("Sąskaita išrašyta", "Invoice issued", "Счёт выставлен")
         case .priceChanged: return L10n.t("Kaina pakeista", "Price changed", "Цена изменена")
+        case .structureChanged: return L10n.t("Pakeistos zonos ir boksai", "Zones and bays changed", "Изменены зоны и боксы")
         case .clientCreated: return L10n.t("Klientas pridėtas", "Client added", "Клиент добавлен")
         case .clientUpdated: return L10n.t("Kliento kortelė pakeista", "Client card updated", "Карточка клиента изменена")
         case .vehicleAdded: return L10n.t("Automobilis pridėtas", "Car added", "Автомобиль добавлен")
@@ -143,6 +145,7 @@ nonisolated enum AuditAction: String, Codable, CaseIterable, Sendable, Hashable 
         case .paymentRefunded: return "arrow.uturn.backward.circle"
         case .invoiceIssued: return "doc.text"
         case .priceChanged: return "eurosign.circle"
+        case .structureChanged: return "square.grid.3x2"
         case .clientCreated: return "person.crop.circle.badge.plus"
         case .clientUpdated: return "person.text.rectangle"
         case .vehicleAdded: return "car.badge.plus"

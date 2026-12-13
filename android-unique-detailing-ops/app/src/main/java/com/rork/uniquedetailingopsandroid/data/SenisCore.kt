@@ -427,7 +427,7 @@ object SenisCore {
             val at = Fmt.time(job.start)
             plan.add(Item(
                 T("$at atvyksta $tag", "$at arriving: $tag", "$at приезжает $tag"),
-                "${job.vehicle} · ${job.service} · ${T("boksas", "bay", "бокс")} ${job.bay} · ${job.assignedTo.ifEmpty { T("meistras nepriskirtas", "no master yet", "мастер не назначен") }}",
+                "${job.vehicle} · ${job.service} · ${Zones.placeLabel(ctx.state.zones, ctx.state.bays, job)} · ${job.assignedTo.ifEmpty { T("meistras nepriskirtas", "no master yet", "мастер не назначен") }}",
                 jobID = job.id,
             ))
         }

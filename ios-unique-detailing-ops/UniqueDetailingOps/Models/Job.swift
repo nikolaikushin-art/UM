@@ -11,7 +11,10 @@ nonisolated struct Job: Identifiable, Codable, Hashable, Sendable {
     var customerName: String
     var customerPhone: String
     var service: String
+    /// Legacy bay number (older app versions show it); `bayId` is authoritative.
     var bay: Int
+    /// The bay, and through it the zone (see Zones.swift).
+    var bayId: String? = nil
     var start: Date
     var end: Date
     var price: Int

@@ -29,6 +29,7 @@ import {
 import { useMemo, useState } from "react";
 
 import { type StudioRoute } from "./Studio";
+import { ZonesPage } from "./ZonesPage";
 import { SyncPage } from "./SyncPage";
 import { ChangePasswordSheet } from "./Team";
 import {
@@ -89,6 +90,7 @@ import { useStore } from "@/lib/store";
 import { APP_LANGUAGES, L10n, live } from "@/lib/domain";
 const titles: Record<StudioRoute, string> = live(() => ({
   inventory: L10n.t("Sandėlis", "Warehouse", "Склад"),
+  zones: L10n.t("Zonos ir boksai", "Zones and bays", "Зоны и боксы"),
   requisites: L10n.t("Studijos rekvizitai", "Studio details", "Реквизиты студии"),
   prices: L10n.t("Paslaugų kainoraštis", "Service prices", "Прайс услуг"),
   reports: L10n.t("Ataskaitos", "Reports", "Отчёты"),
@@ -122,6 +124,8 @@ export function StudioPage({
   switch (route) {
     case "inventory":
       return <Inventory onBack={onBack} />;
+    case "zones":
+      return <ZonesPage onBack={onBack} />;
     case "prices":
       return <Prices onBack={onBack} />;
     case "reports":

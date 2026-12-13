@@ -43,6 +43,9 @@ final class AppStore {
     private(set) var vehicles: [Vehicle] = []
     private(set) var leads: [Lead] = []
     private(set) var services: [ServiceItem] = []
+    /// Operational structure (Zona → Boksas), edited in Studio → Zones and bays.
+    private(set) var zones: [Zone] = []
+    private(set) var bays: [Bay] = []
     private(set) var payments: [Payment] = []
     private(set) var invoiceCounter: Int = 4100
     private(set) var account: StaffMember?
@@ -143,6 +146,8 @@ final class AppStore {
         // The price list is the studio's own catalogue, not demo data: it ships
         // in every build so the first order can be created immediately.
         services = store.load([ServiceItem].self, key: "services") ?? SeedData.services
+        zones = store.load([Zone].self, key: "zones") ?? []
+        bays = store.load([Bay].self, key: "bays") ?? []
         payments = store.load([Payment].self, key: "payments") ?? (demo ? SeedData.payments : [])
         jobs = store.load([Job].self, key: "jobs") ?? (demo ? SeedData.jobs(inventory: inventory) : [])
         movements = store.load([StockMovement].self, key: "movements") ?? []
@@ -304,6 +309,7 @@ final class AppStore {
         isLocked = false
         persistSecurity()
         logAudit(.signIn, object: member.fullName, details: "\(member.role.title) · \(deviceName)")
+        ensureStructure()
         analytics.track(.signInSuccess, screen: "sign_in", role: member.role, isAllowed: hasConsent(.analytics))
         pushNotification(
             kind: .security,
@@ -768,7 +774,7 @@ final class AppStore {
         var newJob = job
         newJob.history.append(JobEvent(
             title: L10n.t("Užsakymas sukurtas", "Order created", "Заказ создан"),
-            detail: L10n.t("\(job.service), boksas \(job.bay)", "\(job.service), bay \(job.bay)", "\(job.service), бокс \(job.bay)"),
+            detail: "\(job.service), \(placeLabel(job))",
             actor: account?.fullName ?? ""
         ))
         jobs.append(newJob)
@@ -776,14 +782,14 @@ final class AppStore {
         logAudit(
             .orderCreated,
             object: "\(job.vehicle) · \(job.customerName)",
-            details: L10n.t("\(job.service), boksas \(job.bay)", "\(job.service), bay \(job.bay)", "\(job.service), бокс \(job.bay)"),
+            details: "\(job.service), \(placeLabel(job))",
             objectID: job.id
         )
         analytics.track(.orderCreated, screen: "orders", role: role, isAllowed: hasConsent(.analytics))
         pushNotification(
             kind: .job,
             title: L10n.t("Nauja rezervacija", "New booking", "Новая запись"),
-            message: L10n.t("\(job.vehicle) · \(job.service), boksas \(job.bay)", "\(job.vehicle) · \(job.service), bay \(job.bay)", "\(job.vehicle) · \(job.service), бокс \(job.bay)")
+            message: "\(job.vehicle) · \(job.service), \(placeLabel(job))"
         )
     }
 
@@ -1250,7 +1256,7 @@ final class AppStore {
     func convertLead(
         leadID: UUID,
         date: Date,
-        bay: Int,
+        bay: BayOption,
         master: String
     ) -> Job? {
         guard let index = leads.firstIndex(where: { $0.id == leadID }) else { return nil }
@@ -1275,7 +1281,8 @@ final class AppStore {
             customerName: customer.fullName,
             customerPhone: customer.phone,
             service: lead.serviceName,
-            bay: bay,
+            bay: bay.number,
+            bayId: bay.id,
             start: date,
             end: date.addingTimeInterval((service?.hours ?? 2) * 3_600),
             price: service?.price ?? 0,
@@ -1293,7 +1300,7 @@ final class AppStore {
         logAudit(
             .leadConverted,
             object: lead.fullName,
-            details: L10n.t("Rezervacija \(Formatters.historyDate(date)), boksas \(bay)", "Booking for \(Formatters.historyDate(date)), bay \(bay)", "Запись на \(Formatters.historyDate(date)), бокс \(bay)"),
+            details: L10n.t("Rezervacija \(Formatters.historyDate(date)), \(bay.label)", "Booking for \(Formatters.historyDate(date)), \(bay.label)", "Запись на \(Formatters.historyDate(date)), \(bay.label)"),
             objectID: job.id
         )
         return job
@@ -2650,6 +2657,14 @@ extension AppStore {
                 store.reconcileAccountAfterSync()
             }),
             listAdapter("services", key: "services", read: { $0.services }, write: { $0.services = $1 }),
+            listAdapter("zones", key: "zones", read: { $0.zones }, write: { store, next in
+                store.zones = next
+                store.ensureStructure()
+            }),
+            listAdapter("bays", key: "bays", read: { $0.bays }, write: { store, next in
+                store.bays = next
+                store.ensureStructure()
+            }),
             listAdapter("customers", key: "customers", read: { $0.customers }, write: { $0.customers = $1 }),
             listAdapter("vehicles", key: "vehicles", read: { $0.vehicles }, write: { $0.vehicles = $1 }),
             listAdapter("leads", key: "leads", read: { $0.leads }, write: { $0.leads = $1 }),
@@ -2658,7 +2673,10 @@ extension AppStore {
                 store.refreshStockAlerts()
             }),
             listAdapter("movements", key: "movements", read: { $0.movements }, write: { $0.movements = $1 }),
-            listAdapter("jobs", key: "jobs", read: { $0.jobs }, write: { $0.jobs = $1 }),
+            listAdapter("jobs", key: "jobs", read: { $0.jobs }, write: { store, next in
+                store.jobs = next
+                store.ensureStructure()
+            }),
             listAdapter("payments", key: "payments", read: { $0.payments }, write: { $0.payments = $1 }),
             listAdapter("shifts", key: "shifts", read: { $0.shifts }, write: { $0.shifts = $1 }),
             listAdapter("audit", key: "audit", read: { $0.auditEvents }, write: { $0.auditEvents = $1 }),
@@ -2744,7 +2762,9 @@ extension AppStore {
         consents = []
         dataRequests = []
         senis = []
-        for key in ["jobs", "customers", "vehicles", "leads", "services", "payments", "inventory",
+        zones = []
+        bays = []
+        for key in ["jobs", "customers", "vehicles", "leads", "services", "zones", "bays", "payments", "inventory",
                     "movements", "shifts", "staff", "audit", "consents", "dataRequests", "senis"] {
             store.save([String](), key: key)
         }
@@ -2764,6 +2784,177 @@ extension AppStore {
     }
 
     func syncNow() {
-        Task { await sync.sync() }
+        Task {
+            await sync.sync()
+            ensureStructure()
+        }
+    }
+}
+
+// MARK: - Zones and bays (Zona → Boksas)
+
+extension AppStore {
+    /// Defaults the first time, plus a bay for every legacy bay number. Waits
+    /// for the first sync on a linked device; converges (writes nothing once
+    /// the structure is complete), so it is safe to call after every change.
+    func ensureStructure() {
+        guard account != nil else { return }
+        if sync.config != nil && sync.lastSyncAt == nil { return }
+        let initialized = store.load(Bool.self, key: "zonesInitialized") ?? false
+        let add = Zones.missingStructure(zones: zones, bays: bays, jobs: jobs, initialized: initialized)
+        if !add.zones.isEmpty {
+            zones += add.zones.filter { z in !zones.contains { $0.id == z.id } }
+            store.save(zones, key: "zones")
+        }
+        if !add.bays.isEmpty {
+            bays += add.bays.filter { b in !bays.contains { $0.id == b.id } }
+            store.save(bays, key: "bays")
+        }
+        if !initialized && !zones.isEmpty { store.save(true, key: "zonesInitialized") }
+        if !add.zones.isEmpty || !add.bays.isEmpty { sync.schedulePush() }
+    }
+
+    private func saveStructure(_ object: String, _ details: String) {
+        store.save(zones, key: "zones")
+        store.save(bays, key: "bays")
+        logAudit(.structureChanged, object: object, details: details)
+    }
+
+    func placeLabel(_ job: Job) -> String { Zones.placeLabel(zones: zones, bays: bays, job: job) }
+
+    /// Bookable bays (active bay of an active zone), zone by zone.
+    var bookableBays: [BayOption] { Zones.calendarBays(zones: zones, bays: bays).filter(\.bookable) }
+
+    @discardableResult
+    func addZone(_ name: String) -> StructureError? {
+        guard can(.structureManage) else { return nil }
+        if let error = Zones.zoneNameError(zones, name: name) { return error }
+        let zone = Zone(name: name.trimmingCharacters(in: .whitespaces), order: Zones.nextOrder(Zones.visibleZones(zones).map(\.order)))
+        zones.append(zone)
+        saveStructure(zone.name, L10n.t("Pridėta zona", "Zone added", "Добавлена зона"))
+        return nil
+    }
+
+    @discardableResult
+    func renameZone(_ id: String, to name: String) -> StructureError? {
+        guard can(.structureManage), let index = zones.firstIndex(where: { $0.id == id }) else { return nil }
+        if let error = Zones.zoneNameError(zones, name: name, except: id) { return error }
+        let previous = zones[index].name
+        zones[index].name = name.trimmingCharacters(in: .whitespaces)
+        saveStructure(zones[index].name, "\(previous) → \(zones[index].name)")
+        return nil
+    }
+
+    func setZoneActive(_ id: String, _ active: Bool) {
+        guard can(.structureManage), let index = zones.firstIndex(where: { $0.id == id }) else { return }
+        zones[index].active = active
+        saveStructure(zones[index].name, active ? L10n.t("Zona įjungta", "Zone activated", "Зона включена") : L10n.t("Zona išjungta", "Zone deactivated", "Зона отключена"))
+    }
+
+    func moveZone(_ id: String, by direction: Int) {
+        guard can(.structureManage) else { return }
+        var list = Zones.visibleZones(zones)
+        guard let index = list.firstIndex(where: { $0.id == id }), list.indices.contains(index + direction) else { return }
+        list.swapAt(index, index + direction)
+        for (position, zone) in list.enumerated() {
+            if let i = zones.firstIndex(where: { $0.id == zone.id }) { zones[i].order = position + 1 }
+        }
+        store.save(zones, key: "zones")
+    }
+
+    func deleteZone(_ id: String) -> DeleteCheck {
+        guard can(.structureManage) else { return .blocked(activeJobs: 0) }
+        let check = Zones.checkDeleteZone(jobs, bays: bays, zoneID: id)
+        guard case .allowed(let archive) = check else { return check }
+        let name = zones.first { $0.id == id }?.name ?? ""
+        if archive {
+            let used = Set(jobs.map(Zones.jobBayID))
+            for index in zones.indices where zones[index].id == id {
+                zones[index].archived = true
+                zones[index].active = false
+            }
+            bays.removeAll { $0.zoneId == id && !used.contains($0.id) }
+            for index in bays.indices where bays[index].zoneId == id {
+                bays[index].archived = true
+                bays[index].active = false
+            }
+        } else {
+            zones.removeAll { $0.id == id }
+            bays.removeAll { $0.zoneId == id }
+        }
+        saveStructure(name, L10n.t("Zona pašalinta", "Zone deleted", "Зона удалена"))
+        return check
+    }
+
+    @discardableResult
+    func addBays(to zoneID: String, count: Int) -> Int {
+        guard can(.structureManage), zones.contains(where: { $0.id == zoneID }) else { return 0 }
+        let amount = min(max(count, 0), 200)
+        guard amount > 0 else { return 0 }
+        let names = Zones.nextBayNames(bays, zoneID: zoneID, count: amount, word: L10n.t("Boksas", "Bay", "Бокс"))
+        let base = Zones.nextOrder(Zones.zoneBays(bays, zoneID: zoneID, includeInactive: true).map(\.order))
+        for (offset, name) in names.enumerated() {
+            bays.append(Bay(zoneId: zoneID, name: name, order: base + offset))
+        }
+        let zoneName = zones.first { $0.id == zoneID }?.name ?? ""
+        saveStructure(zoneName, L10n.t("Pridėta boksų: \(names.count)", "Bays added: \(names.count)", "Добавлено боксов: \(names.count)"))
+        return names.count
+    }
+
+    @discardableResult
+    func renameBay(_ id: String, to name: String) -> StructureError? {
+        guard can(.structureManage), let index = bays.firstIndex(where: { $0.id == id }) else { return nil }
+        if let error = Zones.bayNameError(bays, zoneID: bays[index].zoneId, name: name, except: id) { return error }
+        let previous = bays[index].name
+        bays[index].name = name.trimmingCharacters(in: .whitespaces)
+        saveStructure(bays[index].name, "\(previous) → \(bays[index].name)")
+        return nil
+    }
+
+    func setBayActive(_ id: String, _ active: Bool) {
+        guard can(.structureManage), let index = bays.firstIndex(where: { $0.id == id }) else { return }
+        bays[index].active = active
+        saveStructure(bays[index].name, active ? L10n.t("Boksas įjungtas", "Bay activated", "Бокс включён") : L10n.t("Boksas išjungtas", "Bay deactivated", "Бокс отключён"))
+    }
+
+    func moveBay(_ id: String, by direction: Int) {
+        guard can(.structureManage), let bay = bays.first(where: { $0.id == id }) else { return }
+        var list = Zones.zoneBays(bays, zoneID: bay.zoneId, includeInactive: true)
+        guard let index = list.firstIndex(where: { $0.id == id }), list.indices.contains(index + direction) else { return }
+        list.swapAt(index, index + direction)
+        for (position, entry) in list.enumerated() {
+            if let i = bays.firstIndex(where: { $0.id == entry.id }) { bays[i].order = position + 1 }
+        }
+        store.save(bays, key: "bays")
+    }
+
+    /// Moves a bay (and its bookings, which follow its id) to another zone.
+    @discardableResult
+    func moveBay(_ id: String, toZone zoneID: String) -> StructureError? {
+        guard can(.structureManage), let index = bays.firstIndex(where: { $0.id == id }), bays[index].zoneId != zoneID else { return nil }
+        if let error = Zones.bayNameError(bays, zoneID: zoneID, name: bays[index].name, except: id) { return error }
+        let from = zones.first { $0.id == bays[index].zoneId }?.name ?? ""
+        let to = zones.first { $0.id == zoneID }?.name ?? ""
+        bays[index].order = Zones.nextOrder(Zones.zoneBays(bays, zoneID: zoneID, includeInactive: true).map(\.order))
+        bays[index].zoneId = zoneID
+        saveStructure(bays[index].name, "\(from) → \(to)")
+        return nil
+    }
+
+    func deleteBay(_ id: String) -> DeleteCheck {
+        guard can(.structureManage) else { return .blocked(activeJobs: 0) }
+        let check = Zones.checkDeleteBay(jobs, bayID: id)
+        guard case .allowed(let archive) = check else { return check }
+        let name = bays.first { $0.id == id }?.name ?? ""
+        if archive {
+            if let index = bays.firstIndex(where: { $0.id == id }) {
+                bays[index].archived = true
+                bays[index].active = false
+            }
+        } else {
+            bays.removeAll { $0.id == id }
+        }
+        saveStructure(name, L10n.t("Boksas pašalintas", "Bay deleted", "Бокс удалён"))
+        return check
     }
 }

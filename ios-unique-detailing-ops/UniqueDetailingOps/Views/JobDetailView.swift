@@ -311,7 +311,7 @@ struct JobDetailView: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                         HStack(spacing: 8) {
-                            Text(L10n.t("Boksas \(job.bay)", "Bay \(job.bay)", "Бокс \(job.bay)"))
+                            Text(store.placeLabel(job))
                                 .font(.system(size: 13, weight: .medium))
                                 .foregroundStyle(Theme.textSecondary)
                             Text("·")

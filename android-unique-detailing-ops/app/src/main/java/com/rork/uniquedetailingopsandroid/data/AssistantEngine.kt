@@ -165,7 +165,7 @@ object AssistantEngine {
 
     internal fun timeLine(ctx: Context, job: Job) = jobLine(ctx, job).copy(
         title = "${Fmt.time(job.start)}–${Fmt.time(job.end)} · ${job.plate.ifEmpty { job.vehicle }}",
-        detail = "${job.vehicle} · ${job.service} · ${job.assignedTo.ifEmpty { "—" }} · ${T("boksas", "bay", "бокс")} ${job.bay}",
+        detail = "${job.vehicle} · ${job.service} · ${job.assignedTo.ifEmpty { "—" }} · ${Zones.placeLabel(ctx.state.zones, ctx.state.bays, job)}",
     )
 
     internal fun normPlate(plate: String) = plate.replace(Regex("[\\s-]"), "").uppercase()
@@ -179,9 +179,10 @@ object AssistantEngine {
 
     /* ------------------------------------------------------------ schedule */
 
-    private fun bayList(jobs: List<Job>): List<Int> = (setOf(1, 2, 3) + jobs.map { it.bay }).sorted()
+    /** Bookable bays from Studio → Zones and bays, zone by zone. */
+    private fun bayList(ctx: Context): List<BayOption> = Zones.calendarBays(ctx.state.zones, ctx.state.bays).filter { it.bookable }
 
-    data class Slot(val bay: Int, val start: Long, val end: Long)
+    data class Slot(val bay: BayOption, val start: Long, val end: Long)
 
     /** Free windows in the bay schedule (the app's schedule grid runs 8:00–21:00). */
     internal fun freeSlots(ctx: Context, offset: Int, hours: Double, now: Long): List<Slot> {
@@ -195,19 +196,19 @@ object AssistantEngine {
         }
         val need = (max(0.5, hours) * 3_600_000).toLong()
         val slots = mutableListOf<Slot>()
-        for (bay in bayList(jobs)) {
+        for (bay in bayList(ctx)) {
             var cursor = open
-            for (job in jobs.filter { it.bay == bay }.sortedBy { it.start }) {
+            for (job in jobs.filter { Zones.jobBayID(it) == bay.id }.sortedBy { it.start }) {
                 if (job.start - cursor >= need) slots.add(Slot(bay, cursor, job.start))
                 cursor = max(cursor, job.end)
             }
             if (close - cursor >= need) slots.add(Slot(bay, cursor, close))
         }
-        return slots.sortedWith(compareBy<Slot> { it.start }.thenBy { it.bay })
+        return slots.sortedBy { it.start }
     }
 
-    private fun conflictAt(ctx: Context, bay: Int, start: Long, end: Long): Job? =
-        jobsOn(ctx, start).firstOrNull { it.bay == bay && it.start < end && it.end > start }
+    private fun conflictAt(ctx: Context, bay: BayOption, start: Long, end: Long): Job? =
+        Zones.bayConflicts(jobsOn(ctx, start), bay.id, start, end).firstOrNull()
 
     /* ============================================================ intents */
 
@@ -286,7 +287,7 @@ object AssistantEngine {
         val extra = service?.let { T(" (${it.name}, $h val.)", " (${it.name}, $h h)", " (${it.name}, $h ч)") } ?: ""
         return Reply(
             T("Laisvas laikas $label$extra:", "Free time $label$extra:", "Свободно $label$extra:"),
-            slots.take(8).map { Item("${Fmt.time(it.start)}–${Fmt.time(it.end)}", "${T("boksas", "bay", "бокс")} ${it.bay}", Tone.OK) },
+            slots.take(8).map { Item("${Fmt.time(it.start)}–${Fmt.time(it.end)}", it.bay.label, Tone.OK) },
         )
     }
 
@@ -623,14 +624,18 @@ object AssistantEngine {
         val h = hoursText(hours)
         var offset = parsed.dayOffset ?: 0
         var start: Long
-        var bay = 1
+        val options = bayList(ctx)
+        if (options.isEmpty()) {
+            return Reply(T("Nėra aktyvių boksų. Juos pridėkite: Studija → Zonos ir boksai.", "There are no active bays. Add them in Studio → Zones and bays.", "Нет активных боксов. Добавьте их: Студия → Зоны и боксы."))
+        }
+        var bay = options.first()
         var note = ""
         val hour = parsed.hour
         if (hour != null) {
             val wanted = startOfDay(now, offset) + (hour * 60 + (parsed.minute ?: 0)) * 60_000L
             start = wanted
             val end = wanted + (hours * 3_600_000).toLong()
-            val free = bayList(jobsOn(ctx, wanted)).firstOrNull { conflictAt(ctx, it, wanted, end) == null }
+            val free = options.firstOrNull { conflictAt(ctx, it, wanted, end) == null }
             if (free != null) bay = free else {
                 val all = freeSlots(ctx, offset, hours, now)
                 val next = all.firstOrNull { it.start >= wanted } ?: all.firstOrNull()
@@ -661,24 +666,23 @@ object AssistantEngine {
             ?: state.staff.firstOrNull { it.role == StaffRole.MASTER && it.isActive }?.fullName
             ?: state.account?.fullName ?: ""
         val existing = byPhone ?: known
-        val bayWord = T("boksas", "bay", "бокс")
         return Reply(
             "${if (note.isNotEmpty()) "$note " else ""}${T("Sukurti rezervaciją?", "Create this booking?", "Создать запись?")}",
             listOf(
                 Item(name, "$phone · ${if (existing != null) T("esamas klientas", "existing client", "существующий клиент") else T("naujas klientas", "new client", "новый клиент")}"),
                 Item("$vehicle${if (plate.isNotEmpty()) " · $plate" else ""}", "${service.name}${if (ctx.money) " · ${Fmt.servicePrice(service.price)}" else ""}"),
-                Item("${Fmt.weekdayName(start)}, ${Fmt.longDate(start)} · ${Fmt.time(start)}–${Fmt.time(end)}", "$bayWord $bay · ${master.ifEmpty { "—" }}"),
+                Item("${Fmt.weekdayName(start)}, ${Fmt.longDate(start)} · ${Fmt.time(start)}–${Fmt.time(end)}", "${bay.label} · ${master.ifEmpty { "—" }}"),
             ),
             actions = listOf(Action(T("Sukurti rezervaciją", "Create booking", "Создать запись"), Kind.CONFIRM) {
                 val customer = ctx.store.findOrCreateCustomer(name, phone)
                 val job = Job(
                     vehicle = vehicle, plate = plate,
                     customerName = customer.fullName, customerPhone = customer.phone,
-                    service = service.name, bay = bay, start = start, end = end,
+                    service = service.name, bay = bay.number, bayId = bay.id, start = start, end = end,
                     price = service.price, status = JobStatus.SCHEDULED, assetName = vehicleAsset(vehicle), assignedTo = master,
                     steps = service.steps.map { ChecklistStep(title = it) },
                     clientID = customer.id,
-                    history = listOf(JobEvent(title = T("Užsakymas sukurtas", "Order created", "Заказ создан"), detail = "${service.name}, $bayWord $bay · ${T("asistentas", "assistant", "ассистент")}", actor = state.account?.fullName ?: "")),
+                    history = listOf(JobEvent(title = T("Užsakymas sukurtas", "Order created", "Заказ создан"), detail = "${service.name}, ${bay.label} · ${T("asistentas", "assistant", "ассистент")}", actor = state.account?.fullName ?: "")),
                 )
                 ctx.store.addJob(job)
                 ctx.session.lastJobID = job.id
@@ -846,7 +850,7 @@ object AssistantEngine {
         val items = mutableListOf(
             jobLine(ctx, job),
             Item(T("Klientas", "Client", "Клиент"), "${job.customerName} · ${job.customerPhone}"),
-            Item(T("Laikas", "Time", "Время"), "${Fmt.longDate(job.start)} ${Fmt.time(job.start)}–${Fmt.time(job.end)} · ${T("boksas", "bay", "бокс")} ${job.bay}"),
+            Item(T("Laikas", "Time", "Время"), "${Fmt.longDate(job.start)} ${Fmt.time(job.start)}–${Fmt.time(job.end)} · ${Zones.placeLabel(ctx.state.zones, ctx.state.bays, job)}"),
             Item(T("Eiga", "Progress", "Ход работ"), "${(job.progress * 100).roundToInt()} % · $doneSteps/${job.steps.size}${nextStep?.let { " · ${T("toliau", "next", "далее")}: ${it.title}" } ?: ""}"),
         )
         if (ctx.money) items.add(Item(T("Apmokėta", "Paid", "Оплачено"), "${Fmt.money(store.paidAmount(job))} / ${priceText(job)}${if (due > 0) " · ${T("liko", "due", "осталось")} ${Fmt.money(due)}" else ""}", if (due > 0) Tone.WARN else Tone.OK))

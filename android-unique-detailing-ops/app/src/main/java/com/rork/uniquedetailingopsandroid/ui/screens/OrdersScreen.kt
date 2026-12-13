@@ -1,5 +1,7 @@
 package com.rork.uniquedetailingopsandroid.ui.screens
 
+import com.rork.uniquedetailingopsandroid.data.BayOption
+import com.rork.uniquedetailingopsandroid.data.Zones
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
@@ -150,7 +152,7 @@ fun OrdersScreen(
                 }
             } else {
                 AdaptiveGrid(visible) { job ->
-                    JobCard(job = job, showsPrice = state.role.canSeeMoney) { onOpenJob(job.id) }
+                    JobCard(job = job, showsPrice = state.role.canSeeMoney, place = Zones.placeLabel(state.zones, state.bays, job)) { onOpenJob(job.id) }
                 }
             }
         } else {
@@ -162,7 +164,7 @@ fun OrdersScreen(
 /** The bay schedule: every bay fits without sideways scrolling. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun ScheduleCard(jobs: List<Job>, onOpenJob: (String) -> Unit, onLongPress: ((Job) -> Unit)? = null) {
+internal fun ScheduleCard(jobs: List<Job>, bays: List<BayOption>, onOpenJob: (String) -> Unit, onLongPress: ((Job) -> Unit)? = null) {
     if (jobs.isEmpty()) {
         BrandCard {
             EmptyState(
@@ -174,7 +176,6 @@ internal fun ScheduleCard(jobs: List<Job>, onOpenJob: (String) -> Unit, onLongPr
         return
     }
 
-    val bays = (listOf(1, 2, 3) + jobs.map { it.bay }).distinct().sorted()
     val startHour = 8
     val endHour = 21
     val span = (endHour - startHour).toFloat()
@@ -199,15 +200,25 @@ internal fun ScheduleCard(jobs: List<Job>, onOpenJob: (String) -> Unit, onLongPr
                 }
             }
 
-            bays.forEach { bay ->
+            bays.forEachIndexed { index, bay ->
+                // Zone header above the first bay of every zone (Zona → Boksas).
+                if (bay.zoneName.isNotEmpty() && bay.zoneId != bays.getOrNull(index - 1)?.zoneId) {
+                    Text(
+                        text = bay.zoneName.uppercase(),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Brand.colors.textTertiary,
+                    )
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = L10n.t("Boksas ${bay}", "Bay ${bay}", "Бокс ${bay}"),
+                        text = bay.bayName,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = Brand.colors.textSecondary,
+                        color = if (bay.bookable) Brand.colors.textSecondary else Brand.colors.textTertiary,
                         modifier = Modifier.width(56.dp),
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(Modifier.width(4.dp))
                     BoxWithConstraints(
@@ -218,7 +229,7 @@ internal fun ScheduleCard(jobs: List<Job>, onOpenJob: (String) -> Unit, onLongPr
                             .background(Brand.colors.canvas),
                     ) {
                         val trackWidth = maxWidth
-                        jobs.filter { it.bay == bay }.forEach { job ->
+                        jobs.filter { Zones.jobBayID(it) == bay.id }.forEach { job ->
                             val from = ((hourOf(job.start) - startHour) / span).coerceIn(0f, 1f)
                             val duration = ((hourOf(job.end) - hourOf(job.start)) / span)
                                 .coerceIn(0.04f, 1f - from)

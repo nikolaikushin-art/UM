@@ -3,6 +3,7 @@ import SwiftUI
 /// Dense order row used on the queue: thumbnail, identity, bay, window,
 /// service, checklist progress and status. Masters see the card without money.
 struct JobCard: View {
+    @Environment(AppStore.self) private var store
     let job: Job
     var showsPrice: Bool = true
 
@@ -28,7 +29,7 @@ struct JobCard: View {
                     }
 
                     VStack(alignment: .leading, spacing: 5) {
-                        metaRow(symbol: "building.columns", text: L10n.t("Boksas \(job.bay)", "Bay \(job.bay)", "Бокс \(job.bay)"))
+                        metaRow(symbol: "building.columns", text: store.placeLabel(job))
                         metaRow(symbol: "clock", text: job.timeRangeText)
                         metaRow(symbol: "wrench.and.screwdriver", text: job.service)
                     }

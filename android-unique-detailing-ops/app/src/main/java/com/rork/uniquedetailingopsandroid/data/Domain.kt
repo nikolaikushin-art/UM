@@ -162,7 +162,8 @@ enum class Permission(private val tr: Tr) {
     DATA_PURGE(Tr("Duomenų bazės išvalymas", "Database purge", "Очистка базы")),
     COMPLIANCE_READ(Tr("Atitikties skydelis", "Compliance panel", "Панель соответствия")),
     DATAREQUESTS_MANAGE(Tr("Duomenų subjektų prašymai", "Data subject requests", "Обращения субъектов данных")),
-    STAFF_MANAGE(Tr("Darbuotojų valdymas", "Staff management", "Управление сотрудниками"));
+    STAFF_MANAGE(Tr("Darbuotojų valdymas", "Staff management", "Управление сотрудниками")),
+    STRUCTURE_MANAGE(Tr("Zonų ir boksų valdymas", "Manage zones and bays", "Управление зонами и боксами"));
 
     val title: String get() = tr.value
 }
@@ -284,7 +285,10 @@ data class Job(
     val customerName: String,
     val customerPhone: String,
     val service: String,
+    /** Legacy bay number (older app versions show it); `bayId` is authoritative. */
     val bay: Int,
+    /** The bay, and through it the zone (see Zones.kt). */
+    val bayId: String? = null,
     val start: Long,
     val end: Long,
     val price: Int,
@@ -587,6 +591,7 @@ enum class AuditAction(private val tr: Tr, val group: AuditGroup) {
     @SerialName("leadConverted") LEAD_CONVERTED(Tr("Užklausa užregistruota", "Lead booked", "Заявка записана"), AuditGroup.OPERATIONS),
     @SerialName("leadDeleted") LEAD_DELETED(Tr("Užklausa pašalinta", "Lead deleted", "Заявка удалена"), AuditGroup.OPERATIONS),
     @SerialName("priceChanged") PRICE_CHANGED(Tr("Pakeista kaina", "Price changed", "Изменена цена"), AuditGroup.MONEY),
+    @SerialName("structureChanged") STRUCTURE_CHANGED(Tr("Pakeistos zonos ir boksai", "Zones and bays changed", "Изменены зоны и боксы"), AuditGroup.OPERATIONS),
     @SerialName("inventoryCreated") INVENTORY_CREATED(Tr("Pozicija pridėta", "Item added", "Позиция добавлена"), AuditGroup.OPERATIONS),
     @SerialName("inventoryUpdated") INVENTORY_UPDATED(Tr("Pozicija pakeista", "Item updated", "Позиция изменена"), AuditGroup.OPERATIONS),
     @SerialName("inventoryDeleted") INVENTORY_DELETED(Tr("Pozicija pašalinta", "Item removed", "Позиция удалена"), AuditGroup.OPERATIONS),

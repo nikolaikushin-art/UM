@@ -127,10 +127,12 @@ export type Permission =
   | "data.purge"
   | "compliance.read"
   | "datarequests.manage"
-  | "staff.manage";
+  | "staff.manage"
+  | "structure.manage";
 
 export const permissionTitle: Record<Permission, string> = live(() => ({
   "orders.read": L10n.t("Užsakymų peržiūra", "View orders", "Просмотр заказов"),
+  "structure.manage": L10n.t("Zonų ir boksų valdymas", "Manage zones and bays", "Управление зонами и боксами"),
   "orders.create": L10n.t("Rezervacijų kūrimas", "Create bookings", "Создание записей"),
   "orders.checkin": L10n.t("Automobilio priėmimas", "Car check-in", "Приёмка авто"),
   "orders.handover": L10n.t("Automobilio atidavimas", "Car handover", "Выдача авто"),
@@ -295,7 +297,10 @@ export interface Job {
   customerName: string;
   customerPhone: string;
   service: string;
+  /** Legacy bay number (shown by older app versions); `bayId` is authoritative. */
   bay: number;
+  /** The bay (and through it the zone) — see lib/zones.ts. */
+  bayId?: string | null;
   start: string;
   end: string;
   price: number;
@@ -607,6 +612,7 @@ export type AuditAction =
   | "leadConverted"
   | "leadDeleted"
   | "priceChanged"
+  | "structureChanged"
   | "inventoryCreated"
   | "inventoryUpdated"
   | "inventoryDeleted"
@@ -647,6 +653,7 @@ export const auditActionTitle: Record<AuditAction, string> = live(() => ({
   leadConverted: L10n.t("Užklausa užregistruota", "Lead booked", "Заявка записана"),
   leadDeleted: L10n.t("Užklausa pašalinta", "Lead deleted", "Заявка удалена"),
   priceChanged: L10n.t("Pakeista kaina", "Price changed", "Изменена цена"),
+  structureChanged: L10n.t("Pakeistos zonos ir boksai", "Zones and bays changed", "Изменены зоны и боксы"),
   inventoryCreated: L10n.t("Pozicija pridėta", "Item added", "Позиция добавлена"),
   inventoryUpdated: L10n.t("Pozicija pakeista", "Item updated", "Позиция изменена"),
   inventoryDeleted: L10n.t("Pozicija pašalinta", "Item removed", "Позиция удалена"),
@@ -686,6 +693,7 @@ export const auditActionGroup: Record<AuditAction, Exclude<AuditGroup, "all">> =
   leadConverted: "operations",
   leadDeleted: "operations",
   priceChanged: "money",
+  structureChanged: "operations",
   inventoryCreated: "operations",
   inventoryUpdated: "operations",
   inventoryDeleted: "operations",

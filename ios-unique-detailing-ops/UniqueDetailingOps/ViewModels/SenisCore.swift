@@ -476,7 +476,7 @@ enum SenisCore {
             let at = Formatters.time(job.start)
             plan.append(AssistantItem(
                 title: T("\(at) atvyksta \(t)", "\(at) arriving: \(t)", "\(at) приезжает \(t)"),
-                detail: "\(job.vehicle) · \(job.service) · \(T("boksas", "bay", "бокс")) \(job.bay) · \(or(job.assignedTo, T("meistras nepriskirtas", "no master yet", "мастер не назначен")))",
+                detail: "\(job.vehicle) · \(job.service) · \(ctx.store.placeLabel(job)) · \(or(job.assignedTo, T("meistras nepriskirtas", "no master yet", "мастер не назначен")))",
                 jobID: job.id
             ))
         }

@@ -32,6 +32,9 @@ data class StudioState(
     val vehicles: List<Vehicle> = emptyList(),
     val leads: List<Lead> = emptyList(),
     val services: List<ServiceItem> = emptyList(),
+    /** Operational structure (Zona → Boksas), edited in Studio → Zones and bays. */
+    val zones: List<Zone> = emptyList(),
+    val bays: List<Bay> = emptyList(),
     val payments: List<Payment> = emptyList(),
     val inventory: List<InventoryItem> = emptyList(),
     val movements: List<StockMovement> = emptyList(),
@@ -136,6 +139,8 @@ class AppStore(application: Application) : AndroidViewModel(application) {
                 listAdapter("vehicles", Vehicle.serializer(), { it.vehicles }, { it.id }, { s, l -> s.copy(vehicles = l) }),
                 listAdapter("leads", Lead.serializer(), { it.leads }, { it.id }, { s, l -> s.copy(leads = l) }) { l -> l.sortedByDescending { it.createdAt } },
                 listAdapter("services", ServiceItem.serializer(), { it.services }, { it.id }, { s, l -> s.copy(services = l) }),
+                listAdapter("zones", Zone.serializer(), { it.zones }, { it.id }, { s, l -> s.copy(zones = l) }),
+                listAdapter("bays", Bay.serializer(), { it.bays }, { it.id }, { s, l -> s.copy(bays = l) }),
                 listAdapter("payments", Payment.serializer(), { it.payments }, { it.id }, { s, l -> s.copy(payments = l) }) { l -> l.sortedByDescending { it.date } },
                 listAdapter("inventory", InventoryItem.serializer(), { it.inventory }, { it.id }, { s, l -> s.copy(inventory = l) }),
                 listAdapter("movements", StockMovement.serializer(), { it.movements }, { it.id }, { s, l -> s.copy(movements = l) }) { l -> l.sortedByDescending { it.date } },
@@ -197,7 +202,7 @@ class AppStore(application: Application) : AndroidViewModel(application) {
         _state.update { current ->
             val next = current.copy(
                 jobs = emptyList(), customers = emptyList(), vehicles = emptyList(), leads = emptyList(),
-                services = emptyList(), payments = emptyList(), inventory = emptyList(), movements = emptyList(),
+                services = emptyList(), zones = emptyList(), bays = emptyList(), payments = emptyList(), inventory = emptyList(), movements = emptyList(),
                 shifts = emptyList(), staff = emptyList(), auditEvents = emptyList(), consents = emptyList(),
                 dataRequests = emptyList(), senis = emptyList(), account = null, currentSessionID = null,
             )
@@ -229,6 +234,16 @@ class AppStore(application: Application) : AndroidViewModel(application) {
                 ConsentType.entries.forEach { grantConsent(it) }
             }
         }
+        // Zona → Boksas migration: defaults the first time, legacy bay numbers get
+        // their bay. Waits for the first sync on a linked device. Converges: once
+        // nothing is missing, nothing is written.
+        viewModelScope.launch {
+            kotlinx.coroutines.flow.combine(_state, sync.status) { state, status -> state to status }.collect { (state, status) ->
+                if (state.account == null) return@collect
+                if (sync.config != null && status.lastSyncAt == null) return@collect
+                ensureStructure(state)
+            }
+        }
         // One clock for the whole app, so every timer ticks together.
         viewModelScope.launch {
             while (true) {
@@ -257,6 +272,8 @@ class AppStore(application: Application) : AndroidViewModel(application) {
             // The price list is the studio's own catalogue, not demo data: it
             // ships in every build so the first order can be created immediately.
             services = store.load<List<ServiceItem>>("services") ?: SeedData.services,
+            zones = store.load<List<Zone>>("zones") ?: emptyList(),
+            bays = store.load<List<Bay>>("bays") ?: emptyList(),
             payments = store.load<List<Payment>>("payments") ?: if (demo) SeedData.payments else emptyList(),
             inventory = inventory,
             movements = store.load<List<StockMovement>>("movements") ?: emptyList(),
@@ -299,6 +316,8 @@ class AppStore(application: Application) : AndroidViewModel(application) {
             store.save("vehicles", state.vehicles)
             store.save("leads", state.leads)
             store.save("services", state.services)
+            store.save("zones", state.zones)
+            store.save("bays", state.bays)
             store.save("payments", state.payments)
             store.save("inventory", state.inventory)
             store.save("movements", state.movements)
@@ -748,7 +767,7 @@ class AppStore(application: Application) : AndroidViewModel(application) {
         pushNotification(
             NotificationKind.ORDERS,
             L10n.t("Nauja rezervacija", "New booking", "Новая запись"),
-            L10n.t("${job.vehicle} — ${job.service}, boksas ${job.bay}, ${Fmt.time(job.start)}.", "${job.vehicle} — ${job.service}, bay ${job.bay}, ${Fmt.time(job.start)}.", "${job.vehicle} — ${job.service}, бокс ${job.bay}, ${Fmt.time(job.start)}."),
+            "${job.vehicle} — ${job.service}, ${Zones.placeLabel(state.value.zones, state.value.bays, job)}, ${Fmt.time(job.start)}.",
         )
     }
 
@@ -1164,6 +1183,140 @@ class AppStore(application: Application) : AndroidViewModel(application) {
                 details = "${Fmt.money(previous.price)} → ${Fmt.money(service.price)}",
             )
         }
+    }
+
+    /* ---------------------------------------------------------------------- */
+    /* Zones and bays (Zona → Boksas)                                         */
+    /* ---------------------------------------------------------------------- */
+
+    private fun ensureStructure(state: StudioState) {
+        val initialized = store.loadString("zonesInitialized") == "true"
+        val (addZones, addBays) = Zones.missingStructure(state.zones, state.bays, state.jobs, initialized)
+        if (addZones.isNotEmpty() || addBays.isNotEmpty()) {
+            mutate { current ->
+                current.copy(
+                    zones = current.zones + addZones.filter { z -> current.zones.none { it.id == z.id } },
+                    bays = current.bays + addBays.filter { b -> current.bays.none { it.id == b.id } },
+                )
+            }
+        }
+        if (!initialized && (state.zones.isNotEmpty() || addZones.isNotEmpty())) store.saveString("zonesInitialized", "true")
+    }
+
+    private fun structureAudit(objectName: String, details: String) =
+        logAudit(AuditAction.STRUCTURE_CHANGED, objectName = objectName, details = details)
+
+    fun addZone(name: String): StructureError? {
+        val current = state.value
+        Zones.zoneNameError(current.zones, name)?.let { return it }
+        val zone = Zone(name = name.trim(), order = Zones.nextOrder(Zones.visibleZones(current.zones).map { it.order }))
+        mutate { it.copy(zones = it.zones + zone) }
+        structureAudit(zone.name, L10n.t("Pridėta zona", "Zone added", "Добавлена зона"))
+        return null
+    }
+
+    fun renameZone(zoneID: String, name: String): StructureError? {
+        Zones.zoneNameError(state.value.zones, name, zoneID)?.let { return it }
+        val previous = state.value.zones.firstOrNull { it.id == zoneID }?.name ?: ""
+        mutate { s -> s.copy(zones = s.zones.map { if (it.id == zoneID) it.copy(name = name.trim()) else it }) }
+        structureAudit(name.trim(), "$previous → ${name.trim()}")
+        return null
+    }
+
+    fun setZoneActive(zoneID: String, active: Boolean) {
+        val zone = state.value.zones.firstOrNull { it.id == zoneID }
+        mutate { s -> s.copy(zones = s.zones.map { if (it.id == zoneID) it.copy(active = active) else it }) }
+        structureAudit(zone?.name ?: "", if (active) L10n.t("Zona įjungta", "Zone activated", "Зона включена") else L10n.t("Zona išjungta", "Zone deactivated", "Зона отключена"))
+    }
+
+    private fun <T> swapped(list: List<T>, index: Int, direction: Int): List<T>? {
+        val target = index + direction
+        if (index < 0 || target !in list.indices) return null
+        return list.toMutableList().also { val tmp = it[index]; it[index] = it[target]; it[target] = tmp }
+    }
+
+    fun moveZone(zoneID: String, direction: Int) {
+        val list = Zones.visibleZones(state.value.zones)
+        val next = swapped(list, list.indexOfFirst { it.id == zoneID }, direction) ?: return
+        val orders = next.mapIndexed { index, zone -> zone.id to index + 1 }.toMap()
+        mutate { s -> s.copy(zones = s.zones.map { z -> orders[z.id]?.let { z.copy(order = it) } ?: z }) }
+    }
+
+    fun deleteZone(zoneID: String): DeleteCheck {
+        val current = state.value
+        val check = Zones.checkDeleteZone(current.jobs, current.bays, zoneID)
+        if (check !is DeleteCheck.Allowed) return check
+        val zone = current.zones.firstOrNull { it.id == zoneID }
+        val used = { bayID: String -> current.jobs.any { Zones.jobBayID(it) == bayID } }
+        mutate { s ->
+            if (check.archive) s.copy(
+                zones = s.zones.map { if (it.id == zoneID) it.copy(archived = true, active = false) else it },
+                bays = s.bays.filter { it.zoneId != zoneID || used(it.id) }.map { if (it.zoneId == zoneID) it.copy(archived = true, active = false) else it },
+            ) else s.copy(zones = s.zones.filter { it.id != zoneID }, bays = s.bays.filter { it.zoneId != zoneID })
+        }
+        structureAudit(zone?.name ?: "", L10n.t("Zona pašalinta", "Zone deleted", "Зона удалена"))
+        return check
+    }
+
+    fun addBays(zoneID: String, count: Int): Int {
+        val current = state.value
+        val amount = count.coerceIn(0, 200)
+        if (amount == 0 || current.zones.none { it.id == zoneID }) return 0
+        val names = Zones.nextBayNames(current.bays, zoneID, amount, L10n.t("Boksas", "Bay", "Бокс"))
+        val base = Zones.nextOrder(Zones.zoneBays(current.bays, zoneID, true).map { it.order })
+        val created = names.mapIndexed { index, name -> Bay(zoneId = zoneID, name = name, order = base + index) }
+        mutate { it.copy(bays = it.bays + created) }
+        val zone = current.zones.firstOrNull { it.id == zoneID }
+        structureAudit(zone?.name ?: "", L10n.t("Pridėta boksų: ${created.size}", "Bays added: ${created.size}", "Добавлено боксов: ${created.size}"))
+        return created.size
+    }
+
+    fun renameBay(bayID: String, name: String): StructureError? {
+        val bay = state.value.bays.firstOrNull { it.id == bayID } ?: return StructureError.EMPTY
+        Zones.bayNameError(state.value.bays, bay.zoneId, name, bayID)?.let { return it }
+        mutate { s -> s.copy(bays = s.bays.map { if (it.id == bayID) it.copy(name = name.trim()) else it }) }
+        structureAudit(name.trim(), "${bay.name} → ${name.trim()}")
+        return null
+    }
+
+    fun setBayActive(bayID: String, active: Boolean) {
+        val bay = state.value.bays.firstOrNull { it.id == bayID }
+        mutate { s -> s.copy(bays = s.bays.map { if (it.id == bayID) it.copy(active = active) else it }) }
+        structureAudit(bay?.name ?: "", if (active) L10n.t("Boksas įjungtas", "Bay activated", "Бокс включён") else L10n.t("Boksas išjungtas", "Bay deactivated", "Бокс отключён"))
+    }
+
+    fun moveBay(bayID: String, direction: Int) {
+        val bay = state.value.bays.firstOrNull { it.id == bayID } ?: return
+        val list = Zones.zoneBays(state.value.bays, bay.zoneId, true)
+        val next = swapped(list, list.indexOfFirst { it.id == bayID }, direction) ?: return
+        val orders = next.mapIndexed { index, entry -> entry.id to index + 1 }.toMap()
+        mutate { s -> s.copy(bays = s.bays.map { b -> orders[b.id]?.let { b.copy(order = it) } ?: b }) }
+    }
+
+    /** Moves a bay (and its bookings, which follow its id) to another zone. */
+    fun moveBayToZone(bayID: String, zoneID: String): StructureError? {
+        val current = state.value
+        val bay = current.bays.firstOrNull { it.id == bayID } ?: return null
+        if (bay.zoneId == zoneID) return null
+        Zones.bayNameError(current.bays, zoneID, bay.name, bayID)?.let { return it }
+        val order = Zones.nextOrder(Zones.zoneBays(current.bays, zoneID, true).map { it.order })
+        mutate { s -> s.copy(bays = s.bays.map { if (it.id == bayID) it.copy(zoneId = zoneID, order = order) else it }) }
+        val from = current.zones.firstOrNull { it.id == bay.zoneId }?.name ?: ""
+        val to = current.zones.firstOrNull { it.id == zoneID }?.name ?: ""
+        structureAudit(bay.name, "$from → $to")
+        return null
+    }
+
+    fun deleteBay(bayID: String): DeleteCheck {
+        val current = state.value
+        val check = Zones.checkDeleteBay(current.jobs, bayID)
+        if (check !is DeleteCheck.Allowed) return check
+        val bay = current.bays.firstOrNull { it.id == bayID }
+        mutate { s ->
+            s.copy(bays = if (check.archive) s.bays.map { if (it.id == bayID) it.copy(archived = true, active = false) else it } else s.bays.filter { it.id != bayID })
+        }
+        structureAudit(bay?.name ?: "", L10n.t("Boksas pašalintas", "Bay deleted", "Бокс удалён"))
+        return check
     }
 
     /* ---------------------------------------------------------------------- */

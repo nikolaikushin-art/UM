@@ -49,6 +49,13 @@ final class ScreenshotTests: XCTestCase {
 
         tap("tab.studio")
         snap("10-studio")
+        // Studio → Zones and bays (Zona → Boksas).
+        let zones = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'zon' OR label CONTAINS[c] 'зон'")).firstMatch
+        if zones.waitForExistence(timeout: 3) {
+            zones.tap()
+            snap("10b-zones")
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+        }
 
         tap("tab.today")
         let assistant = app.buttons["assistant.open"]

@@ -1,5 +1,7 @@
 package com.rork.uniquedetailingopsandroid.ui.screens
 
+import com.rork.uniquedetailingopsandroid.data.Zones
+import com.rork.uniquedetailingopsandroid.ui.components.ZoneBayPicker
 import com.rork.uniquedetailingopsandroid.data.requisites
 import com.rork.uniquedetailingopsandroid.data.L10n
 import com.rork.uniquedetailingopsandroid.data.Tr
@@ -593,7 +595,11 @@ fun NewOrderSheet(
                 ?: state.services.firstOrNull()?.id ?: "",
         )
     }
-    var bay by remember { mutableStateOf(1) }
+    // Only bookable bays (active bay of an active zone) from Studio → Zones and bays.
+    val bayOptions = Zones.calendarBays(state.zones, state.bays).filter { it.bookable }
+    var bay by remember { mutableStateOf(bayOptions.firstOrNull()?.id ?: "") }
+    if (bayOptions.isNotEmpty() && bayOptions.none { it.id == bay }) bay = bayOptions.first().id
+    val bayOption = bayOptions.firstOrNull { it.id == bay }
     var master by remember {
         mutableStateOf(
             state.staff.firstOrNull { it.isActive && it.role.name == "MASTER" }?.fullName
@@ -607,12 +613,12 @@ fun NewOrderSheet(
     val service = state.services.firstOrNull { it.id == serviceID }
     val slotStart = Fmt.at(startHour, 0, dayOffset)
     val slotEnd = slotStart + ((service?.hours ?: 1.0) * 3_600_000).toLong()
-    val bayClash = state.jobs.filter { it.bay == bay && it.status != JobStatus.DONE && it.start < slotEnd && slotStart < it.end }
+    val bayClash = if (bay.isEmpty()) emptyList() else Zones.bayConflicts(state.jobs, bay, slotStart, slotEnd)
     val masterClash = state.jobs.filter { master.isNotEmpty() && it.assignedTo == master && it.status != JobStatus.DONE && it.start < slotEnd && slotStart < it.end }
     // The order's price starts from the catalogue and can be agreed per car.
     var priceText by remember(serviceID) { mutableStateOf(Fmt.moneyInput(service?.price ?: 0)) }
     val canSubmit = name.isNotBlank() && phone.isNotBlank() &&
-        vehicle.isNotBlank() && service != null && bayClash.isEmpty()
+        vehicle.isNotBlank() && service != null && bayOption != null && bayClash.isEmpty()
 
     BrandSheet(
         title = if (lead != null) L10n.t("Registruoti klientą", "Book client", "Записать клиента") else L10n.t("Nauja rezervacija", "New booking", "Новая запись"),
@@ -662,15 +668,14 @@ fun NewOrderSheet(
             }
         }
 
-        Text(
-            text = L10n.t("BOKSAS", "BAY", "БОКС"),
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 0.5.sp,
-            color = Brand.colors.textSecondary,
-        )
-        ChoiceRow(options = listOf(1 to L10n.t("Boksas 1", "Bay 1", "Бокс 1"), 2 to L10n.t("Boksas 2", "Bay 2", "Бокс 2"), 3 to L10n.t("Boksas 3", "Bay 3", "Бокс 3")), selection = bay) {
-            bay = it
+        if (bayOptions.isEmpty()) {
+            Text(
+                L10n.t("Nėra aktyvių boksų — juos pridėkite: Studija → Zonos ir boksai.", "No active bays — add them in Studio → Zones and bays.", "Нет активных боксов — добавьте их: Студия → Зоны и боксы."),
+                fontSize = 13.sp,
+                color = Brand.colors.accent,
+            )
+        } else {
+            ZoneBayPicker(options = bayOptions, selection = bay) { bay = it }
         }
 
         Text(
@@ -706,9 +711,9 @@ fun NewOrderSheet(
         if (bayClash.isNotEmpty()) {
             Text(
                 text = L10n.t(
-                    "Boksas $bay tuo metu užimtas: ${bayClash.joinToString { "${it.vehicle} ${Fmt.timeRange(it.start, it.end)}" }}. Pasirinkite kitą laiką ar boksą.",
-                    "Bay $bay is taken then: ${bayClash.joinToString { "${it.vehicle} ${Fmt.timeRange(it.start, it.end)}" }}. Pick another time or bay.",
-                    "Бокс $bay в это время занят: ${bayClash.joinToString { "${it.vehicle} ${Fmt.timeRange(it.start, it.end)}" }}. Выберите другое время или бокс.",
+                    "${bayOption?.label ?: ""} tuo metu užimtas: ${bayClash.joinToString { "${it.vehicle} ${Fmt.timeRange(it.start, it.end)}" }}. Pasirinkite kitą laiką ar boksą.",
+                    "${bayOption?.label ?: ""} is taken then: ${bayClash.joinToString { "${it.vehicle} ${Fmt.timeRange(it.start, it.end)}" }}. Pick another time or bay.",
+                    "${bayOption?.label ?: ""} в это время занят: ${bayClash.joinToString { "${it.vehicle} ${Fmt.timeRange(it.start, it.end)}" }}. Выберите другое время или бокс.",
                 ),
                 fontSize = 13.sp,
                 color = Brand.colors.accent,
@@ -781,7 +786,8 @@ fun NewOrderSheet(
                 customerName = customer.fullName,
                 customerPhone = customer.phone,
                 service = chosen.name,
-                bay = bay,
+                bay = bayOption?.number ?: 1,
+                bayId = bayOption?.id,
                 start = start,
                 end = start + (chosen.hours * 3_600_000).toLong(),
                 price = (Fmt.parseMoney(priceText) ?: chosen.price).coerceAtLeast(0),
@@ -795,7 +801,7 @@ fun NewOrderSheet(
                 history = listOf(
                     JobEvent(
                         title = L10n.t("Užsakymas sukurtas", "Order created", "Заказ создан"),
-                        detail = L10n.t("${chosen.name}, boksas ${bay}", "${chosen.name}, bay ${bay}", "${chosen.name}, бокс ${bay}"),
+                        detail = "${chosen.name}, ${bayOption?.label ?: ""}",
                         actor = state.account?.fullName ?: "",
                     ),
                 ),

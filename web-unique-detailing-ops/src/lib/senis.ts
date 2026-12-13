@@ -9,6 +9,7 @@
  *
  * Same logic in Kotlin (SenisCore.kt) and Swift (SenisCore.swift).
  */
+import { placeLabel } from "./zones";
 import { L10n, canSeeMoney, jobProgress, jobTotal, type Job, type SenisKind, type SenisPriority, type SenisRecord } from "./domain";
 import * as fmt from "./format";
 import { findContent, findVehicle, tokenize, type Parsed } from "./assistantNlu";
@@ -465,7 +466,7 @@ export const focus = (ctx: AssistantContext, now: Date): AssistantReply => {
   for (const job of soon.slice(0, 3)) {
     plan.push({
       title: T(`${fmt.time(new Date(job.start))} atvyksta ${job.plate || job.vehicle}`, `${fmt.time(new Date(job.start))} arriving: ${job.plate || job.vehicle}`, `${fmt.time(new Date(job.start))} приезжает ${job.plate || job.vehicle}`),
-      detail: `${job.vehicle} · ${job.service} · ${T("boksas", "bay", "бокс")} ${job.bay} · ${job.assignedTo || T("meistras nepriskirtas", "no master yet", "мастер не назначен")}`,
+      detail: `${job.vehicle} · ${job.service} · ${placeLabel(ctx.store.zones, ctx.store.bays, job)} · ${job.assignedTo || T("meistras nepriskirtas", "no master yet", "мастер не назначен")}`,
       jobID: job.id,
     });
   }

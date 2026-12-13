@@ -66,6 +66,10 @@ import {
   saveSyncConfig,
 } from "./sync";
 import { seedServices } from "./priceList";
+import {
+  checkDeleteBay, checkDeleteZone, placeLabel, bayNameError, missingStructure, nextBayNames, nextOrder, reorder,
+  visibleZones, zoneBays, zoneNameError, type Bay, type DeleteCheck, type StructureError, type Zone,
+} from "./zones";
 import { credentials, loadValue, removeValue, saveValue } from "./storage";
 
 /** Session life, mirroring the iOS Keychain session. */
@@ -88,6 +92,9 @@ interface StoreValue {
   vehicles: Vehicle[];
   leads: Lead[];
   services: ServiceItem[];
+  /** Operational structure (Zona → Boksas), edited in Studio → Zones and bays. */
+  zones: Zone[];
+  bays: Bay[];
   payments: Payment[];
   inventory: InventoryItem[];
   movements: StockMovement[];
@@ -211,6 +218,21 @@ interface StoreValue {
   addService: (service: ServiceItem) => void;
   updateService: (service: ServiceItem) => void;
 
+  // Zones and bays (permission structure.manage)
+  addZone: (name: string) => StructureError | null;
+  renameZone: (zoneID: string, name: string) => StructureError | null;
+  setZoneActive: (zoneID: string, active: boolean) => void;
+  moveZone: (zoneID: string, direction: -1 | 1) => void;
+  /** Checks first; when allowed, removes (or archives, if jobs used it) the zone and its bays. */
+  deleteZone: (zoneID: string) => DeleteCheck;
+  addBays: (zoneID: string, count: number) => number;
+  renameBay: (bayID: string, name: string) => StructureError | null;
+  setBayActive: (bayID: string, active: boolean) => void;
+  moveBay: (bayID: string, direction: -1 | 1) => void;
+  /** Moves a bay (and its bookings) to another zone; fails on a duplicate name there. */
+  moveBayToZone: (bayID: string, zoneID: string) => StructureError | null;
+  deleteBay: (bayID: string) => DeleteCheck;
+
   // Warehouse
   addInventoryItem: (item: InventoryItem) => void;
   updateInventoryItem: (item: InventoryItem) => void;
@@ -310,6 +332,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [services, setServices] = useState<ServiceItem[]>(
     () => loadValue<ServiceItem[]>("services") ?? seedServices,
   );
+  const [zones, setZones] = useState<Zone[]>(() => loadValue<Zone[]>("zones") ?? []);
+  const [bays, setBays] = useState<Bay[]>(() => loadValue<Bay[]>("bays") ?? []);
   const [payments, setPayments] = useState<Payment[]>(() =>
     initial("payments", null, []),
   );
@@ -372,6 +396,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => saveValue("leads", leads), [leads]);
   useEffect(() => saveValue("senis", senis), [senis]);
   useEffect(() => saveValue("services", services), [services]);
+  useEffect(() => saveValue("zones", zones), [zones]);
+  useEffect(() => saveValue("bays", bays), [bays]);
   useEffect(() => saveValue("payments", payments), [payments]);
   useEffect(() => saveValue("inventory", inventory), [inventory]);
   useEffect(() => saveValue("movements", movements), [movements]);
@@ -393,11 +419,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(syncEngine.status);
   const [syncConfig, setSyncConfig] = useState<SyncConfig | null>(() => loadSyncConfig());
   const latest = useRef({
-    jobs, customers, vehicles, leads, services, payments, inventory, movements,
+    jobs, customers, vehicles, leads, services, zones, bays, payments, inventory, movements,
     staff, shifts, auditEvents, consents, dataRequests, studioProfile, invoiceCounter, senis,
   });
   latest.current = {
-    jobs, customers, vehicles, leads, services, payments, inventory, movements,
+    jobs, customers, vehicles, leads, services, zones, bays, payments, inventory, movements,
     staff, shifts, auditEvents, consents, dataRequests, studioProfile, invoiceCounter, senis,
   };
 
@@ -424,7 +450,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
     });
     const refKey: Record<string, string> = {
-      jobs: "jobs", customers: "customers", vehicles: "vehicles", leads: "leads", services: "services",
+      jobs: "jobs", customers: "customers", vehicles: "vehicles", leads: "leads", services: "services", zones: "zones", bays: "bays",
       payments: "payments", inventory: "inventory", movements: "movements", staff: "staff", shifts: "shifts",
       audit: "auditEvents", consents: "consents", dataRequests: "dataRequests", senis: "senis",
     };
@@ -435,6 +461,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       listOf("vehicles", () => L().vehicles, setVehicles),
       listOf("leads", () => L().leads, setLeads, byDateDesc((lead) => lead.createdAt)),
       listOf("services", () => L().services, setServices),
+      listOf("zones", () => L().zones, setZones),
+      listOf("bays", () => L().bays, setBays),
       listOf("payments", () => L().payments, setPayments, byDateDesc((payment) => payment.date)),
       listOf("inventory", () => L().inventory, setInventory),
       listOf("movements", () => L().movements, setMovements, byDateDesc((movement) => movement.date)),
@@ -493,7 +521,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // Any local edit to shared data is pushed within a second.
   useEffect(() => {
     syncEngine.schedulePush();
-  }, [jobs, customers, vehicles, leads, services, payments, inventory, movements,
+  }, [jobs, customers, vehicles, leads, services, zones, bays, payments, inventory, movements,
       staff, shifts, auditEvents, consents, dataRequests, studioProfile, invoiceCounter]);
 
   const connectSync = useCallback(async (config: SyncConfig) => {
@@ -508,12 +536,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     // A joining device takes the studio's data as it is: anything typed on this
     // device before (tests, an old install) must not leak into the studio.
     const cleared = {
-      jobs: [], customers: [], vehicles: [], leads: [], services: [], payments: [], inventory: [],
+      jobs: [], customers: [], vehicles: [], leads: [], services: [], zones: [], bays: [], payments: [], inventory: [],
       movements: [], staff: [], shifts: [], auditEvents: [], consents: [], dataRequests: [], senis: [],
     };
     latest.current = { ...latest.current, ...cleared };
     setSenis([]);
-    setJobs([]); setCustomers([]); setVehicles([]); setLeads([]); setServices([]); setPayments([]);
+    setJobs([]); setCustomers([]); setVehicles([]); setLeads([]); setServices([]); setZones([]); setBays([]); setPayments([]);
     setInventory([]); setMovements([]); setStaff([]); setShifts([]); setAuditEvents([]); setConsents([]);
     setDataRequests([]);
     credentials.clear();
@@ -1107,7 +1135,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       pushNotification(
         "orders",
         L10n.t("Nauja rezervacija", "New booking", "Новая запись"),
-        L10n.t(`${entry.vehicle} — ${entry.service}, boksas ${entry.bay}, ${fmt.time(entry.start)}.`, `${entry.vehicle} — ${entry.service}, bay ${entry.bay}, ${fmt.time(entry.start)}.`, `${entry.vehicle} — ${entry.service}, бокс ${entry.bay}, ${fmt.time(entry.start)}.`),
+        `${entry.vehicle} — ${entry.service}, ${placeLabel(latest.current.zones, latest.current.bays, entry)}, ${fmt.time(entry.start)}.`,
       );
     },
     [logAudit, pushNotification],
@@ -1728,6 +1756,173 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   /* ---------------------------------------------------------------------- */
+  /* Zones and bays                                                         */
+  /* ---------------------------------------------------------------------- */
+
+  // Migration: the first time this studio has no zones, the defaults appear;
+  // any legacy bay number used by a job gets its bay. Deterministic ids keep
+  // two devices doing this at once from creating duplicates. Waits until the
+  // first sync so a linked device takes the studio's structure instead.
+  useEffect(() => {
+    if (!account) return;
+    if (syncConfig && !syncStatus.lastSyncAt) return;
+    const initialized = loadValue<boolean>("zonesInitialized") === true;
+    const add = missingStructure(zones, bays, jobs, initialized);
+    if (add.zones.length) setZones((current) => [...current, ...add.zones.filter((z) => !current.some((c) => c.id === z.id))]);
+    if (add.bays.length) setBays((current) => [...current, ...add.bays.filter((b) => !current.some((c) => c.id === b.id))]);
+    if (!initialized && (zones.length > 0 || add.zones.length > 0)) saveValue("zonesInitialized", true);
+  }, [account, syncConfig, syncStatus.lastSyncAt, zones, bays, jobs]);
+
+  const structureAudit = useCallback(
+    (object: string, details: string) => logAudit("structureChanged", { object, details }),
+    [logAudit],
+  );
+
+  const addZone = useCallback(
+    (name: string): StructureError | null => {
+      const error = zoneNameError(latest.current.zones, name);
+      if (error) return error;
+      const zone: Zone = { id: uuid(), name: name.trim(), order: nextOrder(visibleZones(latest.current.zones)), active: true, createdAt: new Date().toISOString() };
+      latest.current.zones = [...latest.current.zones, zone];
+      setZones((current) => [...current, zone]);
+      structureAudit(zone.name, L10n.t("Pridėta zona", "Zone added", "Добавлена зона"));
+      return null;
+    },
+    [structureAudit],
+  );
+
+  const renameZone = useCallback(
+    (zoneID: string, name: string): StructureError | null => {
+      const error = zoneNameError(latest.current.zones, name, zoneID);
+      if (error) return error;
+      const previous = latest.current.zones.find((zone) => zone.id === zoneID);
+      setZones((current) => current.map((zone) => (zone.id === zoneID ? { ...zone, name: name.trim() } : zone)));
+      structureAudit(name.trim(), `${previous?.name ?? ""} → ${name.trim()}`);
+      return null;
+    },
+    [structureAudit],
+  );
+
+  const setZoneActive = useCallback(
+    (zoneID: string, active: boolean) => {
+      const zone = latest.current.zones.find((entry) => entry.id === zoneID);
+      setZones((current) => current.map((entry) => (entry.id === zoneID ? { ...entry, active } : entry)));
+      structureAudit(zone?.name ?? "", active ? L10n.t("Zona įjungta", "Zone activated", "Зона включена") : L10n.t("Zona išjungta", "Zone deactivated", "Зона отключена"));
+    },
+    [structureAudit],
+  );
+
+  const moveZone = useCallback((zoneID: string, direction: -1 | 1) => {
+    const changed = reorder(visibleZones(latest.current.zones), zoneID, direction);
+    if (!changed.length) return;
+    setZones((current) => current.map((zone) => changed.find((entry) => entry.id === zone.id) ?? zone));
+  }, []);
+
+  const deleteZone = useCallback(
+    (zoneID: string): DeleteCheck => {
+      const check = checkDeleteZone(latest.current.jobs, latest.current.bays, zoneID);
+      if (!check.ok) return check;
+      const zone = latest.current.zones.find((entry) => entry.id === zoneID);
+      const used = (bayID: string) => latest.current.jobs.some((job) => (job.bayId || `bay-${job.bay}`) === bayID);
+      if (check.archive) {
+        setZones((current) => current.map((entry) => (entry.id === zoneID ? { ...entry, archived: true, active: false } : entry)));
+        setBays((current) =>
+          current
+            .filter((bay) => bay.zoneId !== zoneID || used(bay.id))
+            .map((bay) => (bay.zoneId === zoneID ? { ...bay, archived: true, active: false } : bay)),
+        );
+      } else {
+        setZones((current) => current.filter((entry) => entry.id !== zoneID));
+        setBays((current) => current.filter((bay) => bay.zoneId !== zoneID));
+      }
+      structureAudit(zone?.name ?? "", L10n.t("Zona pašalinta", "Zone deleted", "Зона удалена"));
+      return check;
+    },
+    [structureAudit],
+  );
+
+  const addBays = useCallback(
+    (zoneID: string, count: number): number => {
+      const amount = Math.max(0, Math.min(Math.floor(count), 200));
+      if (!amount || !latest.current.zones.some((zone) => zone.id === zoneID)) return 0;
+      const siblings = zoneBays(latest.current.bays, zoneID, true);
+      const names = nextBayNames(latest.current.bays, zoneID, amount, L10n.t("Boksas", "Bay", "Бокс"));
+      const base = nextOrder(siblings);
+      const created: Bay[] = names.map((name, index) => ({
+        id: uuid(), zoneId: zoneID, name, order: base + index, active: true, createdAt: new Date().toISOString(),
+      }));
+      latest.current.bays = [...latest.current.bays, ...created];
+      setBays((current) => [...current, ...created]);
+      const zone = latest.current.zones.find((entry) => entry.id === zoneID);
+      structureAudit(zone?.name ?? "", L10n.t(`Pridėta boksų: ${created.length}`, `Bays added: ${created.length}`, `Добавлено боксов: ${created.length}`));
+      return created.length;
+    },
+    [structureAudit],
+  );
+
+  const renameBay = useCallback(
+    (bayID: string, name: string): StructureError | null => {
+      const bay = latest.current.bays.find((entry) => entry.id === bayID);
+      if (!bay) return "empty";
+      const error = bayNameError(latest.current.bays, bay.zoneId, name, bayID);
+      if (error) return error;
+      setBays((current) => current.map((entry) => (entry.id === bayID ? { ...entry, name: name.trim() } : entry)));
+      structureAudit(name.trim(), `${bay.name} → ${name.trim()}`);
+      return null;
+    },
+    [structureAudit],
+  );
+
+  const setBayActive = useCallback(
+    (bayID: string, active: boolean) => {
+      const bay = latest.current.bays.find((entry) => entry.id === bayID);
+      setBays((current) => current.map((entry) => (entry.id === bayID ? { ...entry, active } : entry)));
+      structureAudit(bay?.name ?? "", active ? L10n.t("Boksas įjungtas", "Bay activated", "Бокс включён") : L10n.t("Boksas išjungtas", "Bay deactivated", "Бокс отключён"));
+    },
+    [structureAudit],
+  );
+
+  const moveBay = useCallback((bayID: string, direction: -1 | 1) => {
+    const bay = latest.current.bays.find((entry) => entry.id === bayID);
+    if (!bay) return;
+    const changed = reorder(zoneBays(latest.current.bays, bay.zoneId, true), bayID, direction);
+    if (!changed.length) return;
+    setBays((current) => current.map((entry) => changed.find((item) => item.id === entry.id) ?? entry));
+  }, []);
+
+  const moveBayToZone = useCallback(
+    (bayID: string, zoneID: string): StructureError | null => {
+      const bay = latest.current.bays.find((entry) => entry.id === bayID);
+      if (!bay || bay.zoneId === zoneID) return null;
+      const error = bayNameError(latest.current.bays, zoneID, bay.name, bayID);
+      if (error) return error;
+      const order = nextOrder(zoneBays(latest.current.bays, zoneID, true));
+      setBays((current) => current.map((entry) => (entry.id === bayID ? { ...entry, zoneId: zoneID, order } : entry)));
+      const from = latest.current.zones.find((zone) => zone.id === bay.zoneId)?.name ?? "";
+      const to = latest.current.zones.find((zone) => zone.id === zoneID)?.name ?? "";
+      structureAudit(bay.name, `${from} → ${to}`);
+      return null;
+    },
+    [structureAudit],
+  );
+
+  const deleteBay = useCallback(
+    (bayID: string): DeleteCheck => {
+      const check = checkDeleteBay(latest.current.jobs, bayID);
+      if (!check.ok) return check;
+      const bay = latest.current.bays.find((entry) => entry.id === bayID);
+      setBays((current) =>
+        check.archive
+          ? current.map((entry) => (entry.id === bayID ? { ...entry, archived: true, active: false } : entry))
+          : current.filter((entry) => entry.id !== bayID),
+      );
+      structureAudit(bay?.name ?? "", L10n.t("Boksas pašalintas", "Bay deleted", "Бокс удалён"));
+      return check;
+    },
+    [structureAudit],
+  );
+
+  /* ---------------------------------------------------------------------- */
   /* Shifts & staff                                                         */
   /* ---------------------------------------------------------------------- */
 
@@ -2034,6 +2229,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       vehicles,
       leads,
       services,
+      zones,
+      bays,
       payments,
       inventory,
       movements,
@@ -2137,6 +2334,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
       addService,
       updateService,
+      addZone, renameZone, setZoneActive, moveZone, deleteZone,
+      addBays, renameBay, setBayActive, moveBay, moveBayToZone, deleteBay,
 
       addInventoryItem,
       updateInventoryItem,
@@ -2183,7 +2382,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       syncNow,
     }),
     [
-      jobs, customers, vehicles, leads, services, payments, inventory, movements,
+      jobs, customers, vehicles, leads, services, zones, bays, payments, inventory, movements,
+      addZone, renameZone, setZoneActive, moveZone, deleteZone,
+      addBays, renameBay, setBayActive, moveBay, moveBayToZone, deleteBay,
       shifts, staff, notifications, auditEvents, consents, sessions, dataRequests, senis, addSenis, updateSenis, removeSenis, pushNotification,
       settings, studioProfile, account, invoiceCounter, needsOwnerSetup, isLocked,
       requiresPasswordChange, role, lockoutRemaining, now, signIn, signOut,

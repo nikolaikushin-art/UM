@@ -30,6 +30,7 @@ import { Screen } from "@/components/Shell";
 import { canSeeMoney, jobProgress, completedStepCount, type SupplierOrder } from "@/lib/domain";
 import { SupplierOrdersSheet } from "@/screens/StudioPages";
 import * as fmt from "@/lib/format";
+import { placeLabel } from "@/lib/zones";
 import { useStore } from "@/lib/store";
 
 import { L10n } from "@/lib/domain";
@@ -154,7 +155,7 @@ export function Today({
                       </div>
 
                       <div className="flex flex-col gap-1 text-[13px] text-ink-secondary">
-                        <span className="truncate">{L10n.t("Boksas", "Bay", "Бокс")}{" "}{job.bay}</span>
+                        <span className="truncate">{placeLabel(store.zones, store.bays, job)}</span>
                         <span className="tnum truncate">
                           {fmt.timeRange(job.start, job.end)}
                         </span>

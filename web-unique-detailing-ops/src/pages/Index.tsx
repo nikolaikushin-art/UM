@@ -49,7 +49,7 @@ export default function Index() {
   const store = useStore();
   const [tab, setTab] = useState<AppTab>("today");
   const [detail, setDetail] = useState<Detail>(null);
-  const [isCreatingOrder, setCreatingOrder] = useState<false | { start?: Date; bay?: number }>(false);
+  const [isCreatingOrder, setCreatingOrder] = useState<false | { start?: Date; bay?: string }>(false);
   const [isShowingNotifications, setShowingNotifications] = useState(false);
   const [isSearching, setSearching] = useState(false);
   const [studioPick, setStudioPick] = useState<StudioRoute | null>(null);

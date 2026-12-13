@@ -13,8 +13,16 @@ struct ScheduleContentView: View {
     @State private var editing: Job?
     @State private var masterFilter = ""
     @State private var statusFilter: JobStatus?
+    @State private var zoneFilter = ""
 
-    private var bays: [Int] { Array(Set([1, 2, 3] + store.jobs.map(\.bay))).filter { $0 > 0 }.sorted() }
+    /// Columns from Studio → Zones and bays: bookable bays zone by zone, plus a
+    /// deactivated bay only on a day it still holds a booking.
+    private var bays: [BayOption] {
+        Zones.calendarBays(zones: store.zones, bays: store.bays, jobs: dayJobs)
+            .filter { (zoneFilter.isEmpty || $0.zoneId == zoneFilter) && ($0.bookable || dayJobs.contains(where: { job in Zones.jobBayID(job) == $0.id })) }
+    }
+
+    private func zoneOf(_ job: Job) -> String { store.bays.first { $0.id == Zones.jobBayID(job) }?.zoneId ?? "" }
     private let startHour: Int = 8
     private let endHour: Int = 20
     private let hourHeight: CGFloat = 68
@@ -26,6 +34,7 @@ struct ScheduleContentView: View {
     private var filteredJobs: [Job] {
         store.jobs.filter {
             (masterFilter.isEmpty || $0.assignedTo == masterFilter) && (statusFilter == nil || $0.status == statusFilter)
+                && (zoneFilter.isEmpty || zoneOf($0) == zoneFilter)
         }
     }
 
@@ -130,22 +139,27 @@ struct ScheduleContentView: View {
                 Text(L10n.t("Visi meistrai", "All masters", "Все мастера")).tag("")
                 ForEach(masters, id: \.self) { Text($0).tag($0) }
             }
+            Picker(L10n.t("Zona", "Zone", "Зона"), selection: $zoneFilter) {
+                Text(L10n.t("Visos zonos", "All zones", "Все зоны")).tag("")
+                ForEach(Zones.activeZones(store.zones)) { Text($0.name).tag($0.id) }
+            }
             Picker(L10n.t("Būsena", "Status", "Статус"), selection: $statusFilter) {
                 Text(L10n.t("Visos būsenos", "All statuses", "Все статусы")).tag(JobStatus?.none)
                 ForEach(JobStatus.allCases) { Text($0.title).tag(JobStatus?.some($0)) }
             }
-            if !masterFilter.isEmpty || statusFilter != nil {
+            if !masterFilter.isEmpty || statusFilter != nil || !zoneFilter.isEmpty {
                 Button(L10n.t("Išvalyti filtrus", "Clear filters", "Сбросить фильтры"), role: .destructive) {
                     masterFilter = ""
                     statusFilter = nil
+                    zoneFilter = ""
                 }
             }
         } label: {
-            Image(systemName: masterFilter.isEmpty && statusFilter == nil
+            Image(systemName: masterFilter.isEmpty && statusFilter == nil && zoneFilter.isEmpty
                   ? "line.3.horizontal.decrease.circle"
                   : "line.3.horizontal.decrease.circle.fill")
                 .font(.system(size: 22))
-                .foregroundStyle(masterFilter.isEmpty && statusFilter == nil ? Theme.textPrimary : Theme.accent)
+                .foregroundStyle(masterFilter.isEmpty && statusFilter == nil && zoneFilter.isEmpty ? Theme.textPrimary : Theme.accent)
                 .frame(width: 36, height: 36)
         }
         .accessibilityLabel(L10n.t("Filtrai", "Filters", "Фильтры"))
@@ -336,7 +350,7 @@ struct ScheduleContentView: View {
 
     private var timeline: some View {
         ScrollView(.vertical, showsIndicators: false) {
-            if isWideLayout {
+            if isWideLayout && bays.count <= 4 {
                 // Tablet: every bay fits on screen, so the columns share the width.
                 GeometryReader { proxy in
                     let available = proxy.size.width - gutterWidth - Theme.gutter * 2
@@ -345,7 +359,7 @@ struct ScheduleContentView: View {
                     HStack(alignment: .top, spacing: 0) {
                         hourGutter
                         HStack(alignment: .top, spacing: 10) {
-                            ForEach(bays, id: \.self) { bay in
+                            ForEach(bays) { bay in
                                 bayColumn(bay, width: width)
                             }
                         }
@@ -361,7 +375,7 @@ struct ScheduleContentView: View {
 
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(alignment: .top, spacing: 10) {
-                            ForEach(bays, id: \.self) { bay in
+                            ForEach(bays) { bay in
                                 bayColumn(bay, width: compactColumnWidth)
                             }
                         }
@@ -395,8 +409,8 @@ struct ScheduleContentView: View {
         .padding(.trailing, 6)
     }
 
-    private func bayColumn(_ bay: Int, width: CGFloat) -> some View {
-        let jobs = dayJobs.filter { $0.bay == bay }
+    private func bayColumn(_ bay: BayOption, width: CGFloat) -> some View {
+        let jobs = dayJobs.filter { Zones.jobBayID($0) == bay.id }
         let master = jobs.first?.assignedTo ?? L10n.t("Laisva", "Free", "Свободно")
 
         return VStack(spacing: 0) {
@@ -405,11 +419,13 @@ struct ScheduleContentView: View {
                     Image(systemName: "car.side")
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.textSecondary)
-                    Text(L10n.t("Boksas \(bay)", "Bay \(bay)", "Бокс \(bay)"))
+                    Text(bay.bayName)
                         .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(Theme.textPrimary)
+                        .foregroundStyle(bay.bookable ? Theme.textPrimary : Theme.textTertiary)
+                        .lineLimit(1)
                 }
-                Text(master)
+                // Zone above every column (Zona → Boksas), then who works there.
+                Text(bay.zoneName.isEmpty ? master : "\(bay.zoneName) · \(master)")
                     .font(.system(size: 11))
                     .foregroundStyle(Theme.textTertiary)
                     .lineLimit(1)

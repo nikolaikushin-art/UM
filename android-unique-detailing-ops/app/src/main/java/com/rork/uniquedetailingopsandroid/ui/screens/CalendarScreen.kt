@@ -42,6 +42,8 @@ import com.rork.uniquedetailingopsandroid.data.JobStatus
 import com.rork.uniquedetailingopsandroid.data.L10n
 import com.rork.uniquedetailingopsandroid.data.Permission
 import com.rork.uniquedetailingopsandroid.data.StudioState
+import com.rork.uniquedetailingopsandroid.data.Zones
+import com.rork.uniquedetailingopsandroid.ui.components.ZoneBayPicker
 import com.rork.uniquedetailingopsandroid.ui.components.BrandCard
 import com.rork.uniquedetailingopsandroid.ui.components.BrandSheet
 import com.rork.uniquedetailingopsandroid.ui.components.EmptyState
@@ -61,8 +63,9 @@ private const val DAY_MS = 86_400_000L
 
 /** Bay and master clash checks shared by the calendar and booking forms. */
 object CalendarLogic {
-    fun bayConflicts(jobs: List<Job>, bay: Int, start: Long, end: Long, excluding: String? = null): List<Job> =
-        jobs.filter { it.id != excluding && it.bay == bay && it.status != JobStatus.DONE && it.start < end && start < it.end }
+    /** Clashes go by bay id: "Boksas 1" in two zones are two different bays. */
+    fun bayConflicts(jobs: List<Job>, bayID: String, start: Long, end: Long, excluding: String? = null): List<Job> =
+        Zones.bayConflicts(jobs, bayID, start, end, excluding)
 
     fun staffConflicts(jobs: List<Job>, master: String, start: Long, end: Long, excluding: String? = null): List<Job> =
         if (master.isEmpty()) emptyList()
@@ -121,9 +124,15 @@ fun BookingCalendar(store: AppStore, state: StudioState, onOpenJob: (String) -> 
     }
     var anchor by remember { mutableStateOf(Fmt.startOfDay(state.now)) }
     var editing by remember { mutableStateOf<Job?>(null) }
+    var zoneFilter by remember { mutableStateOf("") }
     val canEdit = state.can(Permission.ORDERS_CREATE)
+    val allBays = Zones.calendarBays(state.zones, state.bays, state.jobs)
+    val zoneOf = { job: Job -> state.bays.firstOrNull { it.id == Zones.jobBayID(job) }?.zoneId ?: "" }
+    val label = { job: Job -> Zones.placeLabel(state.zones, state.bays, job) }
 
-    fun jobsOn(day: Long) = state.jobs.filter { CalendarLogic.sameDay(it.start, day) }.sortedBy { it.start }
+    fun jobsOn(day: Long) = state.jobs
+        .filter { CalendarLogic.sameDay(it.start, day) && (zoneFilter.isEmpty() || zoneOf(it) == zoneFilter) }
+        .sortedBy { it.start }
 
     fun shift(direction: Int) {
         anchor = when (mode) {
@@ -179,19 +188,31 @@ fun BookingCalendar(store: AppStore, state: StudioState, onOpenJob: (String) -> 
                     ),
                     selection = mode,
                 ) { mode = it }
+                // Zone filter (Studio → Zones and bays decides which zones exist).
+                val activeZones = Zones.activeZones(state.zones)
+                if (activeZones.size > 1) {
+                    FilterPills(
+                        options = listOf(PillOption("", L10n.t("Visos zonos", "All zones", "Все зоны"))) + activeZones.map { PillOption(it.id, it.name) },
+                        selection = zoneFilter,
+                    ) { zoneFilter = it }
+                }
             }
         }
 
         when (mode) {
             CalendarMode.DAY -> {
                 DayStrip(weekDays, anchor) { anchor = it }
-                ScheduleCard(jobsOn(anchor), onOpenJob, onLongPress = if (canEdit) ({ editing = it }) else null)
+                val dayJobs = jobsOn(anchor)
+                val rows = allBays.filter { bay ->
+                    (zoneFilter.isEmpty() || bay.zoneId == zoneFilter) && (bay.bookable || dayJobs.any { Zones.jobBayID(it) == bay.id })
+                }
+                ScheduleCard(dayJobs, rows, onOpenJob, onLongPress = if (canEdit) ({ editing = it }) else null)
             }
-            CalendarMode.WEEK -> DayList(weekDays, showEmpty = true, ::jobsOn, onOpenJob, if (canEdit) ({ editing = it }) else null) {
+            CalendarMode.WEEK -> DayList(weekDays, showEmpty = true, ::jobsOn, label, onOpenJob, if (canEdit) ({ editing = it }) else null) {
                 anchor = it
                 mode = CalendarMode.DAY
             }
-            CalendarMode.AGENDA -> DayList(CalendarLogic.days(anchor, 14), showEmpty = false, ::jobsOn, onOpenJob, if (canEdit) ({ editing = it }) else null) {
+            CalendarMode.AGENDA -> DayList(CalendarLogic.days(anchor, 14), showEmpty = false, ::jobsOn, label, onOpenJob, if (canEdit) ({ editing = it }) else null) {
                 anchor = it
                 mode = CalendarMode.DAY
             }
@@ -258,6 +279,7 @@ private fun DayList(
     days: List<Long>,
     showEmpty: Boolean,
     jobsOn: (Long) -> List<Job>,
+    place: (Job) -> String,
     onOpenJob: (String) -> Unit,
     onEdit: ((Job) -> Unit)?,
     onPickDay: (Long) -> Unit,
@@ -305,7 +327,7 @@ private fun DayList(
                         Column(Modifier.weight(1f)) {
                             Text("${job.vehicle} ${job.plate}", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Brand.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
-                                "${job.service} · ${L10n.t("boksas ${job.bay}", "bay ${job.bay}", "бокс ${job.bay}")} · ${job.assignedTo}",
+                                "${job.service} · ${place(job)} · ${job.assignedTo}",
                                 fontSize = 12.sp,
                                 color = Brand.colors.textSecondary,
                                 maxLines = 1,
@@ -377,7 +399,7 @@ private fun BookingEditSheet(store: AppStore, state: StudioState, job: Job, onDi
     var hour by remember { mutableStateOf(startCal.get(Calendar.HOUR_OF_DAY)) }
     var minute by remember { mutableStateOf(if (startCal.get(Calendar.MINUTE) >= 30) 30 else 0) }
     var hours by remember { mutableStateOf(((job.end - job.start) / 1_800_000L).toInt().coerceAtLeast(1) / 2.0) }
-    var bay by remember { mutableStateOf(job.bay) }
+    var bay by remember { mutableStateOf(Zones.jobBayID(job)) }
     var master by remember { mutableStateOf(job.assignedTo) }
     var status by remember { mutableStateOf(job.status) }
     var confirmCancel by remember { mutableStateOf(false) }
@@ -386,7 +408,10 @@ private fun BookingEditSheet(store: AppStore, state: StudioState, job: Job, onDi
     val end = start + (hours * 3_600_000).toLong()
     val bayClash = CalendarLogic.bayConflicts(state.jobs, bay, start, end, job.id)
     val masterClash = CalendarLogic.staffConflicts(state.jobs, master, start, end, job.id)
-    val bays = (listOf(1, 2, 3, job.bay) + state.jobs.map { it.bay }).filter { it > 0 }.distinct().sorted()
+    // Bookable bays, plus this booking's own bay even if it was deactivated since.
+    val bays = Zones.calendarBays(state.zones, state.bays, listOf(job)).filter { it.bookable || it.id == Zones.jobBayID(job) }
+    val bayOption = bays.firstOrNull { it.id == bay }
+    val where = bayOption?.label ?: Zones.placeLabel(state.zones, state.bays, job)
     val masters = (listOf(job.assignedTo) + state.staff.filter { it.isActive }.map { it.fullName }).filter { it.isNotEmpty() }.distinct()
     val dayRange = (minOf(dayOffset, 0)..maxOf(dayOffset, 0) + 30)
 
@@ -421,8 +446,7 @@ private fun BookingEditSheet(store: AppStore, state: StudioState, job: Job, onDi
             selection = hours,
         ) { hours = it }
 
-        Label(L10n.t("BOKSAS", "BAY", "БОКС"))
-        FilterPills(options = bays.map { PillOption(it, L10n.t("Boksas $it", "Bay $it", "Бокс $it")) }, selection = bay) { bay = it }
+        ZoneBayPicker(options = bays, selection = bay) { bay = it }
 
         Label(L10n.t("MEISTRAS", "MASTER", "МАСТЕР"))
         FilterPills(options = masters.map { PillOption(it, it) }, selection = master) { master = it }
@@ -432,7 +456,7 @@ private fun BookingEditSheet(store: AppStore, state: StudioState, job: Job, onDi
 
         bayClash.firstOrNull()?.let {
             Text(
-                L10n.t("Boksas $bay užimtas: ${it.vehicle} ${Fmt.timeRange(it.start, it.end)}", "Bay $bay is taken: ${it.vehicle} ${Fmt.timeRange(it.start, it.end)}", "Бокс $bay занят: ${it.vehicle} ${Fmt.timeRange(it.start, it.end)}"),
+                L10n.t("$where užimtas: ${it.vehicle} ${Fmt.timeRange(it.start, it.end)}", "$where is taken: ${it.vehicle} ${Fmt.timeRange(it.start, it.end)}", "$where занят: ${it.vehicle} ${Fmt.timeRange(it.start, it.end)}"),
                 fontSize = 13.sp,
                 color = Brand.colors.accent,
             )
@@ -446,7 +470,7 @@ private fun BookingEditSheet(store: AppStore, state: StudioState, job: Job, onDi
         }
 
         PrimaryButton(title = L10n.t("Išsaugoti", "Save", "Сохранить"), enabled = bayClash.isEmpty()) {
-            store.updateJob(job.copy(start = start, end = end, bay = bay, assignedTo = master, status = status))
+            store.updateJob(job.copy(start = start, end = end, bay = bayOption?.number ?: job.bay, bayId = bay, assignedTo = master, status = status))
             onDismiss()
         }
 

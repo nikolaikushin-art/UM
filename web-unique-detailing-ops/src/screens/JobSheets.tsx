@@ -1,5 +1,5 @@
 import { Eraser, PenLine } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   ErrorBanner,
@@ -21,7 +21,8 @@ import * as fmt from "@/lib/format";
 import { useStore } from "@/lib/store";
 
 import { L10n } from "@/lib/domain";
-import { bayConflicts, fromDateInput, staffConflicts, toDateInput, toTimeInput } from "@/lib/calendar";
+import { bayConflicts, calendarBays, fromDateInput, staffConflicts, toDateInput, toTimeInput } from "@/lib/calendar";
+import { ZoneBayPicker } from "@/components/ZoneBayPicker";
 /* -------------------------------------------------------------------------- */
 /* Check-in                                                                   */
 /* -------------------------------------------------------------------------- */
@@ -534,7 +535,8 @@ export function NewOrderSheet({
   lead?: { id: string; fullName: string; phone: string; vehicleModel: string; serviceName: string };
   /** Prefill from the calendar: the slot that was clicked. */
   initialStart?: Date;
-  initialBay?: number;
+  /** Bay id (from a calendar slot). */
+  initialBay?: string;
 }) {
   const store = useStore();
   const [name, setName] = useState(lead?.fullName ?? "");
@@ -546,7 +548,14 @@ export function NewOrderSheet({
       store.services[0]?.id ??
       "",
   );
-  const [bay, setBay] = useState(String(initialBay ?? 1));
+  // Only bookable bays (active bay in an active zone) from Studio → Zones and bays.
+  const bayOptions = useMemo(() => calendarBays(store.zones, store.bays).filter((option) => option.bookable), [store.zones, store.bays]);
+  const [bay, setBay] = useState(initialBay ?? "");
+  // Pick the first bay once the structure is known (or if the chosen one disappears).
+  useEffect(() => {
+    if (bayOptions.length && !bayOptions.some((option) => option.id === bay)) setBay(bayOptions[0].id);
+  }, [bayOptions, bay]);
+  const bayOption = bayOptions.find((option) => option.id === bay);
   const [date, setDate] = useState(toDateInput(initialStart ?? new Date()));
   const [master, setMaster] = useState(
     store.staff.find((member) => member.role === "master" && member.isActive)?.fullName ??
@@ -565,14 +574,13 @@ export function NewOrderSheet({
     return day;
   })();
   const slotEnd = slotStart && service ? new Date(slotStart.getTime() + service.hours * 3_600_000) : null;
-  const bayNumber = Number.parseInt(bay, 10) || 1;
-  const bayClash = slotStart && slotEnd ? bayConflicts(store.jobs, bayNumber, slotStart, slotEnd) : [];
+  const bayClash = slotStart && slotEnd && bay ? bayConflicts(store.jobs, bay, slotStart, slotEnd) : [];
   const masterClash = slotStart && slotEnd ? staffConflicts(store.jobs, master, slotStart, slotEnd) : [];
-  const canSubmit = name.trim() && phone.trim() && vehicle.trim() && service && slotStart && bayClash.length === 0;
+  const canSubmit = name.trim() && phone.trim() && vehicle.trim() && service && slotStart && bayOption && bayClash.length === 0;
 
   const submit = () => {
     if (!service) return;
-    if (!slotStart || !slotEnd || bayClash.length) return;
+    if (!slotStart || !slotEnd || !bayOption || bayClash.length) return;
     const customer = store.findOrCreateCustomer(name.trim(), phone.trim());
     const start = slotStart;
     const end = slotEnd;
@@ -584,7 +592,8 @@ export function NewOrderSheet({
       customerName: customer.fullName,
       customerPhone: customer.phone,
       service: service.name,
-      bay: Number.parseInt(bay, 10) || 1,
+      bay: bayOption.number,
+      bayId: bayOption.id,
       start: start.toISOString(),
       end: end.toISOString(),
       price: service.price,
@@ -613,7 +622,7 @@ export function NewOrderSheet({
           id: crypto.randomUUID(),
           date: new Date().toISOString(),
           title: L10n.t("Užsakymas sukurtas", "Order created", "Заказ создан"),
-          detail: L10n.t(`${service.name}, boksas ${bay}`, `${service.name}, bay ${bay}`, `${service.name}, бокс ${bay}`),
+          detail: `${service.name}, ${bayOption.label}`,
           actor: store.account?.fullName ?? "",
         },
       ],
@@ -684,19 +693,17 @@ export function NewOrderSheet({
         </Field>
 
         <div className="grid grid-cols-2 gap-3">
-          <Field label={L10n.t("Boksas", "Bay", "Бокс")}>
-            <select
-              className={inputClass}
-              value={bay}
-              onChange={(event) => setBay(event.target.value)}
-            >
-              {Array.from(new Set([1, 2, 3, bayNumber])).sort((a, b) => a - b).map((entry) => (
-                <option key={entry} value={entry}>
-                  {L10n.t("Boksas", "Bay", "Бокс")}{" "}{entry}
-                </option>
-              ))}
-            </select>
-          </Field>
+          {bayOptions.length ? (
+            <ZoneBayPicker options={bayOptions} value={bay} onChange={setBay} selectClass={inputClass} />
+          ) : (
+            <p className="col-span-2 text-[13px] text-accent">
+              {L10n.t(
+                "Nėra aktyvių boksų — juos pridėkite: Studija → Zonos ir boksai.",
+                "No active bays — add them in Studio → Zones and bays.",
+                "Нет активных боксов — добавьте их: Студия → Зоны и боксы.",
+              )}
+            </p>
+          )}
           <Field label={L10n.t("Pradžia", "Start", "Начало")}>
             <input
               type="time"
@@ -736,9 +743,9 @@ export function NewOrderSheet({
         {bayClash.length ? (
           <p className="rounded-control border border-accent/40 p-3 text-[13px] text-accent">
             {L10n.t(
-              `Boksas ${bayNumber} tuo metu užimtas: ${bayClash.map((j) => `${j.vehicle} ${fmt.timeRange(j.start, j.end)}`).join(", ")}. Pasirinkite kitą laiką ar boksą.`,
-              `Bay ${bayNumber} is taken then: ${bayClash.map((j) => `${j.vehicle} ${fmt.timeRange(j.start, j.end)}`).join(", ")}. Pick another time or bay.`,
-              `Бокс ${bayNumber} в это время занят: ${bayClash.map((j) => `${j.vehicle} ${fmt.timeRange(j.start, j.end)}`).join(", ")}. Выберите другое время или бокс.`,
+              `${bayOption?.label ?? ""} tuo metu užimtas: ${bayClash.map((j) => `${j.vehicle} ${fmt.timeRange(j.start, j.end)}`).join(", ")}. Pasirinkite kitą laiką ar boksą.`,
+              `${bayOption?.label ?? ""} is taken then: ${bayClash.map((j) => `${j.vehicle} ${fmt.timeRange(j.start, j.end)}`).join(", ")}. Pick another time or bay.`,
+              `${bayOption?.label ?? ""} в это время занят: ${bayClash.map((j) => `${j.vehicle} ${fmt.timeRange(j.start, j.end)}`).join(", ")}. Выберите другое время или бокс.`,
             )}
           </p>
         ) : null}
