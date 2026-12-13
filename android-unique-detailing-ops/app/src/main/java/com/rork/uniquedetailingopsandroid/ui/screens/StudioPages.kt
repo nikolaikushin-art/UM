@@ -1,5 +1,7 @@
 package com.rork.uniquedetailingopsandroid.ui.screens
 
+import com.rork.uniquedetailingopsandroid.data.Pricing
+import com.rork.uniquedetailingopsandroid.data.PaymentMethod
 import com.rork.uniquedetailingopsandroid.data.L10n
 import com.rork.uniquedetailingopsandroid.data.Tr
 
@@ -551,6 +553,29 @@ private fun ReportsPage(store: AppStore, state: StudioState, onBack: () -> Unit)
                     StatBlock(L10n.t("Per dieną", "Today", "За день"), Fmt.money(store.todayRevenue()), Modifier.weight(1f))
                     StatBlock(L10n.t("Per savaitę", "This week", "За неделю"), Fmt.money(store.revenueThisWeek()), Modifier.weight(1f))
                     StatBlock(L10n.t("Per mėnesį", "This month", "За месяц"), Fmt.money(store.revenueThisMonth()), Modifier.weight(1f))
+                }
+            }
+        }
+
+        // Cash-up: today's takings by payment method — must match the drawer at closing.
+        val dayStart = Fmt.startOfDay(state.now)
+        val cash = Pricing.cashUp(state.payments, dayStart, dayStart + 86_400_000L)
+        BrandCard {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SectionHeader(L10n.t("Kasos suvestinė · šiandien", "Cash-up · today", "Кассовая сводка · сегодня"))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    StatBlock(L10n.t("Gauta", "Received", "Получено"), Fmt.money(cash.received), Modifier.weight(1f))
+                    StatBlock(L10n.t("Grąžinta", "Refunded", "Возвращено"), Fmt.money(cash.refunded), Modifier.weight(1f))
+                    StatBlock(L10n.t("Grynoji", "Net", "Итого"), Fmt.money(cash.net), Modifier.weight(1f))
+                }
+                if (cash.count == 0) {
+                    Text(L10n.t("Šiandien mokėjimų nebuvo.", "No payments today.", "Сегодня оплат не было."), fontSize = 13.sp, color = Brand.colors.textTertiary)
+                }
+                PaymentMethod.entries.filter { cash.byMethod.containsKey(it) }.forEach { method ->
+                    Row(Modifier.fillMaxWidth()) {
+                        Text(method.title, fontSize = 14.sp, color = Brand.colors.textPrimary, modifier = Modifier.weight(1f))
+                        Text(Fmt.money(cash.byMethod[method] ?: 0), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Brand.colors.textPrimary)
+                    }
                 }
             }
         }

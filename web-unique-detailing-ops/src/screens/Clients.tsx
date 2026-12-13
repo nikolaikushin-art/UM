@@ -43,7 +43,7 @@ import {
 import * as fmt from "@/lib/format";
 import { useStore } from "@/lib/store";
 
-import { L10n } from "@/lib/domain";
+import { jobTotal, L10n } from "@/lib/domain";
 type Segment = "clients" | "leads";
 
 /**
@@ -485,7 +485,7 @@ export function ClientDetail({
                       </div>
                       <StatusBadge status={job.status} compact />
                       <span className="tnum shrink-0 text-[13px] font-semibold">
-                        {fmt.money(job.price)}
+                        {fmt.money(jobTotal(job))}
                       </span>
                     </button>
                   ))}

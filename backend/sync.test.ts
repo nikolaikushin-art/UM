@@ -132,6 +132,14 @@ r = await push(C, [row(C, "jobs", "job-paid", null, tc + 10000, true), row(C, "p
 c = await pull(C);
 check("a full purge removes the order with its payments", (await rejectedHeader(r)) === 0 && c.rows.find((x) => x.id === "job-paid")?.deleted === true);
 
+r = await push(C, [row(C, "jobs", "job-disc", { id: "job-disc", price: 10000, discount: 2000 }, tc + 11000)]);
+check("a discount within the price is accepted", (await rejectedHeader(r)) === 0);
+r = await push(C, [row(C, "jobs", "job-disc", { id: "job-disc", price: 10000, discount: 15000 }, tc + 12000)]);
+c = await pull(C);
+check("a discount above the price is refused", (await rejectedHeader(r)) === 1 && (c.rows.find((x) => x.id === "job-disc")?.data as { discount: number }).discount === 2000);
+r = await push(C, [row(C, "jobs", "job-neg", { id: "job-neg", price: 10000, discount: -500 }, tc + 12000)]);
+check("a negative discount is refused", (await rejectedHeader(r)) === 1);
+
 const cors = await fetch(endpoint, { method: "OPTIONS" });
 check("CORS preflight for browsers", cors.status === 204 && cors.headers.get("access-control-allow-headers")?.includes("x-studio-key") === true);
 

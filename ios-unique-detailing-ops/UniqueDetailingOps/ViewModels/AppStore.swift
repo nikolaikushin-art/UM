@@ -48,6 +48,8 @@ final class AppStore {
     private(set) var bays: [Bay] = []
     /// Passkeys of the studio (public keys only), see Models/Passkey.swift.
     private(set) var passkeys: [PasskeyRecord] = []
+    /// Studio offers (synced `offers`, edited on web/desktop → Studio → Offers).
+    private(set) var offers: [Offer] = []
     private(set) var payments: [Payment] = []
     private(set) var invoiceCounter: Int = 4100
     private(set) var account: StaffMember?
@@ -151,6 +153,7 @@ final class AppStore {
         zones = store.load([Zone].self, key: "zones") ?? []
         bays = store.load([Bay].self, key: "bays") ?? []
         passkeys = store.load([PasskeyRecord].self, key: "passkeys") ?? []
+        offers = store.load([Offer].self, key: "offers") ?? []
         payments = store.load([Payment].self, key: "payments") ?? (demo ? SeedData.payments : [])
         jobs = store.load([Job].self, key: "jobs") ?? (demo ? SeedData.jobs(inventory: inventory) : [])
         movements = store.load([StockMovement].self, key: "movements") ?? []
@@ -1032,6 +1035,39 @@ final class AppStore {
     /// The provider decides the resulting state — the app never marks an online
     /// payment as paid by itself.
     @discardableResult
+    /// Sets an order's discount: an offer (snapshotted), a manual amount with a
+    /// reason, or 0 to remove it. Throws why it was refused.
+    func setDiscount(jobID: UUID, amount: Int, reason: String, offer: Offer? = nil) throws {
+        guard can(.paymentsCreate), let role = account?.role else { throw OperationError.notAllowed }
+        guard let order = job(id: jobID) else { throw OperationError.notFound }
+        guard Pricing.canChangeDiscount(job: order, role: role) else { throw Pricing.DiscountBlock.handedOver }
+        let value = offer.map { Pricing.offerDiscount($0, price: order.price) } ?? amount
+        let why = reason.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Offers are the studio's own rules: only manual amounts face the front-desk limit.
+        if offer == nil, let block = Pricing.manualDiscountBlock(job: order, amount: value, reason: why, role: role) { throw block }
+        if value > order.price { throw Pricing.DiscountBlock.overPrice }
+        let note = offer?.name ?? why
+        mutate(jobID: jobID) { job in
+            job.discount = value
+            job.offerId = offer?.id
+            job.offerName = offer?.name
+            job.discountReason = offer == nil && !why.isEmpty ? why : nil
+            job.history.append(JobEvent(
+                title: value > 0
+                    ? L10n.t("Nuolaida \(Formatters.money(value))", "Discount \(Formatters.money(value))", "Скидка \(Formatters.money(value))")
+                    : L10n.t("Nuolaida panaikinta", "Discount removed", "Скидка снята"),
+                detail: note,
+                actor: account?.fullName ?? ""
+            ))
+        }
+        logAudit(
+            .discountApplied,
+            object: "\(order.vehicle) · \(order.plate)",
+            details: "\(Formatters.money(order.discount)) → \(Formatters.money(value))" + (note.isEmpty ? "" : " · \(note)"),
+            objectID: jobID
+        )
+    }
+
     func addPayment(jobID: UUID, amount: Int, method: PaymentMethod, note: String) throws -> Payment {
         guard can(.paymentsCreate) else { throw OperationError.notAllowed }
         guard let order = job(id: jobID) else { throw OperationError.notFound }
@@ -2694,6 +2730,7 @@ extension AppStore {
                 store.ensureStructure()
             }),
             listAdapter("passkeys", key: "passkeys", read: { $0.passkeys }, write: { $0.passkeys = $1 }),
+            listAdapter("offers", key: "offers", read: { $0.offers }, write: { $0.offers = $1 }),
             listAdapter("bays", key: "bays", read: { $0.bays }, write: { store, next in
                 store.bays = next
                 store.ensureStructure()
@@ -2798,7 +2835,8 @@ extension AppStore {
         zones = []
         bays = []
         passkeys = []
-        for key in ["jobs", "customers", "vehicles", "leads", "services", "zones", "bays", "passkeys", "payments", "inventory",
+        offers = []
+        for key in ["jobs", "customers", "vehicles", "leads", "services", "zones", "bays", "passkeys", "offers", "payments", "inventory",
                     "movements", "shifts", "staff", "audit", "consents", "dataRequests", "senis"] {
             store.save([String](), key: key)
         }

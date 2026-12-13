@@ -34,6 +34,7 @@ data class StudioState(
     val services: List<ServiceItem> = emptyList(),
     /** Operational structure (Zona → Boksas), edited in Studio → Zones and bays. */
     val zones: List<Zone> = emptyList(),
+    val offers: List<Offer> = emptyList(),
     val bays: List<Bay> = emptyList(),
     val payments: List<Payment> = emptyList(),
     val inventory: List<InventoryItem> = emptyList(),
@@ -140,6 +141,7 @@ class AppStore(application: Application) : AndroidViewModel(application) {
                 listAdapter("leads", Lead.serializer(), { it.leads }, { it.id }, { s, l -> s.copy(leads = l) }) { l -> l.sortedByDescending { it.createdAt } },
                 listAdapter("services", ServiceItem.serializer(), { it.services }, { it.id }, { s, l -> s.copy(services = l) }),
                 listAdapter("zones", Zone.serializer(), { it.zones }, { it.id }, { s, l -> s.copy(zones = l) }),
+                listAdapter("offers", Offer.serializer(), { it.offers }, { it.id }, { s, l -> s.copy(offers = l) }),
                 listAdapter("bays", Bay.serializer(), { it.bays }, { it.id }, { s, l -> s.copy(bays = l) }),
                 listAdapter("payments", Payment.serializer(), { it.payments }, { it.id }, { s, l -> s.copy(payments = l) }) { l -> l.sortedByDescending { it.date } },
                 listAdapter("inventory", InventoryItem.serializer(), { it.inventory }, { it.id }, { s, l -> s.copy(inventory = l) }),
@@ -202,7 +204,7 @@ class AppStore(application: Application) : AndroidViewModel(application) {
         _state.update { current ->
             val next = current.copy(
                 jobs = emptyList(), customers = emptyList(), vehicles = emptyList(), leads = emptyList(),
-                services = emptyList(), zones = emptyList(), bays = emptyList(), payments = emptyList(), inventory = emptyList(), movements = emptyList(),
+                services = emptyList(), zones = emptyList(), offers = emptyList(), bays = emptyList(), payments = emptyList(), inventory = emptyList(), movements = emptyList(),
                 shifts = emptyList(), staff = emptyList(), auditEvents = emptyList(), consents = emptyList(),
                 dataRequests = emptyList(), senis = emptyList(), account = null, currentSessionID = null,
             )
@@ -273,6 +275,7 @@ class AppStore(application: Application) : AndroidViewModel(application) {
             // ships in every build so the first order can be created immediately.
             services = store.load<List<ServiceItem>>("services") ?: SeedData.services,
             zones = store.load<List<Zone>>("zones") ?: emptyList(),
+            offers = store.load<List<Offer>>("offers") ?: emptyList(),
             bays = store.load<List<Bay>>("bays") ?: emptyList(),
             payments = store.load<List<Payment>>("payments") ?: if (demo) SeedData.payments else emptyList(),
             inventory = inventory,
@@ -317,6 +320,7 @@ class AppStore(application: Application) : AndroidViewModel(application) {
             store.save("leads", state.leads)
             store.save("services", state.services)
             store.save("zones", state.zones)
+            store.save("offers", state.offers)
             store.save("bays", state.bays)
             store.save("payments", state.payments)
             store.save("inventory", state.inventory)
@@ -926,6 +930,42 @@ class AppStore(application: Application) : AndroidViewModel(application) {
             objectName = job?.let { "${it.vehicle} · ${it.plate}" } ?: "",
             objectID = jobID,
         )
+    }
+
+    /**
+     * Sets an order's discount: an offer (snapshotted), a manual amount with a
+     * reason, or 0 to remove it. Returns why it was refused, or null.
+     */
+    fun setDiscount(jobID: String, amount: Int, reason: String, offer: Offer? = null): Pricing.DiscountBlock? {
+        val job = job(jobID) ?: return Pricing.DiscountBlock.OVER_PRICE
+        val role = state.value.account?.role ?: return Pricing.DiscountBlock.NEEDS_MANAGER
+        if (!Pricing.canChangeDiscount(job, role)) return Pricing.DiscountBlock.HANDED_OVER
+        val value = offer?.let { Pricing.offerDiscount(it, job.price) } ?: amount
+        // Offers are the studio's own rules: only manual amounts face the front-desk limit.
+        val block = if (offer != null) (if (value > job.price) Pricing.DiscountBlock.OVER_PRICE else null)
+            else Pricing.manualDiscountBlock(job, value, reason, role)
+        if (block != null) return block
+        val note = offer?.name ?: reason.trim()
+        mutateJob(jobID) {
+            it.copy(
+                discount = value,
+                offerId = offer?.id,
+                offerName = offer?.name,
+                discountReason = if (offer == null) reason.trim().ifEmpty { null } else null,
+            ).withEvent(
+                if (value > 0) L10n.t("Nuolaida ${Fmt.money(value)}", "Discount ${Fmt.money(value)}", "Скидка ${Fmt.money(value)}")
+                else L10n.t("Nuolaida panaikinta", "Discount removed", "Скидка снята"),
+                note,
+                actorName,
+            )
+        }
+        logAudit(
+            AuditAction.DISCOUNT_APPLIED,
+            objectName = "${job.vehicle} · ${job.plate}",
+            details = "${Fmt.money(job.discount)} → ${Fmt.money(value)}" + if (note.isNotEmpty()) " · $note" else "",
+            objectID = jobID,
+        )
+        return null
     }
 
     fun addPayment(jobID: String, amount: Int, method: PaymentMethod, note: String) {

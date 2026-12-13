@@ -32,7 +32,7 @@ import * as fmt from "@/lib/format";
 import { placeLabel } from "@/lib/zones";
 import { useStore } from "@/lib/store";
 
-import { L10n, live } from "@/lib/domain";
+import { jobTotal, L10n, live } from "@/lib/domain";
 type Filter = "all" | "scheduled" | "studio" | "ready" | "done";
 type Mode = "list" | "schedule";
 
@@ -185,7 +185,7 @@ export function Orders({
           const due = store.dueAmount(job);
           return (
             <div className="flex flex-col items-end">
-              <span className="tnum font-semibold">{fmt.money(job.price)}</span>
+              <span className="tnum font-semibold">{fmt.money(jobTotal(job))}</span>
               {due > 0 ? (
                 <span className="tnum text-[11px] font-semibold text-accent">
                   {L10n.t("skola", "debt", "долг")}{" "}{fmt.money(due)}
@@ -327,7 +327,7 @@ export function Orders({
                         <span className="flex-1" />
                         {showsMoney ? (
                           <span className="tnum text-[13px] font-semibold">
-                            {fmt.money(job.price)}
+                            {fmt.money(jobTotal(job))}
                           </span>
                         ) : null}
                       </div>

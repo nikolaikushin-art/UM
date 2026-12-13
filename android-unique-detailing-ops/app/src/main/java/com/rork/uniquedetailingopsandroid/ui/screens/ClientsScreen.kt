@@ -489,7 +489,7 @@ fun ClientDetailScreen(
                             Spacer(Modifier.width(8.dp))
                             if (state.role.canSeeMoney) {
                                 Text(
-                                    text = Fmt.money(job.price),
+                                    text = Fmt.money(job.total),
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = Brand.colors.textPrimary,

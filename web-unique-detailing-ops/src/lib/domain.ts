@@ -128,10 +128,12 @@ export type Permission =
   | "compliance.read"
   | "datarequests.manage"
   | "staff.manage"
-  | "structure.manage";
+  | "structure.manage"
+  | "offers.manage";
 
 export const permissionTitle: Record<Permission, string> = live(() => ({
   "orders.read": L10n.t("Užsakymų peržiūra", "View orders", "Просмотр заказов"),
+  "offers.manage": L10n.t("Akcijų ir nuolaidų valdymas", "Manage offers and discounts", "Управление акциями и скидками"),
   "structure.manage": L10n.t("Zonų ir boksų valdymas", "Manage zones and bays", "Управление зонами и боксами"),
   "orders.create": L10n.t("Rezervacijų kūrimas", "Create bookings", "Создание записей"),
   "orders.checkin": L10n.t("Automobilio priėmimas", "Car check-in", "Приёмка авто"),
@@ -315,6 +317,11 @@ export interface Job {
   clientID: UUID | null;
   vehicleID: UUID | null;
   discount: number;
+  /** Offer the discount came from (snapshot: later offer edits never reprice the order). */
+  offerId?: string | null;
+  offerName?: string | null;
+  /** Why a manual discount was given. */
+  discountReason?: string | null;
   checkIn: CheckInRecord | null;
   handover: HandoverRecord | null;
   invoice: InvoiceRecord | null;
@@ -613,6 +620,8 @@ export type AuditAction =
   | "leadDeleted"
   | "priceChanged"
   | "structureChanged"
+  | "discountApplied"
+  | "offerChanged"
   | "inventoryCreated"
   | "inventoryUpdated"
   | "inventoryDeleted"
@@ -653,6 +662,8 @@ export const auditActionTitle: Record<AuditAction, string> = live(() => ({
   leadConverted: L10n.t("Užklausa užregistruota", "Lead booked", "Заявка записана"),
   leadDeleted: L10n.t("Užklausa pašalinta", "Lead deleted", "Заявка удалена"),
   priceChanged: L10n.t("Pakeista kaina", "Price changed", "Изменена цена"),
+  discountApplied: L10n.t("Pritaikyta nuolaida", "Discount applied", "Применена скидка"),
+  offerChanged: L10n.t("Pakeista akcija", "Offer changed", "Изменена акция"),
   structureChanged: L10n.t("Pakeistos zonos ir boksai", "Zones and bays changed", "Изменены зоны и боксы"),
   inventoryCreated: L10n.t("Pozicija pridėta", "Item added", "Позиция добавлена"),
   inventoryUpdated: L10n.t("Pozicija pakeista", "Item updated", "Позиция изменена"),
@@ -694,6 +705,8 @@ export const auditActionGroup: Record<AuditAction, Exclude<AuditGroup, "all">> =
   leadDeleted: "operations",
   priceChanged: "money",
   structureChanged: "operations",
+  discountApplied: "money",
+  offerChanged: "money",
   inventoryCreated: "operations",
   inventoryUpdated: "operations",
   inventoryDeleted: "operations",

@@ -82,7 +82,7 @@ export default function Index() {
         return true;
       }
       const route = target as StudioRoute;
-      const needs: Partial<Record<string, Permission>> = { inventory: "inventory.read", prices: "prices.read", requisites: "staff.manage", staff: "staff.manage", permissions: "staff.manage", reports: "reports.read", payments: "payments.read", compliance: "compliance.read", requests: "datarequests.manage", audit: "audit.read" };
+      const needs: Partial<Record<string, Permission>> = { inventory: "inventory.read", prices: "prices.read", offers: "prices.read", requisites: "staff.manage", staff: "staff.manage", permissions: "staff.manage", reports: "reports.read", payments: "payments.read", compliance: "compliance.read", requests: "datarequests.manage", audit: "audit.read" };
       const permission = needs[target];
       if (permission && !store.can(permission)) return false;
       setTab("studio");

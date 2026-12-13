@@ -66,6 +66,7 @@ import {
   saveSyncConfig,
 } from "./sync";
 import { seedServices } from "./priceList";
+import { manualDiscountBlock, canChangeDiscount, offerDiscount, type DiscountBlock, type Offer } from "./pricing";
 import { createPasskey, signInWithPasskey as verifyPasskey, type PasskeyRecord } from "./passkeys";
 import { canCheckIn, canCompleteWork, canHandOver, canRefund, deleteJobBlock, directStatuses, fitsStock, type DeleteJobBlock } from "./rules";
 import {
@@ -130,6 +131,15 @@ interface StoreValue {
   // Auth
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => void;
+  /** Studio offers (Studio → Offers and discounts). */
+  offers: Offer[];
+  saveOffer: (offer: Offer) => void;
+  deleteOffer: (id: string) => void;
+  /**
+   * Sets an order's discount: an offer (snapshotted) or a manual amount with a
+   * reason, or 0 to remove it. Returns why it was refused, or null.
+   */
+  setDiscount: (jobID: UUID, change: { amount: number; reason: string; offer?: Offer | null }) => DiscountBlock;
   /** Passkeys of the studio (public keys only). */
   passkeys: PasskeyRecord[];
   /** Adds a passkey for the signed-in person on this device. */
@@ -345,6 +355,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     () => loadValue<ServiceItem[]>("services") ?? seedServices,
   );
   const [zones, setZones] = useState<Zone[]>(() => loadValue<Zone[]>("zones") ?? []);
+  const [offers, setOffers] = useState<Offer[]>(() => loadValue<Offer[]>("offers") ?? []);
   const [passkeys, setPasskeys] = useState<PasskeyRecord[]>(() => loadValue<PasskeyRecord[]>("passkeys") ?? []);
   const [bays, setBays] = useState<Bay[]>(() => loadValue<Bay[]>("bays") ?? []);
   const [payments, setPayments] = useState<Payment[]>(() =>
@@ -411,6 +422,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => saveValue("services", services), [services]);
   useEffect(() => saveValue("zones", zones), [zones]);
   useEffect(() => saveValue("passkeys", passkeys), [passkeys]);
+  useEffect(() => saveValue("offers", offers), [offers]);
   useEffect(() => saveValue("bays", bays), [bays]);
   useEffect(() => saveValue("payments", payments), [payments]);
   useEffect(() => saveValue("inventory", inventory), [inventory]);
@@ -433,11 +445,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(syncEngine.status);
   const [syncConfig, setSyncConfig] = useState<SyncConfig | null>(() => loadSyncConfig());
   const latest = useRef({
-    jobs, customers, vehicles, leads, services, zones, bays, passkeys, payments, inventory, movements,
+    jobs, customers, vehicles, leads, services, zones, bays, passkeys, offers, payments, inventory, movements,
     staff, shifts, auditEvents, consents, dataRequests, studioProfile, invoiceCounter, senis,
   });
   latest.current = {
-    jobs, customers, vehicles, leads, services, zones, bays, passkeys, payments, inventory, movements,
+    jobs, customers, vehicles, leads, services, zones, bays, passkeys, offers, payments, inventory, movements,
     staff, shifts, auditEvents, consents, dataRequests, studioProfile, invoiceCounter, senis,
   };
 
@@ -464,7 +476,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
     });
     const refKey: Record<string, string> = {
-      jobs: "jobs", customers: "customers", vehicles: "vehicles", leads: "leads", services: "services", zones: "zones", bays: "bays", passkeys: "passkeys",
+      jobs: "jobs", customers: "customers", vehicles: "vehicles", leads: "leads", services: "services", zones: "zones", bays: "bays", passkeys: "passkeys", offers: "offers",
       payments: "payments", inventory: "inventory", movements: "movements", staff: "staff", shifts: "shifts",
       audit: "auditEvents", consents: "consents", dataRequests: "dataRequests", senis: "senis",
     };
@@ -478,6 +490,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       listOf("zones", () => L().zones, setZones),
       listOf("bays", () => L().bays, setBays),
       listOf("passkeys", () => L().passkeys, setPasskeys),
+      listOf("offers", () => L().offers, setOffers),
       listOf("payments", () => L().payments, setPayments, byDateDesc((payment) => payment.date)),
       listOf("inventory", () => L().inventory, setInventory),
       listOf("movements", () => L().movements, setMovements, byDateDesc((movement) => movement.date)),
@@ -536,7 +549,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // Any local edit to shared data is pushed within a second.
   useEffect(() => {
     syncEngine.schedulePush();
-  }, [jobs, customers, vehicles, leads, services, zones, bays, passkeys, payments, inventory, movements,
+  }, [jobs, customers, vehicles, leads, services, zones, bays, passkeys, offers, payments, inventory, movements,
       staff, shifts, auditEvents, consents, dataRequests, studioProfile, invoiceCounter]);
 
   const connectSync = useCallback(async (config: SyncConfig) => {
@@ -551,12 +564,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     // A joining device takes the studio's data as it is: anything typed on this
     // device before (tests, an old install) must not leak into the studio.
     const cleared = {
-      jobs: [], customers: [], vehicles: [], leads: [], services: [], zones: [], bays: [], passkeys: [], payments: [], inventory: [],
+      jobs: [], customers: [], vehicles: [], leads: [], services: [], zones: [], bays: [], passkeys: [], offers: [], payments: [], inventory: [],
       movements: [], staff: [], shifts: [], auditEvents: [], consents: [], dataRequests: [], senis: [],
     };
     latest.current = { ...latest.current, ...cleared };
     setSenis([]);
-    setJobs([]); setCustomers([]); setVehicles([]); setLeads([]); setServices([]); setZones([]); setBays([]); setPasskeys([]); setPayments([]);
+    setJobs([]); setCustomers([]); setVehicles([]); setLeads([]); setServices([]); setZones([]); setBays([]); setPasskeys([]); setOffers([]); setPayments([]);
     setInventory([]); setMovements([]); setStaff([]); setShifts([]); setAuditEvents([]); setConsents([]);
     setDataRequests([]);
     credentials.clear();
@@ -1249,6 +1262,73 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return null;
     },
     [logAudit],
+  );
+
+  /* ---------------------------------------------------------------------- */
+  /* Offers and discounts                                                   */
+  /* ---------------------------------------------------------------------- */
+
+  const saveOffer = useCallback(
+    (offer: Offer) => {
+      if (!account || !roleCan(account.role, "offers.manage")) return;
+      const clean: Offer = {
+        ...offer,
+        name: offer.name.trim(),
+        code: offer.code.trim().toUpperCase(),
+        value: offer.kind === "percent" ? Math.min(Math.max(Math.round(offer.value), 1), 100) : Math.max(Math.round(offer.value), 1),
+        minVisits: Math.max(Math.round(offer.minVisits || 0), 0),
+      };
+      const exists = latest.current.offers.some((entry) => entry.id === clean.id);
+      setOffers((current) => (exists ? current.map((entry) => (entry.id === clean.id ? clean : entry)) : [...current, clean]));
+      logAudit("offerChanged", {
+        object: clean.name,
+        details: `${clean.kind === "percent" ? `${clean.value} %` : fmt.money(clean.value)}${clean.active ? "" : L10n.t(" · išjungta", " · off", " · выключена")}`,
+      });
+    },
+    [account, logAudit],
+  );
+
+  const deleteOffer = useCallback(
+    (id: string) => {
+      if (!account || !roleCan(account.role, "offers.manage")) return;
+      const offer = latest.current.offers.find((entry) => entry.id === id);
+      // Orders keep their own snapshot (offerName, discount): deleting an offer never reprices them.
+      setOffers((current) => current.filter((entry) => entry.id !== id));
+      if (offer) logAudit("offerChanged", { object: offer.name, details: L10n.t("Pašalinta", "Deleted", "Удалена") });
+    },
+    [account, logAudit],
+  );
+
+  const setDiscount = useCallback(
+    (jobID: UUID, change: { amount: number; reason: string; offer?: Offer | null }): DiscountBlock => {
+      const job = latest.current.jobs.find((entry) => entry.id === jobID);
+      if (!job || !account) return "overPrice";
+      if (!canChangeDiscount(job, account.role)) return "handedOver";
+      const amount = change.offer ? offerDiscount(change.offer, job.price) : Math.round(change.amount);
+      // Offers are the studio's own rules: only manual amounts face the front-desk limit.
+      const block = change.offer
+        ? amount > job.price ? "overPrice" : null
+        : manualDiscountBlock(job, amount, change.reason, account.role);
+      if (block) return block;
+      const name = change.offer?.name ?? null;
+      mutateJob(jobID, (draft) =>
+        appendEvent(
+          { ...draft, discount: amount, offerId: change.offer?.id ?? null, offerName: name, discountReason: change.offer ? null : change.reason.trim() || null },
+          amount > 0
+            ? L10n.t(`Nuolaida ${fmt.money(amount)}`, `Discount ${fmt.money(amount)}`, `Скидка ${fmt.money(amount)}`)
+            : L10n.t("Nuolaida panaikinta", "Discount removed", "Скидка снята"),
+          name ?? change.reason.trim(),
+          actor,
+        ),
+      );
+      logAudit("discountApplied", {
+        object: `${job.vehicle} · ${job.plate}`,
+        details: `${fmt.money(job.discount)} → ${fmt.money(amount)}${name ? ` · ${name}` : change.reason.trim() ? ` · ${change.reason.trim()}` : ""}`,
+        objectID: jobID,
+      });
+      return null;
+    },
+    [account, actor, logAudit, mutateJob],
   );
 
   const toggleStep = useCallback(
@@ -2441,6 +2521,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addZone, renameZone, setZoneActive, moveZone, deleteZone,
       addBays, renameBay, setBayActive, moveBay, moveBayToZone, deleteBay,
       passkeys, addPasskey, removePasskey, signInWithPasskey,
+      offers, saveOffer, deleteOffer, setDiscount,
 
       addInventoryItem,
       updateInventoryItem,
@@ -2491,6 +2572,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addZone, renameZone, setZoneActive, moveZone, deleteZone,
       addBays, renameBay, setBayActive, moveBay, moveBayToZone, deleteBay,
       passkeys, addPasskey, removePasskey, signInWithPasskey,
+      offers, saveOffer, deleteOffer, setDiscount,
       shifts, staff, notifications, auditEvents, consents, sessions, dataRequests, senis, addSenis, updateSenis, removeSenis, pushNotification,
       settings, studioProfile, account, invoiceCounter, needsOwnerSetup, isLocked,
       requiresPasswordChange, role, lockoutRemaining, now, signIn, signOut,

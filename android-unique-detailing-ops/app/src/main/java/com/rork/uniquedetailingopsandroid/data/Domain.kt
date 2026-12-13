@@ -303,6 +303,11 @@ data class Job(
     val clientID: String? = null,
     val vehicleID: String? = null,
     val discount: Int = 0,
+    /** Offer the discount came from (snapshot: later offer edits never reprice the order). */
+    val offerId: String? = null,
+    val offerName: String? = null,
+    /** Why a manual discount was given. */
+    val discountReason: String? = null,
     val checkIn: CheckInRecord? = null,
     val handover: HandoverRecord? = null,
     val invoice: InvoiceRecord? = null,
@@ -592,6 +597,8 @@ enum class AuditAction(private val tr: Tr, val group: AuditGroup) {
     @SerialName("leadDeleted") LEAD_DELETED(Tr("Užklausa pašalinta", "Lead deleted", "Заявка удалена"), AuditGroup.OPERATIONS),
     @SerialName("priceChanged") PRICE_CHANGED(Tr("Pakeista kaina", "Price changed", "Изменена цена"), AuditGroup.MONEY),
     @SerialName("structureChanged") STRUCTURE_CHANGED(Tr("Pakeistos zonos ir boksai", "Zones and bays changed", "Изменены зоны и боксы"), AuditGroup.OPERATIONS),
+    @SerialName("discountApplied") DISCOUNT_APPLIED(Tr("Pritaikyta nuolaida", "Discount applied", "Применена скидка"), AuditGroup.MONEY),
+    @SerialName("offerChanged") OFFER_CHANGED(Tr("Pakeista akcija", "Offer changed", "Изменена акция"), AuditGroup.MONEY),
     @SerialName("inventoryCreated") INVENTORY_CREATED(Tr("Pozicija pridėta", "Item added", "Позиция добавлена"), AuditGroup.OPERATIONS),
     @SerialName("inventoryUpdated") INVENTORY_UPDATED(Tr("Pozicija pakeista", "Item updated", "Позиция изменена"), AuditGroup.OPERATIONS),
     @SerialName("inventoryDeleted") INVENTORY_DELETED(Tr("Pozicija pašalinta", "Item removed", "Позиция удалена"), AuditGroup.OPERATIONS),

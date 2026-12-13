@@ -58,6 +58,9 @@ import com.rork.uniquedetailingopsandroid.data.Job
 import com.rork.uniquedetailingopsandroid.data.JobEvent
 import com.rork.uniquedetailingopsandroid.data.JobStatus
 import com.rork.uniquedetailingopsandroid.data.PaymentMethod
+import com.rork.uniquedetailingopsandroid.data.Offer
+import com.rork.uniquedetailingopsandroid.data.Pricing
+import com.rork.uniquedetailingopsandroid.data.StaffRole
 import com.rork.uniquedetailingopsandroid.data.StudioState
 import com.rork.uniquedetailingopsandroid.data.newId
 import com.rork.uniquedetailingopsandroid.ui.components.BrandSheet
@@ -419,7 +422,7 @@ fun InvoiceSheet(store: AppStore, state: StudioState, jobID: String, onDismiss: 
             InvoiceLine(L10n.t("Automobilis", "Car", "Автомобиль"), "${job.vehicle} · ${job.plate}")
             Box(Modifier.fillMaxWidth().height(1.dp).background(Brand.colors.divider))
             InvoiceLine(job.service, Fmt.money(job.price))
-            if (job.discount > 0) InvoiceLine(L10n.t("Nuolaida", "Discount", "Скидка"), "− ${Fmt.money(job.discount)}")
+            if (job.discount > 0) InvoiceLine(L10n.t("Nuolaida", "Discount", "Скидка") + (job.offerName?.let { " ($it)" } ?: ""), "− ${Fmt.money(job.discount)}")
             if (job.materials.isNotEmpty()) {
                 InvoiceLine(L10n.t("Medžiagos", "Materials", "Материалы"), L10n.t("${job.materials.size} poz.", "${job.materials.size} items", "${job.materials.size} поз."))
             }
@@ -810,5 +813,111 @@ fun NewOrderSheet(
             onCreated(job.id)
             onDismiss()
         }
+    }
+}
+
+
+/* -------------------------------------------------------------------------- */
+/* Discount: an offer from Studio → Offers, a manual discount, or none         */
+/* -------------------------------------------------------------------------- */
+
+private enum class DiscountMode { OFFER, MANUAL }
+private enum class ManualKind { PERCENT, AMOUNT }
+
+@Composable
+fun DiscountSheet(store: AppStore, state: StudioState, jobID: String, onDismiss: () -> Unit) {
+    val job = store.job(jobID) ?: return
+    var mode by remember { mutableStateOf(DiscountMode.OFFER) }
+    var code by remember { mutableStateOf("") }
+    var kind by remember { mutableStateOf(ManualKind.PERCENT) }
+    var valueText by remember { mutableStateOf("") }
+    var reason by remember { mutableStateOf(job.discountReason ?: "") }
+    var error by remember { mutableStateOf<String?>(null) }
+    val role = state.account?.role ?: StaffRole.MASTER
+
+    val visits = Pricing.clientVisits(state.jobs, job.clientID, job.customerPhone, job.id)
+    val offers = Pricing.applicableOffers(state.offers, job.service, job.start, visits, job.price, code)
+    val manualAmount = when (kind) {
+        ManualKind.PERCENT -> {
+            val pct = valueText.replace(',', '.').toDoubleOrNull()?.coerceIn(0.0, 100.0) ?: 0.0
+            Math.round(job.price * pct / 100.0).toInt()
+        }
+        ManualKind.AMOUNT -> Fmt.parseMoney(valueText) ?: 0
+    }
+    fun apply(amount: Int, why: String, offer: Offer? = null) {
+        val block = store.setDiscount(jobID, amount, why, offer)
+        if (block != null) error = block.message else onDismiss()
+    }
+
+    BrandSheet(title = L10n.t("Nuolaida", "Discount", "Скидка"), onDismiss = onDismiss) {
+        Text(
+            text = buildString {
+                append("${job.service} · ${Fmt.money(job.price)}")
+                if (job.discount > 0) append(" · ${L10n.t("dabar", "now", "сейчас")} −${Fmt.money(job.discount)}" + (job.offerName?.let { " ($it)" } ?: ""))
+                if (visits > 0) append(" · " + L10n.t("atliktų vizitų: $visits", "completed visits: $visits", "выполненных визитов: $visits"))
+            },
+            fontSize = 13.sp,
+            color = Brand.colors.textSecondary,
+        )
+        ChoiceRow(
+            options = listOf(DiscountMode.OFFER to L10n.t("Akcija", "Offer", "Акция"), DiscountMode.MANUAL to L10n.t("Rankinė", "Manual", "Ручная")),
+            selection = mode,
+        ) { mode = it; error = null }
+
+        if (mode == DiscountMode.OFFER) {
+            BrandField(label = L10n.t("Akcijos kodas (jei klientas nurodė)", "Offer code (if the client named one)", "Код акции (если клиент назвал)"), value = code) {
+                code = it.uppercase().filter { c -> !c.isWhitespace() }
+            }
+            if (offers.isEmpty()) {
+                Text(L10n.t("Šiam užsakymui akcijų nėra.", "No offers apply to this order.", "Для этого заказа акций нет."), fontSize = 13.sp, color = Brand.colors.textTertiary)
+            }
+            offers.forEachIndexed { index, match ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(Metrics.controlRadius))
+                        .border(BorderStroke(1.dp, Brand.colors.divider), RoundedCornerShape(Metrics.controlRadius))
+                        .pressable { apply(0, "", match.offer) }
+                        .padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = match.offer.name + if (index == 0) "  · " + L10n.t("Geriausia", "Best", "Лучшая") else "",
+                            fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Brand.colors.textPrimary,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = if (match.offer.kind == com.rork.uniquedetailingopsandroid.data.OfferKind.PERCENT) "${match.offer.value} %" else Fmt.money(match.offer.value),
+                            fontSize = 12.sp, color = Brand.colors.textSecondary,
+                        )
+                    }
+                    Text("−${Fmt.money(match.discount)}", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Brand.colors.accent)
+                }
+            }
+        } else {
+            ChoiceRow(
+                options = listOf(ManualKind.PERCENT to "%", ManualKind.AMOUNT to "€"),
+                selection = kind,
+            ) { kind = it }
+            BrandField(
+                label = (if (kind == ManualKind.PERCENT) "%" else "€") + if (manualAmount > 0) "  (−${Fmt.money(manualAmount)})" else "",
+                value = valueText,
+                keyboardType = KeyboardType.Decimal,
+            ) { valueText = it.filter { c -> c.isDigit() || c == ',' || c == '.' } }
+            BrandField(
+                label = L10n.t("Priežastis", "Reason", "Причина") +
+                    if (role != StaffRole.MANAGER) " · " + L10n.t("administratorius — iki ${Pricing.FRONT_DESK_MANUAL_LIMIT_PERCENT} %", "front desk — up to ${Pricing.FRONT_DESK_MANUAL_LIMIT_PERCENT}%", "администратор — до ${Pricing.FRONT_DESK_MANUAL_LIMIT_PERCENT} %") else "",
+                value = reason,
+                placeholder = L10n.t("pvz. kompensacija už vėlavimą", "e.g. compensation for a delay", "напр. компенсация за задержку"),
+            ) { reason = it }
+            PrimaryButton(title = L10n.t("Taikyti nuolaidą", "Apply discount", "Применить скидку"), enabled = manualAmount > 0) {
+                apply(manualAmount, reason)
+            }
+        }
+        if (job.discount > 0) {
+            SecondaryButton(L10n.t("Panaikinti nuolaidą", "Remove discount", "Снять скидку")) { apply(0, "") }
+        }
+        error?.let { InlineErrorBanner(it) }
     }
 }

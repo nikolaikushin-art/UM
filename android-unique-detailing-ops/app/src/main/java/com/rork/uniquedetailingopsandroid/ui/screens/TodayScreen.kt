@@ -276,7 +276,7 @@ fun JobCard(job: Job, showsPrice: Boolean, place: String = "", onClick: () -> Un
             Spacer(Modifier.weight(1f))
             if (showsPrice) {
                 Text(
-                    text = Fmt.money(job.price),
+                    text = Fmt.money(job.total),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Brand.colors.textPrimary,

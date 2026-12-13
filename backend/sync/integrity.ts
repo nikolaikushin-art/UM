@@ -40,9 +40,21 @@ export interface Verdict {
 
 export async function checkIntegrity(pool: Pool, studio: string, rows: IncomingRow[]): Promise<Verdict> {
   const verdict: Verdict = { accepted: [], rejected: [] };
+  // An order's discount stays within 0…price, whatever a device sends.
+  const badDiscount = new Set<number>();
+  rows.forEach((row, index) => {
+    if (row.collection !== "jobs" || row.deleted || !row.data) return;
+    const discount = row.data.discount;
+    if (discount === undefined || discount === null) return;
+    const price = Number(row.data.price);
+    if (typeof discount !== "number" || !Number.isFinite(discount) || discount < 0 || (Number.isFinite(price) && discount > price)) {
+      badDiscount.add(index);
+      verdict.rejected.push({ index, collection: row.collection, id: row.id, reason: "discount must be between 0 and the price", touch: true });
+    }
+  });
   const relevant = rows.some((row) => row.collection === "payments" || row.collection === "audit" || (row.collection === "jobs" && row.deleted));
   if (!relevant) {
-    verdict.accepted = rows.map((_, index) => index);
+    verdict.accepted = rows.map((_, index) => index).filter((index) => !badDiscount.has(index));
     return verdict;
   }
 
@@ -86,6 +98,7 @@ export async function checkIntegrity(pool: Pool, studio: string, rows: IncomingR
 
   const refundsAccepted = new Set<string>();
   rows.forEach((row, index) => {
+    if (badDiscount.has(index)) return;
     const key = `${row.collection}/${row.id}`;
     const existing = stored.get(key);
     const reject = (reason: string) =>

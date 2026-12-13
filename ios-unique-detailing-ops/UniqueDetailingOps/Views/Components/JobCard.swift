@@ -62,7 +62,7 @@ struct JobCard: View {
                     .foregroundStyle(Theme.textSecondary)
                 Spacer()
                 if showsPrice {
-                    Text(Formatters.money(job.price))
+                    Text(Formatters.money(job.total))
                         .font(.system(size: 13, weight: .semibold))
                         .monospacedDigit()
                         .foregroundStyle(Theme.textPrimary)

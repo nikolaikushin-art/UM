@@ -25,6 +25,7 @@ struct JobDetailView: View {
     @State private var isShowingCheckIn: Bool = false
     @State private var isShowingHandover: Bool = false
     @State private var isShowingPayment: Bool = false
+    @State private var isShowingDiscount: Bool = false
     @State private var isShowingInvoice: Bool = false
     @State private var refundCandidate: Payment?
     @State private var paymentError: String?
@@ -130,6 +131,9 @@ struct JobDetailView: View {
         }
         .sheet(isPresented: $isShowingPayment) {
             PaymentSheet(jobID: jobID)
+        }
+        .sheet(isPresented: $isShowingDiscount) {
+            DiscountSheet(jobID: jobID)
         }
         .sheet(isPresented: $isShowingInvoice) {
             InvoiceSheet(jobID: jobID)
@@ -441,6 +445,19 @@ struct JobDetailView: View {
                 moneyStat(L10n.t("Likutis", "Balance", "Остаток"), Formatters.money(due), tint: due > 0 ? Theme.warning : Theme.success)
             }
 
+            if job.discount > 0 {
+                HStack(spacing: 6) {
+                    Image(systemName: "percent")
+                    Text(L10n.t("Nuolaida", "Discount", "Скидка") + ((job.offerName ?? job.discountReason).map { " · \($0)" } ?? ""))
+                        .lineLimit(1)
+                    Spacer()
+                    Text("−\(Formatters.money(job.discount)) (\(Pricing.discountPercent(price: job.price, discount: job.discount)) %)")
+                        .monospacedDigit()
+                }
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.textSecondary)
+            }
+
             // Paid more than the order now costs (price lowered after payment).
             if paid - job.total > 0 {
                 HStack(spacing: 6) {
@@ -464,6 +481,24 @@ struct JobDetailView: View {
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Theme.success)
                 }
+            }
+
+            if isFrontDesk, let role = store.account?.role, Pricing.canChangeDiscount(job: job, role: role) {
+                Button {
+                    isShowingDiscount = true
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "percent")
+                            .font(.system(size: 13, weight: .semibold))
+                        Text(job.discount > 0 ? L10n.t("Keisti nuolaidą", "Change discount", "Изменить скидку") : L10n.t("Taikyti nuolaidą", "Apply discount", "Применить скидку"))
+                            .font(.system(size: 14, weight: .semibold))
+                    }
+                    .foregroundStyle(Theme.textPrimary)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 46)
+                    .background(Theme.surfaceElevated, in: .rect(cornerRadius: 23))
+                }
+                .buttonStyle(.pressable)
             }
 
             if isFrontDesk {

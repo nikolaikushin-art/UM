@@ -1446,3 +1446,73 @@ struct PasskeyVerificationTests {
         #expect(!PasskeyService.verify(record: noUV.0, challenge: challenge, authenticatorData: noUV.1, clientDataJSON: noUV.2, signature: noUV.3))
     }
 }
+
+// MARK: - Offers and discounts (same cases as web pricing.test.ts / Android PricingTest)
+
+@MainActor
+struct PricingTests {
+    private func store() throws -> AppStore {
+        let store = AppStore.ephemeral()
+        try store.signIn(email: "mantas@uniquemotorworks.lt", password: "unique2026", deviceName: "iPad")
+        return store
+    }
+
+    private func booking(_ store: AppStore) throws -> Job {
+        let bay = try #require(store.bookableBays.first)
+        let job = Job(vehicle: "BMW X5", plate: "AKC 001", customerName: "Akcijų Testas", customerPhone: "+37060000003",
+                      service: "Poliravimas", bay: bay.number, bayId: bay.id, start: Date(), end: Date().addingTimeInterval(3600),
+                      price: 10_000, status: .scheduled, assetName: "", assignedTo: "", steps: [ChecklistStep(title: "A")])
+        store.addJob(job)
+        return job
+    }
+
+    @Test func offerRules() {
+        let winter = Offer(name: "Žiema", value: 20, services: ["Poliravimas"])
+        #expect(Pricing.offerDiscount(winter, price: 10_000) == 2_000)
+        #expect(Pricing.offerDiscount(Offer(name: "x", kind: .amount, value: 9_000), price: 5_000) == 5_000)
+        #expect(Pricing.offerBlock(winter, service: "Plovimas", date: Date(), clientVisits: 0) == .service)
+        var coded = winter; coded.code = "ZIEMA"
+        #expect(Pricing.offerBlock(coded, service: "Poliravimas", date: Date(), clientVisits: 0) == .code)
+        #expect(Pricing.offerBlock(coded, service: "Poliravimas", date: Date(), clientVisits: 0, code: "ziema") == nil)
+        var loyal = winter; loyal.minVisits = 3
+        #expect(Pricing.offerBlock(loyal, service: "Poliravimas", date: Date(), clientVisits: 2) == .visits)
+        var ended = winter; ended.endsOn = "2020-01-01"
+        #expect(Pricing.offerBlock(ended, service: "Poliravimas", date: Date(), clientVisits: 0) == .ended)
+    }
+
+    @Test func manualDiscountNeedsReasonAndStaysWithinPrice() throws {
+        let store = try store()
+        let job = try booking(store)
+        #expect(throws: Pricing.DiscountBlock.self) { try store.setDiscount(jobID: job.id, amount: 1_000, reason: " ") }
+        #expect(throws: Pricing.DiscountBlock.self) { try store.setDiscount(jobID: job.id, amount: 10_001, reason: "x") }
+        try store.setDiscount(jobID: job.id, amount: 3_000, reason: "Vėlavimas")
+        #expect(store.job(id: job.id)?.total == 7_000)
+        #expect(store.job(id: job.id)?.discountReason == "Vėlavimas")
+        try store.setDiscount(jobID: job.id, amount: 0, reason: "")
+        #expect(store.job(id: job.id)?.discount == 0)
+    }
+
+    @Test func frontDeskLimit() throws {
+        let job = Job(vehicle: "A", plate: "", customerName: "", customerPhone: "", service: "", bay: 1, start: Date(), end: Date(),
+                      price: 10_000, status: .scheduled, assetName: "", assignedTo: "", steps: [])
+        #expect(Pricing.manualDiscountBlock(job: job, amount: 1_000, reason: "x", role: .reception) == nil)
+        #expect(Pricing.manualDiscountBlock(job: job, amount: 1_001, reason: "x", role: .reception) == .needsManager)
+        #expect(Pricing.manualDiscountBlock(job: job, amount: 5_000, reason: "x", role: .manager) == nil)
+        var done = job; done.status = .done
+        #expect(!Pricing.canChangeDiscount(job: done, role: .reception))
+        #expect(Pricing.canChangeDiscount(job: done, role: .manager))
+    }
+
+    @Test func cashUpByMethod() {
+        let id = UUID()
+        let now = Date()
+        let payments = [
+            Payment(jobID: id, amount: 5_000, method: .card, date: now),
+            Payment(jobID: id, amount: 2_000, method: .cash, date: now),
+            Payment(jobID: id, amount: -2_000, method: .cash, date: now, refundOf: UUID()),
+        ]
+        let cash = Pricing.cashUp(payments, from: now.addingTimeInterval(-60), to: now.addingTimeInterval(60))
+        #expect(cash.received == 7_000 && cash.refunded == 2_000 && cash.net == 5_000)
+        #expect(cash.byMethod[.cash] == 0)
+    }
+}
