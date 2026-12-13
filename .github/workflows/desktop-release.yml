@@ -4,6 +4,11 @@ name: Desktop release
 # Run it from the Actions tab, or push a tag such as v1.0.0.
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version to publish (e.g. v1.0.0); empty = build only"
+        required: false
+        default: ""
   push:
     tags: ["v*"]
 
@@ -35,7 +40,16 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           CSC_IDENTITY_AUTO_DISCOVERY: ${{ secrets.CSC_LINK != '' }}
+        shell: bash
         run: |
+          # Secrets that are not configured arrive as empty strings; electron-builder
+          # would read an empty CSC_LINK as a certificate path. Unset them, so an
+          # unsigned build is produced instead of a failure.
+          for name in CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD; do
+            [ -n "${!name}" ] || unset "$name"
+          done
+          [ -n "${CSC_LINK:-}" ] || export CSC_IDENTITY_AUTO_DISCOVERY=false
+          [ -n "${APPLE_ID:-}" ] || unset APPLE_TEAM_ID
           npm run web
           npx electron-builder ${{ matrix.target }} --publish never
       - uses: actions/upload-artifact@v4
@@ -49,7 +63,7 @@ jobs:
   # downloaded from a plain link (artifacts need a GitHub sign-in).
   publish:
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.version != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -62,6 +76,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ls -la dist
-          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" \
-            --title "Unique Motorworks $GITHUB_REF_NAME" \
+          TAG="${{ inputs.version }}"
+          [ -n "$TAG" ] || TAG="$GITHUB_REF_NAME"
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Unique Motorworks $TAG" \
             --notes "Desktop apps: macOS (.dmg) and Windows (.exe). Web: https://umw-web.vercel.app"
