@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckBox
+import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -622,6 +624,13 @@ fun NewOrderSheet(
     var priceText by remember(serviceID) { mutableStateOf(Fmt.moneyInput(service?.price ?: 0)) }
     val canSubmit = name.isNotBlank() && phone.isNotBlank() &&
         vehicle.isNotBlank() && service != null && bayOption != null && bayClash.isEmpty()
+    // Best offer for this client, service and day: suggested, never forced.
+    var promoCode by remember { mutableStateOf("") }
+    var skipOffer by remember { mutableStateOf(false) }
+    val bookingPrice = (Fmt.parseMoney(priceText) ?: service?.price ?: 0).coerceAtLeast(0)
+    val visits = if (phone.isBlank()) 0 else Pricing.clientVisits(state.jobs, null, phone)
+    val suggested = service?.let { Pricing.applicableOffers(state.offers, it.name, slotStart, visits, bookingPrice, promoCode).firstOrNull() }
+    val offer = if (skipOffer) null else suggested
 
     BrandSheet(
         title = if (lead != null) L10n.t("Registruoti klientą", "Book client", "Записать клиента") else L10n.t("Nauja rezervacija", "New booking", "Новая запись"),
@@ -776,6 +785,44 @@ fun NewOrderSheet(
             ) { priceText = it.filter { char -> char.isDigit() || char == ',' || char == '.' } }
         }
 
+        if (state.role.canSeeMoney && state.offers.any { it.active }) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(Metrics.controlRadius))
+                    .border(BorderStroke(1.dp, Brand.colors.divider), RoundedCornerShape(Metrics.controlRadius))
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (suggested != null) {
+                    Row(
+                        Modifier.fillMaxWidth().pressable { skipOffer = !skipOffer },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            if (skipOffer) Icons.Filled.CheckBoxOutlineBlank else Icons.Filled.CheckBox,
+                            contentDescription = null,
+                            tint = if (skipOffer) Brand.colors.textTertiary else Brand.colors.accent,
+                        )
+                        Text(
+                            L10n.t("Akcija", "Offer", "Акция") + ": " + suggested.offer.name,
+                            fontSize = 14.sp, color = Brand.colors.textPrimary,
+                            modifier = Modifier.weight(1f).padding(start = 8.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                        Text("−${Fmt.money(suggested.discount)}", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Brand.colors.accent)
+                    }
+                } else {
+                    Text(L10n.t("Akcijų šiam užsakymui nėra.", "No offers for this booking.", "Для этой записи акций нет."), fontSize = 13.sp, color = Brand.colors.textTertiary)
+                }
+                BrandField(L10n.t("Akcijos kodas (jei yra)", "Offer code (if any)", "Код акции (если есть)"), promoCode, placeholder = "ZIEMA") {
+                    promoCode = it.uppercase().filter { c -> !c.isWhitespace() }
+                }
+                if (visits > 0) {
+                    Text(L10n.t("Nuolatinis klientas: $visits vizitai", "Returning client: $visits visits", "Постоянный клиент: визитов $visits"), fontSize = 12.sp, color = Brand.colors.textSecondary)
+                }
+            }
+        }
+
         PrimaryButton(
             title = if (lead != null) L10n.t("Registruoti", "Book", "Записать") else L10n.t("Sukurti rezervaciją", "Create booking", "Создать запись"),
             enabled = canSubmit,
@@ -793,7 +840,10 @@ fun NewOrderSheet(
                 bayId = bayOption?.id,
                 start = start,
                 end = start + (chosen.hours * 3_600_000).toLong(),
-                price = (Fmt.parseMoney(priceText) ?: chosen.price).coerceAtLeast(0),
+                price = bookingPrice,
+                discount = offer?.discount ?: 0,
+                offerId = offer?.offer?.id,
+                offerName = offer?.offer?.name,
                 status = JobStatus.SCHEDULED,
                 assetName = com.rork.uniquedetailingopsandroid.data.vehicleAsset(vehicle),
                 assignedTo = master,
@@ -804,7 +854,7 @@ fun NewOrderSheet(
                 history = listOf(
                     JobEvent(
                         title = L10n.t("Užsakymas sukurtas", "Order created", "Заказ создан"),
-                        detail = "${chosen.name}, ${bayOption?.label ?: ""}",
+                        detail = "${chosen.name}, ${bayOption?.label ?: ""}" + (offer?.let { " · ${it.offer.name} −${Fmt.money(it.discount)}" } ?: ""),
                         actor = state.account?.fullName ?: "",
                     ),
                 ),

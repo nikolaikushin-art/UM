@@ -140,6 +140,16 @@ check("a discount above the price is refused", (await rejectedHeader(r)) === 1 &
 r = await push(C, [row(C, "jobs", "job-neg", { id: "job-neg", price: 10000, discount: -500 }, tc + 12000)]);
 check("a negative discount is refused", (await rejectedHeader(r)) === 1);
 
+const closing = (id: string, day: string, counted: number) => ({ id, day, expected: 5000, counted, difference: counted - 5000, note: "", closedBy: "T", closedAt: "x" });
+r = await push(C, [row(C, "cashClosings", "cl-1", closing("cl-1", "2026-12-13", 5000), tc + 13000)]);
+check("a cash closing is accepted", (await rejectedHeader(r)) === 0);
+r = await push(C, [row(C, "cashClosings", "cl-1", closing("cl-1", "2026-12-13", 9000), tc + 14000)]);
+check("a cash closing cannot be edited", (await rejectedHeader(r)) === 1);
+r = await push(C, [row(C, "cashClosings", "cl-1", null, tc + 15000, true)]);
+check("a cash closing cannot be deleted", (await rejectedHeader(r)) === 1);
+r = await push(C, [row(C, "cashClosings", "cl-2", closing("cl-2", "2026-12-13", 4000), tc + 16000)]);
+check("a day is closed only once", (await rejectedHeader(r)) === 1);
+
 const cors = await fetch(endpoint, { method: "OPTIONS" });
 check("CORS preflight for browsers", cors.status === 204 && cors.headers.get("access-control-allow-headers")?.includes("x-studio-key") === true);
 

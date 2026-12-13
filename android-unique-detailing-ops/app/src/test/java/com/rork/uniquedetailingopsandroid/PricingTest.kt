@@ -1,5 +1,7 @@
 package com.rork.uniquedetailingopsandroid
 
+import com.rork.uniquedetailingopsandroid.data.CashClosing
+import com.rork.uniquedetailingopsandroid.data.CashClosings
 import com.rork.uniquedetailingopsandroid.data.Job
 import com.rork.uniquedetailingopsandroid.data.JobStatus
 import com.rork.uniquedetailingopsandroid.data.Offer
@@ -68,5 +70,27 @@ class PricingTest {
         val cash = Pricing.cashUp(payments, 0, 1000)
         assertEquals(7000, cash.received); assertEquals(2000, cash.refunded); assertEquals(5000, cash.net)
         assertEquals(0, cash.byMethod[PaymentMethod.CASH])
+    }
+
+    @Test
+    fun cashClosingRules() {
+        val closed = listOf(CashClosing(day = "2026-12-12", expected = 0, counted = 0, difference = 0))
+        assertEquals(CashClosings.Block.ALREADY_CLOSED, CashClosings.block(closed, "2026-12-12", 100, 100, "", "2026-12-13"))
+        assertEquals(CashClosings.Block.FUTURE, CashClosings.block(closed, "2026-12-14", 100, 100, "", "2026-12-13"))
+        assertEquals(CashClosings.Block.NOTE, CashClosings.block(closed, "2026-12-13", 100, 90, " ", "2026-12-13"))
+        assertNull(CashClosings.block(closed, "2026-12-13", 100, 90, "Grąža", "2026-12-13"))
+        assertNull(CashClosings.block(closed, "2026-12-13", 100, 100, "", "2026-12-13"))
+        val (from, to) = CashClosings.dayRange("2026-03-29")
+        assertEquals("2026-03-29", CashClosings.dayKey(from))
+        assertTrue(to > from)
+    }
+
+    @Test
+    fun offerEditorValidation() {
+        assertEquals(null, Pricing.offerError(emptyList(), Offer(name = "Žiema", value = 10)))
+        assertTrue(Pricing.offerError(emptyList(), Offer(name = " ", value = 10)) != null)
+        assertTrue(Pricing.offerError(emptyList(), Offer(name = "a", value = 101)) != null)
+        assertTrue(Pricing.offerError(listOf(Offer(id = "x", name = "ŽIEMA", value = 5)), Offer(name = "žiema", value = 10)) != null)
+        assertTrue(Pricing.offerError(emptyList(), Offer(name = "a", value = 10, startsOn = "2026-12-10", endsOn = "2026-12-01")) != null)
     }
 }

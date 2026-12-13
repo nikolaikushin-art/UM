@@ -163,7 +163,8 @@ enum class Permission(private val tr: Tr) {
     COMPLIANCE_READ(Tr("Atitikties skydelis", "Compliance panel", "Панель соответствия")),
     DATAREQUESTS_MANAGE(Tr("Duomenų subjektų prašymai", "Data subject requests", "Обращения субъектов данных")),
     STAFF_MANAGE(Tr("Darbuotojų valdymas", "Staff management", "Управление сотрудниками")),
-    STRUCTURE_MANAGE(Tr("Zonų ir boksų valdymas", "Manage zones and bays", "Управление зонами и боксами"));
+    STRUCTURE_MANAGE(Tr("Zonų ir boksų valdymas", "Manage zones and bays", "Управление зонами и боксами")),
+    OFFERS_MANAGE(Tr("Akcijų ir nuolaidų valdymas", "Manage offers and discounts", "Управление акциями и скидками"));
 
     val title: String get() = tr.value
 }
@@ -597,6 +598,7 @@ enum class AuditAction(private val tr: Tr, val group: AuditGroup) {
     @SerialName("leadDeleted") LEAD_DELETED(Tr("Užklausa pašalinta", "Lead deleted", "Заявка удалена"), AuditGroup.OPERATIONS),
     @SerialName("priceChanged") PRICE_CHANGED(Tr("Pakeista kaina", "Price changed", "Изменена цена"), AuditGroup.MONEY),
     @SerialName("structureChanged") STRUCTURE_CHANGED(Tr("Pakeistos zonos ir boksai", "Zones and bays changed", "Изменены зоны и боксы"), AuditGroup.OPERATIONS),
+    @SerialName("cashClosed") CASH_CLOSED(Tr("Kasa uždaryta", "Cash drawer closed", "Касса закрыта"), AuditGroup.MONEY),
     @SerialName("discountApplied") DISCOUNT_APPLIED(Tr("Pritaikyta nuolaida", "Discount applied", "Применена скидка"), AuditGroup.MONEY),
     @SerialName("offerChanged") OFFER_CHANGED(Tr("Pakeista akcija", "Offer changed", "Изменена акция"), AuditGroup.MONEY),
     @SerialName("inventoryCreated") INVENTORY_CREATED(Tr("Pozicija pridėta", "Item added", "Позиция добавлена"), AuditGroup.OPERATIONS),

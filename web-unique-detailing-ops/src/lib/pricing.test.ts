@@ -76,3 +76,16 @@ describe("loyalty visits and cash-up", () => {
     expect(result).toEqual({ byMethod: { card: 8000, cash: 5000 }, received: 15_000, refunded: 2000, net: 13_000, count: 3 });
   });
 });
+
+describe("cash closing", () => {
+  it("closes once per day, needs a note on a difference, never for the future", async () => {
+    const { closingBlock } = await import("./pricing");
+    const closed = [{ id: "c", day: "2026-12-12", expected: 0, counted: 0, difference: 0, note: "", closedBy: "", closedAt: "" }];
+    expect(closingBlock(closed, "2026-12-12", 100, 100, "", "2026-12-13")).toBe("alreadyClosed");
+    expect(closingBlock(closed, "2026-12-14", 100, 100, "", "2026-12-13")).toBe("future");
+    expect(closingBlock(closed, "2026-12-13", 100, -1, "", "2026-12-13")).toBe("negative");
+    expect(closingBlock(closed, "2026-12-13", 100, 90, " ", "2026-12-13")).toBe("note");
+    expect(closingBlock(closed, "2026-12-13", 100, 90, "Grąža klientui", "2026-12-13")).toBeNull();
+    expect(closingBlock(closed, "2026-12-13", 100, 100, "", "2026-12-13")).toBeNull();
+  });
+});
