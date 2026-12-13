@@ -66,7 +66,7 @@ import {
   saveSyncConfig,
 } from "./sync";
 import { seedServices } from "./priceList";
-import { manualDiscountBlock, canChangeDiscount, offerDiscount, type DiscountBlock, type Offer } from "./pricing";
+import { manualDiscountBlock, canChangeDiscount, offerDiscount, cashUp, closingBlock, dayKey, type CashClosing, type ClosingBlock, type DiscountBlock, type Offer } from "./pricing";
 import { createPasskey, signInWithPasskey as verifyPasskey, type PasskeyRecord } from "./passkeys";
 import { canCheckIn, canCompleteWork, canHandOver, canRefund, deleteJobBlock, directStatuses, fitsStock, type DeleteJobBlock } from "./rules";
 import {
@@ -133,6 +133,10 @@ interface StoreValue {
   signOut: () => void;
   /** Studio offers (Studio → Offers and discounts). */
   offers: Offer[];
+  /** End-of-day cash closings (append-only). */
+  cashClosings: CashClosing[];
+  /** Closes the drawer for `day` (yyyy-mm-dd): counted cash against the system. */
+  closeCash: (day: string, counted: number, note: string) => ClosingBlock;
   saveOffer: (offer: Offer) => void;
   deleteOffer: (id: string) => void;
   /**
@@ -356,6 +360,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
   const [zones, setZones] = useState<Zone[]>(() => loadValue<Zone[]>("zones") ?? []);
   const [offers, setOffers] = useState<Offer[]>(() => loadValue<Offer[]>("offers") ?? []);
+  const [cashClosings, setCashClosings] = useState<CashClosing[]>(() => loadValue<CashClosing[]>("cashClosings") ?? []);
   const [passkeys, setPasskeys] = useState<PasskeyRecord[]>(() => loadValue<PasskeyRecord[]>("passkeys") ?? []);
   const [bays, setBays] = useState<Bay[]>(() => loadValue<Bay[]>("bays") ?? []);
   const [payments, setPayments] = useState<Payment[]>(() =>
@@ -423,6 +428,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => saveValue("zones", zones), [zones]);
   useEffect(() => saveValue("passkeys", passkeys), [passkeys]);
   useEffect(() => saveValue("offers", offers), [offers]);
+  useEffect(() => saveValue("cashClosings", cashClosings), [cashClosings]);
   useEffect(() => saveValue("bays", bays), [bays]);
   useEffect(() => saveValue("payments", payments), [payments]);
   useEffect(() => saveValue("inventory", inventory), [inventory]);
@@ -445,11 +451,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(syncEngine.status);
   const [syncConfig, setSyncConfig] = useState<SyncConfig | null>(() => loadSyncConfig());
   const latest = useRef({
-    jobs, customers, vehicles, leads, services, zones, bays, passkeys, offers, payments, inventory, movements,
+    jobs, customers, vehicles, leads, services, zones, bays, passkeys, offers, cashClosings, payments, inventory, movements,
     staff, shifts, auditEvents, consents, dataRequests, studioProfile, invoiceCounter, senis,
   });
   latest.current = {
-    jobs, customers, vehicles, leads, services, zones, bays, passkeys, offers, payments, inventory, movements,
+    jobs, customers, vehicles, leads, services, zones, bays, passkeys, offers, cashClosings, payments, inventory, movements,
     staff, shifts, auditEvents, consents, dataRequests, studioProfile, invoiceCounter, senis,
   };
 
@@ -476,7 +482,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
     });
     const refKey: Record<string, string> = {
-      jobs: "jobs", customers: "customers", vehicles: "vehicles", leads: "leads", services: "services", zones: "zones", bays: "bays", passkeys: "passkeys", offers: "offers",
+      jobs: "jobs", customers: "customers", vehicles: "vehicles", leads: "leads", services: "services", zones: "zones", bays: "bays", passkeys: "passkeys", offers: "offers", cashClosings: "cashClosings",
       payments: "payments", inventory: "inventory", movements: "movements", staff: "staff", shifts: "shifts",
       audit: "auditEvents", consents: "consents", dataRequests: "dataRequests", senis: "senis",
     };
@@ -491,6 +497,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       listOf("bays", () => L().bays, setBays),
       listOf("passkeys", () => L().passkeys, setPasskeys),
       listOf("offers", () => L().offers, setOffers),
+      listOf("cashClosings", () => L().cashClosings, setCashClosings),
       listOf("payments", () => L().payments, setPayments, byDateDesc((payment) => payment.date)),
       listOf("inventory", () => L().inventory, setInventory),
       listOf("movements", () => L().movements, setMovements, byDateDesc((movement) => movement.date)),
@@ -549,7 +556,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // Any local edit to shared data is pushed within a second.
   useEffect(() => {
     syncEngine.schedulePush();
-  }, [jobs, customers, vehicles, leads, services, zones, bays, passkeys, offers, payments, inventory, movements,
+  }, [jobs, customers, vehicles, leads, services, zones, bays, passkeys, offers, cashClosings, payments, inventory, movements,
       staff, shifts, auditEvents, consents, dataRequests, studioProfile, invoiceCounter]);
 
   const connectSync = useCallback(async (config: SyncConfig) => {
@@ -564,12 +571,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     // A joining device takes the studio's data as it is: anything typed on this
     // device before (tests, an old install) must not leak into the studio.
     const cleared = {
-      jobs: [], customers: [], vehicles: [], leads: [], services: [], zones: [], bays: [], passkeys: [], offers: [], payments: [], inventory: [],
+      jobs: [], customers: [], vehicles: [], leads: [], services: [], zones: [], bays: [], passkeys: [], offers: [], cashClosings: [], payments: [], inventory: [],
       movements: [], staff: [], shifts: [], auditEvents: [], consents: [], dataRequests: [], senis: [],
     };
     latest.current = { ...latest.current, ...cleared };
     setSenis([]);
-    setJobs([]); setCustomers([]); setVehicles([]); setLeads([]); setServices([]); setZones([]); setBays([]); setPasskeys([]); setOffers([]); setPayments([]);
+    setJobs([]); setCustomers([]); setVehicles([]); setLeads([]); setServices([]); setZones([]); setBays([]); setPasskeys([]); setOffers([]); setCashClosings([]); setPayments([]);
     setInventory([]); setMovements([]); setStaff([]); setShifts([]); setAuditEvents([]); setConsents([]);
     setDataRequests([]);
     credentials.clear();
@@ -1297,6 +1304,43 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (offer) logAudit("offerChanged", { object: offer.name, details: L10n.t("Pašalinta", "Deleted", "Удалена") });
     },
     [account, logAudit],
+  );
+
+  const closeCash = useCallback(
+    (day: string, counted: number, note: string): ClosingBlock => {
+      if (!account || !roleCan(account.role, "payments.create")) return "negative";
+      const [y, m, d] = day.split("-").map(Number);
+      const from = new Date(y, m - 1, d);
+      const to = new Date(y, m - 1, d + 1);
+      const expected = cashUp(latest.current.payments, from, to).byMethod.cash ?? 0;
+      const block = closingBlock(latest.current.cashClosings, day, expected, Math.round(counted), note, dayKey(new Date()));
+      if (block) return block;
+      const closing: CashClosing = {
+        id: crypto.randomUUID(),
+        day,
+        expected,
+        counted: Math.round(counted),
+        difference: Math.round(counted) - expected,
+        note: note.trim(),
+        closedBy: account.fullName,
+        closedAt: new Date().toISOString(),
+      };
+      setCashClosings((current) => [...current, closing]);
+      const diff = closing.difference === 0 ? L10n.t("sutampa", "matches", "совпадает") : `${closing.difference > 0 ? "+" : "−"}${fmt.money(Math.abs(closing.difference))}`;
+      logAudit("cashClosed", {
+        object: day,
+        details: `${fmt.money(closing.counted)} / ${fmt.money(expected)} · ${diff}${closing.note ? ` · ${closing.note}` : ""}`,
+      });
+      if (closing.difference !== 0) {
+        pushNotification(
+          "money",
+          L10n.t("Kasos neatitikimas", "Cash difference", "Расхождение в кассе"),
+          `${day}: ${diff} · ${closing.note}`,
+        );
+      }
+      return null;
+    },
+    [account, logAudit, pushNotification],
   );
 
   const setDiscount = useCallback(
@@ -2521,7 +2565,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addZone, renameZone, setZoneActive, moveZone, deleteZone,
       addBays, renameBay, setBayActive, moveBay, moveBayToZone, deleteBay,
       passkeys, addPasskey, removePasskey, signInWithPasskey,
-      offers, saveOffer, deleteOffer, setDiscount,
+      offers, saveOffer, deleteOffer, setDiscount, cashClosings, closeCash,
 
       addInventoryItem,
       updateInventoryItem,
@@ -2572,7 +2616,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addZone, renameZone, setZoneActive, moveZone, deleteZone,
       addBays, renameBay, setBayActive, moveBay, moveBayToZone, deleteBay,
       passkeys, addPasskey, removePasskey, signInWithPasskey,
-      offers, saveOffer, deleteOffer, setDiscount,
+      offers, saveOffer, deleteOffer, setDiscount, cashClosings, closeCash,
       shifts, staff, notifications, auditEvents, consents, sessions, dataRequests, senis, addSenis, updateSenis, removeSenis, pushNotification,
       settings, studioProfile, account, invoiceCounter, needsOwnerSetup, isLocked,
       requiresPasswordChange, role, lockoutRemaining, now, signIn, signOut,

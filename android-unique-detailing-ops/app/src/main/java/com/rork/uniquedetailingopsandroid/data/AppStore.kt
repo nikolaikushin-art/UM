@@ -35,6 +35,7 @@ data class StudioState(
     /** Operational structure (Zona → Boksas), edited in Studio → Zones and bays. */
     val zones: List<Zone> = emptyList(),
     val offers: List<Offer> = emptyList(),
+    val cashClosings: List<CashClosing> = emptyList(),
     val bays: List<Bay> = emptyList(),
     val payments: List<Payment> = emptyList(),
     val inventory: List<InventoryItem> = emptyList(),
@@ -142,6 +143,7 @@ class AppStore(application: Application) : AndroidViewModel(application) {
                 listAdapter("services", ServiceItem.serializer(), { it.services }, { it.id }, { s, l -> s.copy(services = l) }),
                 listAdapter("zones", Zone.serializer(), { it.zones }, { it.id }, { s, l -> s.copy(zones = l) }),
                 listAdapter("offers", Offer.serializer(), { it.offers }, { it.id }, { s, l -> s.copy(offers = l) }),
+                listAdapter("cashClosings", CashClosing.serializer(), { it.cashClosings }, { it.id }, { s, l -> s.copy(cashClosings = l) }),
                 listAdapter("bays", Bay.serializer(), { it.bays }, { it.id }, { s, l -> s.copy(bays = l) }),
                 listAdapter("payments", Payment.serializer(), { it.payments }, { it.id }, { s, l -> s.copy(payments = l) }) { l -> l.sortedByDescending { it.date } },
                 listAdapter("inventory", InventoryItem.serializer(), { it.inventory }, { it.id }, { s, l -> s.copy(inventory = l) }),
@@ -204,7 +206,7 @@ class AppStore(application: Application) : AndroidViewModel(application) {
         _state.update { current ->
             val next = current.copy(
                 jobs = emptyList(), customers = emptyList(), vehicles = emptyList(), leads = emptyList(),
-                services = emptyList(), zones = emptyList(), offers = emptyList(), bays = emptyList(), payments = emptyList(), inventory = emptyList(), movements = emptyList(),
+                services = emptyList(), zones = emptyList(), offers = emptyList(), cashClosings = emptyList(), bays = emptyList(), payments = emptyList(), inventory = emptyList(), movements = emptyList(),
                 shifts = emptyList(), staff = emptyList(), auditEvents = emptyList(), consents = emptyList(),
                 dataRequests = emptyList(), senis = emptyList(), account = null, currentSessionID = null,
             )
@@ -276,6 +278,7 @@ class AppStore(application: Application) : AndroidViewModel(application) {
             services = store.load<List<ServiceItem>>("services") ?: SeedData.services,
             zones = store.load<List<Zone>>("zones") ?: emptyList(),
             offers = store.load<List<Offer>>("offers") ?: emptyList(),
+            cashClosings = store.load<List<CashClosing>>("cashClosings") ?: emptyList(),
             bays = store.load<List<Bay>>("bays") ?: emptyList(),
             payments = store.load<List<Payment>>("payments") ?: if (demo) SeedData.payments else emptyList(),
             inventory = inventory,
@@ -321,6 +324,7 @@ class AppStore(application: Application) : AndroidViewModel(application) {
             store.save("services", state.services)
             store.save("zones", state.zones)
             store.save("offers", state.offers)
+            store.save("cashClosings", state.cashClosings)
             store.save("bays", state.bays)
             store.save("payments", state.payments)
             store.save("inventory", state.inventory)
@@ -930,6 +934,49 @@ class AppStore(application: Application) : AndroidViewModel(application) {
             objectName = job?.let { "${it.vehicle} · ${it.plate}" } ?: "",
             objectID = jobID,
         )
+    }
+
+    /** Closes the drawer for `day`: counted cash against the system's cash. */
+    fun closeCash(day: String, counted: Int, note: String): CashClosings.Block? {
+        val current = state.value
+        val account = current.account ?: return CashClosings.Block.NEGATIVE
+        if (!current.can(Permission.PAYMENTS_CREATE)) return CashClosings.Block.NEGATIVE
+        val (from, to) = CashClosings.dayRange(day)
+        val expected = Pricing.cashUp(current.payments, from, to).byMethod[PaymentMethod.CASH] ?: 0
+        CashClosings.block(current.cashClosings, day, expected, counted, note, CashClosings.dayKey(System.currentTimeMillis()))?.let { return it }
+        val closing = CashClosing(
+            day = day, expected = expected, counted = counted, difference = counted - expected,
+            note = note.trim(), closedBy = account.fullName, closedAt = java.time.Instant.now().toString(),
+        )
+        mutate { it.copy(cashClosings = it.cashClosings + closing) }
+        val diff = if (closing.difference == 0) L10n.t("sutampa", "matches", "совпадает")
+            else (if (closing.difference > 0) "+" else "−") + Fmt.money(kotlin.math.abs(closing.difference))
+        logAudit(AuditAction.CASH_CLOSED, objectName = day, details = "${Fmt.money(counted)} / ${Fmt.money(expected)} · $diff" + if (closing.note.isNotEmpty()) " · ${closing.note}" else "")
+        if (closing.difference != 0) {
+            pushNotification(NotificationKind.MONEY, L10n.t("Kasos neatitikimas", "Cash difference", "Расхождение в кассе"), "$day: $diff · ${closing.note}")
+        }
+        return null
+    }
+
+    /** Creates or updates an offer (manager). Returns an error text, or null. */
+    fun saveOffer(offer: Offer): String? {
+        if (!state.value.can(Permission.OFFERS_MANAGE)) return L10n.t("Keisti gali tik vadovas.", "Only a manager can change this.", "Изменять может только руководитель.")
+        Pricing.offerError(state.value.offers, offer)?.let { return it }
+        val clean = offer.copy(name = offer.name.trim(), code = offer.code.trim().uppercase(), createdAt = offer.createdAt.ifEmpty { java.time.Instant.now().toString() })
+        mutate { s -> s.copy(offers = if (s.offers.any { it.id == clean.id }) s.offers.map { if (it.id == clean.id) clean else it } else s.offers + clean) }
+        logAudit(
+            AuditAction.OFFER_CHANGED, objectName = clean.name,
+            details = (if (clean.kind == OfferKind.PERCENT) "${clean.value} %" else Fmt.money(clean.value)) + if (clean.active) "" else L10n.t(" · išjungta", " · off", " · выключена"),
+        )
+        return null
+    }
+
+    fun deleteOffer(id: String) {
+        if (!state.value.can(Permission.OFFERS_MANAGE)) return
+        val offer = state.value.offers.firstOrNull { it.id == id } ?: return
+        // Orders keep their own snapshot (offerName, discount): deleting never reprices them.
+        mutate { s -> s.copy(offers = s.offers.filterNot { it.id == id }) }
+        logAudit(AuditAction.OFFER_CHANGED, objectName = offer.name, details = L10n.t("Pašalinta", "Deleted", "Удалена"))
     }
 
     /**

@@ -1503,6 +1503,35 @@ struct PricingTests {
         #expect(Pricing.canChangeDiscount(job: done, role: .manager))
     }
 
+    @Test func cashClosingOncePerDayWithNoteOnDifference() throws {
+        let store = try store()
+        let job = try booking(store)
+        let today = CashClosings.dayKey(Date())
+        let range = CashClosings.dayRange(today)
+        // The demo data may already hold cash for today: measure, then add ours.
+        let before = Pricing.cashUp(store.payments, from: range.0, to: range.1).byMethod[.cash] ?? 0
+        _ = try store.addPayment(jobID: job.id, amount: 5_000, method: .cash, note: "")
+        let expected = before + 5_000
+        #expect(throws: CashClosings.Block.self) { try store.closeCash(day: today, counted: expected - 1_000, note: " ") }
+        try store.closeCash(day: today, counted: expected - 1_000, note: "Grąža")
+        #expect(store.cashClosings.first?.difference == -1_000)
+        #expect(store.cashClosings.first?.expected == expected)
+        #expect(throws: CashClosings.Block.self) { try store.closeCash(day: today, counted: expected, note: "") }
+        let tomorrow = CashClosings.dayKey(Date().addingTimeInterval(86_400 * 2))
+        #expect(throws: CashClosings.Block.self) { try store.closeCash(day: tomorrow, counted: 0, note: "") }
+    }
+
+    @Test func offerEditorValidatesAndSaves() throws {
+        let store = try store()
+        #expect(store.saveOffer(Offer(name: " ", value: 10)) != nil)
+        #expect(store.saveOffer(Offer(name: "Žiema", value: 101)) != nil)
+        #expect(store.saveOffer(Offer(name: "Žiema", value: 15)) == nil)
+        #expect(store.saveOffer(Offer(name: "ŽIEMA", value: 5)) != nil)
+        let saved = try #require(store.offers.first { $0.name == "Žiema" })
+        store.deleteOffer(id: saved.id)
+        #expect(!store.offers.contains { $0.id == saved.id })
+    }
+
     @Test func cashUpByMethod() {
         let id = UUID()
         let now = Date()

@@ -105,6 +105,16 @@ object Pricing {
         return null
     }
 
+    /** Validation for the offer editor (same as web). */
+    fun offerError(offers: List<Offer>, offer: Offer): String? = when {
+        offer.name.isBlank() -> L10n.t("Įveskite pavadinimą.", "Enter a name.", "Введите название.")
+        offer.kind == OfferKind.PERCENT && offer.value !in 1..100 -> L10n.t("Procentas nuo 1 iki 100.", "Percent from 1 to 100.", "Процент от 1 до 100.")
+        offer.kind == OfferKind.AMOUNT && offer.value <= 0 -> L10n.t("Suma turi būti didesnė už nulį.", "The amount must be above zero.", "Сумма должна быть больше нуля.")
+        offer.startsOn != null && offer.endsOn != null && offer.endsOn < offer.startsOn -> L10n.t("Pabaiga negali būti anksčiau už pradžią.", "The end cannot be before the start.", "Конец не может быть раньше начала.")
+        offers.any { it.id != offer.id && it.name.trim().equals(offer.name.trim(), ignoreCase = true) } -> L10n.t("Tokia akcija jau yra.", "An offer with this name exists.", "Такая акция уже есть.")
+        else -> null
+    }
+
     fun canChangeDiscount(job: Job, role: StaffRole): Boolean =
         role == StaffRole.MANAGER || (role == StaffRole.RECEPTION && job.status != JobStatus.DONE)
 
@@ -133,5 +143,52 @@ object Pricing {
             refunded = inRange.filter { it.amount < 0 }.sumOf { -it.amount },
             count = inRange.size,
         )
+    }
+}
+
+/**
+ * End-of-day cash closing: the counted drawer against the system's cash for
+ * that day. Written once per day, never edited (the server keeps it append-only).
+ */
+@Serializable
+data class CashClosing(
+    val id: String = newId(),
+    /** Local day, yyyy-MM-dd. */
+    val day: String,
+    val expected: Int,
+    val counted: Int,
+    val difference: Int,
+    val note: String = "",
+    val closedBy: String = "",
+    val closedAt: String = "",
+)
+
+object CashClosings {
+    enum class Block(private val tr: Tr) {
+        ALREADY_CLOSED(Tr("Ši diena jau uždaryta.", "This day is already closed.", "Этот день уже закрыт.")),
+        FUTURE(Tr("Būsimos dienos uždaryti negalima.", "A future day cannot be closed.", "Нельзя закрыть будущий день.")),
+        NEGATIVE(Tr("Įveskite suskaičiuotą sumą.", "Enter the counted amount.", "Введите посчитанную сумму.")),
+        NOTE(Tr("Suma nesutampa — parašykite priežastį.", "The amounts differ — write the reason.", "Суммы не совпадают — укажите причину."));
+
+        val message: String get() = tr.value
+    }
+
+    fun dayKey(millis: Long): String = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate().toString()
+
+    /** [start of day, start of next day) in local time, DST-safe. */
+    fun dayRange(day: String): Pair<Long, Long> {
+        val date = LocalDate.parse(day)
+        val zone = ZoneId.systemDefault()
+        return date.atStartOfDay(zone).toInstant().toEpochMilli() to date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+    }
+
+    fun closingFor(closings: List<CashClosing>, day: String): CashClosing? = closings.firstOrNull { it.day == day }
+
+    fun block(closings: List<CashClosing>, day: String, expected: Int, counted: Int, note: String, today: String): Block? = when {
+        closingFor(closings, day) != null -> Block.ALREADY_CLOSED
+        day > today -> Block.FUTURE
+        counted < 0 -> Block.NEGATIVE
+        counted != expected && note.isBlank() -> Block.NOTE
+        else -> null
     }
 }

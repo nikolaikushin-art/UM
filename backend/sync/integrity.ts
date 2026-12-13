@@ -38,6 +38,8 @@ export interface Verdict {
   rejected: Array<{ index: number; collection: string; id: string; reason: string; touch: boolean }>;
 }
 
+const CLOSING_FIELDS = ["day", "expected", "counted", "difference"];
+
 export async function checkIntegrity(pool: Pool, studio: string, rows: IncomingRow[]): Promise<Verdict> {
   const verdict: Verdict = { accepted: [], rejected: [] };
   // An order's discount stays within 0…price, whatever a device sends.
@@ -52,14 +54,14 @@ export async function checkIntegrity(pool: Pool, studio: string, rows: IncomingR
       verdict.rejected.push({ index, collection: row.collection, id: row.id, reason: "discount must be between 0 and the price", touch: true });
     }
   });
-  const relevant = rows.some((row) => row.collection === "payments" || row.collection === "audit" || (row.collection === "jobs" && row.deleted));
+  const relevant = rows.some((row) => row.collection === "payments" || row.collection === "audit" || row.collection === "cashClosings" || (row.collection === "jobs" && row.deleted));
   if (!relevant) {
     verdict.accepted = rows.map((_, index) => index).filter((index) => !badDiscount.has(index));
     return verdict;
   }
 
   // What the server already holds for the payment / audit rows in this batch.
-  const keys = rows.filter((row) => row.collection === "payments" || row.collection === "audit");
+  const keys = rows.filter((row) => row.collection === "payments" || row.collection === "audit" || row.collection === "cashClosings");
   const stored = new Map<string, { data: Record<string, unknown> | null; deleted: boolean }>();
   if (keys.length) {
     const { rows: found } = await pool.query(
@@ -94,6 +96,16 @@ export async function checkIntegrity(pool: Pool, studio: string, rows: IncomingR
       [studio, paymentJobs],
     );
     for (const row of gone) deletedOnServer.add(row.id);
+  }
+
+  // Days already closed (cash drawer), id → day.
+  const closedDays = new Map<string, string>();
+  if (rows.some((row) => row.collection === "cashClosings")) {
+    const { rows: closings } = await pool.query(
+      `select lower(id) as id, data->>'day' as day from sync_records where studio = $1 and collection = 'cashClosings' and not deleted`,
+      [studio],
+    );
+    for (const row of closings) closedDays.set(row.id, String(row.day));
   }
 
   const refundsAccepted = new Set<string>();
@@ -143,6 +155,18 @@ export async function checkIntegrity(pool: Pool, studio: string, rows: IncomingR
         } else if (amount < 0) {
           return reject("a negative payment must be a refund");
         }
+      }
+    } else if (row.collection === "cashClosings") {
+      // A closed drawer is a record of fact: written once, never edited or deleted.
+      if (existing && !existing.deleted) {
+        if (row.deleted) return reject("cash closings are never deleted");
+        if (CLOSING_FIELDS.some((field) => !sameValue((existing.data ?? {})[field], row.data?.[field]))) return reject("cash closings are immutable");
+      } else if (!row.deleted) {
+        const day = String(row.data?.day ?? "");
+        const id = row.id.toLowerCase();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return reject("cash closing needs a day");
+        if ([...closedDays].some(([other, otherDay]) => other !== id && otherDay === day)) return reject("this day is already closed");
+        closedDays.set(id, day);
       }
     } else if (row.collection === "jobs" && row.deleted) {
       const jobID = row.id.toLowerCase();

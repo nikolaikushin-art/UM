@@ -155,3 +155,49 @@ export const cashUp = (
   result.net = result.received - result.refunded;
   return result;
 };
+
+/* -------------------------------------------------------- cash closing */
+
+/**
+ * End-of-day cash closing: the counted drawer against what the system says
+ * came in as cash that day. Written once per day and never edited (the server
+ * keeps it append-only), so the journal shows every shortfall or surplus.
+ */
+export interface CashClosing {
+  id: string;
+  /** Local day, yyyy-mm-dd. */
+  day: string;
+  /** Cash the system expects (cash payments minus cash refunds), cents. */
+  expected: number;
+  /** Cash counted in the drawer, cents. */
+  counted: number;
+  /** counted − expected. */
+  difference: number;
+  note: string;
+  closedBy: string;
+  closedAt: string;
+}
+
+export type ClosingBlock = "alreadyClosed" | "future" | "negative" | "note" | null;
+
+export const dayKey = (date: Date): string =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+export const closingFor = (closings: CashClosing[], day: string): CashClosing | null =>
+  closings.find((closing) => closing.day === day) ?? null;
+
+/** Can the drawer for `day` be closed with `counted` cents? */
+export const closingBlock = (
+  closings: CashClosing[],
+  day: string,
+  expected: number,
+  counted: number,
+  note: string,
+  today: string,
+): ClosingBlock => {
+  if (closingFor(closings, day)) return "alreadyClosed";
+  if (day > today) return "future";
+  if (!Number.isFinite(counted) || counted < 0) return "negative";
+  if (counted !== expected && !note.trim()) return "note";
+  return null;
+};

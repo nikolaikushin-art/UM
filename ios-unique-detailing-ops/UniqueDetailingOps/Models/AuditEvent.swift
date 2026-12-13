@@ -55,6 +55,7 @@ nonisolated enum AuditAction: String, Codable, CaseIterable, Sendable, Hashable 
     case priceChanged
     case structureChanged
     case discountApplied
+    case cashClosed
     case offerChanged
     case clientCreated
     case clientUpdated
@@ -105,6 +106,7 @@ nonisolated enum AuditAction: String, Codable, CaseIterable, Sendable, Hashable 
         case .priceChanged: return L10n.t("Kaina pakeista", "Price changed", "Цена изменена")
         case .structureChanged: return L10n.t("Pakeistos zonos ir boksai", "Zones and bays changed", "Изменены зоны и боксы")
         case .discountApplied: return L10n.t("Pritaikyta nuolaida", "Discount applied", "Применена скидка")
+        case .cashClosed: return L10n.t("Kasa uždaryta", "Cash drawer closed", "Касса закрыта")
         case .offerChanged: return L10n.t("Pakeista akcija", "Offer changed", "Изменена акция")
         case .clientCreated: return L10n.t("Klientas pridėtas", "Client added", "Клиент добавлен")
         case .clientUpdated: return L10n.t("Kliento kortelė pakeista", "Client card updated", "Карточка клиента изменена")
@@ -151,6 +153,7 @@ nonisolated enum AuditAction: String, Codable, CaseIterable, Sendable, Hashable 
         case .priceChanged: return "eurosign.circle"
         case .structureChanged: return "square.grid.3x2"
         case .discountApplied, .offerChanged: return "percent"
+        case .cashClosed: return "banknote"
         case .clientCreated: return "person.crop.circle.badge.plus"
         case .clientUpdated: return "person.text.rectangle"
         case .vehicleAdded: return "car.badge.plus"
@@ -198,7 +201,7 @@ nonisolated enum AuditAction: String, Codable, CaseIterable, Sendable, Hashable 
              .languageChanged, .staffAdded, .staffRoleChanged, .staffDeactivated,
              .passwordChanged, .passwordReset, .profileUpdated:
             return .security
-        case .paymentReceived, .paymentRefunded, .invoiceIssued, .priceChanged, .discountApplied, .offerChanged:
+        case .paymentReceived, .paymentRefunded, .invoiceIssued, .priceChanged, .discountApplied, .offerChanged, .cashClosed:
             return .money
         default:
             return .operations

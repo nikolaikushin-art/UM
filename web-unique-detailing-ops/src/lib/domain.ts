@@ -621,6 +621,7 @@ export type AuditAction =
   | "priceChanged"
   | "structureChanged"
   | "discountApplied"
+  | "cashClosed"
   | "offerChanged"
   | "inventoryCreated"
   | "inventoryUpdated"
@@ -662,6 +663,7 @@ export const auditActionTitle: Record<AuditAction, string> = live(() => ({
   leadConverted: L10n.t("Užklausa užregistruota", "Lead booked", "Заявка записана"),
   leadDeleted: L10n.t("Užklausa pašalinta", "Lead deleted", "Заявка удалена"),
   priceChanged: L10n.t("Pakeista kaina", "Price changed", "Изменена цена"),
+  cashClosed: L10n.t("Kasa uždaryta", "Cash drawer closed", "Касса закрыта"),
   discountApplied: L10n.t("Pritaikyta nuolaida", "Discount applied", "Применена скидка"),
   offerChanged: L10n.t("Pakeista akcija", "Offer changed", "Изменена акция"),
   structureChanged: L10n.t("Pakeistos zonos ir boksai", "Zones and bays changed", "Изменены зоны и боксы"),
@@ -706,6 +708,7 @@ export const auditActionGroup: Record<AuditAction, Exclude<AuditGroup, "all">> =
   priceChanged: "money",
   structureChanged: "operations",
   discountApplied: "money",
+  cashClosed: "money",
   offerChanged: "money",
   inventoryCreated: "operations",
   inventoryUpdated: "operations",

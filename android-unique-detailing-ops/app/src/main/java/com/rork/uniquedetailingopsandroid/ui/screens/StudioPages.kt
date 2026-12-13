@@ -1,5 +1,6 @@
 package com.rork.uniquedetailingopsandroid.ui.screens
 
+import com.rork.uniquedetailingopsandroid.data.CashClosings
 import com.rork.uniquedetailingopsandroid.data.Pricing
 import com.rork.uniquedetailingopsandroid.data.PaymentMethod
 import com.rork.uniquedetailingopsandroid.data.L10n
@@ -76,6 +77,8 @@ import com.rork.uniquedetailingopsandroid.data.StudioState
 import com.rork.uniquedetailingopsandroid.data.SupplierOrder
 import com.rork.uniquedetailingopsandroid.data.newId
 import com.rork.uniquedetailingopsandroid.ui.components.BrandCard
+import com.rork.uniquedetailingopsandroid.ui.components.InlineErrorBanner
+import com.rork.uniquedetailingopsandroid.ui.components.pressable
 import com.rork.uniquedetailingopsandroid.ui.components.BrandProgressBar
 import com.rork.uniquedetailingopsandroid.ui.components.BrandSheet
 import com.rork.uniquedetailingopsandroid.ui.components.DetailScreen
@@ -558,28 +561,7 @@ private fun ReportsPage(store: AppStore, state: StudioState, onBack: () -> Unit)
             }
         }
 
-        // Cash-up: today's takings by payment method — must match the drawer at closing.
-        val dayStart = Fmt.startOfDay(state.now)
-        val cash = Pricing.cashUp(state.payments, dayStart, dayStart + 86_400_000L)
-        BrandCard {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionHeader(L10n.t("Kasos suvestinė · šiandien", "Cash-up · today", "Кассовая сводка · сегодня"))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StatBlock(L10n.t("Gauta", "Received", "Получено"), Fmt.money(cash.received), Modifier.weight(1f))
-                    StatBlock(L10n.t("Grąžinta", "Refunded", "Возвращено"), Fmt.money(cash.refunded), Modifier.weight(1f))
-                    StatBlock(L10n.t("Grynoji", "Net", "Итого"), Fmt.money(cash.net), Modifier.weight(1f))
-                }
-                if (cash.count == 0) {
-                    Text(L10n.t("Šiandien mokėjimų nebuvo.", "No payments today.", "Сегодня оплат не было."), fontSize = 13.sp, color = Brand.colors.textTertiary)
-                }
-                PaymentMethod.entries.filter { cash.byMethod.containsKey(it) }.forEach { method ->
-                    Row(Modifier.fillMaxWidth()) {
-                        Text(method.title, fontSize = 14.sp, color = Brand.colors.textPrimary, modifier = Modifier.weight(1f))
-                        Text(Fmt.money(cash.byMethod[method] ?: 0), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Brand.colors.textPrimary)
-                    }
-                }
-            }
-        }
+        CashUpCard(store, state)
 
         BrandCard {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1431,6 +1413,8 @@ private fun PaymentsPage(store: AppStore, state: StudioState, onBack: () -> Unit
         subtitle = L10n.t("Operacijų: ${state.payments.size}", "${state.payments.size} transactions", "${state.payments.size} операций"),
         onBack = onBack,
     ) {
+        // The front desk closes the drawer here (Reports are manager-only).
+        CashUpCard(store, state)
         if (state.payments.isEmpty()) {
             BrandCard {
                 EmptyState(
@@ -1813,6 +1797,103 @@ internal fun SupplierOrdersSheet(orders: List<SupplierOrder>, onDismiss: () -> U
                     }
                 }
             }
+        }
+    }
+}
+
+
+/* -------------------------------------------------------------------------- */
+/* Cash-up and closing the drawer                                             */
+/* -------------------------------------------------------------------------- */
+
+@Composable
+private fun CashUpCard(store: AppStore, state: StudioState) {
+    val today = CashClosings.dayKey(state.now)
+    var day by remember { mutableStateOf(today) }
+    val (from, to) = CashClosings.dayRange(day)
+    val cash = Pricing.cashUp(state.payments, from, to)
+    val expected = cash.byMethod[PaymentMethod.CASH] ?: 0
+    val closing = CashClosings.closingFor(state.cashClosings, day)
+    var closingOpen by remember { mutableStateOf(false) }
+    var countedText by remember { mutableStateOf("") }
+    var note by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    fun shift(days: Long) {
+        day = java.time.LocalDate.parse(day).plusDays(days).toString()
+        closingOpen = false; error = null
+    }
+
+    BrandCard {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    SectionHeader(L10n.t("Kasos suvestinė", "Cash-up", "Кассовая сводка"))
+                    Text(if (day == today) L10n.t("šiandien", "today", "сегодня") else day, fontSize = 12.sp, color = Brand.colors.textSecondary)
+                }
+                Text("‹", fontSize = 22.sp, color = Brand.colors.textSecondary, modifier = Modifier.pressable { shift(-1) }.padding(horizontal = 14.dp, vertical = 4.dp))
+                Text(
+                    "›", fontSize = 22.sp,
+                    color = if (day < today) Brand.colors.textSecondary else Brand.colors.textTertiary,
+                    modifier = Modifier.pressable(enabled = day < today) { shift(1) }.padding(horizontal = 14.dp, vertical = 4.dp),
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                StatBlock(L10n.t("Gauta", "Received", "Получено"), Fmt.money(cash.received), Modifier.weight(1f))
+                StatBlock(L10n.t("Grąžinta", "Refunded", "Возвращено"), Fmt.money(cash.refunded), Modifier.weight(1f))
+                StatBlock(L10n.t("Grynoji", "Net", "Итого"), Fmt.money(cash.net), Modifier.weight(1f))
+            }
+            if (cash.count == 0) {
+                Text(L10n.t("Šią dieną mokėjimų nebuvo.", "No payments that day.", "В этот день оплат не было."), fontSize = 13.sp, color = Brand.colors.textTertiary)
+            }
+            PaymentMethod.entries.filter { cash.byMethod.containsKey(it) }.forEach { method ->
+                Row(Modifier.fillMaxWidth()) {
+                    Text(method.title, fontSize = 14.sp, color = Brand.colors.textPrimary, modifier = Modifier.weight(1f))
+                    Text(Fmt.money(cash.byMethod[method] ?: 0), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Brand.colors.textPrimary)
+                }
+            }
+
+            when {
+                closing != null -> Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(L10n.t("Kasa uždaryta", "Drawer closed", "Касса закрыта") + " · ${closing.closedBy}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Brand.colors.textPrimary)
+                    Text(
+                        L10n.t("Suskaičiuota", "Counted", "Посчитано") + " ${Fmt.money(closing.counted)} · " + L10n.t("sistemoje", "system", "в системе") + " ${Fmt.money(closing.expected)} · " +
+                            if (closing.difference == 0) L10n.t("sutampa", "matches", "совпадает") else (if (closing.difference > 0) "+" else "−") + Fmt.money(kotlin.math.abs(closing.difference)),
+                        fontSize = 13.sp,
+                        color = if (closing.difference == 0) Brand.colors.success else Brand.colors.accent,
+                    )
+                    if (closing.note.isNotEmpty()) Text(closing.note, fontSize = 13.sp, color = Brand.colors.textSecondary)
+                }
+                closingOpen -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(L10n.t("Grynųjų pagal sistemą", "Cash per the system", "Наличные по системе") + ": ${Fmt.money(expected)}", fontSize = 13.sp, color = Brand.colors.textSecondary)
+                    BrandField(L10n.t("Suskaičiuota kasoje, €", "Counted in the drawer, €", "Посчитано в кассе, €"), countedText, keyboardType = KeyboardType.Decimal) {
+                        countedText = it.filter { c -> c.isDigit() || c == ',' || c == '.' }
+                    }
+                    val counted = Fmt.parseMoney(countedText)
+                    if (counted != null && counted != expected) {
+                        Text(
+                            (if (counted > expected) L10n.t("Perteklius", "Surplus", "Излишек") else L10n.t("Trūkumas", "Shortfall", "Недостача")) + " ${Fmt.money(kotlin.math.abs(counted - expected))}",
+                            fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Brand.colors.accent,
+                        )
+                    }
+                    BrandField(L10n.t("Pastaba (privaloma, jei nesutampa)", "Note (required if different)", "Комментарий (обязателен при расхождении)"), note) { note = it }
+                    error?.let { InlineErrorBanner(it) }
+                    PrimaryButton(title = L10n.t("Uždaryti kasą", "Close the drawer", "Закрыть кассу"), enabled = counted != null) {
+                        val block = store.closeCash(day, counted ?: -1, note)
+                        if (block != null) error = block.message else { closingOpen = false; countedText = ""; note = "" }
+                    }
+                    SecondaryButton(L10n.t("Atšaukti", "Cancel", "Отмена")) { closingOpen = false }
+                }
+                state.can(Permission.PAYMENTS_CREATE) -> SecondaryButton(L10n.t("Uždaryti kasą", "Close the drawer", "Закрыть кассу")) { closingOpen = true; error = null }
+            }
+            Text(
+                L10n.t(
+                    "Dienos pabaigoje suskaičiuokite grynuosius ir uždarykite kasą: neatitikimas įrašomas į žurnalą ir praneša vadovui.",
+                    "At closing, count the cash and close the drawer: a difference goes to the journal and notifies the manager.",
+                    "В конце дня посчитайте наличные и закройте кассу: расхождение попадает в журнал и уведомляет руководителя.",
+                ),
+                fontSize = 12.sp,
+                color = Brand.colors.textTertiary,
+            )
         }
     }
 }
