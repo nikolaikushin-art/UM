@@ -1207,7 +1207,8 @@ const dispatch = (ctx: AssistantContext, text: string, parsed: Parsed, mode: Sen
     case "dateTime": return Senis.dateTime(now);
     case "howAreYou": return Senis.howAreYou(ctx, now);
     case "vague": return Senis.vague(ctx);
-    case "summary": return summary(ctx, now);
+    // "How are we doing this week/month?" is a report for that period, not today's summary.
+    case "summary": return parsed.period && parsed.period !== "day" ? report(ctx, parsed.period, now) : summary(ctx, now);
     case "schedule": return schedule(ctx, parsed.dayOffset ?? 0, now);
     case "freeSlots": return slotsReply(ctx, parsed.dayOffset ?? 0, parsed.service >= 0 ? store.services[parsed.service] ?? null : null, now);
     case "revenue": return revenue(ctx, parsed.period ?? "day", now);
