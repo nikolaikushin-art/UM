@@ -1506,13 +1506,17 @@ struct PricingTests {
     @Test func cashClosingOncePerDayWithNoteOnDifference() throws {
         let store = try store()
         let job = try booking(store)
-        _ = try store.addPayment(jobID: job.id, amount: 5_000, method: .cash, note: "")
         let today = CashClosings.dayKey(Date())
-        #expect(throws: CashClosings.Block.self) { try store.closeCash(day: today, counted: 4_000, note: " ") }
-        try store.closeCash(day: today, counted: 4_000, note: "Grąža")
+        let range = CashClosings.dayRange(today)
+        // The demo data may already hold cash for today: measure, then add ours.
+        let before = Pricing.cashUp(store.payments, from: range.0, to: range.1).byMethod[.cash] ?? 0
+        _ = try store.addPayment(jobID: job.id, amount: 5_000, method: .cash, note: "")
+        let expected = before + 5_000
+        #expect(throws: CashClosings.Block.self) { try store.closeCash(day: today, counted: expected - 1_000, note: " ") }
+        try store.closeCash(day: today, counted: expected - 1_000, note: "Grąža")
         #expect(store.cashClosings.first?.difference == -1_000)
-        #expect(store.cashClosings.first?.expected == 5_000)
-        #expect(throws: CashClosings.Block.self) { try store.closeCash(day: today, counted: 5_000, note: "") }
+        #expect(store.cashClosings.first?.expected == expected)
+        #expect(throws: CashClosings.Block.self) { try store.closeCash(day: today, counted: expected, note: "") }
         let tomorrow = CashClosings.dayKey(Date().addingTimeInterval(86_400 * 2))
         #expect(throws: CashClosings.Block.self) { try store.closeCash(day: tomorrow, counted: 0, note: "") }
     }
