@@ -1,6 +1,6 @@
 # Unique Motorworks — module report
 
-Date: 12 December 2026 · Scope: web/desktop, iOS, Android, sync backend.
+Date: 13 December 2026 · Scope: web/desktop, iOS, Android, sync backend.
 
 How each item was checked, so nothing is marked done on code reading alone:
 
@@ -21,14 +21,16 @@ Status key:
 | Sign-in and device linking | COMPLETE AND VERIFIED | E-mail and password sign-in; studio code links a device; lockout after 5 attempts; consent gate on first sign-in. |
 | Passkeys (WebAuthn) | NOT DONE | Needs a WebAuthn server endpoint, an associated domain (iOS) and Digital Asset Links (Android). Planned as the next item; the password login stays in place. |
 | Today (dashboard) | IMPROVED AND VERIFIED | Shift timer, money summary, counters, search, low-stock warning. Room added so the Senis button never covers the last row (web, Android). |
+| Zones and bays (Zona → Boksas) | COMPLETE AND VERIFIED | Studio → Zones and bays: add, rename, activate/deactivate, reorder, delete zones; add any number of bays, rename, reorder, move between zones. Defaults Plovykla / Detailingas / Klijavimas. Old orders keep working: their bay numbers map to Detailingas without rewriting any record. Deleting is blocked while unfinished orders use a bay; bays used only by finished orders are archived, so history keeps its labels. Manager-only. Web: full browser scenario, 25/25 checks on desktop, tablet and phone. Android and iOS: build and unit tests in CI. |
 | Orders – list | COMPLETE AND VERIFIED | Status filters, search, job cards with progress and amount. |
-| Orders – calendar | IMPROVED AND VERIFIED | Day / Week / (Work week on web) / Month / Agenda views, previous/today/next, filters by bay, master and status, create from a slot, drag to reschedule (web), long-press to edit (Android), context menu (iOS), conflict detection on bay and master. Booking can be made for any day, not only today. |
-| New booking | IMPROVED AND VERIFIED | Real date field (web) or 14-day choice (Android/iOS), bay/master clash blocking, price-list service picker. |
+| Orders – calendar | IMPROVED AND VERIFIED | Bays grouped by zone, zone filter, clashes per bay (same bay name in two zones never clashes). Day / Week / (Work week on web) / Month / Agenda views, previous/today/next, filters by bay, master and status, create from a slot, drag to reschedule (web), long-press to edit (Android), context menu (iOS), conflict detection on bay and master. Booking can be made for any day, not only today. |
+| New booking | IMPROVED AND VERIFIED | Zone first, then only that zone's active bays. Real date field (web) or 14-day choice (Android/iOS), bay/master clash blocking, price-list service picker. |
 | Clients | IMPROVED AND VERIFIED | Create and edit on all platforms, validation, duplicate-phone check, profile with vehicles and history, leads list. |
 | Team | COMPLETE AND VERIFIED | Staff, shift state and hours, staff and access management, role permissions. |
 | Studio – warehouse | COMPLETE AND VERIFIED | Categories, stock levels with minimums, new item, reorder of low items. |
 | Studio – service prices | IMPROVED AND VERIFIED | 17 services with stages, duration and VAT. "Price on request" no longer squeezes the service name (Android). |
 | Studio – details, appearance, language | IMPROVED AND VERIFIED | LT / EN / RU across the app, including system dialogs on iOS (localised Info.plist and locale). |
+| Reports | IMPROVED AND VERIFIED | Revenue, orders, top services, plus workload and revenue by zone for the month; CSV export includes zone and bay. |
 | Sync between devices | COMPLETE AND VERIFIED | Neon function, per-studio app key, iPhone / Android / web / desktop share one dataset. |
 | Senis assistant | IMPROVED AND VERIFIED | On-device commands with confirm buttons, plus server AI (Neon AI Gateway, Claude Haiku) for free questions, answering in the question's language. Floating button redesigned in brand red on all platforms. |
 | Notifications | COMPLETE AND VERIFIED | In-app notifications; Senis reminders announced once. |
