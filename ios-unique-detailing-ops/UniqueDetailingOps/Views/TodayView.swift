@@ -26,6 +26,16 @@ struct TodayView: View {
                     VStack(spacing: 14) {
                         TopAnchor()
 
+                        // "Money today" (managers on a phone) or "Today", with alerts
+                        // and quick add on the same line — no wordmark above it.
+                        TabHeader(
+                            title: role == .manager && !isWideLayout
+                                ? L10n.t("Pinigai šiandien", "Money today", "Деньги сегодня")
+                                : L10n.t("Šiandien", "Today", "Сегодня"),
+                            isShowingNotifications: $isShowingNotifications,
+                            onAdd: role.runsFrontDesk ? { isCreating = true } : nil
+                        )
+
                         if search.trimmingCharacters(in: .whitespaces).count >= 2 && role.runsFrontDesk {
                             searchResults
                         } else {
@@ -48,12 +58,7 @@ struct TodayView: View {
             // safe area grows the stack past the screen and the bottom inset is
             // then measured against the wrong height.
             .background(Theme.canvas.ignoresSafeArea())
-            .toolbar {
-                BrandToolbar(isShowingNotifications: $isShowingNotifications, onAdd: role.runsFrontDesk ? { isCreating = true } : nil)
-            }
-            .toolbarBackground(Theme.canvas, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: NavRoute.self) { route in
                 destination(route)
             }
@@ -492,7 +497,10 @@ struct TodayView: View {
 
     private var moneyCard: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionHeader(title: L10n.t("Pinigai šiandien", "Money today", "Деньги сегодня"))
+            // On a phone the screen's header line already says "Money today".
+            if isWideLayout {
+                SectionHeader(title: L10n.t("Pinigai šiandien", "Money today", "Деньги сегодня"))
+            }
 
             HStack(spacing: 0) {
                 StatBlock(caption: L10n.t("Priimta", "Received", "Принято"), value: Formatters.money(store.todayRevenue), tint: Theme.accent)

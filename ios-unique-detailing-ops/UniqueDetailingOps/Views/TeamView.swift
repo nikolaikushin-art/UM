@@ -53,12 +53,15 @@ struct TeamView: View {
                 .senisClearance()
             }
             .background(Theme.canvas.ignoresSafeArea())
-            .toolbar {
-                BrandToolbar(isShowingNotifications: $isShowingNotifications)
+            // Section title with alerts and quick add on one line; no wordmark.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                TabHeader(title: L10n.t("Komanda", "Team", "Команда"), isShowingNotifications: $isShowingNotifications, onAdd: nil)
+                    .padding(.horizontal, Theme.gutter)
+                    .padding(.top, 4)
+                    .padding(.bottom, 8)
+                    .background(Theme.canvas)
             }
-            .toolbarBackground(Theme.canvas, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: UUID.self) { staffID in
                 StaffDetailView(staffID: staffID)
             }

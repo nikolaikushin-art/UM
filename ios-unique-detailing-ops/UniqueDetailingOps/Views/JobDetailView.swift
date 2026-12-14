@@ -101,7 +101,6 @@ struct JobDetailView: View {
         }
         .toolbar {
             if !isEmbedded {
-                ToolbarItem(placement: .principal) { BrandMark(height: 34) }
                 ToolbarItem(placement: .topBarTrailing) {
                     if job != nil {
                         jobMenu

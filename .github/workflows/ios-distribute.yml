@@ -24,6 +24,20 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: pip install pyjwt cryptography requests
+      # App Store preparation only: a separate demonstration studio for App
+      # Review, with a fresh password that is masked and never printed.
+      - name: Review studio
+        if: ${{ inputs.mode == 'appstore-prepare' }}
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          SYNC_APP_KEY: ${{ secrets.SYNC_APP_KEY }}
+        run: |
+          PASS="Rv-$(openssl rand -hex 6)-$(openssl rand -hex 3)"
+          echo "::add-mask::$PASS"
+          URL=$(npx --yes neon functions get sync --project-id polished-snow-96642675 --branch production -o json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const f=o=>{if(o&&typeof o==="object"){if(typeof o.invocation_url==="string")return o.invocation_url;for(const v of Object.values(o)){const r=f(v);if(r)return r}}};console.log(f(JSON.parse(s))||"")})')
+          [ -n "$URL" ] || { echo "::error::sync URL not found"; exit 1; }
+          SYNC_URL="$URL" REVIEW_PASSWORD="$PASS" OUT="$RUNNER_TEMP/review.json" npx --yes tsx tools/review-studio.ts
+          echo "REVIEW_FILE=$RUNNER_TEMP/review.json" >> "$GITHUB_ENV"
       - env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}

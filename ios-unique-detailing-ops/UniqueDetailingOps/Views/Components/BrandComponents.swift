@@ -345,19 +345,7 @@ struct BrandToolbar: ToolbarContent {
     var onAdd: (() -> Void)?
 
     var body: some ToolbarContent {
-        // The wordmark sits at the leading edge: centred, it collided with the
-        // trailing buttons on 375-pt iPhones (mini, SE) and looked off-centre.
-        if #available(iOS 26.0, *) {
-            ToolbarItem(placement: .topBarLeading) {
-                BrandMark(height: 30)
-            }
-            // A logo is not a button: no Liquid Glass capsule behind it.
-            .sharedBackgroundVisibility(.hidden)
-        } else {
-            ToolbarItem(placement: .topBarLeading) {
-                BrandMark(height: 30)
-            }
-        }
+        // No wordmark inside the app: the screen's own title says where you are.
         ToolbarItem(placement: .topBarTrailing) {
             HStack(spacing: 10) {
                 Button {
@@ -437,6 +425,66 @@ struct LanguageSwitcher: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(language.title)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+    }
+}
+
+/// Top line of a main tab: the section title on the left, alerts and quick
+/// add on the right — no wordmark, so the content starts higher.
+struct TabHeader: View {
+    @Environment(AppStore.self) private var store
+    let title: String
+    @Binding var isShowingNotifications: Bool
+    var onAdd: (() -> Void)?
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 10) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title)
+                    .font(.system(size: 22, weight: .bold))
+                    .foregroundStyle(Theme.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .accessibilityAddTraits(.isHeader)
+                AccentRule()
+            }
+            Spacer(minLength: 8)
+            Button {
+                isShowingNotifications = true
+            } label: {
+                ZStack(alignment: .topTrailing) {
+                    Image(systemName: "bell")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Theme.textPrimary)
+                        .frame(width: 40, height: 40)
+                        .background(Theme.surface, in: Circle())
+                    if store.unreadNotificationCount > 0 {
+                        Text("\(min(store.unreadNotificationCount, 9))")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 17, height: 17)
+                            .background(Theme.accent, in: Circle())
+                            .offset(x: 3, y: -3)
+                    }
+                }
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.pressable)
+            .accessibilityLabel(L10n.t("Pranešimai", "Notifications", "Уведомления"))
+            if let onAdd {
+                Button(action: onAdd) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Theme.textPrimary)
+                        .frame(width: 40, height: 40)
+                        .background(Theme.surface, in: Circle())
+                        .frame(width: 44, height: 44)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.pressable)
+                .accessibilityLabel(L10n.t("Pridėti", "Add", "Добавить"))
             }
         }
     }
