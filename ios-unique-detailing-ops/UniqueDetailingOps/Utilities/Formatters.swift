@@ -32,6 +32,11 @@ nonisolated enum Formatters {
     }
 
     /// "3 val. 42 min." — compact duration in the active language.
+    /// Time on shift for people: "just started" under a minute, never "0 s".
+    static func shiftLength(seconds: Int) -> String {
+        seconds < 60 ? L10n.t("ką tik pradėjo", "just started", "только начал(а)") : duration(seconds: seconds)
+    }
+
     static func duration(seconds: Int) -> String {
         let hours = seconds / 3600
         let minutes = (seconds % 3600) / 60

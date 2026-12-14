@@ -83,14 +83,14 @@ fun TeamScreen(
     Screen(title = L10n.t("Komanda", "Team", "Команда"), wide = true) {
         BrandCard {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StatBlock(L10n.t("Iš viso studijoje", "Total in studio", "Всего в студии"), active.size.toString(), Modifier.weight(1f))
+                StatBlock(L10n.t("Darbuotojų", "Staff", "Сотрудников"), active.size.toString(), Modifier.weight(1f))
                 StatBlock(
-                    L10n.t("Pažymėjo pradžią", "Clocked in", "Отметились"),
+                    L10n.t("Dirbo šiandien", "Worked today", "Работали"),
                     onShiftToday.toString(),
                     Modifier.weight(1f),
                     tint = Brand.colors.success,
                 )
-                StatBlock(L10n.t("Baigta automobilių", "Cars completed", "Завершено машин"), store.completedToday().size.toString(), Modifier.weight(1f))
+                StatBlock(L10n.t("Baigta auto", "Cars done", "Готово авто"), store.completedToday().size.toString(), Modifier.weight(1f))
             }
         }
 
@@ -157,7 +157,11 @@ fun TeamScreen(
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             Text(
-                                text = if (seconds > 0) Fmt.duration(seconds) else "—",
+                                text = when {
+                                    seconds >= 60 -> Fmt.duration(seconds)
+                                    isWorking -> L10n.t("ką tik pradėjo", "just started", "только начал(а)")
+                                    else -> "—"
+                                },
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = Brand.colors.textPrimary,

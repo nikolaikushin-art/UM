@@ -652,7 +652,7 @@ function Prices({ onBack }: { onBack: () => void }) {
                     <Tags size={17} />
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-[15px] font-semibold">{service.name}</span>
+                    <span className="line-clamp-2 text-[15px] font-semibold leading-snug">{service.name}</span>
                     <span className="text-[12px] text-ink-secondary">
                       {service.steps.length} {L10n.t("etapų ·", "steps ·", "этапов ·")}{" "}{fmt.duration(service.hours * 3600)}
                       {service.repeatMonths
