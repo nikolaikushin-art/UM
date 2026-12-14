@@ -9,6 +9,10 @@ on:
         description: "Build number (empty = latest upload)"
         required: false
         default: ""
+      mode:
+        description: "testflight (default) or appstore-audit / appstore-prepare / appstore-submit"
+        required: false
+        default: "testflight"
       whats_new:
         description: "What to Test"
         required: false
@@ -26,4 +30,9 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           BUILD: ${{ inputs.build }}
           WHATS_NEW: ${{ inputs.whats_new }}
-        run: python3 scripts/asc_distribute.py
+          MODE: ${{ inputs.mode }}
+        run: |
+          case "$MODE" in
+            appstore-*) MODE="${MODE#appstore-}" python3 scripts/asc_store.py ;;
+            *) python3 scripts/asc_distribute.py ;;
+          esac
