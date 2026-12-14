@@ -161,7 +161,7 @@ struct ClientsView: View {
     }
 
     private var segmentToggle: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 6) {
             ForEach(Segment.allCases) { option in
                 let count = option == .clients ? store.customers.count : store.openLeads.count
                 Button {
@@ -170,21 +170,20 @@ struct ClientsView: View {
                     }
                     UISelectionFeedbackGenerator().selectionChanged()
                 } label: {
-                    HStack(spacing: 6) {
+                    // Never wraps: the label keeps its natural width next to
+                    // the header capsule even on a 375-pt iPhone in Lithuanian.
+                    HStack(spacing: 5) {
                         Text(option.title)
+                            .lineLimit(1)
+                            .fixedSize()
                         Text("\(count)")
                             .font(.system(size: 12, weight: .bold))
                             .monospacedDigit()
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 2)
-                            .background(
-                                segment == option ? Color.white.opacity(0.2) : Theme.surfaceElevated,
-                                in: Capsule()
-                            )
+                            .opacity(0.75)
                     }
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(segment == option ? .white : Theme.textSecondary)
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, 10)
                     .frame(height: 36)
                     .background(segment == option ? Theme.accent : Theme.surface, in: Capsule())
                     .overlay {
@@ -195,8 +194,8 @@ struct ClientsView: View {
                 }
                 .buttonStyle(.pressable)
             }
-            Spacer()
         }
+        .fixedSize()
     }
 }
 

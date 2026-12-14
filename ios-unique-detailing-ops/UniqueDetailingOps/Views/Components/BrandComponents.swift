@@ -509,7 +509,7 @@ struct HeaderActions: View {
                 }
             }
         }
-        .padding(.horizontal, 4)
+        .padding(.horizontal, 3)
         .frame(height: 44)
         .background(Theme.surface, in: Capsule())
         .overlay(Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 1))
@@ -523,7 +523,7 @@ struct HeaderActions: View {
         Button(action: action) {
             icon()
                 .foregroundStyle(Theme.textPrimary)
-                .frame(width: 42, height: 40)
+                .frame(width: 38, height: 40)
                 .overlay(alignment: .topTrailing) {
                     if badge > 0 {
                         Text(badge > 9 ? "9+" : "\(badge)")
