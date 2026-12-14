@@ -585,6 +585,8 @@ fun NewOrderSheet(
     store: AppStore,
     state: StudioState,
     leadID: String? = null,
+    /** A free bay tapped on Apžvalga: book it, at the next start slot. */
+    initialBay: String? = null,
     onCreated: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -602,7 +604,7 @@ fun NewOrderSheet(
     }
     // Only bookable bays (active bay of an active zone) from Studio → Zones and bays.
     val bayOptions = Zones.calendarBays(state.zones, state.bays).filter { it.bookable }
-    var bay by remember { mutableStateOf(bayOptions.firstOrNull()?.id ?: "") }
+    var bay by remember { mutableStateOf(initialBay?.takeIf { id -> bayOptions.any { it.id == id } } ?: bayOptions.firstOrNull()?.id ?: "") }
     if (bayOptions.isNotEmpty() && bayOptions.none { it.id == bay }) bay = bayOptions.first().id
     val bayOption = bayOptions.firstOrNull { it.id == bay }
     var master by remember {
@@ -611,9 +613,12 @@ fun NewOrderSheet(
                 ?: state.staff.firstOrNull { it.isActive }?.fullName ?: "",
         )
     }
-    var startHour by remember { mutableStateOf(10) }
+    // From Apžvalga the car is usually coming in now: the next free start slot today (else tomorrow 9:00).
+    val nowHour = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
+    val nextSlot = listOf(9, 11, 13, 15, 17, 19).firstOrNull { it > nowHour }
+    var startHour by remember { mutableStateOf(if (initialBay != null) nextSlot ?: 9 else 10) }
     // Bookings are made for a day, not only today (0 = today … 13 = in two weeks).
-    var dayOffset by remember { mutableStateOf(0) }
+    var dayOffset by remember { mutableStateOf(if (initialBay != null && nextSlot == null) 1 else 0) }
 
     val service = state.services.firstOrNull { it.id == serviceID }
     val slotStart = Fmt.at(startHour, 0, dayOffset)

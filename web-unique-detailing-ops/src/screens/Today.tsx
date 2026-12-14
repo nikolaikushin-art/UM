@@ -46,7 +46,7 @@ export function Today({
   onOpenNotifications,
 }: {
   onOpenJob: (id: string) => void;
-  onNewOrder: () => void;
+  onNewOrder: (prefill?: { start: Date; bay: string }) => void;
   onOpenNotifications: () => void;
 }) {
   const store = useStore();
@@ -109,7 +109,7 @@ export function Today({
       }
     >
       {view === "overview" ? (
-        <WorkshopBoard onOpenJob={onOpenJob} />
+        <WorkshopBoard onOpenJob={onOpenJob} onBook={store.can("orders.create") ? (bay) => onNewOrder({ start: nextSlot(), bay }) : undefined} />
       ) : (
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-start">
         {/* Two whole columns, never a full-width block above a split: money and
@@ -237,7 +237,14 @@ export function Today({
  * whether it is free. Built from the synced zones, bays and jobs only, so a
  * zone or bay added in Studio appears here by itself.
  */
-function WorkshopBoard({ onOpenJob }: { onOpenJob: (id: string) => void }) {
+/** The next half hour: a free bay booked from Apžvalga starts now-ish. */
+const nextSlot = (): Date => {
+  const date = new Date();
+  date.setMinutes(date.getMinutes() < 30 ? 30 : 60, 0, 0);
+  return date;
+};
+
+function WorkshopBoard({ onOpenJob, onBook }: { onOpenJob: (id: string) => void; onBook?: (bayID: string) => void }) {
   const store = useStore();
   const board = useMemo(() => workshopBoard(store.zones, store.bays, store.jobs), [store.zones, store.bays, store.jobs]);
 
@@ -325,6 +332,18 @@ function WorkshopBoard({ onOpenJob }: { onOpenJob: (id: string) => void }) {
                       data-state="occupied"
                       onClick={() => onOpenJob(job.id)}
                       className={`${base} brand-pressable border-accent/40 bg-accent/10 hover:bg-accent/15`}
+                    >
+                      {tile}
+                    </button>
+                  ) : onBook ? (
+                    <button
+                      key={bay.id}
+                      type="button"
+                      data-testid={`bay-${bay.id}`}
+                      data-state="free"
+                      onClick={() => onBook(bay.id)}
+                      aria-label={`${zone.name} · ${bay.name}: ${L10n.t("laisvas, nauja rezervacija", "free, new booking", "свободен, новая запись")}`}
+                      className={`${base} brand-pressable border-divider bg-elevated hover:border-success/50`}
                     >
                       {tile}
                     </button>

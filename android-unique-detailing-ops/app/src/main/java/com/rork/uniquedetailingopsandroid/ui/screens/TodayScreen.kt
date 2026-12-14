@@ -88,6 +88,7 @@ fun TodayScreen(
     onOpenJob: (String) -> Unit,
     onNewOrder: () -> Unit,
     onOpenNotifications: () -> Unit,
+    onBookBay: (String) -> Unit = {},
 ) {
     val showsMoney = state.role.canSeeMoney
     val todayJobs = store.todayJobs()
@@ -139,7 +140,7 @@ fun TodayScreen(
         // of content halfway down while the order list keeps scrolling — the
         // tall empty band this layout exists to remove.
         if (overview) {
-            WorkshopBoard(state, onOpenJob)
+            WorkshopBoard(state, onOpenJob, if (state.can(Permission.ORDERS_CREATE)) onBookBay else null)
             return@Screen
         }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -611,7 +612,7 @@ private fun LowStockCard(store: AppStore, state: StudioState) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun WorkshopBoard(state: StudioState, onOpenJob: (String) -> Unit) {
+private fun WorkshopBoard(state: StudioState, onOpenJob: (String) -> Unit, onBook: ((String) -> Unit)?) {
     val board = Zones.workshopBoard(state.zones, state.bays, state.jobs)
     // A tablet mounted in a zone is a live board: keep its screen on while
     // Apžvalga is showing (sync refreshes it every few seconds).
@@ -645,7 +646,7 @@ private fun WorkshopBoard(state: StudioState, onOpenJob: (String) -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             board.chunked(perRow).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    row.forEach { zone -> ZoneCard(zone, onOpenJob, Modifier.weight(1f)) }
+                    row.forEach { zone -> ZoneCard(zone, onOpenJob, onBook, Modifier.weight(1f)) }
                     repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
@@ -654,7 +655,7 @@ private fun WorkshopBoard(state: StudioState, onOpenJob: (String) -> Unit) {
 }
 
 @Composable
-private fun ZoneCard(row: BoardZone, onOpenJob: (String) -> Unit, modifier: Modifier) {
+private fun ZoneCard(row: BoardZone, onOpenJob: (String) -> Unit, onBook: ((String) -> Unit)?, modifier: Modifier) {
     BrandCard(modifier.testTag("board.zone.${row.zone.id}")) {
         SectionHeader(title = row.zone.name, trailing = "${row.occupied}/${row.bays.size}")
         Spacer(Modifier.height(12.dp))
@@ -666,7 +667,7 @@ private fun ZoneCard(row: BoardZone, onOpenJob: (String) -> Unit, modifier: Modi
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.bays.chunked(cols).forEach { line ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            line.forEach { BayTile(it, onOpenJob, Modifier.weight(1f)) }
+                            line.forEach { BayTile(it, onOpenJob, onBook, Modifier.weight(1f)) }
                             repeat(cols - line.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
@@ -677,7 +678,7 @@ private fun ZoneCard(row: BoardZone, onOpenJob: (String) -> Unit, modifier: Modi
 }
 
 @Composable
-private fun BayTile(item: BoardBay, onOpenJob: (String) -> Unit, modifier: Modifier) {
+private fun BayTile(item: BoardBay, onOpenJob: (String) -> Unit, onBook: ((String) -> Unit)?, modifier: Modifier) {
     val job = item.job
     val shape = RoundedCornerShape(12.dp)
     var m = modifier
@@ -686,6 +687,7 @@ private fun BayTile(item: BoardBay, onOpenJob: (String) -> Unit, modifier: Modif
         .border(1.dp, if (job == null) Brand.colors.divider else Brand.colors.accent.copy(alpha = 0.45f), shape)
         .testTag("board.bay.${item.bay.id}")
     if (job != null) m = m.pressable { onOpenJob(job.id) }
+    else if (onBook != null) m = m.pressable { onBook(item.bay.id) }
     Column(m.padding(horizontal = 12.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(7.dp).clip(CircleShape).background(if (job == null) Brand.colors.success else Brand.colors.accent))

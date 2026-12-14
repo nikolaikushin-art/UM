@@ -10,6 +10,10 @@ struct TodayView: View {
 
     @State private var search: String = ""
     @State private var isCreating: Bool = false
+    /// Set when a free bay on Apžvalga is tapped: the booking opens for that bay.
+    @State private var bookingBay: BookBay?
+
+    struct BookBay: Identifiable { let id: String }
     @State private var isShowingNotifications: Bool = false
     /// Apžvalga (the workshop floor) always opens first; the day dashboard is one tap away.
     @State private var homeView: HomeView = .overview
@@ -52,7 +56,10 @@ struct TodayView: View {
                         .padding(.top, -14)
 
                         if homeView == .overview {
-                            WorkshopBoardView { jobID in router.push(.job(jobID)) }
+                            WorkshopBoardView(
+                                onOpenJob: { jobID in router.push(.job(jobID)) },
+                                onBook: store.can(.ordersCreate) ? { bayID in bookingBay = BookBay(id: bayID) } : nil
+                            )
                         } else if search.trimmingCharacters(in: .whitespaces).count >= 2 && role.runsFrontDesk {
                             searchResults
                         } else {
@@ -81,6 +88,9 @@ struct TodayView: View {
             }
             .sheet(isPresented: $isCreating) {
                 NewOrderSheet()
+            }
+            .sheet(item: $bookingBay) { item in
+                NewOrderSheet(preselectedBayID: item.id)
             }
             .sheet(isPresented: $isShowingNotifications) {
                 NotificationsSheet()
@@ -657,6 +667,8 @@ struct WorkshopBoardView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.isWideLayout) private var isWideLayout
     let onOpenJob: (UUID) -> Void
+    /// Free bays open a booking for that bay (only for people who may book).
+    var onBook: ((String) -> Void)? = nil
 
     private var board: [BoardZone] { Zones.workshopBoard(zones: store.zones, bays: store.bays, jobs: store.jobs) }
 
@@ -755,6 +767,11 @@ struct WorkshopBoardView: View {
                 .buttonStyle(.pressable)
                 .accessibilityIdentifier("board.bay.\(item.bay.id)")
                 .accessibilityLabel("\(item.bay.name), \(job.vehicle), \(L10n.t("užimtas", "occupied", "занят"))")
+        } else if let onBook {
+            Button { onBook(item.bay.id) } label: { tile }
+                .buttonStyle(.pressable)
+                .accessibilityIdentifier("board.bay.\(item.bay.id)")
+                .accessibilityLabel("\(item.bay.name), \(L10n.t("laisvas, nauja rezervacija", "free, new booking", "свободен, новая запись"))")
         } else {
             tile
                 .accessibilityElement(children: .combine)

@@ -134,6 +134,8 @@ private fun SignedInShell(
         )
     }
     var isCreatingOrder by remember { mutableStateOf(shot.enabled && shot.screen == "neworder") }
+    // A free bay tapped on Apžvalga: the booking opens for that bay.
+    var bookingBay by remember { mutableStateOf<String?>(null) }
     var convertingLeadID by remember { mutableStateOf<String?>(null) }
     var isShowingNotifications by remember { mutableStateOf(false) }
     var isShowingAssistant by remember { mutableStateOf(shot.enabled && shot.screen == "senis") }
@@ -219,6 +221,7 @@ private fun SignedInShell(
                         detail = detail,
                         onDetail = { detail = it },
                         onNewOrder = { isCreatingOrder = true },
+                        onBookBay = { bookingBay = it },
                         onOpenNotifications = { isShowingNotifications = true },
                         onConvertLead = { convertingLeadID = it },
                     )
@@ -245,6 +248,7 @@ private fun SignedInShell(
                         detail = detail,
                         onDetail = { detail = it },
                         onNewOrder = { isCreatingOrder = true },
+                        onBookBay = { bookingBay = it },
                         onOpenNotifications = { isShowingNotifications = true },
                         onConvertLead = { convertingLeadID = it },
                     )
@@ -273,6 +277,18 @@ private fun SignedInShell(
                 detail = Detail.JobCard(it)
             },
             onDismiss = { isCreatingOrder = false },
+        )
+    }
+
+    bookingBay?.let { bayID ->
+        NewOrderSheet(
+            store, state,
+            initialBay = bayID,
+            onCreated = {
+                tab = AppTab.ORDERS
+                detail = Detail.JobCard(it)
+            },
+            onDismiss = { bookingBay = null },
         )
     }
 
@@ -319,6 +335,7 @@ private fun ShellContent(
     detail: Detail?,
     onDetail: (Detail?) -> Unit,
     onNewOrder: () -> Unit,
+    onBookBay: (String) -> Unit,
     onOpenNotifications: () -> Unit,
     onConvertLead: (String) -> Unit,
 ) {
@@ -371,6 +388,7 @@ private fun ShellContent(
                         store, state,
                         onOpenJob = { onDetail(Detail.JobCard(it)) },
                         onNewOrder = onNewOrder,
+                        onBookBay = onBookBay,
                         onOpenNotifications = onOpenNotifications,
                     )
 

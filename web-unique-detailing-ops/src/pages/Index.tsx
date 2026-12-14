@@ -184,7 +184,7 @@ export default function Index() {
         return (
           <Today
             onOpenJob={openJob}
-            onNewOrder={() => setCreatingOrder({})}
+            onNewOrder={(prefill) => setCreatingOrder(prefill ?? {})}
             onOpenNotifications={() => setShowingNotifications(true)}
           />
         );
