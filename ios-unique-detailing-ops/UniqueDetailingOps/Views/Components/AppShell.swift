@@ -125,11 +125,20 @@ final class TabRouter {
         }
     }
 
+    /// Tapping the current tab works like iOS: first back to the section's
+    /// root screen, then (tapped again) to the top of it.
     func select(_ tab: AppTab) {
-        if selection == tab {
-            scrollSignal &+= 1
-        } else {
+        guard selection == tab else {
             selection = tab
+            return
+        }
+        switch tab {
+        case .today where !todayPath.isEmpty: todayPath = NavigationPath()
+        case .orders where !ordersPath.isEmpty: ordersPath = NavigationPath()
+        case .clients where !clientsPath.isEmpty: clientsPath = NavigationPath()
+        case .team where !teamPath.isEmpty: teamPath = NavigationPath()
+        case .studio where !studioPath.isEmpty: studioPath = NavigationPath()
+        default: scrollSignal &+= 1
         }
     }
 
