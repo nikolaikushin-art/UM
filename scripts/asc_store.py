@@ -362,7 +362,24 @@ def prepare():
     audit()
 
 
+def set_free_price():
+    """Free app: the USD price point of 0.00 as the base for every territory."""
+    points = get(f"/v1/apps/{APP_ID}/appPricePoints", **{"filter[territory]": "USA", "limit": 200}).get("data", [])
+    free = next((p for p in points if float(p["attributes"].get("customerPrice") or 0) == 0), None)
+    if not free:
+        print("ERR no free price point found")
+        return
+    payload = {"data": {"type": "appPriceSchedules",
+                        "relationships": {"app": {"data": {"type": "apps", "id": APP_ID}},
+                                          "baseTerritory": {"data": {"type": "territories", "id": "USA"}},
+                                          "manualPrices": {"data": [{"type": "appPrices", "id": "${price}"}]}}},
+               "included": [{"type": "appPrices", "id": "${price}", "attributes": {"startDate": None},
+                             "relationships": {"appPricePoint": {"data": {"type": "appPricePoints", "id": free["id"]}}}}]}
+    ok(call("POST", "/v1/appPriceSchedules", json=payload), "price: free (all territories)")
+
+
 def submit():
+    set_free_price()
     """Sends the prepared version to App Review (manual release afterwards)."""
     version = editable_version()
     vid = version["id"]
