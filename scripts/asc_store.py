@@ -362,11 +362,37 @@ def prepare():
     audit()
 
 
+def submit():
+    """Sends the prepared version to App Review (manual release afterwards)."""
+    version = editable_version()
+    vid = version["id"]
+    existing = [s for s in get(f"/v1/apps/{APP_ID}/reviewSubmissions", **{"filter[platform]": "IOS"}).get("data", [])
+                if s["attributes"].get("state") in ("READY_FOR_REVIEW",)]
+    if existing:
+        sub_id = existing[0]["id"]
+    else:
+        r = call("POST", "/v1/reviewSubmissions", json=body("reviewSubmissions", {"platform": "IOS"},
+                 {"app": {"data": {"type": "apps", "id": APP_ID}}}))
+        if not ok(r, "review submission created"):
+            return
+        sub_id = r.json()["data"]["id"]
+    r = call("POST", "/v1/reviewSubmissionItems", json=body("reviewSubmissionItems", rels={
+        "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub_id}},
+        "appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}))
+    ok(r, f"version {version['attributes']['versionString']} added to the submission")
+    r = call("PATCH", f"/v1/reviewSubmissions/{sub_id}", json=body("reviewSubmissions", {"submitted": True}, id_=sub_id))
+    if ok(r, "SUBMITTED FOR APP REVIEW"):
+        state = get(f"/v1/reviewSubmissions/{sub_id}").get("data", {}).get("attributes", {}).get("state")
+        print("submission state:", state)
+
+
 mode = os.environ.get("MODE", "audit")
 if mode == "audit":
     audit()
 elif mode == "prepare":
     prepare()
+elif mode == "submit":
+    submit()
 elif mode == "age":
     info = next(i for i in get(f"/v1/apps/{APP_ID}/appInfos").get("data", []) if (i["attributes"].get("appStoreState") or i["attributes"].get("state")) != "READY_FOR_SALE")
     answer_age_rating(info["id"])
