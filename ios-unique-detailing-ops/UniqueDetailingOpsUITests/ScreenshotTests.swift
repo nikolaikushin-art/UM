@@ -37,7 +37,8 @@ final class ScreenshotTests: XCTestCase {
 
         tap("tab.clients")
         snap("07-clients")
-        let firstClient = app.scrollViews.buttons.firstMatch
+        // A client row (its label carries the phone number), not the header switcher.
+        let firstClient = app.scrollViews.buttons.matching(NSPredicate(format: "label CONTAINS '+370'")).firstMatch
         if firstClient.waitForExistence(timeout: 2) {
             firstClient.tap()
             snap("08-client-profile")
