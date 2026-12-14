@@ -112,7 +112,7 @@ export function Team({
                       </div>
                       <div className="flex shrink-0 flex-col items-end">
                         <span className="tnum text-[14px] font-semibold">
-                          {seconds > 0 ? fmt.duration(seconds) : "—"}
+                          {seconds >= 60 ? fmt.duration(seconds) : isWorking ? L10n.t("ką tik pradėjo", "just started", "только начал(а)") : "—"}
                         </span>
                         <span className="text-[11px] text-ink-tertiary">
                           {isWorking ? L10n.t("pamainoje", "on shift", "на смене") : L10n.t("ne pamainoje", "off shift", "не на смене")}

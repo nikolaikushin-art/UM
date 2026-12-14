@@ -465,7 +465,7 @@ private fun PricesPage(store: AppStore, state: StudioState, onBack: () -> Unit) 
                             fontSize = 15.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = Brand.colors.textPrimary,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(

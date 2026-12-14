@@ -38,6 +38,7 @@ struct StudioView: View {
                     recentChangesSection
                 }
             }
+            .senisClearance()
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             // A settings row becomes unreadable when its title and its value sit at

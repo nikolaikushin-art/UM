@@ -259,3 +259,11 @@ extension View {
             .zIndex(isVisible ? 1 : 0)
     }
 }
+
+extension View {
+    /// Room at the end of a tab's scrolling content for Senis' floating
+    /// button, so the last row can always be scrolled clear of it.
+    func senisClearance() -> some View {
+        safeAreaPadding(.bottom, 76)
+    }
+}

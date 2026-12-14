@@ -22,7 +22,16 @@ interface Message {
  * Studio assistant — bottom-right, on every screen once signed in.
  * Everything runs on this device (see lib/assistant.ts): no outside AI, no keys.
  */
-export function Assistant({ onOpenJob, onNavigate }: { onOpenJob: (id: string) => void; onNavigate: (target: string) => boolean }) {
+export function Assistant({
+  onOpenJob,
+  onNavigate,
+  hideLauncher = false,
+}: {
+  onOpenJob: (id: string) => void;
+  onNavigate: (target: string) => boolean;
+  /** On a phone's inner pages the floating button would cover their own buttons. */
+  hideLauncher?: boolean;
+}) {
   const store = useStore();
   const [isOpen, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
@@ -163,7 +172,7 @@ export function Assistant({ onOpenJob, onNavigate }: { onOpenJob: (id: string) =
 
   return (
     <>
-      {!isOpen ? (
+      {!isOpen && !hideLauncher ? (
         <button
           type="button"
           onClick={() => setOpen(true)}

@@ -95,8 +95,11 @@ export function Today({
 
           {store.can("orders.read") ? <CountersCard /> : null}
 
+          {/* On a computer the top bar already searches everything (⌘K). */}
           {store.can("clients.read") ? (
-            <SearchCard onOpenJob={onOpenJob} />
+            <div className="lg:hidden">
+              <SearchCard onOpenJob={onOpenJob} />
+            </div>
           ) : null}
 
           {store.can("clients.read") && store.leadsAwaitingCallback.length > 0 ? (

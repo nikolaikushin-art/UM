@@ -74,7 +74,11 @@ struct ScheduleContentView: View {
                 monthGrid
             }
 
-            legend
+            // Week and list rows already name their status; the colour key is
+            // only needed where colour is all there is (day timeline, month dots).
+            if mode == .day || mode == .month {
+                legend
+            }
         }
         .sheet(item: $editing) { job in
             BookingEditSheet(job: job)
@@ -243,6 +247,7 @@ struct ScheduleContentView: View {
             }
             .padding(Theme.gutter)
         }
+        .senisClearance()
     }
 
     // MARK: - Month
@@ -545,7 +550,9 @@ struct ScheduleContentView: View {
                     legendItem(color: status.tint, title: status.title)
                 }
             }
-            .padding(.horizontal, Theme.gutter)
+            .padding(.leading, Theme.gutter)
+            // Room for Senis' floating button on the right.
+            .padding(.trailing, 76)
         }
         .padding(.vertical, 12)
         .background(Theme.canvas)

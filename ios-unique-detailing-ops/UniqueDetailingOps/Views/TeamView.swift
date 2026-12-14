@@ -50,6 +50,7 @@ struct TeamView: View {
                     .padding(.bottom, 28)
                     .readablePageWidth(isWideLayout ? 1100 : 720)
                 }
+                .senisClearance()
             }
             .background(Theme.canvas.ignoresSafeArea())
             .toolbar {
@@ -159,7 +160,9 @@ struct StaffRow: View {
 
             VStack(alignment: .trailing, spacing: 3) {
                 if state.isOnShift {
-                    Text(Formatters.duration(seconds: state.secondsToday))
+                    TimelineView(.periodic(from: .now, by: 60)) { _ in
+                        Text(Formatters.shiftLength(seconds: store.shiftState(for: member).secondsToday))
+                    }
                         .font(.system(size: 13, weight: .semibold))
                         .monospacedDigit()
                         .foregroundStyle(Theme.accent)

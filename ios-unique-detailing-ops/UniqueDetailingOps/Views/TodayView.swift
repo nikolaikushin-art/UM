@@ -41,6 +41,7 @@ struct TodayView: View {
                     .padding(.bottom, 28)
                     .readablePageWidth(isWideLayout ? 1100 : 720)
                 }
+                .senisClearance()
                 .scrollDismissesKeyboard(.interactively)
             }
             // Canvas as a background, not a stack child: a child that ignores the
@@ -547,7 +548,10 @@ struct TodayView: View {
                     if state.isOnShift {
                         HStack(spacing: 5) {
                             Circle().fill(Theme.accent).frame(width: 7, height: 7)
-                            Text(Formatters.duration(seconds: state.secondsToday))
+                            // Ticks every minute while the person is on shift.
+                            TimelineView(.periodic(from: .now, by: 60)) { _ in
+                                Text(Formatters.shiftLength(seconds: store.shiftState(for: member).secondsToday))
+                            }
                                 .font(.system(size: 12, weight: .semibold))
                                 .monospacedDigit()
                                 .foregroundStyle(Theme.accent)

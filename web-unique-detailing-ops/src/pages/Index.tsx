@@ -258,7 +258,7 @@ export default function Index() {
         <NotificationsSheet onClose={() => setShowingNotifications(false)} />
       ) : null}
 
-      {!store.needsConsent && !store.requiresPasswordChange ? <Assistant onOpenJob={openJob} onNavigate={assistantNavigate} /> : null}
+      {!store.needsConsent && !store.requiresPasswordChange ? <Assistant onOpenJob={openJob} onNavigate={assistantNavigate} hideLauncher={!isWide && detail !== null} /> : null}
     </>
   );
 }

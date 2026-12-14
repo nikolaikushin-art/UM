@@ -1,5 +1,8 @@
 package com.rork.uniquedetailingopsandroid.ui.screens
 
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -179,6 +182,37 @@ fun BookingCalendar(store: AppStore, state: StudioState, onOpenJob: (String) -> 
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
+                    // Zone filter folded into one button (like iOS) so the
+                    // schedule itself keeps the screen on small phones.
+                    val activeZones = Zones.activeZones(state.zones)
+                    if (activeZones.size > 1) {
+                        var zoneMenu by remember { mutableStateOf(false) }
+                        Box {
+                            Box(
+                                Modifier
+                                    .size(38.dp)
+                                    .clip(CircleShape)
+                                    .background(if (zoneFilter.isEmpty()) Brand.colors.canvas else Brand.colors.accent)
+                                    .pressable { zoneMenu = true },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    androidx.compose.material.icons.Icons.Filled.FilterList,
+                                    contentDescription = L10n.t("Zona", "Zone", "Зона"),
+                                    tint = if (zoneFilter.isEmpty()) Brand.colors.textPrimary else Color.White,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
+                            DropdownMenu(expanded = zoneMenu, onDismissRequest = { zoneMenu = false }) {
+                                (listOf("" to L10n.t("Visos zonos", "All zones", "Все зоны")) + activeZones.map { it.id to it.name }).forEach { (id, name) ->
+                                    DropdownMenuItem(
+                                        text = { Text(name + if (id == zoneFilter) "  ✓" else "") },
+                                        onClick = { zoneFilter = id; zoneMenu = false },
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
                 Segmented(
                     options = listOf(
@@ -189,14 +223,6 @@ fun BookingCalendar(store: AppStore, state: StudioState, onOpenJob: (String) -> 
                     ),
                     selection = mode,
                 ) { mode = it }
-                // Zone filter (Studio → Zones and bays decides which zones exist).
-                val activeZones = Zones.activeZones(state.zones)
-                if (activeZones.size > 1) {
-                    FilterPills(
-                        options = listOf(PillOption("", L10n.t("Visos zonos", "All zones", "Все зоны"))) + activeZones.map { PillOption(it.id, it.name) },
-                        selection = zoneFilter,
-                    ) { zoneFilter = it }
-                }
             }
         }
 

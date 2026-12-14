@@ -535,7 +535,8 @@ export function Screen({
       </header>
 
       <div className="thin-scroll min-h-0 flex-1 overflow-y-auto">
-        <div className={cn("mx-auto px-4 pb-6 pt-3 lg:px-7 lg:pt-5", width)}>{children}</div>
+        {/* Without an action bar, Senis floats over the content: leave room so the last row is never covered. */}
+        <div className={cn("mx-auto px-4 pt-3 lg:px-7 lg:pt-5", actionBar ? "pb-6" : "pb-28 lg:pb-6", width)}>{children}</div>
       </div>
 
       {actionBar ? (
