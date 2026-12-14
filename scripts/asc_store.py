@@ -178,19 +178,48 @@ def prepare_app_info():
         else:
             attrs.update({"locale": locale, "name": "Unique Motorworks"})
             ok(call("POST", "/v1/appInfoLocalizations", json=body("appInfoLocalizations", attrs, {"appInfo": {"data": {"type": "appInfos", "id": info["id"]}}})), f"app info [{locale}] created")
-    # Age rating: a business tool — every content question is "none".
-    age = get(f"/v1/appInfos/{info['id']}/ageRatingDeclaration").get("data")
-    if age:
-        skip = {"kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "developerAgeRatingInfoUrl"}
-        for key, value in age["attributes"].items():
-            if key in skip or value is not None:
+    answer_age_rating(info["id"])
+
+
+BOOL_HINT = {"advertising", "gambling", "lootBox", "messagingAndChat", "parentalControls", "ageAssurance",
+             "unrestrictedWebAccess", "userGeneratedContent", "healthOrWellnessTopics", "socialMedia",
+             "socialMediaAgeRestricted", "sharedLocation", "datingAndRelationships"}
+AGE_SKIP = {"kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride",
+            "developerAgeRatingInfoUrl", "gracRatingClassificationNumber"}
+
+
+def answer_age_rating(info_id):
+    """A business tool: every content question is "none" / "no". Apple wants
+    them all in one request; the types are learned from its error replies."""
+    age = get(f"/v1/appInfos/{info_id}/ageRatingDeclaration").get("data")
+    if not age:
+        print("ERR no age rating declaration")
+        return
+    answers = {k: (False if k in BOOL_HINT else "NONE") for k, v in age["attributes"].items() if k not in AGE_SKIP}
+    for _ in range(40):
+        r = requests.patch(f"{API}/v1/ageRatingDeclarations/{age['id']}", headers={"Authorization": f"Bearer {token()}"}, timeout=60,
+                           json=body("ageRatingDeclarations", answers, id_=age["id"]))
+        if r.status_code < 400:
+            print("ok  age rating answered (all none)")
+            return
+        changed = False
+        for err in r.json().get("errors", []):
+            field = err.get("source", {}).get("pointer", "").rsplit("/", 1)[-1]
+            detail = err.get("detail", "")
+            if not field:
                 continue
-            for candidate in ("NONE", False):
-                r = call("PATCH", f"/v1/ageRatingDeclarations/{age['id']}", json=body("ageRatingDeclarations", {key: candidate}, id_=age["id"]))
-                if r.status_code < 400:
-                    break
-        left = [k for k, v in get(f"/v1/appInfos/{info['id']}/ageRatingDeclaration")["data"]["attributes"].items() if v is None and k not in skip]
-        print("ok  age rating answered" if not left else f"ERR age rating still open: {left}")
+            if "Expected a BOOLEAN" in detail:
+                answers[field] = False; changed = True
+            elif "Expected a STRING" in detail or "Expected a ENUM" in detail or "Expected an ENUM" in detail:
+                answers[field] = "NONE"; changed = True
+            elif "must provide a value" in detail and field not in answers:
+                answers[field] = False if field in BOOL_HINT else "NONE"; changed = True
+            elif "not a valid" in detail or "invalid" in detail.lower():
+                answers.pop(field, None); changed = True
+        if not changed:
+            print("ERR age rating:", r.text[:600])
+            return
+    print("ERR age rating: gave up")
 
 
 def latest_build():
@@ -338,5 +367,8 @@ if mode == "audit":
     audit()
 elif mode == "prepare":
     prepare()
+elif mode == "age":
+    info = next(i for i in get(f"/v1/apps/{APP_ID}/appInfos").get("data", []) if (i["attributes"].get("appStoreState") or i["attributes"].get("state")) != "READY_FOR_SALE")
+    answer_age_rating(info["id"])
 else:
     sys.exit(f"unknown MODE {mode}")
