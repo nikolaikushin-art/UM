@@ -231,6 +231,22 @@ object Zones {
     }
 }
 
+/** Today's bookings in a zone that are not in yet, earliest first. */
+fun zoneQueue(zoneID: String, bays: List<Bay>, jobs: List<Job>, now: Long = System.currentTimeMillis()): List<Job> {
+    val ids = bays.filter { it.zoneId == zoneID }.map { it.id }.toSet()
+    return jobs.filter { it.status == JobStatus.SCHEDULED && Zones.jobBayID(it) in ids && sameDay(it.start, now) }.sortedBy { it.start }
+}
+
+/** The next booking in a bay today (shown on a free bay). */
+fun nextBooking(bayID: String, jobs: List<Job>, now: Long = System.currentTimeMillis()): Job? =
+    jobs.filter { it.status == JobStatus.SCHEDULED && Zones.jobBayID(it) == bayID && sameDay(it.start, now) && it.end > now }.minByOrNull { it.start }
+
+private fun sameDay(a: Long, b: Long): Boolean {
+    val x = java.util.Calendar.getInstance().apply { timeInMillis = a }
+    val y = java.util.Calendar.getInstance().apply { timeInMillis = b }
+    return x.get(java.util.Calendar.YEAR) == y.get(java.util.Calendar.YEAR) && x.get(java.util.Calendar.DAY_OF_YEAR) == y.get(java.util.Calendar.DAY_OF_YEAR)
+}
+
 data class BoardBay(val bay: Bay, val job: Job?, val more: Int)
 
 data class BoardZone(val zone: Zone, val bays: List<BoardBay>) {

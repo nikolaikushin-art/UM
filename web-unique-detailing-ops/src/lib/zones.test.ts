@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   activeZones, bayNameError, bookableBays, checkDeleteBay, checkDeleteZone, defaultBays, defaultZones, jobBayID,
-  legacyNumber, missingStructure, nextBayNames, placeLabel, reorder, workshopBoard, zoneBays, zoneNameError, type Bay,
+  legacyNumber, missingStructure, nextBayNames, placeLabel, reorder, workshopBoard, zoneBays, zoneDay, zoneNameError, type Bay,
 } from "./zones";
 
 const job = (bay: number, status = "booked", bayId?: string) => ({ bay, status, end: "2026-12-13T12:00:00Z", bayId }) as never;
@@ -126,5 +126,26 @@ describe("workshop board", () => {
     expect(board.map((row) => row.zone.name)).toEqual(["Plovykla", "Detailingas", "Klijavimas", "Poliravimas"]);
     expect(board[3].bays.length).toBe(6);
     expect(board[3].bays[5].job).not.toBeNull();
+  });
+});
+
+describe("zone day", () => {
+  it("counts the zone's day and lists who is still coming", () => {
+    const day = new Date(2026, 11, 15, 12);
+    const at = (h: number) => new Date(2026, 11, 15, h).toISOString();
+    const j = (bayId: string, status: string, h: number, price = 10000, discount = 0) => ({ bay: 0, bayId, status, start: at(h), price, discount }) as never;
+    const jobs = [
+      j("bay-klijavimas-1", "inProgress", 8, 50000, 5000),
+      j("bay-klijavimas-2", "scheduled", 15),
+      j("bay-klijavimas-1", "scheduled", 13),
+      j("bay-klijavimas-2", "done", 7),
+      j("bay-plovykla-1", "scheduled", 9),
+      { bay: 0, bayId: "bay-klijavimas-1", status: "scheduled", start: new Date(2026, 11, 16, 9).toISOString(), price: 1, discount: 0 } as never,
+    ];
+    const result = zoneDay("zone-klijavimas", defaultBays(), jobs, day);
+    expect(result.cars).toBe(4);
+    expect(result.done).toBe(1);
+    expect(result.revenue).toBe(45000 + 10000 + 10000 + 10000);
+    expect(result.queue.map((x: { start: string }) => new Date(x.start).getHours())).toEqual([13, 15]);
   });
 });

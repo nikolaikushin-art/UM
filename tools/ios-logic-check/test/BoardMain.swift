@@ -23,5 +23,9 @@ import Foundation
     bays.append(Bay(id: "off", zoneId: "z4", name: "Off", order: 9, active: false))
     board = Zones.workshopBoard(zones: zones, bays: bays, jobs: [car("p6", 0, .pending, "X")])
     check(board.last?.zone.name == "Poliravimas" && board.last?.bays.count == 6 && board.last?.occupied == 1, "new zone and bays appear")
+    let today = [car("bay-klijavimas-1", 1, .scheduled, "Later", minutes: 120), car("bay-klijavimas-2", 2, .scheduled, "Sooner", minutes: 60), car("bay-plovykla-1", 1, .scheduled, "Other zone", minutes: 30)]
+    let queue = Zones.zoneQueue(zoneID: "zone-klijavimas", bays: Zones.defaultBays(), jobs: today)
+    check(queue.map(\.vehicle) == ["Sooner", "Later"], "zone queue: only this zone, earliest first")
+    check(Zones.nextBooking(bayID: "bay-klijavimas-1", jobs: today)?.vehicle == "Later", "next booking in a bay")
     print(failures == 0 ? "SWIFT BOARD: ALL PASS" : "SWIFT BOARD: \(failures) FAILED")
 } }

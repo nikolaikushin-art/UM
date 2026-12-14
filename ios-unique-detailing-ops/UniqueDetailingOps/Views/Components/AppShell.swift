@@ -90,6 +90,8 @@ final class TabRouter {
     // id) is silently ignored and the row simply does nothing when tapped.
     // `NavigationPath` accepts every Hashable value the stack declares a
     // destination for.
+    /// The zone shown in detail on Šiandien (nil = all zones at a glance).
+    var zoneFocus: String?
     /// Senis: opened from the header capsule on every tab.
     var isAssistantOpen = false
     /// Things that need attention now, shown as a badge on Senis' button.
@@ -280,5 +282,70 @@ extension View {
     func senisClearance() -> some View {
         // Senis now lives in the header; a little air at the end is enough.
         safeAreaPadding(.bottom, 12)
+    }
+}
+
+
+/// Big zone switches above the tab bar on Šiandien: one per active zone, so a
+/// zone tablet or a phone jumps straight into that zone's dashboard. Tapping
+/// the selected zone again returns to all zones. New zones appear by themselves.
+struct ZoneSwitcherBar: View {
+    @Environment(AppStore.self) private var store
+    @Environment(TabRouter.self) private var router
+    var isWide: Bool = false
+
+    var body: some View {
+        let board = Zones.workshopBoard(zones: store.zones, bays: store.bays, jobs: store.jobs).filter { !$0.bays.isEmpty }
+        if !board.isEmpty {
+            Group {
+                if board.count <= 3 {
+                    // Up to three zones: equal, wide switches across the screen.
+                    HStack(spacing: 8) { switches(board, minWidth: 0) }
+                } else {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) { switches(board, minWidth: 120) }
+                    }
+                }
+            }
+            .padding(.horizontal, isWide ? 16 : 12)
+            .frame(maxWidth: isWide ? 760 : .infinity)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+            .background(Theme.surface)
+            .overlay(alignment: .top) { Rectangle().fill(Theme.divider).frame(height: 1) }
+        }
+    }
+
+    @ViewBuilder
+    private func switches(_ board: [BoardZone], minWidth: CGFloat) -> some View {
+        ForEach(board) { row in
+            let isOn = router.zoneFocus == row.zone.id
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    router.zoneFocus = isOn ? nil : row.zone.id
+                }
+                UISelectionFeedbackGenerator().selectionChanged()
+            } label: {
+                VStack(spacing: 2) {
+                    Text(Zones.zoneTitle(row.zone.name))
+                        .font(.system(size: isWide ? 16 : 15, weight: .bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                    Text("\(row.occupied)/\(row.bays.count)")
+                        .font(.system(size: 12, weight: .semibold))
+                        .monospacedDigit()
+                        .opacity(0.8)
+                }
+                .foregroundStyle(isOn ? Color.white : Theme.textPrimary)
+                .frame(minWidth: minWidth)
+                .frame(maxWidth: .infinity, minHeight: isWide ? 56 : 50)
+                .padding(.horizontal, 6)
+                .background(isOn ? Theme.accent : Theme.surfaceElevated, in: .rect(cornerRadius: 14))
+                .contentShape(.rect)
+            }
+            .buttonStyle(.pressable)
+            .accessibilityIdentifier("zoneSwitch.\(row.zone.id)")
+            .accessibilityAddTraits(isOn ? [.isSelected, .isButton] : .isButton)
+        }
     }
 }

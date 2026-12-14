@@ -1,5 +1,9 @@
 package com.rork.uniquedetailingopsandroid.ui.screens
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.heightIn
 import com.rork.uniquedetailingopsandroid.data.Zones
 import com.rork.uniquedetailingopsandroid.data.L10n
 import com.rork.uniquedetailingopsandroid.data.Tr
@@ -89,6 +93,7 @@ fun TodayScreen(
     onNewOrder: () -> Unit,
     onOpenNotifications: () -> Unit,
     onBookBay: (String) -> Unit = {},
+    zoneFocus: String? = null,
 ) {
     val showsMoney = state.role.canSeeMoney
     val todayJobs = store.todayJobs()
@@ -100,6 +105,8 @@ fun TodayScreen(
 
     // Apžvalga (the workshop floor) always opens first; the day dashboard is one tap away.
     var overview by remember { mutableStateOf(true) }
+    // A zone switch at the bottom always shows that zone's floor (Apžvalga).
+    LaunchedEffect(zoneFocus) { if (zoneFocus != null) overview = true }
 
     Screen(
         title = L10n.t("Šiandien", "Today", "Сегодня"),
@@ -139,6 +146,11 @@ fun TodayScreen(
         // full-width block above a split leaves the summary column running out
         // of content halfway down while the order list keeps scrolling — the
         // tall empty band this layout exists to remove.
+        val focused = zoneFocus?.takeIf { id -> Zones.activeZones(state.zones).any { it.id == id } }
+        if (overview && focused != null) {
+            ZoneDashboard(state, focused, onOpenJob, if (state.can(Permission.ORDERS_CREATE)) onBookBay else null)
+            return@Screen
+        }
         if (overview) {
             WorkshopBoard(state, onOpenJob, if (state.can(Permission.ORDERS_CREATE)) onBookBay else null)
             return@Screen
@@ -710,4 +722,166 @@ private fun BayTile(item: BoardBay, onOpenJob: (String) -> Unit, onBook: ((Strin
             fontSize = 12.sp, color = Brand.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
+}
+
+
+/**
+ * Big zone switches above the tab bar on Šiandien: one per active zone; tapping
+ * the selected zone again returns to all zones. New zones appear by themselves.
+ */
+@Composable
+fun ZoneSwitcherBar(state: StudioState, selected: String?, onSelect: (String?) -> Unit) {
+    val board = Zones.workshopBoard(state.zones, state.bays, state.jobs).filter { it.bays.isNotEmpty() }
+    if (board.isEmpty()) return
+    val scroll = rememberScrollState()
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(Brand.colors.surface)
+            .then(if (board.size > 3) Modifier.horizontalScroll(scroll) else Modifier)
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .testTag("zone.switches"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        board.forEach { row ->
+            val on = selected == row.zone.id
+            val m = if (board.size > 3) Modifier.widthIn(min = 110.dp) else Modifier.weight(1f)
+            Column(
+                m
+                    .heightIn(min = 52.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(if (on) Brand.colors.accent else Brand.colors.surfaceElevated)
+                    .pressable { onSelect(if (on) null else row.zone.id) }
+                    .padding(horizontal = 6.dp, vertical = 6.dp)
+                    .testTag("zone.switch.${row.zone.id}"),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    Zones.zoneTitle(row.zone.name), fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                    color = if (on) Color.White else Brand.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    "${row.occupied}/${row.bays.size}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                    color = if (on) Color.White.copy(alpha = 0.85f) else Brand.colors.textSecondary,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * One zone in detail: every bay with the car, client, service, who is working,
+ * the time, progress and (for roles that see money) the amount — then today's
+ * queue for the zone.
+ */
+@Composable
+private fun ZoneDashboard(state: StudioState, zoneID: String, onOpenJob: (String) -> Unit, onBook: ((String) -> Unit)?) {
+    val row = Zones.workshopBoard(state.zones, state.bays, state.jobs).firstOrNull { it.zone.id == zoneID } ?: return
+    val queue = com.rork.uniquedetailingopsandroid.data.zoneQueue(zoneID, state.bays, state.jobs)
+    val ready = row.bays.count { it.job?.status == JobStatus.READY }
+    val money = state.role.canSeeMoney
+    val clients = state.can(Permission.CLIENTS_READ)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(Zones.zoneTitle(row.zone.name), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Brand.colors.textPrimary, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(
+            L10n.t("${row.occupied} iš ${row.bays.size} užimta", "${row.occupied} of ${row.bays.size} occupied", "${row.occupied} из ${row.bays.size} занято"),
+            fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Brand.colors.textSecondary,
+        )
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(
+            Triple(row.occupied, L10n.t("Viduje", "Inside", "Внутри"), Brand.colors.accent),
+            Triple(ready, L10n.t("Paruošti", "Ready", "Готовы"), Brand.colors.success),
+            Triple(queue.size, L10n.t("Atvyks šiandien", "Due today", "Приедут сегодня"), Brand.colors.warning),
+        ).forEach { (value, label, tint) ->
+            BrandCard(Modifier.weight(1f)) {
+                Text("$value", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = tint, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Text(label, fontSize = 12.sp, color = Brand.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val perRow = maxOf(1, (maxWidth / 300.dp).toInt())
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            row.bays.chunked(perRow).forEach { line ->
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    line.forEach { item -> ZoneBayCard(state, item, money, clients, onOpenJob, onBook, Modifier.weight(1f)) }
+                    repeat(perRow - line.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+    if (queue.isNotEmpty()) {
+        BrandCard(Modifier.fillMaxWidth()) {
+            SectionHeader(title = L10n.t("Eilė šiandien", "Today's queue", "Очередь на сегодня"), trailing = "${queue.size}")
+            Spacer(Modifier.height(6.dp))
+            queue.forEach { job ->
+                Row(Modifier.fillMaxWidth().pressable { onOpenJob(job.id) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(Fmt.time(job.start), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Brand.colors.accent, modifier = Modifier.width(56.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(job.vehicle, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Brand.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(listOf(job.service, if (clients) job.customerName else "", job.assignedTo).filter { it.isNotBlank() }.joinToString(" · "), fontSize = 12.sp, color = Brand.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ZoneBayCard(state: StudioState, item: BoardBay, money: Boolean, clients: Boolean, onOpenJob: (String) -> Unit, onBook: ((String) -> Unit)?, modifier: Modifier) {
+    val job = item.job
+    val shape = RoundedCornerShape(16.dp)
+    var m = modifier
+        .clip(shape)
+        .background(if (job == null) Brand.colors.surface else Brand.colors.accent.copy(alpha = 0.08f))
+        .border(1.dp, if (job == null) Brand.colors.divider else Brand.colors.accent.copy(alpha = 0.4f), shape)
+        .testTag("zone.bay.${item.bay.id}")
+    if (job != null) m = m.pressable { onOpenJob(job.id) } else if (onBook != null) m = m.pressable { onBook(item.bay.id) }
+    Column(m.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(if (job == null) Brand.colors.success else Brand.colors.accent))
+            Spacer(Modifier.width(8.dp))
+            Text(Zones.bayTitle(item.bay.name), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Brand.colors.textPrimary, modifier = Modifier.weight(1f), maxLines = 1)
+            if (job != null) StatusBadge(job.status, compact = true)
+            else Text(L10n.t("Laisvas", "Free", "Свободен"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Brand.colors.success)
+        }
+        if (job != null) {
+            Text(job.vehicle, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Brand.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (job.plate.isNotBlank()) Text(job.plate, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, color = Brand.colors.textSecondary)
+            ZoneLine(job.service)
+            if (clients) ZoneLine(if (job.customerPhone.isBlank()) job.customerName else "${job.customerName} · ${job.customerPhone}")
+            ZoneLine(Fmt.timeRange(job.start, job.end))
+            ZoneLine(job.assignedTo.ifBlank { L10n.t("Meistras nepriskirtas", "No technician yet", "Мастер не назначен") })
+            if (job.steps.isNotEmpty()) {
+                Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(Brand.colors.surfaceElevated)) {
+                    Box(Modifier.fillMaxWidth(job.progress.toFloat()).height(6.dp).background(Brand.colors.accent))
+                }
+                Text(
+                    L10n.t("Etapai: ${job.completedStepCount} iš ${job.steps.size}", "Steps: ${job.completedStepCount} of ${job.steps.size}", "Этапы: ${job.completedStepCount} из ${job.steps.size}"),
+                    fontSize = 12.sp, color = Brand.colors.textSecondary,
+                )
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    if (item.more > 0) L10n.t("Dar ${item.more} bokse", "+${item.more} more in bay", "Ещё ${item.more} в боксе") else "",
+                    fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Brand.colors.warning, modifier = Modifier.weight(1f),
+                )
+                if (money) Text(Fmt.money(job.total), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Brand.colors.textPrimary)
+            }
+        } else {
+            val next = com.rork.uniquedetailingopsandroid.data.nextBooking(item.bay.id, state.jobs)
+            ZoneLine(
+                if (next != null) L10n.t("Kitas: ${Fmt.time(next.start)} · ${next.vehicle}", "Next: ${Fmt.time(next.start)} · ${next.vehicle}", "Следующий: ${Fmt.time(next.start)} · ${next.vehicle}")
+                else L10n.t("Šiandien daugiau rezervacijų nėra", "No more bookings today", "Сегодня записей больше нет"),
+            )
+            if (onBook != null) Text(L10n.t("Paspauskite – nauja rezervacija", "Tap to book", "Нажмите – новая запись"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Brand.colors.success)
+        }
+    }
+}
+
+@Composable
+private fun ZoneLine(text: String) {
+    Text(text, fontSize = 14.sp, color = Brand.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
