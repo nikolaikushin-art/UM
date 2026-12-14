@@ -35,6 +35,9 @@ struct TodayView: View {
                             isShowingNotifications: $isShowingNotifications,
                             onAdd: role.runsFrontDesk ? { isCreating = true } : nil
                         )
+                        // Same height as the other tabs' header line: cancel the
+                        // stack spacing after the (zero-height) scroll anchor.
+                        .padding(.top, -14)
 
                         if search.trimmingCharacters(in: .whitespaces).count >= 2 && role.runsFrontDesk {
                             searchResults
@@ -47,7 +50,7 @@ struct TodayView: View {
                         }
                     }
                     .padding(.horizontal, Theme.gutter)
-                    .padding(.top, 8)
+                    .padding(.top, 4)
                     .padding(.bottom, 28)
                     .readablePageWidth(isWideLayout ? 1100 : 720)
                 }
