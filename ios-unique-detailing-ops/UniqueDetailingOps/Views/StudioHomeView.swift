@@ -58,6 +58,9 @@ struct StudioView: View {
             .navigationTitle(L10n.t("Studija", "Studio", "Студия"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                // Like the other tabs: no title text in the bar — the tab bar
+                // says where you are; the bar keeps search and the bell.
+                ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) }
                 ToolbarItem(placement: .topBarTrailing) {
                     notificationsButton
                 }
