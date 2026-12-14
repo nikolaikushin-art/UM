@@ -78,7 +78,8 @@ fun TeamScreen(
     onOpenStaffManagement: () -> Unit,
 ) {
     val active = state.staff.filter { it.isActive }.sortedBy { it.role.sortOrder }
-    val onShiftToday = active.count { store.shiftSecondsFor(it.id, "day") > 0 }
+    // Counted from the moment someone clocks in, not after their first minute.
+    val onShiftToday = active.count { member -> store.shiftSecondsFor(member.id, "day") > 0 || state.shifts.any { it.staffID == member.id && it.end == null } }
 
     Screen(title = L10n.t("Komanda", "Team", "Команда"), wide = true) {
         BrandCard {

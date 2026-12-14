@@ -52,7 +52,8 @@ export function Team({
   );
 
   const onShift = active.filter(
-    (member) => store.shiftSecondsFor(member.id, "day") > 0,
+    // Counted from the moment someone clocks in, not after their first minute.
+    (member) => store.shiftSecondsFor(member.id, "day") > 0 || store.shifts.some((shift) => shift.staffID === member.id && !shift.end),
   ).length;
 
   return (
