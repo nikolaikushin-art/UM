@@ -27,6 +27,7 @@ import { BOOTSTRAP_ROWS, STUDIO_ID } from "./bootstrap.ts";
 import { MIGRATION_SQL } from "./migration.ts";
 import { assistant } from "./assistant.ts";
 import { checkIntegrity, touch } from "./integrity.ts";
+import { deniedCollections, personOf, requireUser, signIn, writeRefusal, type Person } from "./access.ts";
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) throw new Error("DATABASE_URL is required");
@@ -64,8 +65,8 @@ const rateLimited = (studio: string): boolean => {
 const CORS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "apikey, authorization, content-type, prefer, x-studio-key",
-  "Access-Control-Expose-Headers": "x-sync-rejected",
+  "Access-Control-Allow-Headers": "apikey, authorization, content-type, prefer, x-studio-key, x-user-token",
+  "Access-Control-Expose-Headers": "x-sync-rejected, x-user-session",
   "Access-Control-Max-Age": "86400",
 };
 
@@ -134,18 +135,20 @@ interface PushRow {
   device?: unknown;
 }
 
-async function pull(url: URL, studio: string): Promise<Response> {
+async function pull(url: URL, studio: string, person: Person | null): Promise<Response> {
   const asked = (url.searchParams.get("studio") ?? "").replace(/^eq\./, "");
   if (asked && asked !== studio) return fail(403, "studio mismatch");
   const after = intParam(url.searchParams.get("rev"), "gt.", 0);
   const limit = Math.min(Math.max(intParam(url.searchParams.get("limit"), "", 500), 1), MAX_PAGE);
+  // Collections this person's role never receives (money for a master, the journal for the desk…).
+  const hidden = person ? deniedCollections(person.role) : [];
   const { rows } = await pool.query(
     `select collection, id, data, deleted, client_ts, rev
        from sync_records
-      where studio = $1 and rev > $2
+      where studio = $1 and rev > $2 and collection <> all($4::text[])
       order by rev asc
       limit $3`,
-    [studio, after, limit],
+    [studio, after, limit, hidden],
   );
   return json(
     200,
@@ -153,7 +156,7 @@ async function pull(url: URL, studio: string): Promise<Response> {
   );
 }
 
-async function push(request: Request, studio: string): Promise<Response> {
+async function push(request: Request, studio: string, person: Person | null): Promise<Response> {
   const length = Number(request.headers.get("content-length") ?? 0);
   if (length > MAX_BODY_BYTES) return fail(413, "payload too large");
   const text = await request.text();
@@ -198,6 +201,29 @@ async function push(request: Request, studio: string): Promise<Response> {
       data: datas[index] === null ? null : (row.data as Record<string, unknown>),
     })),
   );
+  // Role rules: what this person may change. Refused rows are not written and
+  // the stored copy is re-sent, so the device goes back to the truth.
+  if (person) {
+    const ownersOfRemovedPasskeys = new Map<string, string>();
+    const removedPasskeys = ids.filter((id, index) => collections[index] === "passkeys" && deleteds[index]);
+    if (removedPasskeys.length && person.role !== "manager") {
+      const { rows: stored } = await pool.query(
+        `select id, data->>'email' as email from sync_records where studio = $1 and collection = 'passkeys' and id = any($2::text[])`,
+        [studio, removedPasskeys],
+      );
+      for (const row of stored) ownersOfRemovedPasskeys.set(String(row.id), String(row.email ?? "").trim().toLowerCase());
+    }
+    const accepted: number[] = [];
+    for (const index of verdict.accepted) {
+      const data = datas[index] === null ? null : (rows[index].data as Record<string, unknown>);
+      let reason = writeRefusal(person, { collection: collections[index], id: ids[index], data });
+      if (!reason && collections[index] === "passkeys" && deleteds[index] && person.role !== "manager"
+        && (ownersOfRemovedPasskeys.get(ids[index]) ?? "") !== person.email) reason = "only your own passkeys";
+      if (reason) verdict.rejected.push({ index, collection: collections[index], id: ids[index], reason, touch: true });
+      else accepted.push(index);
+    }
+    verdict.accepted = accepted;
+  }
   if (verdict.rejected.length) {
     console.warn("sync rejected rows", JSON.stringify(verdict.rejected.map(({ collection, id, reason }) => ({ collection, id, reason }))));
     await touch(pool, studio, verdict.rejected.filter((row) => row.touch));
@@ -221,6 +247,17 @@ async function push(request: Request, studio: string): Promise<Response> {
   return new Response(null, { status: 201, headers });
 }
 
+/**
+ * The signed-in person, null for a device without a (valid) token, or
+ * "refused" when SYNC_REQUIRE_USER=1 and there is no valid token.
+ */
+async function sessionOf(request: Request, studio: string): Promise<Person | null | "refused"> {
+  const token = (request.headers.get("x-user-token") ?? "").trim();
+  const person = token ? await personOf(pool, studio, token) : null;
+  if (!person && requireUser()) return "refused";
+  return person;
+}
+
 export default {
   async fetch(request: Request): Promise<Response> {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
@@ -236,6 +273,20 @@ export default {
       }
     }
 
+    if (url.pathname.replace(/\/+$/, "") === "/auth/session") {
+      if (request.method !== "POST") return fail(405, "method not allowed");
+      if (!appKeyMatches(request)) return fail(401, "invalid apikey");
+      const studio = studioOf(request);
+      if (!studio) return fail(401, "missing or short x-studio-key");
+      try {
+        await ensureSchema();
+        return await signIn(request, studio, pool, json);
+      } catch (error) {
+        console.error("auth error", error);
+        return fail(500, "sign-in failed");
+      }
+    }
+
     if (url.pathname.replace(/\/+$/, "") === "/assistant") {
       if (request.method !== "POST") return fail(405, "method not allowed");
       if (!appKeyMatches(request)) return fail(401, "invalid apikey");
@@ -243,7 +294,9 @@ export default {
       if (!studio) return fail(401, "missing or short x-studio-key");
       try {
         await ensureSchema();
-        return await assistant(request, studio, pool, json);
+        const session = await sessionOf(request, studio);
+        if (session === "refused") return fail(401, "sign in again");
+        return await assistant(request, studio, pool, json, session?.role);
       } catch (error) {
         console.error("assistant route error", error);
         return fail(500, "assistant failed");
@@ -261,8 +314,15 @@ export default {
 
     try {
       await ensureSchema();
-      if (request.method === "GET") return await pull(url, studio);
-      if (request.method === "POST") return await push(request, studio);
+      const session = await sessionOf(request, studio);
+      if (session === "refused") return fail(401, "sign in again");
+      const respond = (response: Response): Response => {
+        // Tell a device that its token no longer works, so it signs in again.
+        if (request.headers.get("x-user-token") && !session) response.headers.set("x-user-session", "invalid");
+        return response;
+      };
+      if (request.method === "GET") return respond(await pull(url, studio, session));
+      if (request.method === "POST") return respond(await push(request, studio, session));
       return fail(405, "method not allowed");
     } catch (error) {
       console.error("sync error", error);

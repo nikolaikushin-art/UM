@@ -12,7 +12,17 @@ struct BookingOfferPicker: View {
     @Binding var skip: Bool
 
     var body: some View {
-        if store.offers.contains(where: \.active) && store.role.canSeeMoney {
+        if store.role.canSeeMoney && !store.offers.contains(where: \.active) {
+            // Visible even before the studio has offers, so staff know where discounts live.
+            VStack(alignment: .leading, spacing: 8) {
+                SectionHeader(title: L10n.t("Akcijos ir nuolaidos", "Offers and discounts", "Акции и скидки"))
+                Text(L10n.t("Aktyvių akcijų nėra. Jas sukuria vadovas: Studija → Akcijos ir nuolaidos. Rankinę nuolaidą galima pritaikyti užsakymo kortelėje.", "No active offers. A manager creates them in Studio → Offers and discounts. A manual discount can be applied on the order card.", "Активных акций нет. Их создаёт руководитель: Студия → Акции и скидки. Ручную скидку можно дать в карточке заказа."))
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.textSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .brandCard()
+        } else if store.offers.contains(where: \.active) && store.role.canSeeMoney {
             VStack(alignment: .leading, spacing: 10) {
                 SectionHeader(title: L10n.t("Akcija", "Offer", "Акция"))
                 if let suggestion {

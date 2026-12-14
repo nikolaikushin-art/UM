@@ -63,9 +63,13 @@ import {
   keyById,
   loadSyncConfig,
   mergeById,
+  clearUserSession,
+  requestUserSession,
   saveSyncConfig,
 } from "./sync";
 import { seedServices } from "./priceList";
+// Installs translated zone and bay names for every screen and Senis reply.
+import "./zoneTitles";
 import { manualDiscountBlock, canChangeDiscount, offerDiscount, cashUp, closingBlock, dayKey, type CashClosing, type ClosingBlock, type DiscountBlock, type Offer } from "./pricing";
 import { createPasskey, signInWithPasskey as verifyPasskey, type PasskeyRecord } from "./passkeys";
 import { canCheckIn, canCompleteWork, canHandOver, canRefund, deleteJobBlock, directStatuses, fitsStock, type DeleteJobBlock } from "./rules";
@@ -725,6 +729,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
 
       completeSignIn(member, "");
+      // Server session: lets the server apply this person's role (background, offline-safe).
+      void requestUserSession(email, password, () => syncEngine.repull());
     },
     [failedAttempts, lockoutUntil, logAudit, staff],
   );
@@ -824,6 +830,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setCurrentSessionID(null);
     setAccount(null);
     setRequiresPasswordChange(false);
+    clearUserSession();
   }, [account, currentSessionID, logAudit]);
 
   // A manager on another device changed this person's role or closed access.
@@ -897,6 +904,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
       await credentials.set(account.email, next, false);
       setRequiresPasswordChange(false);
+      // Once the new password has reached the server, renew the server session with it.
+      const email = account.email;
+      window.setTimeout(() => void requestUserSession(email, next), 4000);
       logAudit("passwordChanged", { object: account.email });
       pushNotification(
         "security",

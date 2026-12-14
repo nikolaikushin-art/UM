@@ -25,7 +25,7 @@ import java.util.TimeZone
 object Brain {
     data class Turn(val fromMe: Boolean, val text: String)
 
-    suspend fun ask(config: SyncConfig?, question: String, history: List<Turn>, role: String, name: String): String? {
+    suspend fun ask(config: SyncConfig?, question: String, history: List<Turn>, role: String, name: String, userToken: String? = null): String? {
         if (config == null) return null
         return withContext(Dispatchers.IO) {
             runCatching {
@@ -49,6 +49,8 @@ object Brain {
                     connection.readTimeout = 30_000
                     connection.setRequestProperty("apikey", config.anonKey.trim())
                     connection.setRequestProperty("x-studio-key", config.studioKey.trim())
+                    // The server then uses the signed-in person's real role, not what the app says.
+                    userToken?.let { connection.setRequestProperty("x-user-token", it) }
                     connection.setRequestProperty("Content-Type", "application/json")
                     connection.doOutput = true
                     connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }

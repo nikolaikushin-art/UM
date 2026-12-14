@@ -176,7 +176,7 @@ fun AssistantPanel(
             val history = messages.takeLast(7).dropLast(1).map { Brain.Turn(it.fromMe, it.text) }
             messages.add(Message(id, false, L10n.t("Galvoju…", "Thinking…", "Думаю…"), AssistantEngine.Reply("")))
             scope.launch {
-                val text = Brain.ask(store.syncConfig.value, clean, history, store.state.value.role.name.lowercase(), store.state.value.account?.fullName ?: "")
+                val text = Brain.ask(store.syncConfig.value, clean, history, store.state.value.role.name.lowercase(), store.state.value.account?.fullName ?: "", store.userToken)
                 val final = if (text != null) {
                     // The AI may prepare actions as "DO: <command>"; the device engine turns
                     // each into its usual reply with a confirm button — nothing runs unconfirmed.

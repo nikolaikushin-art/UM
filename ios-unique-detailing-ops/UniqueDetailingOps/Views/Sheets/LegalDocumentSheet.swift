@@ -30,7 +30,7 @@ nonisolated enum LegalDocument: String, Identifiable, CaseIterable, Sendable {
         }
     }
 
-    private static let privacySections: [LegalSection] = [
+    private static var privacySections: [LegalSection] { [
         LegalSection(
             title: L10n.t("1. Duomenų valdytojas", "1. Data controller", "1. Контролёр данных"),
             body: L10n.t("Asmens duomenų valdytojas yra automobilių estetikos centras „Unique Motorworks“ (Priestočio g. 9, LT-92228 Klaipėda, tel. +370 616 72999). Kontaktas duomenų tvarkymo klausimais: labas@uniquemotorworks.lt. Priežiūros institucija — Valstybinė duomenų apsaugos inspekcija.", "The personal data controller is the Unique Motorworks car aesthetics centre (Priestočio g. 9, LT-92228 Klaipėda, Lithuania; +370 616 72999). Contact for data processing questions: labas@uniquemotorworks.lt. Supervisory authority: the State Data Protection Inspectorate of Lithuania.", "Контролёром персональных данных является центр эстетики автомобилей Unique Motorworks (Priestočio g. 9, LT-92228 Клайпеда, Литва; +370 616 72999). Контакт по вопросам обработки данных: labas@uniquemotorworks.lt. Надзорный орган — Государственная инспекция по защите данных Литвы.")
@@ -71,9 +71,9 @@ nonisolated enum LegalDocument: String, Identifiable, CaseIterable, Sendable {
             title: L10n.t("10. Pakeitimai", "10. Changes", "10. Изменения"),
             body: L10n.t("Pasikeitus dokumento redakcijai, programėlė iš naujo paprašo sutikimo. Kiekvieno sutikimo data ir versija išsaugomos.", "When the document revision changes, the app asks for consent again. The date and version of each consent are stored.", "При изменении редакции документа приложение повторно запрашивает согласие. Дата и версия каждого согласия сохраняются.")
         ),
-    ]
+    ] }
 
-    private static let termsSections: [LegalSection] = [
+    private static var termsSections: [LegalSection] { [
         LegalSection(
             title: L10n.t("1. Paskirtis", "1. Purpose", "1. Назначение"),
             body: L10n.t("Programėlė yra vidinis automobilių estetikos centro „Unique Motorworks“ darbo įrankis, skirtas studijos darbuotojams.", "The app is an internal work tool of the Unique Motorworks car aesthetics centre, intended for its staff.", "Приложение является внутренним рабочим инструментом центра эстетики автомобилей Unique Motorworks и предназначено для сотрудников студии.")
@@ -102,7 +102,7 @@ nonisolated enum LegalDocument: String, Identifiable, CaseIterable, Sendable {
             title: L10n.t("7. Taikytina teisė", "7. Governing law", "7. Применимое право"),
             body: L10n.t("Santykiams taikoma Lietuvos Respublikos teisė. Ginčai sprendžiami Lietuvos Respublikos teismuose pagal studijos buveinės vietą.", "These terms are governed by the law of the Republic of Lithuania. Disputes are settled by the courts of the Republic of Lithuania at the studio's registered seat.", "К отношениям применяется право Литовской Республики. Споры разрешаются судами Литовской Республики по месту нахождения студии.")
         ),
-    ]
+    ] }
 }
 
 nonisolated struct LegalSection: Identifiable, Sendable, Hashable {

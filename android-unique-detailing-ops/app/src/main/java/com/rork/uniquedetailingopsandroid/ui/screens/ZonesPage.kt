@@ -173,7 +173,7 @@ internal fun ZonesPage(store: AppStore, state: StudioState, onBack: () -> Unit) 
                                 tint = Brand.colors.textSecondary,
                             )
                             Column(Modifier.weight(1f).padding(start = 6.dp)) {
-                                Text(zone.name, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (zone.active) Brand.colors.textPrimary else Brand.colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(Zones.zoneTitle(zone.name), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (zone.active) Brand.colors.textPrimary else Brand.colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(
                                     L10n.t("Boksų: ${bays.size} (aktyvių ${bays.count { it.active }})", "${bays.size} bays (${bays.count { it.active }} active)", "Боксов: ${bays.size} (активных ${bays.count { it.active }})"),
                                     fontSize = 12.sp,
@@ -291,7 +291,7 @@ private fun BayRow(
         if (renaming) {
             RenameRow(renameText, renameError, onRenameText, onCancel = onCancelRename, onSave = onSaveRename)
         } else {
-            Text(bay.name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (bay.active) Brand.colors.textPrimary else Brand.colors.textTertiary)
+            Text(Zones.bayTitle(bay.name), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (bay.active) Brand.colors.textPrimary else Brand.colors.textTertiary)
             Text(
                 if (active > 0) L10n.t("Nebaigtų užsakymų: $active", "Unfinished orders: $active", "Незавершённых заказов: $active") else L10n.t("Laisvas", "Free", "Свободен"),
                 fontSize = 11.sp,

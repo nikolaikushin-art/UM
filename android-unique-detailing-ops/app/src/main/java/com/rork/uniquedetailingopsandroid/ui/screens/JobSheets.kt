@@ -61,6 +61,7 @@ import com.rork.uniquedetailingopsandroid.data.JobEvent
 import com.rork.uniquedetailingopsandroid.data.JobStatus
 import com.rork.uniquedetailingopsandroid.data.PaymentMethod
 import com.rork.uniquedetailingopsandroid.data.Offer
+import com.rork.uniquedetailingopsandroid.data.Permission
 import com.rork.uniquedetailingopsandroid.data.Pricing
 import com.rork.uniquedetailingopsandroid.data.StaffRole
 import com.rork.uniquedetailingopsandroid.data.StudioState
@@ -631,11 +632,22 @@ fun NewOrderSheet(
         vehicle.isNotBlank() && service != null && bayOption != null && bayClash.isEmpty()
     // Best offer for this client, service and day: suggested, never forced.
     var promoCode by remember { mutableStateOf("") }
+    var notes by remember { mutableStateOf("") }
     var skipOffer by remember { mutableStateOf(false) }
     val bookingPrice = (Fmt.parseMoney(priceText) ?: service?.price ?: 0).coerceAtLeast(0)
     val visits = if (phone.isBlank()) 0 else Pricing.clientVisits(state.jobs, null, phone)
     val suggested = service?.let { Pricing.applicableOffers(state.offers, it.name, slotStart, visits, bookingPrice, promoCode).firstOrNull() }
-    val offer = if (skipOffer) null else suggested
+    // Manual discount in percent with a reason (same rules as the order card); it replaces the offer.
+    var percentText by remember { mutableStateOf("") }
+    var discountReason by remember { mutableStateOf("") }
+    val percent = (percentText.toIntOrNull() ?: 0).coerceIn(0, 100)
+    val manualAmount = Math.round(bookingPrice * percent / 100.0).toInt()
+    val manualBlock = if (percent > 0) Pricing.manualDiscountBlock(
+        Job(vehicle = "", plate = "", customerName = "", customerPhone = "", service = "", bay = 0, start = 0, end = 0,
+            price = bookingPrice, status = JobStatus.SCHEDULED, assignedTo = ""),
+        manualAmount, discountReason, state.role,
+    ) else null
+    val offer = if (skipOffer || percent > 0) null else suggested
 
     BrandSheet(
         title = if (lead != null) L10n.t("Registruoti klientą", "Book client", "Записать клиента") else L10n.t("Nauja rezervacija", "New booking", "Новая запись"),
@@ -828,9 +840,54 @@ fun NewOrderSheet(
             }
         }
 
+        if (state.role.canSeeMoney && state.offers.none { it.active }) {
+            // Visible even before the studio has offers, so staff know where discounts live.
+            Text(
+                L10n.t(
+                    "Aktyvių akcijų nėra. Jas sukuria vadovas: Studija → Akcijos ir nuolaidos. Rankinę nuolaidą galima pritaikyti užsakymo kortelėje.",
+                    "No active offers. A manager creates them in Studio → Offers and discounts. A manual discount can be applied on the order card.",
+                    "Активных акций нет. Их создаёт руководитель: Студия → Акции и скидки. Ручную скидку можно дать в карточке заказа.",
+                ),
+                fontSize = 13.sp,
+                color = Brand.colors.textSecondary,
+            )
+        }
+
+        if (state.role.canSeeMoney && state.can(Permission.PAYMENTS_CREATE)) {
+            BrandField(
+                label = L10n.t("Nuolaida, %", "Discount, %", "Скидка, %"),
+                value = percentText,
+                placeholder = "0",
+                keyboardType = KeyboardType.Number,
+            ) { percentText = it.filter { c -> c.isDigit() }.take(3) }
+            if (percent > 0) {
+                BrandField(
+                    label = L10n.t("Nuolaidos priežastis", "Reason for the discount", "Причина скидки"),
+                    value = discountReason,
+                    placeholder = L10n.t("pvz. kompensacija už vėlavimą", "e.g. compensation for a delay", "напр. компенсация за задержку"),
+                ) { discountReason = it.take(200) }
+                Text(
+                    manualBlock?.message ?: L10n.t(
+                        "−${Fmt.money(manualAmount)} · rankinė nuolaida pakeičia akciją.",
+                        "−${Fmt.money(manualAmount)} · a manual discount replaces the offer.",
+                        "−${Fmt.money(manualAmount)} · ручная скидка заменяет акцию.",
+                    ),
+                    fontSize = 12.sp,
+                    color = if (manualBlock != null) Brand.colors.accent else Brand.colors.textSecondary,
+                )
+            }
+        }
+
+        BrandField(
+            label = L10n.t("Pastabos", "Notes", "Заметки"),
+            value = notes,
+            placeholder = L10n.t("Pvz. klientas atveš 9:00, svarbūs ratlankiai", "E.g. client drops off at 9:00, wheels matter", "Напр. клиент привезёт в 9:00, важны диски"),
+            minLines = 2,
+        ) { notes = it.take(2000) }
+
         PrimaryButton(
             title = if (lead != null) L10n.t("Registruoti", "Book", "Записать") else L10n.t("Sukurti rezervaciją", "Create booking", "Создать запись"),
-            enabled = canSubmit,
+            enabled = canSubmit && manualBlock == null,
         ) {
             val chosen = service ?: return@PrimaryButton
             val customer = store.findOrCreateCustomer(name.trim(), phone.trim())
@@ -846,12 +903,14 @@ fun NewOrderSheet(
                 start = start,
                 end = start + (chosen.hours * 3_600_000).toLong(),
                 price = bookingPrice,
-                discount = offer?.discount ?: 0,
+                discount = if (percent > 0) manualAmount else offer?.discount ?: 0,
                 offerId = offer?.offer?.id,
                 offerName = offer?.offer?.name,
+                discountReason = if (percent > 0) discountReason.trim() else null,
                 status = JobStatus.SCHEDULED,
                 assetName = com.rork.uniquedetailingopsandroid.data.vehicleAsset(vehicle),
                 assignedTo = master,
+                notes = notes.trim(),
                 steps = chosen.steps.map {
                     com.rork.uniquedetailingopsandroid.data.ChecklistStep(id = newId(), title = it)
                 },

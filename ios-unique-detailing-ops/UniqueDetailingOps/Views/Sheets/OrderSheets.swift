@@ -48,7 +48,8 @@ struct CheckInSheet: View {
                     }
                     .padding(.horizontal, Theme.gutter)
                     .padding(.bottom, 8)
-                    .background(Theme.canvas.opacity(0.96))
+                    .padding(.top, 8)
+                    .background(Theme.canvas.ignoresSafeArea(edges: .bottom))
                 }
             }
             .navigationTitle(L10n.t("Automobilio priėmimas", "Car check-in", "Приёмка авто"))
@@ -429,7 +430,8 @@ struct HandoverSheet: View {
                     }
                     .padding(.horizontal, Theme.gutter)
                     .padding(.bottom, 8)
-                    .background(Theme.canvas.opacity(0.96))
+                    .padding(.top, 8)
+                    .background(Theme.canvas.ignoresSafeArea(edges: .bottom))
                 }
             }
             .navigationTitle(L10n.t("Automobilio atidavimas", "Car handover", "Выдача авто"))
@@ -658,7 +660,8 @@ struct PaymentSheet: View {
                     }
                     .padding(.horizontal, Theme.gutter)
                     .padding(.bottom, 8)
-                    .background(Theme.canvas.opacity(0.96))
+                    .padding(.top, 8)
+                    .background(Theme.canvas.ignoresSafeArea(edges: .bottom))
                 }
             }
             .navigationTitle(L10n.t("Mokėjimas", "Payment", "Оплата"))

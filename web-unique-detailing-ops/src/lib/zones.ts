@@ -43,6 +43,12 @@ export const defaultZones = (): Zone[] => [
   { id: DEFAULT_ZONE_IDS.wrap, name: "Klijavimas", order: 3, active: true, createdAt: SEEDED_AT },
 ];
 
+/**
+ * How names are shown on screen. zoneTitles.ts installs the translated ones;
+ * the server (which imports this file) keeps the names as stored.
+ */
+export const titles = { zone: (name: string) => name, bay: (name: string) => name };
+
 /** Legacy bay number N lives on as bay `bay-N` (Detailingas). */
 export const legacyBayID = (number: number): string => `bay-${number}`;
 
@@ -134,8 +140,8 @@ export const placeLabel = (
   bayWord = "Boksas",
 ): string => {
   const { zone, bay } = placeOf(zones, bays, jobBayID(job));
-  if (bay) return zone ? `${zone.name} · ${bay.name}` : bay.name;
-  return job.bay > 0 ? `${bayWord} ${job.bay}` : "—";
+  if (bay) return zone ? `${titles.zone(zone.name)} · ${titles.bay(bay.name)}` : titles.bay(bay.name);
+  return job.bay > 0 ? titles.bay(`${bayWord} ${job.bay}`) : "—";
 };
 
 /** A number for the legacy `bay` field of new jobs (old app versions show it). */

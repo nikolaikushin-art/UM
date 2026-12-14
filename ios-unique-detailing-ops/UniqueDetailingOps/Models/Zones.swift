@@ -139,12 +139,30 @@ nonisolated enum Zones {
         return bay.order
     }
 
+    /// Display names. Records keep the names the studio gave them (defaults are
+    /// Lithuanian); the three default zone names and "Boksas N" are shown in the
+    /// interface language. A name the manager typed is shown exactly as typed.
+    static func zoneTitle(_ name: String) -> String {
+        switch name.trimmingCharacters(in: .whitespaces).lowercased() {
+        case "plovykla": return L10n.t("Plovykla", "Wash", "Мойка")
+        case "detailingas": return L10n.t("Detailingas", "Detailing", "Детейлинг")
+        case "klijavimas": return L10n.t("Klijavimas", "Wrapping", "Оклейка")
+        default: return name
+        }
+    }
+
+    static func bayTitle(_ name: String) -> String {
+        let parts = name.trimmingCharacters(in: .whitespaces).split(separator: " ", omittingEmptySubsequences: true)
+        guard parts.count == 2, parts[0].lowercased() == "boksas", let number = Int(parts[1]) else { return name }
+        return L10n.t("Boksas \(number)", "Bay \(number)", "Бокс \(number)")
+    }
+
     /// Bookable bays zone by zone, then bays kept only because `jobs` use them.
     static func calendarBays(zones: [Zone], bays: [Bay], jobs: [Job] = []) -> [BayOption] {
         func option(_ zone: Zone?, _ bay: Bay, _ bookable: Bool) -> BayOption {
             BayOption(
-                id: bay.id, number: legacyNumber(bay), zoneId: zone?.id ?? "", zoneName: zone?.name ?? "",
-                bayName: bay.name, label: zone.map { "\($0.name) · \(bay.name)" } ?? bay.name, bookable: bookable
+                id: bay.id, number: legacyNumber(bay), zoneId: zone?.id ?? "", zoneName: zone.map { zoneTitle($0.name) } ?? "",
+                bayName: bayTitle(bay.name), label: zone.map { "\(zoneTitle($0.name)) · \(bayTitle(bay.name))" } ?? bayTitle(bay.name), bookable: bookable
             )
         }
         var list = activeZones(zones).flatMap { zone in zoneBays(bays, zoneID: zone.id).map { option(zone, $0, true) } }
@@ -154,7 +172,7 @@ nonisolated enum Zones {
             if let bay = bays.first(where: { $0.id == id }) {
                 list.append(option(zones.first { $0.id == bay.zoneId }, bay, false))
             } else {
-                list.append(BayOption(id: id, number: job.bay, zoneId: "", zoneName: "", bayName: "Boksas \(job.bay)", label: "Boksas \(job.bay)", bookable: false))
+                list.append(BayOption(id: id, number: job.bay, zoneId: "", zoneName: "", bayName: bayTitle("Boksas \(job.bay)"), label: bayTitle("Boksas \(job.bay)"), bookable: false))
             }
         }
         return list
@@ -163,8 +181,8 @@ nonisolated enum Zones {
     /// "Detailingas · Boksas 2" (falls back to the bay number of old jobs).
     static func placeLabel(zones: [Zone], bays: [Bay], job: Job) -> String {
         if let bay = bays.first(where: { $0.id == jobBayID(job) }) {
-            if let zone = zones.first(where: { $0.id == bay.zoneId }) { return "\(zone.name) · \(bay.name)" }
-            return bay.name
+            if let zone = zones.first(where: { $0.id == bay.zoneId }) { return "\(zoneTitle(zone.name)) · \(bayTitle(bay.name))" }
+            return bayTitle(bay.name)
         }
         return job.bay > 0 ? "\(L10n.t("Boksas", "Bay", "Бокс")) \(job.bay)" : "—"
     }

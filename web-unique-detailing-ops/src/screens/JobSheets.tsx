@@ -1,5 +1,5 @@
 import { Eraser, PenLine } from "lucide-react";
-import { applicableOffers, clientVisits, FRONT_DESK_MANUAL_LIMIT_PERCENT, type DiscountBlock, type Offer } from "@/lib/pricing";
+import { applicableOffers, clientVisits, FRONT_DESK_MANUAL_LIMIT_PERCENT, manualDiscountBlock, type DiscountBlock, type Offer } from "@/lib/pricing";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -22,7 +22,7 @@ import {
 import * as fmt from "@/lib/format";
 import { useStore } from "@/lib/store";
 
-import { L10n } from "@/lib/domain";
+import { L10n, canSeeMoney } from "@/lib/domain";
 import { bayConflicts, calendarBays, fromDateInput, staffConflicts, toDateInput, toTimeInput } from "@/lib/calendar";
 import { ZoneBayPicker } from "@/components/ZoneBayPicker";
 /* -------------------------------------------------------------------------- */
@@ -565,6 +565,7 @@ export function NewOrderSheet({
       "",
   );
   const [startHour, setStartHour] = useState(initialStart ? toTimeInput(initialStart) : "10:00");
+  const [notes, setNotes] = useState("");
 
   const service = store.services.find((entry) => entry.id === serviceID);
   // The booking's real slot: a date (not always today) plus the start time.
@@ -586,9 +587,17 @@ export function NewOrderSheet({
   const suggested = service
     ? applicableOffers(store.offers, { service: service.name, date: slotStart ?? new Date(), clientVisits: visits, code: promoCode }, service.price)[0] ?? null
     : null;
-  const offer = skipOffer ? null : suggested;
+  // Manual discount in percent with a reason (same rules as the order card); it replaces the offer.
+  const [percentText, setPercentText] = useState("");
+  const [discountReason, setDiscountReason] = useState("");
+  const percent = Math.min(Math.max(Number.parseInt(percentText, 10) || 0, 0), 100);
+  const manualAmount = service ? Math.round((service.price * percent) / 100) : 0;
+  const manualBlock = percent > 0 && service ? manualDiscountBlock({ price: service.price, status: "scheduled" }, manualAmount, discountReason, store.role) : null;
+  const offer = skipOffer || percent > 0 ? null : suggested;
+  const canBook = !!canSubmit && !manualBlock;
 
   const submit = () => {
+    if (manualBlock) return;
     if (!service) return;
     if (!slotStart || !slotEnd || !bayOption || bayClash.length) return;
     const customer = store.findOrCreateCustomer(name.trim(), phone.trim());
@@ -619,14 +628,14 @@ export function NewOrderSheet({
       })),
       materials: [],
       photos: [],
-      notes: "",
+      notes: notes.trim().slice(0, 2000),
       completedAt: null,
       clientID: customer.id,
       vehicleID: null,
-      discount: offer?.discount ?? 0,
+      discount: percent > 0 ? manualAmount : offer?.discount ?? 0,
       offerId: offer?.offer.id ?? null,
       offerName: offer?.offer.name ?? null,
-      discountReason: null,
+      discountReason: percent > 0 ? discountReason.trim().slice(0, 200) : null,
       checkIn: null,
       handover: null,
       invoice: null,
@@ -727,6 +736,53 @@ export function NewOrderSheet({
               </span>
             ) : null}
           </div>
+        ) : canSeeMoney(store.role) ? (
+          <p className="rounded-control border border-divider p-3 text-[13px] text-ink-secondary" data-testid="booking-no-offers">
+            {L10n.t(
+              "Aktyvių akcijų nėra. Jas sukuria vadovas: Studija → Akcijos ir nuolaidos. Rankinę nuolaidą galima pritaikyti užsakymo kortelėje.",
+              "No active offers. A manager creates them in Studio → Offers and discounts. A manual discount can be applied on the order card.",
+              "Активных акций нет. Их создаёт руководитель: Студия → Акции и скидки. Ручную скидку можно дать в карточке заказа.",
+            )}
+          </p>
+        ) : null}
+
+        {canSeeMoney(store.role) && store.can("payments.create") ? (
+          <div className="flex flex-col gap-2 rounded-control border border-divider p-3" data-testid="booking-discount">
+            <span className="text-[13px] font-semibold">{L10n.t("Nuolaida", "Discount", "Скидка")}</span>
+            <div className="flex items-center gap-2">
+              <input
+                className={`${inputClass} w-24`}
+                inputMode="numeric"
+                value={percentText}
+                onChange={(event) => setPercentText(event.target.value.replace(/\D/g, "").slice(0, 3))}
+                placeholder="0"
+                data-testid="booking-discount-percent"
+              />
+              <span className="text-[15px] font-semibold text-ink-secondary">%</span>
+              <span className="flex-1" />
+              {percent > 0 ? <span className="tnum font-bold text-accent">−{fmt.money(manualAmount)}</span> : null}
+            </div>
+            {percent > 0 ? (
+              <>
+                <input
+                  className={inputClass}
+                  value={discountReason}
+                  onChange={(event) => setDiscountReason(event.target.value)}
+                  placeholder={L10n.t("Priežastis (privaloma)", "Reason (required)", "Причина (обязательно)")}
+                  data-testid="booking-discount-reason"
+                />
+                <span className={`text-[12px] ${manualBlock ? "text-accent" : "text-ink-tertiary"}`}>
+                  {manualBlock === "reason"
+                    ? L10n.t("Nurodykite nuolaidos priežastį.", "Give a reason for the discount.", "Укажите причину скидки.")
+                    : manualBlock === "needsManager"
+                      ? L10n.t(`Administratorius gali suteikti iki ${FRONT_DESK_MANUAL_LIMIT_PERCENT} % — didesnei nuolaidai reikia vadovo.`, `The front desk may give up to ${FRONT_DESK_MANUAL_LIMIT_PERCENT}% — a bigger discount needs a manager.`, `Администратор может дать до ${FRONT_DESK_MANUAL_LIMIT_PERCENT} % — для большей скидки нужен руководитель.`)
+                      : manualBlock
+                        ? L10n.t("Nuolaida negali viršyti kainos.", "The discount cannot exceed the price.", "Скидка не может превышать цену.")
+                        : L10n.t("Rankinė nuolaida pakeičia akciją.", "A manual discount replaces the offer.", "Ручная скидка заменяет акцию.")}
+                </span>
+              </>
+            ) : null}
+          </div>
         ) : null}
 
         <Field label={L10n.t("Data", "Date", "Дата")}>
@@ -800,7 +856,18 @@ export function NewOrderSheet({
           </p>
         ) : null}
 
-        <PrimaryButton onClick={submit} disabled={!canSubmit}>
+        <Field label={L10n.t("Pastabos", "Notes", "Заметки")}>
+          <textarea
+            className={`${inputClass} min-h-[72px] py-2`}
+            value={notes}
+            maxLength={2000}
+            onChange={(event) => setNotes(event.target.value)}
+            placeholder={L10n.t("Pvz. klientas atveš 9:00, svarbūs ratlankiai", "E.g. client drops off at 9:00, wheels matter", "Напр. клиент привезёт в 9:00, важны диски")}
+            data-testid="booking-notes"
+          />
+        </Field>
+
+        <PrimaryButton onClick={submit} disabled={!canBook}>
           {lead ? L10n.t("Registruoti", "Book", "Записать") : L10n.t("Sukurti rezervaciją", "Create booking", "Создать запись")}
         </PrimaryButton>
       </div>

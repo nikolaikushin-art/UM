@@ -150,6 +150,70 @@ check("a cash closing cannot be deleted", (await rejectedHeader(r)) === 1);
 r = await push(C, [row(C, "cashClosings", "cl-2", closing("cl-2", "2026-12-13", 4000), tc + 16000)]);
 check("a day is closed only once", (await rejectedHeader(r)) === 1);
 
+
+/* ---------------------------------------------------- roles on the server */
+{
+  const { pbkdf2Sync } = await import("node:crypto");
+  const S = newKey();
+  const cred = (email: string, password: string) => {
+    const salt = randomBytes(16);
+    return { email, algorithm: "pbkdf2-sha256", iterations: 150000, salt: salt.toString("base64"), hash: pbkdf2Sync(password, salt, 150000, 32, "sha256").toString("base64"), mustChangePassword: false };
+  };
+  const ts = Date.now();
+  await push(S, [
+    row(S, "staff", "st-boss", { id: "st-boss", fullName: "Boss", email: "boss@um.lt", role: "manager", isActive: true }, ts),
+    row(S, "staff", "st-desk", { id: "st-desk", fullName: "Desk", email: "desk@um.lt", role: "reception", isActive: true }, ts),
+    row(S, "staff", "st-tom", { id: "st-tom", fullName: "Tom", email: "tom@um.lt", role: "master", isActive: true }, ts),
+    row(S, "credentials", "boss@um.lt", cred("boss@um.lt", "Boss-pass-2026"), ts),
+    row(S, "credentials", "desk@um.lt", cred("desk@um.lt", "Desk-pass-2026"), ts),
+    row(S, "credentials", "tom@um.lt", cred("tom@um.lt", "Tom-pass-2026"), ts),
+    row(S, "jobs", "job-r", { id: "job-r", price: 9000, discount: 0, status: "inProgress" }, ts),
+    row(S, "payments", "pay-r", { id: "pay-r", jobID: "job-r", amount: 9000 }, ts),
+    row(S, "customers", "cu-r", { id: "cu-r", fullName: "Client" }, ts),
+    row(S, "services", "sv-r", { id: "sv-r", name: "Plovimas", price: 2500 }, ts),
+  ]);
+  const session = async (email: string, password: string) => {
+    const response = await fetch(`${base}/auth/session`, { method: "POST", headers: headers(S), body: JSON.stringify({ email, password }) });
+    return { status: response.status, body: response.ok ? ((await response.json()) as { token: string; role: string }) : null };
+  };
+  const wrong = await session("tom@um.lt", "nope");
+  check("server sign-in refuses a wrong password", wrong.status === 401);
+  const tom = await session("TOM@um.lt", "Tom-pass-2026");
+  check("server sign-in gives a master a token", tom.status === 200 && tom.body?.role === "master" && !!tom.body?.token);
+  const desk = await session("desk@um.lt", "Desk-pass-2026");
+  const as = (token: string) => ({ ...headers(S), "x-user-token": token });
+  const pullAs = async (token: string) => {
+    const response = await fetch(`${endpoint}?select=collection,id,data,deleted,client_ts,rev&studio=eq.${hash(S)}&rev=gt.0&order=rev.asc&limit=500`, { headers: as(token) });
+    return (await response.json()) as Array<Record<string, unknown>>;
+  };
+  const tomRows = await pullAs(tom.body!.token);
+  check("a master does not receive payments or clients", !tomRows.some((x) => x.collection === "payments" || x.collection === "customers") && tomRows.some((x) => x.id === "job-r"));
+  const deskRows = await pullAs(desk.body!.token);
+  check("the front desk receives payments and clients", deskRows.some((x) => x.id === "pay-r") && deskRows.some((x) => x.id === "cu-r"));
+  const pushAs = (token: string, rows: unknown[]) => fetch(`${endpoint}?on_conflict=studio,collection,id`, { method: "POST", headers: as(token), body: JSON.stringify(rows) });
+  let r = await pushAs(tom.body!.token, [row(S, "services", "sv-r", { id: "sv-r", name: "Plovimas", price: 1 }, ts + 1000)]);
+  check("a master cannot change prices", r.headers.get("x-sync-rejected") === "1");
+  r = await pushAs(tom.body!.token, [row(S, "staff", "st-tom", { id: "st-tom", fullName: "Tom", email: "tom@um.lt", role: "manager", isActive: true }, ts + 1000)]);
+  check("a master cannot make himself a manager", r.headers.get("x-sync-rejected") === "1");
+  r = await pushAs(tom.body!.token, [row(S, "credentials", "boss@um.lt", cred("boss@um.lt", "hacked"), ts + 1000)]);
+  check("a master cannot change someone else's password", r.headers.get("x-sync-rejected") === "1");
+  r = await pushAs(tom.body!.token, [row(S, "jobs", "job-r", { id: "job-r", price: 9000, discount: 0, status: "ready" }, ts + 1000), row(S, "credentials", "tom@um.lt", cred("tom@um.lt", "Tom-new-2026"), ts + 1000)]);
+  check("a master can update his work and his own password", r.headers.get("x-sync-rejected") === "0");
+  r = await pushAs(desk.body!.token, [row(S, "meta", "studioProfile", { name: "X" }, ts + 1000)]);
+  check("the front desk cannot change studio settings", r.headers.get("x-sync-rejected") === "1");
+  const boss = await session("boss@um.lt", "Boss-pass-2026");
+  r = await pushAs(boss.body!.token, [row(S, "staff", "st-tom", { id: "st-tom", fullName: "Tom", email: "tom@um.lt", role: "master", isActive: false }, ts + 2000)]);
+  check("a manager can deactivate a person", r.headers.get("x-sync-rejected") === "0");
+  await new Promise((resolve) => setTimeout(resolve, 61_000));
+  const gone = await fetch(`${endpoint}?select=collection,id&studio=eq.${hash(S)}&rev=gt.0&limit=5`, { headers: as(tom.body!.token) });
+  check("a deactivated person's token stops working", gone.headers.get("x-user-session") === "invalid");
+  const forged = await fetch(`${endpoint}?select=collection,id&studio=eq.${hash(S)}&rev=gt.0&limit=5`, { headers: as(desk.body!.token.replace(/.$/, "x")) });
+  check("a forged token is not accepted", forged.headers.get("x-user-session") === "invalid");
+  const otherStudio = newKey();
+  const cross = await fetch(`${endpoint}?select=collection,id&studio=eq.${hash(otherStudio)}&rev=gt.0&limit=5`, { headers: { ...headers(otherStudio), "x-user-token": desk.body!.token } });
+  check("a token does not open another studio", cross.headers.get("x-user-session") === "invalid");
+}
+
 const cors = await fetch(endpoint, { method: "OPTIONS" });
 check("CORS preflight for browsers", cors.status === 204 && cors.headers.get("access-control-allow-headers")?.includes("x-studio-key") === true);
 

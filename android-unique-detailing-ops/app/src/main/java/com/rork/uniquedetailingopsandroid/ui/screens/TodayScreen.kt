@@ -657,7 +657,7 @@ private fun WorkshopBoard(state: StudioState, onOpenJob: (String) -> Unit, onBoo
 @Composable
 private fun ZoneCard(row: BoardZone, onOpenJob: (String) -> Unit, onBook: ((String) -> Unit)?, modifier: Modifier) {
     BrandCard(modifier.testTag("board.zone.${row.zone.id}")) {
-        SectionHeader(title = row.zone.name, trailing = "${row.occupied}/${row.bays.size}")
+        SectionHeader(title = Zones.zoneTitle(row.zone.name), trailing = "${row.occupied}/${row.bays.size}")
         Spacer(Modifier.height(12.dp))
         if (row.bays.isEmpty()) {
             Text(L10n.t("Boksų nėra.", "No bays.", "Боксов нет."), fontSize = 13.sp, color = Brand.colors.textSecondary)
@@ -692,7 +692,7 @@ private fun BayTile(item: BoardBay, onOpenJob: (String) -> Unit, onBook: ((Strin
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(7.dp).clip(CircleShape).background(if (job == null) Brand.colors.success else Brand.colors.accent))
             Spacer(Modifier.width(6.dp))
-            Text(item.bay.name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Brand.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(Zones.bayTitle(item.bay.name), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Brand.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.height(5.dp))
         Text(

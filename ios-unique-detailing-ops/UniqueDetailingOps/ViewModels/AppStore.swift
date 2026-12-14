@@ -309,6 +309,8 @@ final class AppStore {
 
         rateLimiter.reset("signin:\(trimmed)")
         completeSignIn(member, mustChangePassword: credential.mustChangePassword, deviceName: deviceName, method: "")
+        // Server session: lets the server apply this person's role (background, offline-safe).
+        Task { [sync] in await sync.signInOnServer(email: trimmed, password: password) }
     }
 
     /// What every successful sign-in does (password or passkey).
@@ -439,6 +441,7 @@ final class AppStore {
         }
         currentSessionID = nil
         account = nil
+        sync.clearUserSession()
         isLocked = false
         pendingCode = nil
         visibleTestCode = nil

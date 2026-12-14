@@ -152,7 +152,7 @@ struct ZonesView: View {
             }
         } header: {
             HStack {
-                Text(zone.name)
+                Text(Zones.zoneTitle(zone.name))
                     .font(.system(size: 15, weight: .bold))
                     .foregroundStyle(zone.active ? Theme.textPrimary : Theme.textTertiary)
                     .textCase(nil)
@@ -189,7 +189,7 @@ struct ZonesView: View {
         let active = Zones.activeJobsInBay(store.jobs, bayID: bay.id)
         return HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(bay.name)
+                Text(Zones.bayTitle(bay.name))
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(bay.active ? Theme.textPrimary : Theme.textTertiary)
                 Text(active > 0

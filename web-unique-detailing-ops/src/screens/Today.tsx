@@ -32,6 +32,7 @@ import { canSeeMoney, jobProgress, completedStepCount, type SupplierOrder } from
 import { SupplierOrdersSheet } from "@/screens/StudioPages";
 import * as fmt from "@/lib/format";
 import { placeLabel, workshopBoard } from "@/lib/zones";
+import { bayTitle, zoneTitle } from "@/lib/zoneTitles";
 import { useStore } from "@/lib/store";
 
 import { jobTotal, L10n } from "@/lib/domain";
@@ -297,7 +298,7 @@ function WorkshopBoard({ onOpenJob, onBook }: { onOpenJob: (id: string) => void;
         {board.map(({ zone, bays, occupied }) => (
           <div key={zone.id} className="min-w-0" data-testid={`zone-${zone.id}`}>
           <BrandCard className="h-full">
-            <SectionHeader title={zone.name} trailing={`${occupied}/${bays.length}`} />
+            <SectionHeader title={zoneTitle(zone.name)} trailing={`${occupied}/${bays.length}`} />
             {bays.length === 0 ? (
               <p className="mt-3 text-[13px] text-ink-secondary">
                 {L10n.t("Boksų nėra.", "No bays.", "Боксов нет.")}
@@ -309,7 +310,7 @@ function WorkshopBoard({ onOpenJob, onBook }: { onOpenJob: (id: string) => void;
                     <>
                       <div className="flex items-center gap-1.5">
                         <span className={`h-2 w-2 shrink-0 rounded-full ${job ? "bg-accent" : "bg-success"}`} aria-hidden />
-                        <span className="truncate text-[12px] font-semibold text-ink-secondary">{bay.name}</span>
+                        <span className="truncate text-[12px] font-semibold text-ink-secondary">{bayTitle(bay.name)}</span>
                       </div>
                       <p className={`mt-1.5 truncate text-[15px] font-bold leading-tight ${job ? "text-ink" : "text-success"}`}>
                         {job ? job.vehicle : L10n.t("Laisvas", "Free", "Свободен")}
@@ -342,7 +343,7 @@ function WorkshopBoard({ onOpenJob, onBook }: { onOpenJob: (id: string) => void;
                       data-testid={`bay-${bay.id}`}
                       data-state="free"
                       onClick={() => onBook(bay.id)}
-                      aria-label={`${zone.name} · ${bay.name}: ${L10n.t("laisvas, nauja rezervacija", "free, new booking", "свободен, новая запись")}`}
+                      aria-label={`${zoneTitle(zone.name)} · ${bayTitle(bay.name)}: ${L10n.t("laisvas, nauja rezervacija", "free, new booking", "свободен, новая запись")}`}
                       className={`${base} brand-pressable border-divider bg-elevated hover:border-success/50`}
                     >
                       {tile}

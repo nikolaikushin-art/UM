@@ -5,7 +5,7 @@
  * not linked, rate-limited or the server has no AI — the device reply stays.
  */
 import { L10n } from "./domain";
-import { loadSyncConfig } from "./sync";
+import { loadSyncConfig, userHeaders } from "./sync";
 import { replyLanguage } from "./assistant";
 
 export interface BrainTurn {
@@ -23,7 +23,7 @@ export const askBrain = async (question: string, history: BrainTurn[], role: str
     const response = await fetch(`${config.url.replace(/\/+$/, "")}/assistant`, {
       method: "POST",
       signal: controller.signal,
-      headers: { apikey: config.anonKey.trim(), "x-studio-key": config.studioKey.trim(), "Content-Type": "application/json" },
+      headers: { apikey: config.anonKey.trim(), "x-studio-key": config.studioKey.trim(), "Content-Type": "application/json", ...userHeaders() },
       body: JSON.stringify({
         question,
         lang: replyLanguage(question, L10n.language),
