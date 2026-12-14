@@ -149,9 +149,10 @@ fun BookingCalendar(store: AppStore, state: StudioState, onOpenJob: (String) -> 
 
     val weekDays = CalendarLogic.days(CalendarLogic.startOfWeek(anchor), 7)
     val title = when (mode) {
-        CalendarMode.DAY -> "${Fmt.weekdayName(anchor)}, ${Fmt.longDate(anchor)}"
-        CalendarMode.WEEK -> "${Fmt.longDate(weekDays.first())} – ${Fmt.longDate(weekDays.last())}"
-        CalendarMode.AGENDA -> "${Fmt.longDate(anchor)} – ${Fmt.longDate(CalendarLogic.addDays(anchor, 13))}"
+        // Short on purpose: the day strip and list headers already spell the date out.
+        CalendarMode.DAY -> Fmt.longDate(anchor)
+        CalendarMode.WEEK -> "${shortDay(weekDays.first())} – ${shortDay(weekDays.last())}"
+        CalendarMode.AGENDA -> "${shortDay(anchor)} – ${shortDay(CalendarLogic.addDays(anchor, 13))}"
         CalendarMode.MONTH -> java.text.SimpleDateFormat("LLLL yyyy", java.util.Locale.forLanguageTag(L10n.language.localeTag)).format(java.util.Date(anchor))
             .replaceFirstChar { it.titlecase(java.util.Locale.forLanguageTag(L10n.language.localeTag)) }
     }
@@ -539,3 +540,8 @@ private fun BookingEditSheet(store: AppStore, state: StudioState, job: Job, onDi
 private fun Label(text: String) {
     Text(text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp, color = Brand.colors.textSecondary)
 }
+
+
+/** "12-14" — month and day, for the compact schedule title. */
+private fun shortDay(millis: Long): String =
+    java.text.SimpleDateFormat("MM-dd", java.util.Locale.ROOT).format(java.util.Date(millis))
