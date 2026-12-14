@@ -90,6 +90,11 @@ final class TabRouter {
     // id) is silently ignored and the row simply does nothing when tapped.
     // `NavigationPath` accepts every Hashable value the stack declares a
     // destination for.
+    /// Senis: opened from the header capsule on every tab.
+    var isAssistantOpen = false
+    /// Things that need attention now, shown as a badge on Senis' button.
+    var assistantAttention = 0
+
     var todayPath = NavigationPath()
     var ordersPath = NavigationPath()
     var clientsPath = NavigationPath()
@@ -273,6 +278,7 @@ extension View {
     /// Room at the end of a tab's scrolling content for Senis' floating
     /// button, so the last row can always be scrolled clear of it.
     func senisClearance() -> some View {
-        safeAreaPadding(.bottom, 76)
+        // Senis now lives in the header; a little air at the end is enough.
+        safeAreaPadding(.bottom, 12)
     }
 }

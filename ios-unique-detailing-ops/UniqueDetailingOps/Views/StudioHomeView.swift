@@ -21,6 +21,22 @@ struct StudioView: View {
     @State private var isShowingNotifications: Bool = false
     @State private var query: String = ""
 
+    /// Senis, alerts — the same capsule as on the other tabs. On iOS 26 the
+    /// bar's own glass is hidden so the capsule is not drawn twice.
+    @ToolbarContentBuilder
+    private var studioActions: some ToolbarContent {
+        if #available(iOS 26.0, *) {
+            ToolbarItem(placement: .topBarTrailing) {
+                HeaderActions(isShowingNotifications: $isShowingNotifications, onAdd: nil)
+            }
+            .sharedBackgroundVisibility(.hidden)
+        } else {
+            ToolbarItem(placement: .topBarTrailing) {
+                HeaderActions(isShowingNotifications: $isShowingNotifications, onAdd: nil)
+            }
+        }
+    }
+
     var body: some View {
         @Bindable var router = router
 
@@ -61,9 +77,7 @@ struct StudioView: View {
                 // Like the other tabs: no title text in the bar — the tab bar
                 // says where you are; the bar keeps search and the bell.
                 ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) }
-                ToolbarItem(placement: .topBarTrailing) {
-                    notificationsButton
-                }
+                studioActions
             }
             .toolbarBackground(Theme.canvas, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)

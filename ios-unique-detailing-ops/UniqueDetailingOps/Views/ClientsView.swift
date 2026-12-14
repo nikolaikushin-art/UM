@@ -110,9 +110,7 @@ struct ClientsView: View {
                     ) {
                         if segment == .leads { isAddingLead = true } else { isAddingClient = true }
                     }
-                    // Room on the right for Senis' floating button.
-                    .padding(.leading, 16)
-                    .padding(.trailing, 84)
+                    .padding(.horizontal, 16)
                     .padding(.top, 16)
                     .padding(.bottom, 12)
                     .frame(maxWidth: .infinity)

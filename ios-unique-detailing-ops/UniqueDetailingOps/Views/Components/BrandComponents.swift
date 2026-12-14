@@ -443,42 +443,7 @@ struct TabHeader<Leading: View>: View {
         HStack(alignment: .center, spacing: 10) {
             leading()
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Button {
-                isShowingNotifications = true
-            } label: {
-                ZStack(alignment: .topTrailing) {
-                    Image(systemName: "bell")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(Theme.textPrimary)
-                        .frame(width: 40, height: 40)
-                        .background(Theme.surface, in: Circle())
-                    if store.unreadNotificationCount > 0 {
-                        Text("\(min(store.unreadNotificationCount, 9))")
-                            .font(.system(size: 10, weight: .bold))
-                            .foregroundStyle(.white)
-                            .frame(width: 17, height: 17)
-                            .background(Theme.accent, in: Circle())
-                            .offset(x: 3, y: -3)
-                    }
-                }
-                .frame(width: 44, height: 44)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.pressable)
-            .accessibilityLabel(L10n.t("Pranešimai", "Notifications", "Уведомления"))
-            if let onAdd {
-                Button(action: onAdd) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(Theme.textPrimary)
-                        .frame(width: 40, height: 40)
-                        .background(Theme.surface, in: Circle())
-                        .frame(width: 44, height: 44)
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.pressable)
-                .accessibilityLabel(L10n.t("Pridėti", "Add", "Добавить"))
-            }
+            HeaderActions(isShowingNotifications: $isShowingNotifications, onAdd: onAdd)
         }
         .frame(minHeight: 44)
     }
@@ -504,5 +469,76 @@ struct HeaderChip: View {
         .frame(height: 36)
         .background(Theme.surface, in: Capsule())
         .overlay(Capsule().strokeBorder(Theme.divider, lineWidth: 1))
+    }
+}
+
+
+/// The header's right side: one capsule holding Senis (✦), alerts and quick
+/// add — three actions, one calm shape, the same on every tab.
+struct HeaderActions: View {
+    @Environment(AppStore.self) private var store
+    @Environment(TabRouter.self) private var router
+    @Binding var isShowingNotifications: Bool
+    var onAdd: (() -> Void)?
+
+    var body: some View {
+        HStack(spacing: 0) {
+            button(label: router.assistantAttention > 0
+                   ? L10n.t("Senis, dėmesio reikia: \(router.assistantAttention)", "Senis, needs attention: \(router.assistantAttention)", "Сенис, требует внимания: \(router.assistantAttention)")
+                   : "Senis",
+                   badge: router.assistantAttention, id: "assistant.open") {
+                router.isAssistantOpen = true
+            } icon: {
+                Image("UMAssistant")
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 18, height: 18)
+            }
+            divider
+            button(label: L10n.t("Pranešimai", "Notifications", "Уведомления"),
+                   badge: store.unreadNotificationCount, id: "header.notifications") {
+                isShowingNotifications = true
+            } icon: {
+                Image(systemName: "bell").font(.system(size: 16, weight: .semibold))
+            }
+            if let onAdd {
+                divider
+                button(label: L10n.t("Pridėti", "Add", "Добавить"), badge: 0, id: "header.add", action: onAdd) {
+                    Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
+                }
+            }
+        }
+        .padding(.horizontal, 4)
+        .frame(height: 44)
+        .background(Theme.surface, in: Capsule())
+        .overlay(Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 1))
+    }
+
+    private var divider: some View {
+        Rectangle().fill(Theme.divider).frame(width: 1, height: 18)
+    }
+
+    private func button<Icon: View>(label: String, badge: Int, id: String, action: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
+        Button(action: action) {
+            icon()
+                .foregroundStyle(Theme.textPrimary)
+                .frame(width: 42, height: 40)
+                .overlay(alignment: .topTrailing) {
+                    if badge > 0 {
+                        Text(badge > 9 ? "9+" : "\(badge)")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 4)
+                            .frame(minWidth: 16, minHeight: 16)
+                            .background(Theme.accent, in: Capsule())
+                            .offset(x: -2, y: 2)
+                    }
+                }
+                .contentShape(.rect)
+        }
+        .buttonStyle(.pressable)
+        .accessibilityLabel(label)
+        .accessibilityIdentifier(id)
     }
 }

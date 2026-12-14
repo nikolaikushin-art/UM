@@ -557,8 +557,7 @@ struct ScheduleContentView: View {
                 }
             }
             .padding(.leading, Theme.gutter)
-            // Room for Senis' floating button on the right.
-            .padding(.trailing, 76)
+            .padding(.trailing, Theme.gutter)
         }
         .padding(.vertical, 12)
         .background(Theme.canvas)

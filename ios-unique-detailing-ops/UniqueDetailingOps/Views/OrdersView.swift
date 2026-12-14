@@ -259,10 +259,7 @@ struct OrdersView: View {
             PrimaryActionButton(title: L10n.t("Nauja rezervacija", "New booking", "Новая запись"), systemImage: "plus") {
                 isCreating = true
             }
-            // Leaves room on the right for Senis' floating button (52 pt + 16 pt
-            // margin), so the two never overlap on a 375-pt iPhone.
-            .padding(.leading, isCompact ? 16 : 20)
-            .padding(.trailing, isCompact ? 84 : 20)
+            .padding(.horizontal, isCompact ? 16 : 20)
             .padding(.top, 16)
             .padding(.bottom, 12)
             .frame(maxWidth: .infinity)
