@@ -37,6 +37,13 @@ struct SignInView: View {
 
     private var signInCard: some View {
         AuthCard {
+            Color.clear.frame(height: 0).onAppear {
+                // Remember who signed in last, like Apple's own sign-in screens.
+                if email.isEmpty, let last = UserDefaults.standard.string(forKey: "lastSignInEmail") { email = last }
+            }
+            if let notice = store.lastSignOutNotice, errorMessage == nil {
+                InlineErrorBanner(message: notice, systemImage: "info.circle")
+            }
             if let errorMessage {
                 InlineErrorBanner(message: errorMessage)
             }
@@ -72,6 +79,11 @@ struct SignInView: View {
                 .font(.system(size: 13))
                 .foregroundStyle(Theme.textTertiary)
                 .frame(maxWidth: .infinity)
+            Text(L10n.t("Versija", "Version", "Версия") + " " + AppStore.appVersion)
+                .font(.system(size: 11))
+                .foregroundStyle(Theme.textTertiary)
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("signIn.version")
 
             if store.sync.config == nil {
                 AuthLink(title: L10n.t("Susieti įrenginį", "Link this device", "Подключить устройство")) { isLinking = true }
@@ -184,6 +196,8 @@ struct SignInView: View {
         isSubmitting = true
         do {
             try store.signIn(email: trimmedEmail, password: password, deviceName: UIDevice.current.name)
+            UserDefaults.standard.set(trimmedEmail, forKey: "lastSignInEmail")
+            store.clearSignOutNotice()
             UINotificationFeedbackGenerator().notificationOccurred(.success)
         } catch {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
