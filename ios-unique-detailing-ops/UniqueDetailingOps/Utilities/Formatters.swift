@@ -33,11 +33,16 @@ nonisolated enum Formatters {
 
     /// "3 val. 42 min." — compact duration in the active language.
     /// "Mon, 14 Dec" in the app's language, for the header chip.
+    /// LT "Pr, gruodžio 14 d." · EN "Mon, 14 December" · RU "Пн, 14 декабря".
     static func headerDate(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = L10n.locale
-        formatter.setLocalizedDateFormatFromTemplate("EEEdMMM")
-        return formatter.string(from: date)
+        let weekday = DateFormatter()
+        weekday.locale = L10n.locale
+        weekday.setLocalizedDateFormatFromTemplate("EEE")
+        let day = DateFormatter()
+        day.locale = L10n.locale
+        day.setLocalizedDateFormatFromTemplate("MMMMd")
+        let short = weekday.string(from: date).trimmingCharacters(in: CharacterSet(charactersIn: "."))
+        return short.prefix(1).uppercased() + short.dropFirst() + ", " + day.string(from: date)
     }
 
     /// Time on shift for people: "just started" under a minute, never "0 s".
