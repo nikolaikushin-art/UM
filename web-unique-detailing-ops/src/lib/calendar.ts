@@ -3,7 +3,8 @@
  * All views read the same `store.jobs`, so a change in one is a change in all.
  */
 import type { Job, JobStatus } from "./domain";
-import { bayTitle, bookableBays, jobBayID, legacyNumber, placeOf, zoneTitle, type Bay, type Zone } from "./zones";
+import { bookableBays, jobBayID, legacyNumber, placeOf, type Bay, type Zone } from "./zones";
+import { bayTitle, zoneTitle } from "./zoneTitles";
 
 /** Studio working hours shown in the time grids. */
 export const WORK_START = 8;

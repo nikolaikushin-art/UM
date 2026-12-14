@@ -68,6 +68,8 @@ import {
   saveSyncConfig,
 } from "./sync";
 import { seedServices } from "./priceList";
+// Installs translated zone and bay names for every screen and Senis reply.
+import "./zoneTitles";
 import { manualDiscountBlock, canChangeDiscount, offerDiscount, cashUp, closingBlock, dayKey, type CashClosing, type ClosingBlock, type DiscountBlock, type Offer } from "./pricing";
 import { createPasskey, signInWithPasskey as verifyPasskey, type PasskeyRecord } from "./passkeys";
 import { canCheckIn, canCompleteWork, canHandOver, canRefund, deleteJobBlock, directStatuses, fitsStock, type DeleteJobBlock } from "./rules";

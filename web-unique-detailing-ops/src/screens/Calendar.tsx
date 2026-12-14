@@ -49,7 +49,8 @@ import { L10n, jobStatusTitle, type Job, type JobStatus } from "@/lib/domain";
 import * as fmt from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { directStatuses } from "@/lib/rules";
-import { activeZones, jobBayID, placeLabel, zoneTitle } from "@/lib/zones";
+import { activeZones, jobBayID, placeLabel } from "@/lib/zones";
+import { zoneTitle } from "@/lib/zoneTitles";
 import { ZoneBayPicker } from "@/components/ZoneBayPicker";
 import { cn } from "@/lib/utils";
 

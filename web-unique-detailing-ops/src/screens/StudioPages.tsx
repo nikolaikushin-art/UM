@@ -29,7 +29,8 @@ import {
 import { cashUp, closingFor, dayKey, type ClosingBlock } from "@/lib/pricing";
 import { useMemo, useState } from "react";
 
-import { placeLabel, zoneStats, zoneTitle } from "@/lib/zones";
+import { placeLabel, zoneStats } from "@/lib/zones";
+import { zoneTitle } from "@/lib/zoneTitles";
 import { canRefund } from "@/lib/rules";
 import { passkeysSupported } from "@/lib/passkeys";
 import { Fingerprint } from "lucide-react";

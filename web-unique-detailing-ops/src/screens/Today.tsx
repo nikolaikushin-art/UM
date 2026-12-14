@@ -31,7 +31,8 @@ import { Screen } from "@/components/Shell";
 import { canSeeMoney, jobProgress, completedStepCount, type SupplierOrder } from "@/lib/domain";
 import { SupplierOrdersSheet } from "@/screens/StudioPages";
 import * as fmt from "@/lib/format";
-import { bayTitle, placeLabel, workshopBoard, zoneTitle } from "@/lib/zones";
+import { placeLabel, workshopBoard } from "@/lib/zones";
+import { bayTitle, zoneTitle } from "@/lib/zoneTitles";
 import { useStore } from "@/lib/store";
 
 import { jobTotal, L10n } from "@/lib/domain";

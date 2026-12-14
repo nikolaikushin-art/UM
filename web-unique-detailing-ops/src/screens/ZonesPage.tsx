@@ -16,7 +16,8 @@ import { BrandCard, ErrorBanner, PrimaryButton, SecondaryButton, SuccessBanner, 
 import { L10n } from "@/lib/domain";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { activeJobsInBay, bayTitle, visibleZones, zoneBays, zoneTitle, type Bay, type DeleteCheck, type StructureError, type Zone } from "@/lib/zones";
+import { activeJobsInBay, visibleZones, zoneBays, type Bay, type DeleteCheck, type StructureError, type Zone } from "@/lib/zones";
+import { bayTitle, zoneTitle } from "@/lib/zoneTitles";
 
 const errorText = (error: StructureError): string =>
   error === "empty"
