@@ -20,7 +20,7 @@ def call(method, path, **kw):
     url = path if path.startswith("http") else API + path
     r = requests.request(method, url, headers={"Authorization": f"Bearer {token()}"}, timeout=90, **kw)
     if r.status_code >= 400:
-        print(f"!! {method} {path} -> {r.status_code}: {r.text[:500]}")
+        print(f"!! {method} {path} -> {r.status_code}: {r.text[:4000]}")
     return r
 
 
