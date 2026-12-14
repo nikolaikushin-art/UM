@@ -16,7 +16,7 @@ import { BrandCard, ErrorBanner, PrimaryButton, SecondaryButton, SuccessBanner, 
 import { L10n } from "@/lib/domain";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { activeJobsInBay, visibleZones, zoneBays, type Bay, type DeleteCheck, type StructureError, type Zone } from "@/lib/zones";
+import { activeJobsInBay, bayTitle, visibleZones, zoneBays, zoneTitle, type Bay, type DeleteCheck, type StructureError, type Zone } from "@/lib/zones";
 
 const errorText = (error: StructureError): string =>
   error === "empty"
@@ -221,7 +221,7 @@ export function ZonesPage({ onBack }: { onBack: () => void }) {
         ) : (
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex min-w-0 flex-1 basis-full flex-col sm:basis-auto">
-              <span className={cn("truncate text-[14px] font-semibold", !bay.active && "text-ink-tertiary")}>{bay.name}</span>
+              <span className={cn("truncate text-[14px] font-semibold", !bay.active && "text-ink-tertiary")}>{bayTitle(bay.name)}</span>
               <span className="text-[11px] text-ink-tertiary">
                 {active
                   ? L10n.t(`Nebaigtų užsakymų: ${active}`, `Unfinished orders: ${active}`, `Незавершённых заказов: ${active}`)
@@ -353,7 +353,7 @@ export function ZonesPage({ onBack }: { onBack: () => void }) {
                     >
                       {isOpen(zone) ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
                       <span className="flex min-w-0 flex-col">
-                        <span className={cn("truncate text-[16px] font-bold", !zone.active && "text-ink-tertiary")}>{zone.name}</span>
+                        <span className={cn("truncate text-[16px] font-bold", !zone.active && "text-ink-tertiary")}>{zoneTitle(zone.name)}</span>
                         <span className="text-[12px] text-ink-secondary">
                           {L10n.t(`Boksų: ${bays.length} (aktyvių ${activeCount})`, `${bays.length} bays (${activeCount} active)`, `Боксов: ${bays.length} (активных ${activeCount})`)}
                         </span>

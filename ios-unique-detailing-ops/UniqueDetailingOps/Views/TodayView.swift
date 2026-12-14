@@ -711,7 +711,7 @@ struct WorkshopBoardView: View {
 
     private func zoneCard(_ row: BoardZone) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(title: row.zone.name, trailing: "\(row.occupied)/\(row.bays.count)")
+            SectionHeader(title: Zones.zoneTitle(row.zone.name), trailing: "\(row.occupied)/\(row.bays.count)")
             if row.bays.isEmpty {
                 Text(L10n.t("Boksų nėra.", "No bays.", "Боксов нет."))
                     .font(.system(size: 13))
@@ -734,7 +734,7 @@ struct WorkshopBoardView: View {
         let tile = VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 6) {
                 Circle().fill(item.job == nil ? Theme.success : Theme.accent).frame(width: 7, height: 7)
-                Text(item.bay.name)
+                Text(Zones.bayTitle(item.bay.name))
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
@@ -766,12 +766,12 @@ struct WorkshopBoardView: View {
             Button { onOpenJob(job.id) } label: { tile }
                 .buttonStyle(.pressable)
                 .accessibilityIdentifier("board.bay.\(item.bay.id)")
-                .accessibilityLabel("\(item.bay.name), \(job.vehicle), \(L10n.t("užimtas", "occupied", "занят"))")
+                .accessibilityLabel("\(Zones.bayTitle(item.bay.name)), \(job.vehicle), \(L10n.t("užimtas", "occupied", "занят"))")
         } else if let onBook {
             Button { onBook(item.bay.id) } label: { tile }
                 .buttonStyle(.pressable)
                 .accessibilityIdentifier("board.bay.\(item.bay.id)")
-                .accessibilityLabel("\(item.bay.name), \(L10n.t("laisvas, nauja rezervacija", "free, new booking", "свободен, новая запись"))")
+                .accessibilityLabel("\(Zones.bayTitle(item.bay.name)), \(L10n.t("laisvas, nauja rezervacija", "free, new booking", "свободен, новая запись"))")
         } else {
             tile
                 .accessibilityElement(children: .combine)

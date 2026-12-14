@@ -111,7 +111,8 @@ struct AddStaffSheet: View {
                     }
                     .padding(.horizontal, Theme.gutter)
                     .padding(.bottom, 8)
-                    .background(Theme.canvas.opacity(0.96))
+                    .padding(.top, 8)
+                    .background(Theme.canvas.ignoresSafeArea(edges: .bottom))
                 }
             }
             .navigationTitle(L10n.t("Naujas darbuotojas", "New staff member", "Новый сотрудник"))
@@ -244,7 +245,8 @@ struct ResetPasswordSheet: View {
                     }
                     .padding(.horizontal, Theme.gutter)
                     .padding(.bottom, 8)
-                    .background(Theme.canvas.opacity(0.96))
+                    .padding(.top, 8)
+                    .background(Theme.canvas.ignoresSafeArea(edges: .bottom))
                 }
             }
             .navigationTitle(L10n.t("Slaptažodžio atstatymas", "Password reset", "Сброс пароля"))
@@ -365,7 +367,8 @@ struct ChangePasswordSheet: View {
                     }
                     .padding(.horizontal, Theme.gutter)
                     .padding(.bottom, 8)
-                    .background(Theme.canvas.opacity(0.96))
+                    .padding(.top, 8)
+                    .background(Theme.canvas.ignoresSafeArea(edges: .bottom))
                 }
             }
             .navigationTitle(L10n.t("Slaptažodžio keitimas", "Change password", "Смена пароля"))

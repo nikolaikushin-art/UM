@@ -115,7 +115,8 @@ struct PrimaryActionButton: View {
                 Text(title)
                     .font(.system(size: 17, weight: .bold))
             }
-            .foregroundStyle(.white)
+            // Disabled: readable grey on grey in both themes (white on light grey vanished).
+            .foregroundStyle(isEnabled ? Color.white : Theme.textTertiary)
             .frame(maxWidth: .infinity)
             .frame(height: 54)
             .background(isEnabled ? tint : Theme.surfaceElevated, in: .rect(cornerRadius: 27))

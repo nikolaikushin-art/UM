@@ -10,7 +10,7 @@
  * Zones and bays referenced by jobs are archived instead of removed, so
  * history keeps its labels.
  */
-import type { Job } from "./domain";
+import { L10n, type Job } from "./domain";
 
 export interface Zone {
   id: string;
@@ -42,6 +42,24 @@ export const defaultZones = (): Zone[] => [
   { id: DEFAULT_ZONE_IDS.detailing, name: "Detailingas", order: 2, active: true, createdAt: SEEDED_AT },
   { id: DEFAULT_ZONE_IDS.wrap, name: "Klijavimas", order: 3, active: true, createdAt: SEEDED_AT },
 ];
+
+/**
+ * Display names. Records keep the names the studio gave them (the defaults are
+ * Lithuanian); the three default zone names and "Boksas N" are shown in the
+ * interface language. A name the manager typed is shown exactly as typed.
+ */
+const DEFAULT_ZONE_TITLES: Record<string, () => string> = {
+  plovykla: () => L10n.t("Plovykla", "Wash", "Мойка"),
+  detailingas: () => L10n.t("Detailingas", "Detailing", "Детейлинг"),
+  klijavimas: () => L10n.t("Klijavimas", "Wrapping", "Оклейка"),
+};
+
+export const zoneTitle = (name: string): string => DEFAULT_ZONE_TITLES[name.trim().toLocaleLowerCase("lt")]?.() ?? name;
+
+export const bayTitle = (name: string): string => {
+  const match = /^boksas\s+(\d+)$/i.exec(name.trim());
+  return match ? L10n.t(`Boksas ${match[1]}`, `Bay ${match[1]}`, `Бокс ${match[1]}`) : name;
+};
 
 /** Legacy bay number N lives on as bay `bay-N` (Detailingas). */
 export const legacyBayID = (number: number): string => `bay-${number}`;
@@ -134,8 +152,8 @@ export const placeLabel = (
   bayWord = "Boksas",
 ): string => {
   const { zone, bay } = placeOf(zones, bays, jobBayID(job));
-  if (bay) return zone ? `${zone.name} · ${bay.name}` : bay.name;
-  return job.bay > 0 ? `${bayWord} ${job.bay}` : "—";
+  if (bay) return zone ? `${zoneTitle(zone.name)} · ${bayTitle(bay.name)}` : bayTitle(bay.name);
+  return job.bay > 0 ? bayTitle(`${bayWord} ${job.bay}`) : "—";
 };
 
 /** A number for the legacy `bay` field of new jobs (old app versions show it). */

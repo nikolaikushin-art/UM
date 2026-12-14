@@ -49,7 +49,7 @@ import { L10n, jobStatusTitle, type Job, type JobStatus } from "@/lib/domain";
 import * as fmt from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { directStatuses } from "@/lib/rules";
-import { activeZones, jobBayID, placeLabel } from "@/lib/zones";
+import { activeZones, jobBayID, placeLabel, zoneTitle } from "@/lib/zones";
 import { ZoneBayPicker } from "@/components/ZoneBayPicker";
 import { cn } from "@/lib/utils";
 
@@ -362,7 +362,7 @@ export function Calendar({
                 <option value="">{L10n.t("Visos zonos", "All zones", "Все зоны")}</option>
                 {zonesInUse.map((zone) => (
                   <option key={zone.id} value={zone.id}>
-                    {zone.name}
+                    {zoneTitle(zone.name)}
                   </option>
                 ))}
               </select>

@@ -107,7 +107,8 @@ struct NewInventoryItemSheet: View {
                     }
                     .padding(.horizontal, Theme.gutter)
                     .padding(.bottom, 8)
-                    .background(Theme.canvas.opacity(0.96))
+                    .padding(.top, 8)
+                    .background(Theme.canvas.ignoresSafeArea(edges: .bottom))
                 }
             }
             .navigationTitle(isEditing ? L10n.t("Redaguoti poziciją", "Edit item", "Изменить позицию") : L10n.t("Nauja pozicija", "New item", "Новая позиция"))

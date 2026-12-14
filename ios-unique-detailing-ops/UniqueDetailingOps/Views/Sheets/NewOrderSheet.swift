@@ -32,6 +32,11 @@ struct NewOrderSheet: View {
     @State private var assignedTo: String = ""
     @State private var promoCode: String = ""
     @State private var skipOffer: Bool = false
+    @State private var notes: String = ""
+    /// Manual discount in percent, with a reason (replaces any offer).
+    @State private var discountPercentText: String = ""
+    @State private var discountReason: String = ""
+    @State private var isPickingService: Bool = false
 
     private var bookingPrice: Int {
         Formatters.parseMoney(priceText).map { max($0, 0) } ?? selectedService?.price ?? 0
@@ -63,8 +68,25 @@ struct NewOrderSheet: View {
         bayOption.map { Zones.bayConflicts(store.jobs, bayID: $0.id, start: start, end: start.addingTimeInterval(durationHours * 3600)) } ?? []
     }
 
+    private var manualPercent: Int {
+        min(max(Int(discountPercentText.trimmingCharacters(in: .whitespaces)) ?? 0, 0), 100)
+    }
+
+    private var manualDiscount: Int {
+        Int((Double(bookingPrice) * Double(manualPercent) / 100).rounded())
+    }
+
+    /// Same rules as the order card: a reason is required, the desk may give up to the limit.
+    private var manualDiscountError: Pricing.DiscountBlock? {
+        guard manualPercent > 0 else { return nil }
+        var probe = Job(vehicle: "", plate: "", customerName: "", customerPhone: "", service: "", bay: 0, start: Date(), end: Date(),
+                        price: bookingPrice, status: .scheduled, assetName: "", assignedTo: "", steps: [])
+        probe.discount = 0
+        return Pricing.manualDiscountBlock(job: probe, amount: manualDiscount, reason: discountReason, role: store.role)
+    }
+
     private var canSave: Bool {
-        guard bayOption != nil, bayClash.isEmpty else { return false }
+        guard bayOption != nil, bayClash.isEmpty, manualDiscountError == nil else { return false }
         if isNewClient {
             return !newClientName.trimmingCharacters(in: .whitespaces).isEmpty
                 && !newVehicleModel.trimmingCharacters(in: .whitespaces).isEmpty
@@ -86,6 +108,10 @@ struct NewOrderSheet: View {
                         scheduleCard
                         priceCard
                         BookingOfferPicker(suggestion: suggestedOffer, visits: clientVisits, code: $promoCode, skip: $skipOffer)
+                        if store.role.canSeeMoney && store.can(.paymentsCreate) {
+                            discountCard
+                        }
+                        notesCard
                     }
                     .padding(Theme.gutter)
                     .padding(.bottom, 16)
@@ -97,7 +123,8 @@ struct NewOrderSheet: View {
                     }
                     .padding(.horizontal, Theme.gutter)
                     .padding(.bottom, 8)
-                    .background(Theme.canvas.opacity(0.96))
+                    .padding(.top, 8)
+                    .background(Theme.canvas.ignoresSafeArea(edges: .bottom))
                 }
             }
             .navigationTitle(L10n.t("Nauja rezervacija", "New booking", "Новая запись"))
@@ -190,27 +217,42 @@ struct NewOrderSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader(title: L10n.t("Paslauga", "Service", "Услуга"))
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(store.services) { service in
-                        Button {
-                            selectService(service)
-                        } label: {
-                            Text(service.name)
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(selectedService?.id == service.id ? .white : Theme.textSecondary)
-                                .padding(.horizontal, 14)
-                                .frame(height: 36)
-                                .background(
-                                    selectedService?.id == service.id ? Theme.accent : Theme.surfaceElevated,
-                                    in: Capsule()
-                                )
+            // One row; tapping opens the whole price list to scroll up and down.
+            Button {
+                isPickingService = true
+            } label: {
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(selectedService?.name ?? L10n.t("Pasirinkite paslaugą", "Choose a service", "Выберите услугу"))
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(selectedService == nil ? Theme.accent : Theme.textPrimary)
+                            .multilineTextAlignment(.leading)
+                            .lineLimit(2)
+                        if let service = selectedService, store.role.canSeeMoney {
+                            Text(Formatters.money(service.price))
+                                .font(.system(size: 13))
+                                .foregroundStyle(Theme.textSecondary)
+                                .monospacedDigit()
                         }
-                        .buttonStyle(.pressable)
                     }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Theme.accent)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                .background(Theme.surfaceElevated, in: .rect(cornerRadius: Theme.controlRadius))
+            }
+            .buttonStyle(.pressable)
+            .accessibilityIdentifier("booking.service")
+            .sheet(isPresented: $isPickingService) {
+                ServicePickerSheet(selected: selectedService?.id) { service in
+                    selectService(service)
+                    isPickingService = false
                 }
             }
-            .contentMargins(.horizontal, 0)
 
             if let service = selectedService {
                 Text(L10n.t("Kontroliniame sąraše etapų: \(service.steps.count) · \(Formatters.duration(seconds: Int(service.hours * 3600)))", "\(service.steps.count) steps in the checklist · \(Formatters.duration(seconds: Int(service.hours * 3600)))", "\(service.steps.count) этапов в чек-листе · \(Formatters.duration(seconds: Int(service.hours * 3600)))"))
@@ -221,6 +263,68 @@ struct NewOrderSheet: View {
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.textTertiary)
             }
+        }
+        .brandCard()
+    }
+
+    private var discountCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHeader(title: L10n.t("Nuolaida", "Discount", "Скидка"))
+            HStack(spacing: 10) {
+                TextField("0", text: $discountPercentText)
+                    .keyboardType(.numberPad)
+                    .font(.system(size: 17, weight: .semibold))
+                    .monospacedDigit()
+                    .padding(.horizontal, 14)
+                    .frame(width: 96, height: 46)
+                    .background(Theme.surfaceElevated, in: .rect(cornerRadius: Theme.controlRadius))
+                    .accessibilityIdentifier("booking.discountPercent")
+                    .onChange(of: discountPercentText) { _, value in
+                        let digits = String(value.filter(\.isNumber).prefix(3))
+                        if digits != value { discountPercentText = digits }
+                    }
+                Text("%")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(Theme.textSecondary)
+                Spacer()
+                if manualPercent > 0 {
+                    Text("−\(Formatters.money(manualDiscount))")
+                        .font(.system(size: 15, weight: .bold))
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.accent)
+                }
+            }
+            if manualPercent > 0 {
+                TextField(L10n.t("Priežastis (privaloma)", "Reason (required)", "Причина (обязательно)"), text: $discountReason)
+                    .font(.system(size: 15))
+                    .padding(.horizontal, 14)
+                    .frame(height: 46)
+                    .background(Theme.surfaceElevated, in: .rect(cornerRadius: Theme.controlRadius))
+                    .accessibilityIdentifier("booking.discountReason")
+                if let error = manualDiscountError {
+                    Text(error.localizedDescription)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.accent)
+                } else {
+                    Text(L10n.t("Rankinė nuolaida pakeičia akciją.", "A manual discount replaces the offer.", "Ручная скидка заменяет акцию."))
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.textTertiary)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .brandCard()
+    }
+
+    private var notesCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeader(title: L10n.t("Pastabos", "Notes", "Заметки"))
+            TextField(L10n.t("Pvz. klientas atveš 9:00, svarbūs ratlankiai", "E.g. client drops off at 9:00, wheels matter", "Напр. клиент привезёт в 9:00, важны диски"), text: $notes, axis: .vertical)
+                .lineLimit(2...5)
+                .font(.system(size: 15))
+                .padding(12)
+                .background(Theme.surfaceElevated, in: .rect(cornerRadius: Theme.controlRadius))
+                .accessibilityIdentifier("booking.notes")
         }
         .brandCard()
     }
@@ -279,6 +383,8 @@ struct NewOrderSheet: View {
                     }
                 }
                 .pickerStyle(.menu)
+                // A name stays on one line ("Administratorius" wrapped on small iPhones).
+                .fixedSize()
                 .tint(Theme.accent)
             }
         }
@@ -435,11 +541,16 @@ struct NewOrderSheet: View {
             clientID: customer.id,
             vehicleID: vehicle?.id
         )
-        if let offer {
+        if manualPercent > 0 {
+            // A manual discount replaces the offer (one discount per order).
+            job.discount = manualDiscount
+            job.discountReason = String(discountReason.trimmingCharacters(in: .whitespacesAndNewlines).prefix(200))
+        } else if let offer {
             job.discount = offer.discount
             job.offerId = offer.offer.id
             job.offerName = offer.offer.name
         }
+        job.notes = String(notes.trimmingCharacters(in: .whitespacesAndNewlines).prefix(2000))
         store.addJob(job)
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         dismiss()
@@ -514,6 +625,8 @@ struct ConvertLeadSheet: View {
                                     }
                                 }
                                 .pickerStyle(.menu)
+                                // A name stays on one line ("Administratorius" wrapped on small iPhones).
+                                .fixedSize()
                                 .tint(Theme.accent)
                             }
                         }
@@ -530,7 +643,8 @@ struct ConvertLeadSheet: View {
                     }
                     .padding(.horizontal, Theme.gutter)
                     .padding(.bottom, 8)
-                    .background(Theme.canvas.opacity(0.96))
+                    .padding(.top, 8)
+                    .background(Theme.canvas.ignoresSafeArea(edges: .bottom))
                 }
             }
             .navigationTitle(L10n.t("Registruoti klientą", "Book client", "Записать клиента"))
@@ -634,7 +748,8 @@ struct AddVehicleSheet: View {
                     }
                     .padding(.horizontal, Theme.gutter)
                     .padding(.bottom, 8)
-                    .background(Theme.canvas.opacity(0.96))
+                    .padding(.top, 8)
+                    .background(Theme.canvas.ignoresSafeArea(edges: .bottom))
                 }
             }
             .navigationTitle(L10n.t("Naujas automobilis", "New car", "Новый автомобиль"))
@@ -684,5 +799,66 @@ struct AddVehicleSheet: View {
         ))
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         dismiss()
+    }
+}
+
+
+/// The whole price list as a vertical list: name, duration and price.
+struct ServicePickerSheet: View {
+    @Environment(AppStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let selected: UUID?
+    let onPick: (ServiceItem) -> Void
+    @State private var query: String = ""
+
+    private var services: [ServiceItem] {
+        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
+        return q.isEmpty ? store.services : store.services.filter { $0.name.lowercased().contains(q) }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List(services) { service in
+                Button {
+                    onPick(service)
+                } label: {
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(service.name)
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(Theme.textPrimary)
+                            Text(Formatters.duration(seconds: Int(service.hours * 3600)))
+                                .font(.system(size: 12))
+                                .foregroundStyle(Theme.textSecondary)
+                        }
+                        Spacer(minLength: 8)
+                        if store.role.canSeeMoney {
+                            Text(Formatters.money(service.price))
+                                .font(.system(size: 14, weight: .semibold))
+                                .monospacedDigit()
+                                .foregroundStyle(Theme.textPrimary)
+                        }
+                        if service.id == selected {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 14, weight: .bold))
+                                .foregroundStyle(Theme.accent)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .listRowBackground(Theme.surface)
+            }
+            .scrollContentBackground(.hidden)
+            .background(Theme.canvas.ignoresSafeArea())
+            .searchable(text: $query, prompt: L10n.t("Ieškoti paslaugos", "Search services", "Поиск услуги"))
+            .navigationTitle(L10n.t("Paslauga", "Service", "Услуга"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L10n.t("Uždaryti", "Close", "Закрыть")) { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
     }
 }

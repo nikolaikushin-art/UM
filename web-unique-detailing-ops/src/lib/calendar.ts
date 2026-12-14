@@ -3,7 +3,7 @@
  * All views read the same `store.jobs`, so a change in one is a change in all.
  */
 import type { Job, JobStatus } from "./domain";
-import { bookableBays, jobBayID, legacyNumber, placeOf, type Bay, type Zone } from "./zones";
+import { bayTitle, bookableBays, jobBayID, legacyNumber, placeOf, zoneTitle, type Bay, type Zone } from "./zones";
 
 /** Studio working hours shown in the time grids. */
 export const WORK_START = 8;
@@ -172,9 +172,9 @@ export const calendarBays = (zones: Zone[], bays: Bay[], jobs: Array<Pick<Job, "
     id: bay.id,
     number: legacyNumber(bay),
     zoneId: zone?.id ?? "",
-    zoneName: zone?.name ?? "",
-    bayName: bay.name,
-    label: zone ? `${zone.name} · ${bay.name}` : bay.name,
+    zoneName: zone ? zoneTitle(zone.name) : "",
+    bayName: bayTitle(bay.name),
+    label: zone ? `${zoneTitle(zone.name)} · ${bayTitle(bay.name)}` : bayTitle(bay.name),
     bookable,
   });
   const list = bookableBays(zones, bays).map(({ zone, bay }) => option(zone, bay, true));
@@ -183,7 +183,7 @@ export const calendarBays = (zones: Zone[], bays: Bay[], jobs: Array<Pick<Job, "
     if (list.some((entry) => entry.id === id)) continue;
     const { zone, bay } = placeOf(zones, bays, id);
     list.push(bay ? option(zone, bay, false) : {
-      id, number: job.bay, zoneId: "", zoneName: "", bayName: `Boksas ${job.bay}`, label: `Boksas ${job.bay}`, bookable: false,
+      id, number: job.bay, zoneId: "", zoneName: "", bayName: bayTitle(`Boksas ${job.bay}`), label: bayTitle(`Boksas ${job.bay}`), bookable: false,
     });
   }
   // Bookable bays come first in zone order; bays kept only for their bookings follow.

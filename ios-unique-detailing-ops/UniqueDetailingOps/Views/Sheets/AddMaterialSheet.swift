@@ -113,7 +113,8 @@ struct AddMaterialSheet: View {
                     }
                     .padding(.horizontal, Theme.gutter)
                     .padding(.bottom, 8)
-                    .background(Theme.canvas.opacity(0.96))
+                    .padding(.top, 8)
+                    .background(Theme.canvas.ignoresSafeArea(edges: .bottom))
                 }
             }
             .searchable(text: $search, prompt: L10n.t("Paieška sandėlyje", "Search stock", "Поиск по складу"))

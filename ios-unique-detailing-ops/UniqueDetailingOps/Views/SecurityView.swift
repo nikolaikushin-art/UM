@@ -829,7 +829,8 @@ struct ExportPreviewSheet: View {
                     }
                     .padding(.horizontal, Theme.gutter)
                     .padding(.bottom, 8)
-                    .background(Theme.canvas.opacity(0.96))
+                    .padding(.top, 8)
+                    .background(Theme.canvas.ignoresSafeArea(edges: .bottom))
                 }
             }
             .navigationTitle(L10n.t("Eksportas", "Export", "Выгрузка"))

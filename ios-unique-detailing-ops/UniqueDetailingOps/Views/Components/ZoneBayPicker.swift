@@ -40,6 +40,7 @@ struct ZoneBayPicker: View {
             content()
                 .pickerStyle(.menu)
                 .tint(Theme.accent)
+                .fixedSize()
         }
     }
 

@@ -78,7 +78,8 @@ nonisolated enum StudioGroup: String, CaseIterable, Sendable, Hashable {
 nonisolated enum StudioCatalog {
     /// The full catalogue. Filtering by permission happens in `AppStore`, so the
     /// rule lives in exactly one place.
-    static let all: [StudioSection] = [
+    // Computed, not stored: titles follow a language switch.
+    static var all: [StudioSection] { [
         StudioSection(
             id: "inventory",
             title: L10n.t("Sandėlis", "Stock", "Склад"),
@@ -289,5 +290,5 @@ nonisolated enum StudioCatalog {
             permission: nil,
             keywords: [L10n.t("pagalba", "help", "помощь"), L10n.t("palaikymas", "support", "поддержка"), L10n.t("politika", "policy", "политика"), "支持", "support", "help", L10n.t("dokumentas", "document", "документ")]
         ),
-    ]
+    ] }
 }

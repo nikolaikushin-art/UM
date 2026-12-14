@@ -29,7 +29,7 @@ import {
 import { cashUp, closingFor, dayKey, type ClosingBlock } from "@/lib/pricing";
 import { useMemo, useState } from "react";
 
-import { placeLabel, zoneStats } from "@/lib/zones";
+import { placeLabel, zoneStats, zoneTitle } from "@/lib/zones";
 import { canRefund } from "@/lib/rules";
 import { passkeysSupported } from "@/lib/passkeys";
 import { Fingerprint } from "lucide-react";
@@ -986,7 +986,7 @@ function Reports({ onBack }: { onBack: () => void }) {
               <div className="flex flex-col divide-y divide-divider">
                 {byZone.map((zone) => (
                   <div key={zone.zoneId} className="flex items-center gap-3 py-2">
-                    <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">{zone.name}</span>
+                    <span className="min-w-0 flex-1 truncate text-[14px] font-semibold">{zoneTitle(zone.name)}</span>
                     <span className="tnum text-[12px] text-ink-secondary">
                       {L10n.t(`${zone.bookings} rez. · ${zone.hours.toFixed(1)} val. · baigta ${zone.completed}`, `${zone.bookings} bookings · ${zone.hours.toFixed(1)} h · done ${zone.completed}`, `${zone.bookings} зап. · ${zone.hours.toFixed(1)} ч · готово ${zone.completed}`)}
                     </span>

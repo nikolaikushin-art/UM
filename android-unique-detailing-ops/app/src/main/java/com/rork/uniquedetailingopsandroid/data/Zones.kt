@@ -118,8 +118,8 @@ object Zones {
     /** Bookable bays zone by zone, then bays kept only because `jobs` use them. */
     fun calendarBays(zones: List<Zone>, bays: List<Bay>, jobs: List<Job> = emptyList()): List<BayOption> {
         fun option(zone: Zone?, bay: Bay, bookable: Boolean) = BayOption(
-            id = bay.id, number = legacyNumber(bay), zoneId = zone?.id ?: "", zoneName = zone?.name ?: "",
-            bayName = bay.name, label = if (zone != null) "${zone.name} · ${bay.name}" else bay.name, bookable = bookable,
+            id = bay.id, number = legacyNumber(bay), zoneId = zone?.id ?: "", zoneName = zone?.let { zoneTitle(it.name) } ?: "",
+            bayName = bayTitle(bay.name), label = if (zone != null) "${zoneTitle(zone.name)} · ${bayTitle(bay.name)}" else bayTitle(bay.name), bookable = bookable,
         )
         val list = activeZones(zones).flatMap { zone -> zoneBays(bays, zone.id).map { option(zone, it, true) } }.toMutableList()
         for (job in jobs) {
@@ -127,7 +127,7 @@ object Zones {
             if (list.any { it.id == id }) continue
             val bay = bays.firstOrNull { it.id == id }
             list += if (bay != null) option(zones.firstOrNull { it.id == bay.zoneId }, bay, false)
-            else BayOption(id, job.bay, "", "", "Boksas ${job.bay}", "Boksas ${job.bay}", false)
+            else BayOption(id, job.bay, "", "", bayTitle("Boksas ${job.bay}"), bayTitle("Boksas ${job.bay}"), false)
         }
         return list
     }
@@ -137,7 +137,7 @@ object Zones {
         val bay = bays.firstOrNull { it.id == jobBayID(job) }
         if (bay != null) {
             val zone = zones.firstOrNull { it.id == bay.zoneId }
-            return if (zone != null) "${zone.name} · ${bay.name}" else bay.name
+            return if (zone != null) "${zoneTitle(zone.name)} · ${bayTitle(bay.name)}" else bayTitle(bay.name)
         }
         return if (job.bay > 0) "${L10n.t("Boksas", "Bay", "Бокс")} ${job.bay}" else "—"
     }
@@ -169,6 +169,23 @@ object Zones {
         val ids = bays.filter { it.zoneId == zoneID }.map { it.id }
         val active = ids.sumOf { activeJobsInBay(jobs, it) }
         return if (active > 0) DeleteCheck.Blocked(active) else DeleteCheck.Allowed(ids.any { id -> jobs.any { jobBayID(it) == id } })
+    }
+
+    /**
+     * Display names. Records keep the names the studio gave them (defaults are
+     * Lithuanian); the three default zone names and "Boksas N" are shown in the
+     * interface language. A name the manager typed is shown exactly as typed.
+     */
+    fun zoneTitle(name: String): String = when (name.trim().lowercase()) {
+        "plovykla" -> L10n.t("Plovykla", "Wash", "Мойка")
+        "detailingas" -> L10n.t("Detailingas", "Detailing", "Детейлинг")
+        "klijavimas" -> L10n.t("Klijavimas", "Wrapping", "Оклейка")
+        else -> name
+    }
+
+    fun bayTitle(name: String): String {
+        val number = Regex("^[Bb]oksas\\s+(\\d+)$").find(name.trim())?.groupValues?.get(1) ?: return name
+        return L10n.t("Boksas $number", "Bay $number", "Бокс $number")
     }
 
     fun nextBayNames(bays: List<Bay>, zoneID: String, count: Int, word: String = "Boksas"): List<String> {
