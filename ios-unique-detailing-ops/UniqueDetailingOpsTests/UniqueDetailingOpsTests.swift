@@ -1563,6 +1563,56 @@ struct QuickUnlockTests {
         #expect(session.expiresAt > Date().addingTimeInterval(29 * 24 * 3_600))
     }
 
+    /// The reported bug: reopening the app asked for the e-mail and password.
+    @Test func relaunchKeepsThePersonSignedIn() throws {
+        let local = LocalStore.ephemeral()
+        let keychain = SecureStore.ephemeral()
+        let first = AppStore(store: local, secureStore: keychain, demoData: true)
+        try first.signIn(email: "mantas@uniquemotorworks.lt", password: "unique2026", deviceName: "iPhone")
+        let relaunched = AppStore(store: local, secureStore: keychain, demoData: true)
+        #expect(relaunched.isSignedIn)
+    }
+
+    @Test func sessionsClosedByOldTimersAreReopened() throws {
+        let local = LocalStore.ephemeral()
+        let keychain = SecureStore.ephemeral()
+        let first = AppStore(store: local, secureStore: keychain, demoData: true)
+        try first.signIn(email: "mantas@uniquemotorworks.lt", password: "unique2026", deviceName: "iPhone")
+        // What builds up to 13 left behind: a 12-hour expiry and an idle close.
+        var saved = try #require(local.load([SessionRecord].self, key: "sessions"))
+        saved[0].expiresAt = Date().addingTimeInterval(-3_600)
+        saved[0].revokedAt = Date().addingTimeInterval(-3_600)
+        saved[0].endReason = .idleTimeout
+        saved[0].lastActiveAt = Date().addingTimeInterval(-10 * 3_600)
+        local.save(saved, key: "sessions")
+        let relaunched = AppStore(store: local, secureStore: keychain, demoData: true)
+        #expect(relaunched.isSignedIn)
+        // And an e-mail stored in another letter case still matches.
+        saved = try #require(local.load([SessionRecord].self, key: "sessions"))
+        saved[0].accountEmail = "Mantas@UniqueMotorworks.lt"
+        local.save(saved, key: "sessions")
+        #expect(AppStore(store: local, secureStore: keychain, demoData: true).isSignedIn)
+    }
+
+    @Test func signOutAndMonthAwayStillAskForThePassword() throws {
+        let local = LocalStore.ephemeral()
+        let keychain = SecureStore.ephemeral()
+        let first = AppStore(store: local, secureStore: keychain, demoData: true)
+        try first.signIn(email: "mantas@uniquemotorworks.lt", password: "unique2026", deviceName: "iPhone")
+        first.signOut()
+        #expect(!AppStore(store: local, secureStore: keychain, demoData: true).isSignedIn)
+
+        let again = AppStore(store: local, secureStore: keychain, demoData: true)
+        try again.signIn(email: "mantas@uniquemotorworks.lt", password: "unique2026", deviceName: "iPhone")
+        var saved = try #require(local.load([SessionRecord].self, key: "sessions"))
+        saved[0].lastActiveAt = Date().addingTimeInterval(-31 * 24 * 3_600)
+        saved[0].expiresAt = Date().addingTimeInterval(-24 * 3_600)
+        local.save(saved, key: "sessions")
+        let late = AppStore(store: local, secureStore: keychain, demoData: true)
+        #expect(!late.isSignedIn)
+        #expect(late.lastSignOutNotice != nil)
+    }
+
     @Test func weakCodesAreRefused() {
         #expect(AppPasscode.problem("123456") == .trivial)
         #expect(AppPasscode.problem("111111") == .trivial)

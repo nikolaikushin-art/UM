@@ -79,6 +79,8 @@ final class AppStore {
     private(set) var lockoutUntil: Date?
     /// True while the app is covered by the lock screen (Face ID / quick code).
     var isLocked: Bool = false
+    /// Why the app last signed out on its own, shown once on the sign-in screen.
+    private(set) var lastSignOutNotice: String?
     /// The quick-unlock code of the signed-in person on this device (hash only).
     private(set) var passcode: AppPasscode?
     private(set) var failedPasscodeAttempts: Int = 0
@@ -197,16 +199,13 @@ final class AppStore {
             secureStore.save(legacy, key: "account")
             try? FileManager.default.removeItem(at: store.url(for: "account"))
         }
-        currentSessionID = sessions.first { $0.accountEmail == account?.email && $0.isActive }?.id
         passcode = secureStore.load(AppPasscode.self, key: "appPasscode").flatMap { $0.email == account?.email.lowercased() ? $0 : nil }
         isLocked = lockRequired && account != nil
-
-        closeStaleSessions()
-        // A session that ran out while the app was closed must not survive a
-        // relaunch — the person signs in again.
-        if account != nil, currentSessionID == nil, !sessions.isEmpty {
-            signOutSilently(reason: .expired)
-        }
+        lastSignOutNotice = store.load(String.self, key: "signOutNotice")
+        // The account in the Keychain means the person never pressed Sign out:
+        // they stay signed in. Only a month away or a session ended on purpose
+        // (from another device or by a manager) asks for the password again.
+        restoreSession()
 
         purgeExpiredAudit()
         refreshStockAlerts()
@@ -366,6 +365,48 @@ final class AppStore {
 
     /// Closes sessions that ran out of time or went idle, without touching the
     /// ones a person deliberately revoked.
+    private func sameEmail(_ a: String, _ b: String?) -> Bool {
+        guard let b else { return false }
+        return a.lowercased() == b.lowercased()
+    }
+
+    /// Picks up this person's session on launch or on return. Sessions closed
+    /// by the clock under older builds (12 hours, 30 minutes idle) are
+    /// reopened if the sign-in is under 30 days old; a revoked one is not.
+    private func restoreSession() {
+        guard let account else { currentSessionID = nil; return }
+        let mine = sessions.indices
+            .filter { sameEmail(sessions[$0].accountEmail, account.email) }
+            .sorted { sessions[$0].startedAt > sessions[$1].startedAt }
+        if let index = mine.first(where: { sessions[$0].revokedAt == nil && !sessions[$0].isExpired }) {
+            currentSessionID = sessions[index].id
+            return
+        }
+        if let latest = mine.first {
+            let session = sessions[latest]
+            if session.endReason == .revoked || session.endReason == .signedOut {
+                signOutSilently(reason: .revoked)
+                return
+            }
+            if Date().timeIntervalSince(session.lastActiveAt) > SessionRecord.lifetime {
+                signOutSilently(reason: .expired)
+                return
+            }
+            // Closed by an old timer: reopen it.
+            sessions[latest].revokedAt = nil
+            sessions[latest].endReason = nil
+            sessions[latest].expiresAt = Date().addingTimeInterval(SessionRecord.lifetime)
+            currentSessionID = sessions[latest].id
+            persistSecurity()
+            return
+        }
+        // No record at all (cleared storage, restored backup): start one.
+        let session = SessionRecord(accountEmail: account.email, deviceName: "iPhone", platform: "iOS", appVersion: Self.appVersion)
+        sessions.insert(session, at: 0)
+        currentSessionID = session.id
+        persistSecurity()
+    }
+
     private func closeStaleSessions() {
         var changed = false
         for index in sessions.indices where sessions[index].revokedAt == nil {
@@ -386,6 +427,9 @@ final class AppStore {
     /// Ends the session without an audit line for a deliberate sign-out — used
     /// when the clock, not the person, closed it.
     private func signOutSilently(reason: SessionEndReason) {
+        setSignOutNotice(reason == .revoked
+            ? L10n.t("Sesija užbaigta kitame įrenginyje arba vadovo.", "Your session was ended on another device or by a manager.", "Сессия завершена на другом устройстве или руководителем.")
+            : L10n.t("Praėjo 30 dienų — prisijunkite iš naujo.", "30 days have passed — please sign in again.", "Прошло 30 дней — войдите снова."))
         if let account {
             logAudit(
                 .signOut,
@@ -427,12 +471,9 @@ final class AppStore {
     /// returns to the front.
     func touchSession() {
         closeStaleSessions()
+        if currentSessionID == nil, account != nil { restoreSession() }
         guard let currentSessionID,
-              let index = sessions.firstIndex(where: { $0.id == currentSessionID }) else {
-            // Only a revoked or month-old sign-in ends up here.
-            if account != nil { signOutSilently(reason: .expired) }
-            return
-        }
+              let index = sessions.firstIndex(where: { $0.id == currentSessionID }) else { return }
         if sessions[index].needsRotation {
             sessions[index].rotationCount += 1
         }
@@ -499,6 +540,7 @@ final class AppStore {
         }
         failedPasscodeAttempts += 1
         if failedPasscodeAttempts >= AppPasscode.maxAttempts {
+            setSignOutNotice(L10n.t("5 neteisingi kodai — prisijunkite slaptažodžiu.", "5 wrong codes — sign in with your password.", "5 неверных кодов — войдите с паролем."))
             logAudit(.signInFailed, object: account?.fullName ?? "", details: L10n.t("5 neteisingi kodai — atsijungta", "5 wrong codes — signed out", "5 неверных кодов — выход"))
             signOut()
         }
@@ -509,6 +551,16 @@ final class AppStore {
         failedPasscodeAttempts = 0
         isLocked = false
         touchSession()
+    }
+
+    private func setSignOutNotice(_ text: String) {
+        lastSignOutNotice = text
+        store.save(text, key: "signOutNotice")
+    }
+
+    func clearSignOutNotice() {
+        lastSignOutNotice = nil
+        try? FileManager.default.removeItem(at: store.url(for: "signOutNotice"))
     }
 
     private func clearPasscode() {
@@ -2942,11 +2994,15 @@ extension AppStore {
     }
 
     /// Another device deactivated or changed this account: follow it here.
+    /// Only a deliberate deactivation signs out; a staff list that does not
+    /// (yet) contain this person — a partial pull, an e-mail in other letter
+    /// case — never does.
     private func reconcileAccountAfterSync() {
         guard let current = account else { return }
-        guard let member = staff.first(where: { $0.id == current.id || $0.email.lowercased() == current.email.lowercased() }),
-              member.isActive else {
+        guard let member = staff.first(where: { $0.id == current.id || $0.email.lowercased() == current.email.lowercased() }) else { return }
+        guard member.isActive else {
             signOutSilently(reason: .revoked)
+            setSignOutNotice(L10n.t("Vadovas uždarė jūsų prieigą.", "A manager closed your access.", "Руководитель закрыл ваш доступ."))
             return
         }
         if member != current {
