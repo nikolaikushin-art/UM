@@ -23,7 +23,6 @@ struct TeamView: View {
                 ScrollView {
                     VStack(spacing: 14) {
                         TopAnchor()
-                        todaySummary
 
                         // On a tablet the team fills the width in two columns
                         // instead of a single narrow strip of cards.
@@ -53,12 +52,33 @@ struct TeamView: View {
                 .senisClearance()
             }
             .background(Theme.canvas.ignoresSafeArea())
-            .toolbar {
-                BrandToolbar(isShowingNotifications: $isShowingNotifications)
+            // Section title with alerts and quick add on one line; no wordmark.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                TabHeader(isShowingNotifications: $isShowingNotifications, onAdd: nil) {
+                    let active = store.activeStaff
+                    let onShift = active.filter { store.shiftState(for: $0).isOnShift }.count
+                    let absent = active.filter { let state = store.shiftState(for: $0); return !state.isOnShift && !state.workedToday }.count
+                    HStack(spacing: 8) {
+                        HeaderChip(
+                            systemImage: "circle.fill",
+                            text: L10n.t("\(onShift) iš \(active.count) pamainoje", "\(onShift) of \(active.count) on shift", "\(onShift) из \(active.count) на смене"),
+                            tint: onShift > 0 ? Theme.success : Theme.textTertiary
+                        )
+                        if absent > 0 {
+                            HeaderChip(
+                                systemImage: "exclamationmark.circle.fill",
+                                text: L10n.t("Neatvyko: \(absent)", "Absent: \(absent)", "Не пришли: \(absent)"),
+                                tint: Theme.warning
+                            )
+                        }
+                    }
+                }
+                    .padding(.horizontal, Theme.gutter)
+                    .padding(.top, 4)
+                    .padding(.bottom, 8)
+                    .background(Theme.canvas)
             }
-            .toolbarBackground(Theme.canvas, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: UUID.self) { staffID in
                 StaffDetailView(staffID: staffID)
             }

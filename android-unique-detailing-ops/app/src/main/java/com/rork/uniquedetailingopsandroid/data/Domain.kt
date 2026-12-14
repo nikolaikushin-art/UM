@@ -717,7 +717,7 @@ enum class NotificationKind {
         get() = when (this) {
             SECURITY -> L10n.t("Saugumas", "Security", "Безопасность")
             ORDERS -> L10n.t("Užsakymai ir rezervacijos", "Orders and bookings", "Заказы и записи")
-            INVENTORY -> L10n.t("Sandėlis", "Warehouse", "Склад")
+            INVENTORY -> L10n.t("Sandėlis", "Stock", "Склад")
             MONEY -> L10n.t("Mokėjimai ir skolos", "Payments and debts", "Оплаты и долги")
         }
 

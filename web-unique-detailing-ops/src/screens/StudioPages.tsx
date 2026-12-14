@@ -97,7 +97,7 @@ import { useStore } from "@/lib/store";
 
 import { APP_LANGUAGES, L10n, live } from "@/lib/domain";
 const titles: Record<StudioRoute, string> = live(() => ({
-  inventory: L10n.t("Sandėlis", "Warehouse", "Склад"),
+  inventory: L10n.t("Sandėlis", "Stock", "Склад"),
   zones: L10n.t("Zonos ir boksai", "Zones and bays", "Зоны и боксы"),
   offers: L10n.t("Akcijos ir nuolaidos", "Offers and discounts", "Акции и скидки"),
   requisites: L10n.t("Studijos rekvizitai", "Studio details", "Реквизиты студии"),
@@ -208,7 +208,7 @@ function Inventory({ onBack }: { onBack: () => void }) {
   return (
     <>
       <DetailScreen
-        title={L10n.t("Sandėlis", "Warehouse", "Склад")}
+        title={L10n.t("Sandėlis", "Stock", "Склад")}
         subtitle={L10n.t(`Pozicijų: ${store.inventory.length}`, `${store.inventory.length} items`, `${store.inventory.length} позиций`)}
         onBack={onBack}
         actionBar={

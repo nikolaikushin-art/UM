@@ -37,7 +37,8 @@ final class ScreenshotTests: XCTestCase {
 
         tap("tab.clients")
         snap("07-clients")
-        let firstClient = app.scrollViews.buttons.firstMatch
+        // A client row (its label carries the phone number), not the header switcher.
+        let firstClient = app.scrollViews.buttons.matching(NSPredicate(format: "label CONTAINS '+370'")).firstMatch
         if firstClient.waitForExistence(timeout: 2) {
             firstClient.tap()
             snap("08-client-profile")
@@ -54,7 +55,9 @@ final class ScreenshotTests: XCTestCase {
         if zones.waitForExistence(timeout: 3) {
             zones.tap()
             snap("10b-zones")
-            app.navigationBars.buttons.element(boundBy: 0).tap()
+            // The system back button (the tab bar is hidden on inner screens).
+            let back = app.navigationBars.buttons["BackButton"]
+            if back.waitForExistence(timeout: 2) { back.tap() }
         }
 
         tap("tab.today")

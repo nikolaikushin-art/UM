@@ -59,8 +59,6 @@ struct ClientsView: View {
                         LazyVStack(spacing: 12) {
                             TopAnchor()
 
-                            segmentToggle
-
                             // Two columns on a tablet: the client base is the longest
                             // list in the app and a single narrow strip wastes half
                             // the screen.
@@ -112,9 +110,7 @@ struct ClientsView: View {
                     ) {
                         if segment == .leads { isAddingLead = true } else { isAddingClient = true }
                     }
-                    // Room on the right for Senis' floating button.
-                    .padding(.leading, 16)
-                    .padding(.trailing, 84)
+                    .padding(.horizontal, 16)
                     .padding(.top, 16)
                     .padding(.bottom, 12)
                     .frame(maxWidth: .infinity)
@@ -128,12 +124,17 @@ struct ClientsView: View {
                     }
                 }
             }
-            .toolbar {
-                BrandToolbar(isShowingNotifications: $isShowingNotifications, onAdd: { isAddingLead = true })
+            // Section title with alerts and quick add on one line; no wordmark.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                TabHeader(isShowingNotifications: $isShowingNotifications, onAdd: { isAddingLead = true }) {
+                    segmentToggle
+                }
+                    .padding(.horizontal, Theme.gutter)
+                    .padding(.top, 4)
+                    .padding(.bottom, 8)
+                    .background(Theme.canvas)
             }
-            .toolbarBackground(Theme.canvas, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: NavRoute.self) { route in
                 destination(route)
             }
@@ -160,7 +161,7 @@ struct ClientsView: View {
     }
 
     private var segmentToggle: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 6) {
             ForEach(Segment.allCases) { option in
                 let count = option == .clients ? store.customers.count : store.openLeads.count
                 Button {
@@ -169,21 +170,20 @@ struct ClientsView: View {
                     }
                     UISelectionFeedbackGenerator().selectionChanged()
                 } label: {
-                    HStack(spacing: 6) {
+                    // Never wraps: the label keeps its natural width next to
+                    // the header capsule even on a 375-pt iPhone in Lithuanian.
+                    HStack(spacing: 5) {
                         Text(option.title)
+                            .lineLimit(1)
+                            .fixedSize()
                         Text("\(count)")
                             .font(.system(size: 12, weight: .bold))
                             .monospacedDigit()
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 2)
-                            .background(
-                                segment == option ? Color.white.opacity(0.2) : Theme.surfaceElevated,
-                                in: Capsule()
-                            )
+                            .opacity(0.75)
                     }
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(segment == option ? .white : Theme.textSecondary)
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, 10)
                     .frame(height: 36)
                     .background(segment == option ? Theme.accent : Theme.surface, in: Capsule())
                     .overlay {
@@ -194,8 +194,8 @@ struct ClientsView: View {
                 }
                 .buttonStyle(.pressable)
             }
-            Spacer()
         }
+        .fixedSize()
     }
 }
 

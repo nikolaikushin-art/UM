@@ -146,7 +146,7 @@ private fun InventoryPage(store: AppStore, state: StudioState, onBack: () -> Uni
     val low = store.lowStockItems()
 
     DetailScreen(
-        title = L10n.t("Sandėlis", "Warehouse", "Склад"),
+        title = L10n.t("Sandėlis", "Stock", "Склад"),
         subtitle = L10n.t("Pozicijų: ${state.inventory.size}", "${state.inventory.size} items", "${state.inventory.size} позиций"),
         onBack = onBack,
         // Shown only when there is genuinely something to order — an

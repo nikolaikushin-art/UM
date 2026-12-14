@@ -72,25 +72,28 @@ struct OrdersView: View {
                     switch displayMode {
                     case .list: queue(isCompact: true)
                     case .schedule:
-                        // The List/Schedule switch lives inside the list's scroll
-                        // view; the schedule needs its own copy, or switching to it
-                        // left no way back to the list.
-                        VStack(spacing: 0) {
-                            modeToggle
-                                .padding(.horizontal, Theme.gutter)
-                                .padding(.vertical, 8)
-                            ScheduleContentView()
-                        }
+                        // The List/Schedule switch sits in the header line.
+                        ScheduleContentView()
                     }
                 }
             }
             .background(Theme.canvas)
-            .toolbar {
-                BrandToolbar(isShowingNotifications: $isShowingNotifications, onAdd: { isCreating = true })
+            // Section title with alerts and quick add on one line; no wordmark.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                TabHeader(isShowingNotifications: $isShowingNotifications, onAdd: { isCreating = true }) {
+                    if !isWideLayout {
+                        modeToggle
+                            .frame(maxWidth: 240)
+                    } else {
+                        HeaderChip(systemImage: "calendar", text: Formatters.headerDate(Date()))
+                    }
+                }
+                    .padding(.horizontal, Theme.gutter)
+                    .padding(.top, 4)
+                    .padding(.bottom, 8)
+                    .background(Theme.canvas)
             }
-            .toolbarBackground(Theme.canvas, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: NavRoute.self) { route in
                 destination(route)
             }
@@ -170,10 +173,6 @@ struct OrdersView: View {
 
                         summaryHeader
                             .padding(.bottom, 2)
-
-                        if !isWideLayout {
-                            modeToggle
-                        }
 
                         filterBar
 
@@ -260,10 +259,7 @@ struct OrdersView: View {
             PrimaryActionButton(title: L10n.t("Nauja rezervacija", "New booking", "Новая запись"), systemImage: "plus") {
                 isCreating = true
             }
-            // Leaves room on the right for Senis' floating button (52 pt + 16 pt
-            // margin), so the two never overlap on a 375-pt iPhone.
-            .padding(.leading, isCompact ? 16 : 20)
-            .padding(.trailing, isCompact ? 84 : 20)
+            .padding(.horizontal, isCompact ? 16 : 20)
             .padding(.top, 16)
             .padding(.bottom, 12)
             .frame(maxWidth: .infinity)

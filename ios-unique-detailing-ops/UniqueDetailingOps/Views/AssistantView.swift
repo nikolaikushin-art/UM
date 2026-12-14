@@ -34,52 +34,33 @@ private struct AssistantBadge: View {
 struct AssistantFloatingButton: View {
     @Environment(AppStore.self) private var store
     @Environment(TabRouter.self) private var router
-    @State private var isOpen = false
     @State private var session = AssistantSession()
-    /// Things that need attention now (critical and high issues), shown on the button.
-    @State private var attention = 0
 
     private static let announcedKey = "umw.senis.announced"
 
     var body: some View {
-        Button {
-            isOpen = true
-        } label: {
-            AssistantBadge(size: 52, iconSize: 22)
-                .shadow(color: Theme.accent.opacity(0.35), radius: 10, y: 4)
-                .overlay(alignment: .topTrailing) {
-                    if attention > 0 && !isOpen {
-                        Text(attention > 9 ? "9+" : "\(attention)")
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundStyle(Theme.accent)
-                            .padding(.horizontal, 5)
-                            .frame(minWidth: 18, minHeight: 18)
-                            .background(.white, in: Capsule())
-                            .offset(x: 4, y: -4)
-                    }
+        @Bindable var router = router
+        // Invisible: Senis opens from the header capsule (✦ · bell · +).
+        Color.clear
+            .frame(width: 0, height: 0)
+            .accessibilityHidden(true)
+            .task {
+                // The guard: every 30 s recount what needs attention and announce
+                // reminders that came due, once per reminder on this device.
+                while !Task.isCancelled {
+                    watch()
+                    try? await Task.sleep(for: .seconds(30))
                 }
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("assistant.open")
-        .accessibilityLabel(attention > 0
-            ? L10n.t("Senis, dėmesio reikia: \(attention)", "Senis, needs attention: \(attention)", "Сенис, требует внимания: \(attention)")
-            : L10n.t("Senis", "Senis", "Сенис"))
-        .task {
-            // The guard: every 30 s recount what needs attention and announce
-            // reminders that came due, once per reminder on this device.
-            while !Task.isCancelled {
-                watch()
-                try? await Task.sleep(for: .seconds(30))
             }
-        }
-        .padding(.trailing, 16)
-        .padding(.bottom, 16)
-        .sheet(isPresented: $isOpen) {
-            AssistantSheet(session: session, onNavigate: navigate, onOpenJob: openJob)
-                .environment(store)
-                .presentationDetents([.large])
-                .presentationDragIndicator(.visible)
-        }
+            .sheet(isPresented: $router.isAssistantOpen) {
+                AssistantSheet(session: session, onNavigate: navigate, onOpenJob: openJob)
+                    .environment(store)
+                    // Compact by default — half the screen, a swipe closes it;
+                    // drag up for the full conversation.
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
+                    .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+            }
     }
 
     private func context() -> AssistantContext {
@@ -89,7 +70,7 @@ struct AssistantFloatingButton: View {
     private func watch() {
         let ctx = context()
         let now = Date()
-        attention = SenisCore.attentionCount(ctx, now)
+        router.assistantAttention = SenisCore.attentionCount(ctx, now)
         let defaults = UserDefaults.standard
         var announced = Set(defaults.stringArray(forKey: Self.announcedKey) ?? [])
         let due = SenisCore.dueReminders(ctx, now, announced: announced)
@@ -103,7 +84,7 @@ struct AssistantFloatingButton: View {
     }
 
     private func openJob(_ id: UUID) {
-        isOpen = false
+        router.isAssistantOpen = false
         router.open(.job(id), in: .orders)
     }
 
@@ -112,7 +93,7 @@ struct AssistantFloatingButton: View {
         let tabs = AppTab.tabs(for: store.role)
         if let tab = AppTab(rawValue: target) {
             guard tabs.contains(tab) else { return false }
-            isOpen = false
+            router.isAssistantOpen = false
             router.select(tab)
             return true
         }
@@ -127,7 +108,7 @@ struct AssistantFloatingButton: View {
         if let permission = StudioCatalog.all.first(where: { $0.destination == destination })?.permission, !store.can(permission) {
             return false
         }
-        isOpen = false
+        router.isAssistantOpen = false
         router.selection = .studio
         router.studioPath = NavigationPath()
         router.studioPath.append(destination)

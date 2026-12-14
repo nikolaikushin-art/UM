@@ -69,7 +69,7 @@ interface StudioSection {
  * from another.
  */
 const catalog: StudioSection[] = live(() => ([
-  { id: "inventory", title: L10n.t("Sandėlis", "Warehouse", "Склад"), detail: L10n.t("Medžiagos, nurašymai, judėjimas", "Materials, write-offs, movement", "Материалы, списания, движение"), icon: UMInventory, tint: "info", group: "workspace", permission: "inventory.read" },
+  { id: "inventory", title: L10n.t("Sandėlis", "Stock", "Склад"), detail: L10n.t("Medžiagos, nurašymai, judėjimas", "Materials, write-offs, movement", "Материалы, списания, движение"), icon: UMInventory, tint: "info", group: "workspace", permission: "inventory.read" },
   { id: "zones", title: L10n.t("Zonos ir boksai", "Zones and bays", "Зоны и боксы"), detail: L10n.t("Plovykla, Detailingas, Klijavimas ir jų boksai", "Wash, detailing, wrapping and their bays", "Мойка, детейлинг, оклейка и их боксы"), icon: UMRequisites, tint: "warning", group: "workspace", permission: "orders.read" },
   { id: "offers", title: L10n.t("Akcijos ir nuolaidos", "Offers and discounts", "Акции и скидки"), detail: L10n.t("Akcijos, kodai, nuolaidos nuolatiniams klientams", "Promotions, codes, loyalty discounts", "Акции, коды, скидки постоянным клиентам"), icon: UMPrices, tint: "success", group: "workspace", permission: "prices.read" },
   { id: "prices", title: L10n.t("Paslaugų kainoraštis", "Service prices", "Прайс услуг"), detail: L10n.t("Kainos, trukmė, kontroliniai sąrašai", "Prices, duration, checklists", "Цены, длительность, чек-листы"), icon: UMPrices, tint: "accent", group: "workspace", permission: "prices.read" },

@@ -110,14 +110,9 @@ struct ContentView: View {
                 StudioView()
                     .tabVisible(router.selection == .studio)
             }
-            // The assistant floats bottom-right above the tab bar; it steps aside
-            // while a full-screen card is open so it never covers its actions.
-            .overlay(alignment: .bottomTrailing) {
-                if !router.isDetailPresented {
-                    AssistantFloatingButton()
-                        .transition(.opacity)
-                }
-            }
+            // Senis' host: watches for reminders and presents the sheet the
+            // header capsule asks for.
+            .background { AssistantFloatingButton() }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             if !router.isDetailPresented {

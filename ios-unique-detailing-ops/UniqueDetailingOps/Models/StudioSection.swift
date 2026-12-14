@@ -81,7 +81,7 @@ nonisolated enum StudioCatalog {
     static let all: [StudioSection] = [
         StudioSection(
             id: "inventory",
-            title: L10n.t("Sandėlis", "Warehouse", "Склад"),
+            title: L10n.t("Sandėlis", "Stock", "Склад"),
             subtitle: L10n.t("Medžiagos, nurašymai, judėjimas", "Materials, write-offs, movement", "Материалы, списания, движение"),
             symbol: "UMInventory",
             group: .workspace,

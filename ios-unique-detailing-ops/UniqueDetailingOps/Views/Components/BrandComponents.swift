@@ -345,19 +345,7 @@ struct BrandToolbar: ToolbarContent {
     var onAdd: (() -> Void)?
 
     var body: some ToolbarContent {
-        // The wordmark sits at the leading edge: centred, it collided with the
-        // trailing buttons on 375-pt iPhones (mini, SE) and looked off-centre.
-        if #available(iOS 26.0, *) {
-            ToolbarItem(placement: .topBarLeading) {
-                BrandMark(height: 30)
-            }
-            // A logo is not a button: no Liquid Glass capsule behind it.
-            .sharedBackgroundVisibility(.hidden)
-        } else {
-            ToolbarItem(placement: .topBarLeading) {
-                BrandMark(height: 30)
-            }
-        }
+        // No wordmark inside the app: the screen's own title says where you are.
         ToolbarItem(placement: .topBarTrailing) {
             HStack(spacing: 10) {
                 Button {
@@ -439,5 +427,118 @@ struct LanguageSwitcher: View {
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
+    }
+}
+
+/// Top line of a main tab: the section's own switcher (or a compact status
+/// chip) on the left, alerts and quick add on the right — one aligned row,
+/// no wordmark and no repeated title, so the content starts high.
+struct TabHeader<Leading: View>: View {
+    @Environment(AppStore.self) private var store
+    @Binding var isShowingNotifications: Bool
+    var onAdd: (() -> Void)?
+    @ViewBuilder var leading: () -> Leading
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 10) {
+            leading()
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HeaderActions(isShowingNotifications: $isShowingNotifications, onAdd: onAdd)
+        }
+        .frame(minHeight: 44)
+    }
+}
+
+/// A small capsule for the header's left side: an icon and a short status.
+struct HeaderChip: View {
+    let systemImage: String
+    let text: String
+    var tint: Color = Theme.textSecondary
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: systemImage)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(tint)
+            Text(text)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.textPrimary)
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 36)
+        .background(Theme.surface, in: Capsule())
+        .overlay(Capsule().strokeBorder(Theme.divider, lineWidth: 1))
+    }
+}
+
+
+/// The header's right side: one capsule holding Senis (✦), alerts and quick
+/// add — three actions, one calm shape, the same on every tab.
+struct HeaderActions: View {
+    @Environment(AppStore.self) private var store
+    @Environment(TabRouter.self) private var router
+    @Binding var isShowingNotifications: Bool
+    var onAdd: (() -> Void)?
+
+    var body: some View {
+        HStack(spacing: 0) {
+            button(label: router.assistantAttention > 0
+                   ? L10n.t("Senis, dėmesio reikia: \(router.assistantAttention)", "Senis, needs attention: \(router.assistantAttention)", "Сенис, требует внимания: \(router.assistantAttention)")
+                   : "Senis",
+                   badge: router.assistantAttention, id: "assistant.open") {
+                router.isAssistantOpen = true
+            } icon: {
+                Image("UMAssistant")
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 18, height: 18)
+            }
+            divider
+            button(label: L10n.t("Pranešimai", "Notifications", "Уведомления"),
+                   badge: store.unreadNotificationCount, id: "header.notifications") {
+                isShowingNotifications = true
+            } icon: {
+                Image(systemName: "bell").font(.system(size: 16, weight: .semibold))
+            }
+            if let onAdd {
+                divider
+                button(label: L10n.t("Pridėti", "Add", "Добавить"), badge: 0, id: "header.add", action: onAdd) {
+                    Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
+                }
+            }
+        }
+        .padding(.horizontal, 3)
+        .frame(height: 44)
+        .background(Theme.surface, in: Capsule())
+        .overlay(Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 1))
+    }
+
+    private var divider: some View {
+        Rectangle().fill(Theme.divider).frame(width: 1, height: 18)
+    }
+
+    private func button<Icon: View>(label: String, badge: Int, id: String, action: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
+        Button(action: action) {
+            icon()
+                .foregroundStyle(Theme.textPrimary)
+                .frame(width: 38, height: 40)
+                .overlay(alignment: .topTrailing) {
+                    if badge > 0 {
+                        Text(badge > 9 ? "9+" : "\(badge)")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 4)
+                            .frame(minWidth: 16, minHeight: 16)
+                            .background(Theme.accent, in: Capsule())
+                            .offset(x: -2, y: 2)
+                    }
+                }
+                .contentShape(.rect)
+        }
+        .buttonStyle(.pressable)
+        .accessibilityLabel(label)
+        .accessibilityIdentifier(id)
     }
 }

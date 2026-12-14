@@ -26,6 +26,21 @@ struct TodayView: View {
                     VStack(spacing: 14) {
                         TopAnchor()
 
+                        // The date (tap: the schedule) with alerts and quick add on
+                        // one line — no wordmark, no repeated title.
+                        TabHeader(isShowingNotifications: $isShowingNotifications, onAdd: role.runsFrontDesk ? { isCreating = true } : nil) {
+                            Button {
+                                router.select(.orders)
+                            } label: {
+                                HeaderChip(systemImage: "calendar", text: Formatters.headerDate(Date()), tint: Theme.accent)
+                            }
+                            .buttonStyle(.pressable)
+                            .accessibilityHint(L10n.t("Atidaro grafiką", "Opens the schedule", "Открывает график"))
+                        }
+                        // Same height as the other tabs' header line: cancel the
+                        // stack spacing after the (zero-height) scroll anchor.
+                        .padding(.top, -14)
+
                         if search.trimmingCharacters(in: .whitespaces).count >= 2 && role.runsFrontDesk {
                             searchResults
                         } else {
@@ -37,7 +52,7 @@ struct TodayView: View {
                         }
                     }
                     .padding(.horizontal, Theme.gutter)
-                    .padding(.top, 8)
+                    .padding(.top, 4)
                     .padding(.bottom, 28)
                     .readablePageWidth(isWideLayout ? 1100 : 720)
                 }
@@ -48,12 +63,7 @@ struct TodayView: View {
             // safe area grows the stack past the screen and the bottom inset is
             // then measured against the wrong height.
             .background(Theme.canvas.ignoresSafeArea())
-            .toolbar {
-                BrandToolbar(isShowingNotifications: $isShowingNotifications, onAdd: role.runsFrontDesk ? { isCreating = true } : nil)
-            }
-            .toolbarBackground(Theme.canvas, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: NavRoute.self) { route in
                 destination(route)
             }
@@ -492,7 +502,7 @@ struct TodayView: View {
 
     private var moneyCard: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionHeader(title: L10n.t("Pinigai šiandien", "Money today", "Деньги сегодня"))
+            SectionHeader(title: L10n.t("Pajamos", "Revenue", "Выручка"))
 
             HStack(spacing: 0) {
                 StatBlock(caption: L10n.t("Priimta", "Received", "Принято"), value: Formatters.money(store.todayRevenue), tint: Theme.accent)
@@ -517,8 +527,8 @@ struct TodayView: View {
         HStack(spacing: 10) {
             counterChip(value: store.todayJobs.filter { $0.status.isInStudio }.count, caption: L10n.t("Studijoje", "In studio", "В студии"), tint: Theme.accent)
             counterChip(value: store.readyJobs.count, caption: L10n.t("Paruošti", "Ready", "Готовы"), tint: Theme.success)
-            counterChip(value: store.leadsAwaitingCallback.count, caption: L10n.t("Skambučiai", "Calls", "Звонки"), tint: Theme.warning)
-            counterChip(value: store.lowStockItems.count, caption: L10n.t("Sandėlis", "Warehouse", "Склад"), tint: store.lowStockItems.isEmpty ? Theme.success : Theme.accent)
+            counterChip(value: store.leadsAwaitingCallback.count, caption: L10n.t("Perskambinti", "Call back", "Перезвонить"), tint: Theme.warning)
+            counterChip(value: store.lowStockItems.count, caption: L10n.t("Sandėlis", "Stock", "Склад"), tint: store.lowStockItems.isEmpty ? Theme.success : Theme.accent)
         }
     }
 

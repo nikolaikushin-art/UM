@@ -797,7 +797,7 @@ export type NotificationKind = "security" | "orders" | "inventory" | "money";
 export const notificationKindTitle: Record<NotificationKind, string> = live(() => ({
   security: L10n.t("Saugumas", "Security", "Безопасность"),
   orders: L10n.t("Užsakymai ir rezervacijos", "Orders and bookings", "Заказы и записи"),
-  inventory: L10n.t("Sandėlis", "Warehouse", "Склад"),
+  inventory: L10n.t("Sandėlis", "Stock", "Склад"),
   money: L10n.t("Mokėjimai ir skolos", "Payments and debts", "Оплаты и долги"),
 }));
 

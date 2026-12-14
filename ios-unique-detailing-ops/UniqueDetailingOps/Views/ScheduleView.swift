@@ -91,8 +91,13 @@ struct ScheduleContentView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 navButton("chevron.left", label: L10n.t("Ankstesnis", "Previous", "Назад")) { shift(-1) }
-                Button(L10n.t("Šiandien", "Today", "Сегодня")) {
+                Button {
                     withAnimation { selectedDate = Date() }
+                } label: {
+                    // Never wraps ("Сегод-ня"): the date picker gives way instead.
+                    Text(L10n.t("Šiandien", "Today", "Сегодня"))
+                        .lineLimit(1)
+                        .fixedSize()
                 }
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.textPrimary)
@@ -105,6 +110,7 @@ struct ScheduleContentView: View {
                 DatePicker("", selection: $selectedDate, displayedComponents: .date)
                     .labelsHidden()
                     .datePickerStyle(.compact)
+                    .minimumScaleFactor(0.8)
                 filterMenu
             }
             .padding(.horizontal, Theme.gutter)
@@ -551,8 +557,7 @@ struct ScheduleContentView: View {
                 }
             }
             .padding(.leading, Theme.gutter)
-            // Room for Senis' floating button on the right.
-            .padding(.trailing, 76)
+            .padding(.trailing, Theme.gutter)
         }
         .padding(.vertical, 12)
         .background(Theme.canvas)
