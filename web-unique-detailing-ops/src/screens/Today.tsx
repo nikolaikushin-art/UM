@@ -99,7 +99,12 @@ export function Today({
       }
       actionBar={
         zoneRows.length ? (
-          <div className="flex gap-2 overflow-x-auto" role="tablist" aria-label={L10n.t("Zonos", "Zones", "Зоны")} data-testid="zone-switches">
+          <div
+            className="flex gap-[3px] overflow-x-auto rounded-[12px] border border-divider bg-elevated/70 p-[3px]"
+            role="tablist"
+            aria-label={L10n.t("Zonos", "Zones", "Зоны")}
+            data-testid="zone-switches"
+          >
             {zoneRows.map(({ zone, bays, occupied }) => {
               const on = focusedZone === zone.id;
               return (
@@ -113,14 +118,14 @@ export function Today({
                     setZoneFocus(on ? null : zone.id);
                     setView("overview");
                   }}
-                  className={`brand-pressable flex min-h-[52px] flex-1 flex-col items-center justify-center rounded-[14px] px-1 transition-colors ${
-                    zoneRows.length > 3 ? "min-w-[110px]" : "min-w-0"
-                  } ${
-                    on ? "bg-accent text-white" : "bg-elevated text-ink"
-                  }`}
+                  className={`flex min-h-[44px] flex-1 flex-col items-center justify-center rounded-[9px] px-1 transition-colors duration-200 ${
+                    zoneRows.length > 3 ? "min-w-[112px]" : "min-w-0"
+                  } ${on ? "bg-ink-tertiary/50 text-ink shadow-sm" : "text-ink-secondary hover:text-ink"}`}
                 >
-                  <span className="max-w-full truncate text-[clamp(11px,3vw,15px)] font-bold tracking-tight">{zoneTitle(zone.name)}</span>
-                  <span className="tnum text-[12px] font-semibold opacity-80">
+                  <span className={`max-w-full truncate text-[clamp(11px,3vw,14px)] tracking-tight ${on ? "font-semibold" : "font-medium"}`}>
+                    {zoneTitle(zone.name)}
+                  </span>
+                  <span className={`tnum text-[11px] font-medium ${on ? "text-accent" : "text-ink-tertiary"}`}>
                     {occupied}/{bays.length}
                   </span>
                 </button>

@@ -734,37 +734,44 @@ fun ZoneSwitcherBar(state: StudioState, selected: String?, onSelect: (String?) -
     val board = Zones.workshopBoard(state.zones, state.bays, state.jobs).filter { it.bays.isNotEmpty() }
     if (board.isEmpty()) return
     val scroll = rememberScrollState()
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .background(Brand.colors.surface)
-            .then(if (board.size > 3) Modifier.horizontalScroll(scroll) else Modifier)
-            .padding(horizontal = 12.dp, vertical = 8.dp)
-            .testTag("zone.switches"),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        board.forEach { row ->
-            val on = selected == row.zone.id
-            val m = if (board.size > 3) Modifier.widthIn(min = 110.dp) else Modifier.weight(1f)
-            Column(
-                m
-                    .heightIn(min = 52.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(if (on) Brand.colors.accent else Brand.colors.surfaceElevated)
-                    .pressable { onSelect(if (on) null else row.zone.id) }
-                    .padding(horizontal = 6.dp, vertical = 6.dp)
-                    .testTag("zone.switch.${row.zone.id}"),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Text(
-                    Zones.zoneTitle(row.zone.name), fontSize = 15.sp, fontWeight = FontWeight.Bold,
-                    color = if (on) Color.White else Brand.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    "${row.occupied}/${row.bays.size}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-                    color = if (on) Color.White.copy(alpha = 0.85f) else Brand.colors.textSecondary,
-                )
+    Box(Modifier.fillMaxWidth().background(Brand.colors.surface).padding(horizontal = 12.dp, vertical = 8.dp)) {
+        // Like the Apžvalga | Pajamos switch: one quiet track, full width.
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(Brand.colors.surfaceElevated.copy(alpha = 0.7f))
+                .border(1.dp, Brand.colors.divider, RoundedCornerShape(12.dp))
+                .then(if (board.size > 3) Modifier.horizontalScroll(scroll) else Modifier)
+                .padding(3.dp)
+                .testTag("zone.switches"),
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            board.forEach { row ->
+                val on = selected == row.zone.id
+                val m = if (board.size > 3) Modifier.widthIn(min = 112.dp) else Modifier.weight(1f)
+                Column(
+                    m
+                        .heightIn(min = 44.dp)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(if (on) Brand.colors.textTertiary.copy(alpha = 0.5f) else Color.Transparent)
+                        .pressable { onSelect(if (on) null else row.zone.id) }
+                        .padding(horizontal = 4.dp, vertical = 4.dp)
+                        .testTag("zone.switch.${row.zone.id}"),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        Zones.zoneTitle(row.zone.name), fontSize = 14.sp,
+                        fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium,
+                        color = if (on) Brand.colors.textPrimary else Brand.colors.textSecondary,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        "${row.occupied}/${row.bays.size}", fontSize = 11.sp, fontWeight = FontWeight.Medium,
+                        color = if (on) Brand.colors.accent else Brand.colors.textTertiary,
+                    )
+                }
             }
         }
     }
