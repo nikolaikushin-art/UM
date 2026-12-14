@@ -28,6 +28,31 @@ class ZonesTest {
     }
 
     @Test
+    fun workshopBoardPutsCarsInTheirBaysAndGrows() {
+        var board = Zones.workshopBoard(Zones.defaultZones(), Zones.defaultBays(), emptyList())
+        assertEquals(listOf("Plovykla", "Detailingas", "Klijavimas"), board.map { it.zone.name })
+        assertEquals(listOf(2, 3, 2), board.map { it.bays.size })
+        val jobs = listOf(
+            job(1, JobStatus.CHECKED_IN, "bay-plovykla-1").copy(vehicle = "Audi A6"),
+            job(2, JobStatus.READY, start = 5).copy(vehicle = "Old"),
+            job(2, JobStatus.IN_PROGRESS, start = 9).copy(vehicle = "Tesla 3"),
+            job(1, JobStatus.SCHEDULED, "bay-klijavimas-1"),
+            job(2, JobStatus.DONE, "bay-klijavimas-2"),
+        )
+        board = Zones.workshopBoard(Zones.defaultZones(), Zones.defaultBays(), jobs)
+        assertEquals("Audi A6", board[0].bays[0].job?.vehicle)
+        assertEquals("Tesla 3", board[1].bays[1].job?.vehicle)
+        assertEquals(1, board[1].bays[1].more)
+        assertEquals(listOf(1, 1, 0), board.map { it.occupied })
+        val zones = Zones.defaultZones() + Zones.defaultZones()[0].copy(id = "z4", name = "Poliravimas", order = 4)
+        val bays = Zones.defaultBays() + (1..6).map { Zones.defaultBays()[0].copy(id = "p$it", zoneId = "z4", name = "Boksas $it", order = it) }
+        board = Zones.workshopBoard(zones, bays, listOf(job(0, JobStatus.PENDING, "p6")))
+        assertEquals("Poliravimas", board.last().zone.name)
+        assertEquals(6, board.last().bays.size)
+        assertEquals(1, board.last().occupied)
+    }
+
+    @Test
     fun labelsAndBookableBays() {
         assertEquals("Detailingas · Boksas 2", Zones.placeLabel(Zones.defaultZones(), Zones.defaultBays(), job(2)))
         val zones = Zones.defaultZones().map { if (it.name == "Klijavimas") it.copy(active = false) else it }

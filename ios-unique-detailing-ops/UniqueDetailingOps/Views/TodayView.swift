@@ -11,6 +11,10 @@ struct TodayView: View {
     @State private var search: String = ""
     @State private var isCreating: Bool = false
     @State private var isShowingNotifications: Bool = false
+    /// Apžvalga (the workshop floor) always opens first; the day dashboard is one tap away.
+    @State private var homeView: HomeView = .overview
+
+    enum HomeView: Hashable { case overview, day }
 
     private var role: StaffRole { store.role }
     private var canSeeMoney: Bool { role.canSeeMoney }
@@ -29,19 +33,27 @@ struct TodayView: View {
                         // The date (tap: the schedule) with alerts and quick add on
                         // one line — no wordmark, no repeated title.
                         TabHeader(isShowingNotifications: $isShowingNotifications, onAdd: role.runsFrontDesk ? { isCreating = true } : nil) {
-                            Button {
-                                router.select(.orders)
-                            } label: {
-                                HeaderChip(systemImage: "calendar", text: Formatters.headerDate(Date()), tint: Theme.accent)
+                            HStack(spacing: 12) {
+                                homeToggle
+                                    .frame(maxWidth: 240)
+                                if isWideLayout {
+                                    Button {
+                                        router.select(.orders)
+                                    } label: {
+                                        HeaderChip(systemImage: "calendar", text: Formatters.headerDate(Date()), tint: Theme.accent)
+                                    }
+                                    .buttonStyle(.pressable)
+                                    .accessibilityHint(L10n.t("Atidaro grafiką", "Opens the schedule", "Открывает график"))
+                                }
                             }
-                            .buttonStyle(.pressable)
-                            .accessibilityHint(L10n.t("Atidaro grafiką", "Opens the schedule", "Открывает график"))
                         }
                         // Same height as the other tabs' header line: cancel the
                         // stack spacing after the (zero-height) scroll anchor.
                         .padding(.top, -14)
 
-                        if search.trimmingCharacters(in: .whitespaces).count >= 2 && role.runsFrontDesk {
+                        if homeView == .overview {
+                            WorkshopBoardView { jobID in router.push(.job(jobID)) }
+                        } else if search.trimmingCharacters(in: .whitespaces).count >= 2 && role.runsFrontDesk {
                             searchResults
                         } else {
                             switch role {
@@ -74,6 +86,16 @@ struct TodayView: View {
                 NotificationsSheet()
             }
         }
+    }
+
+    private var homeToggle: some View {
+        Picker(L10n.t("Pradžios rodinys", "Home view", "Вид главной"), selection: $homeView.animation(.easeInOut(duration: 0.2))) {
+            Text(L10n.t("Apžvalga", "Overview", "Обзор")).tag(HomeView.overview)
+            Text(canSeeMoney ? L10n.t("Pajamos", "Revenue", "Выручка") : L10n.t("Šiandien", "Today", "Сегодня")).tag(HomeView.day)
+        }
+        .pickerStyle(.segmented)
+        .accessibilityIdentifier("home.view")
+        .tint(Theme.surfaceElevated)
     }
 
     @ViewBuilder
@@ -337,8 +359,9 @@ struct TodayView: View {
     private var receptionCounters: some View {
         let today = store.todayJobs
         let scheduled = today.filter { $0.status == .scheduled }.count
-        let inStudio = today.filter { $0.status.isInStudio && $0.status != .ready }.count
-        let ready = today.filter { $0.status == .ready }.count
+        // Cars stay in the studio across days: count every car inside, not only today's bookings.
+        let inStudio = store.jobsInStudio.filter { $0.status != .ready }.count
+        let ready = store.readyJobs.count
 
         return HStack(spacing: 10) {
             counterChip(value: scheduled, caption: L10n.t("Užregistruoti", "Booked", "Записаны"), tint: Theme.success)
@@ -525,7 +548,7 @@ struct TodayView: View {
 
     private var managerCounters: some View {
         HStack(spacing: 10) {
-            counterChip(value: store.todayJobs.filter { $0.status.isInStudio }.count, caption: L10n.t("Studijoje", "In studio", "В студии"), tint: Theme.accent)
+            counterChip(value: store.jobsInStudio.count, caption: L10n.t("Studijoje", "In studio", "В студии"), tint: Theme.accent)
             counterChip(value: store.readyJobs.count, caption: L10n.t("Paruošti", "Ready", "Готовы"), tint: Theme.success)
             counterChip(value: store.leadsAwaitingCallback.count, caption: L10n.t("Perskambinti", "Call back", "Перезвонить"), tint: Theme.warning)
             counterChip(value: store.lowStockItems.count, caption: L10n.t("Sandėlis", "Stock", "Склад"), tint: store.lowStockItems.isEmpty ? Theme.success : Theme.accent)
@@ -623,5 +646,119 @@ struct TodayView: View {
             }
         }
         .brandCard()
+    }
+}
+
+
+/// Apžvalga — the workshop floor: every zone with its bays, the car in each and
+/// whether it is free. Built from the synced zones, bays and jobs only, so a zone
+/// or bay added in Studio appears here by itself.
+struct WorkshopBoardView: View {
+    @Environment(AppStore.self) private var store
+    @Environment(\.isWideLayout) private var isWideLayout
+    let onOpenJob: (UUID) -> Void
+
+    private var board: [BoardZone] { Zones.workshopBoard(zones: store.zones, bays: store.bays, jobs: store.jobs) }
+
+    var body: some View {
+        let board = board
+        let total = board.reduce(0) { $0 + $1.bays.count }
+        let busy = board.reduce(0) { $0 + $1.occupied }
+        VStack(alignment: .leading, spacing: 12) {
+            if total == 0 {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(L10n.t("Zonų dar nėra", "No zones yet", "Зон пока нет"))
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundStyle(Theme.textPrimary)
+                    Text(L10n.t("Zonas ir boksus administratorius sukuria skiltyje Studija → Zonos ir boksai.", "The administrator creates zones and bays in Studio → Zones and bays.", "Зоны и боксы администратор создаёт в разделе Студия → Зоны и боксы."))
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.textSecondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .brandCard(padding: 16)
+            } else {
+                (Text("\(busy) ").bold().foregroundStyle(Theme.textPrimary)
+                 + Text(L10n.t("iš \(total) boksų užimta", "of \(total) bays occupied", "из \(total) боксов занято")))
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.textSecondary)
+                    .monospacedDigit()
+                    .accessibilityIdentifier("board.summary")
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: isWideLayout ? 300 : 280), spacing: 12, alignment: .top)], alignment: .leading, spacing: 12) {
+                    ForEach(board) { row in
+                        zoneCard(row)
+                    }
+                }
+            }
+        }
+        .accessibilityIdentifier("board")
+        // An iPad mounted in a zone is a live board: keep its screen on while
+        // Apžvalga is showing (sync refreshes it every few seconds).
+        .onAppear { if isWideLayout { UIApplication.shared.isIdleTimerDisabled = true } }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+    }
+
+    private func zoneCard(_ row: BoardZone) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeader(title: row.zone.name, trailing: "\(row.occupied)/\(row.bays.count)")
+            if row.bays.isEmpty {
+                Text(L10n.t("Boksų nėra.", "No bays.", "Боксов нет."))
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.textSecondary)
+            } else {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 8)], spacing: 8) {
+                    ForEach(row.bays) { item in
+                        bayTile(item)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .brandCard(padding: 14)
+        .accessibilityIdentifier("board.zone.\(row.zone.id)")
+    }
+
+    @ViewBuilder
+    private func bayTile(_ item: BoardBay) -> some View {
+        let tile = VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 6) {
+                Circle().fill(item.job == nil ? Theme.success : Theme.accent).frame(width: 7, height: 7)
+                Text(item.bay.name)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Theme.textSecondary)
+                    .lineLimit(1)
+            }
+            Text(item.job?.vehicle ?? L10n.t("Laisvas", "Free", "Свободен"))
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(item.job == nil ? Theme.success : Theme.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Text(item.job == nil
+                 ? L10n.t("Galima priimti", "Available", "Можно принять")
+                 : item.more > 0 ? L10n.t("Užimtas · +\(item.more)", "Occupied · +\(item.more)", "Занят · +\(item.more)") : L10n.t("Užimtas", "Occupied", "Занят"))
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.textSecondary)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(item.job == nil ? Theme.surfaceElevated : Theme.accent.opacity(0.12))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(item.job == nil ? Theme.divider : Theme.accent.opacity(0.45), lineWidth: 1)
+        )
+        if let job = item.job {
+            Button { onOpenJob(job.id) } label: { tile }
+                .buttonStyle(.pressable)
+                .accessibilityIdentifier("board.bay.\(item.bay.id)")
+                .accessibilityLabel("\(item.bay.name), \(job.vehicle), \(L10n.t("užimtas", "occupied", "занят"))")
+        } else {
+            tile
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("board.bay.\(item.bay.id)")
+        }
     }
 }

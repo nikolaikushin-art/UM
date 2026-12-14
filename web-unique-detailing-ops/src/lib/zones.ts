@@ -268,3 +268,49 @@ export const zoneStats = (
   }
   return Array.from(stats.values());
 };
+
+/* ------------------------------------------------------------------------ */
+/* Workshop board (Apžvalga)                                                */
+/* ------------------------------------------------------------------------ */
+
+type BoardJob = Pick<Job, "bay" | "status" | "start"> & { bayId?: string | null };
+
+/** A car physically in the studio occupies its bay until it is handed over. */
+const OCCUPYING: Record<string, number> = { inProgress: 0, checkedIn: 1, pending: 2, ready: 3 };
+
+export interface BoardBay<J> {
+  bay: Bay;
+  /** The car shown in the bay (work in progress first, then the earliest). */
+  job: J | null;
+  /** Other cars parked in the same bay. */
+  more: number;
+}
+
+export interface BoardZone<J> {
+  zone: Zone;
+  bays: BoardBay<J>[];
+  occupied: number;
+}
+
+/**
+ * Every active zone with its active bays and the car in each, built only from
+ * the synced zones, bays and jobs — a zone or bay added in Studio appears here
+ * with no other change.
+ */
+export const workshopBoard = <J extends BoardJob>(zones: Zone[], bays: Bay[], jobs: J[]): BoardZone<J>[] => {
+  const inside = new Map<string, J[]>();
+  for (const job of jobs) {
+    if (!(job.status in OCCUPYING)) continue;
+    const id = jobBayID(job);
+    inside.set(id, [...(inside.get(id) ?? []), job]);
+  }
+  return activeZones(zones).map((zone) => {
+    const rows = zoneBays(bays, zone.id).map((bay) => {
+      const cars = (inside.get(bay.id) ?? []).sort(
+        (a, b) => OCCUPYING[a.status] - OCCUPYING[b.status] || Date.parse(a.start) - Date.parse(b.start),
+      );
+      return { bay, job: cars[0] ?? null, more: Math.max(0, cars.length - 1) };
+    });
+    return { zone, bays: rows, occupied: rows.filter((row) => row.job).length };
+  });
+};

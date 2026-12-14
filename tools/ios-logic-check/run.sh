@@ -32,6 +32,6 @@ open(sys.argv[2], 'w').write(s)
 PY
 SWIFTC=${SWIFTC:-swiftc}
 "$SWIFTC" -swift-version 5 -typecheck "$WORK"/src/*.swift
-for t in "$WORK/NluMain.swift" "$HERE/test/SenisMain.swift" "$HERE/test/WireMain.swift"; do
+for t in "$WORK/NluMain.swift" "$HERE/test/SenisMain.swift" "$HERE/test/WireMain.swift" "$HERE/test/BoardMain.swift"; do
   "$SWIFTC" -swift-version 5 -O "$WORK"/src/*.swift "$t" -o "$WORK/run" && "$WORK/run" | grep -v '^PASS\|^decoded\|^{'
 done

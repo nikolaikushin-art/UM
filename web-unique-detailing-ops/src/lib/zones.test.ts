@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   activeZones, bayNameError, bookableBays, checkDeleteBay, checkDeleteZone, defaultBays, defaultZones, jobBayID,
-  legacyNumber, missingStructure, nextBayNames, placeLabel, reorder, zoneBays, zoneNameError, type Bay,
+  legacyNumber, missingStructure, nextBayNames, placeLabel, reorder, workshopBoard, zoneBays, zoneNameError, type Bay,
 } from "./zones";
 
 const job = (bay: number, status = "booked", bayId?: string) => ({ bay, status, end: "2026-12-13T12:00:00Z", bayId }) as never;
@@ -80,5 +80,51 @@ describe("zone stats", () => {
       ["Detailingas", 1, 1, 2, 9000],
       ["Klijavimas", 0, 0, 0, 0],
     ]);
+  });
+});
+
+describe("workshop board", () => {
+  const job = (bayId: string | null, bay: number, status: string, start = "2026-12-14T08:00:00.000Z", vehicle = "BMW X5") =>
+    ({ bay, bayId, status, start, vehicle }) as unknown as Parameters<typeof workshopBoard>[2][number] & { vehicle: string };
+
+  it("shows every active zone and bay, in order, empty by default", () => {
+    const board = workshopBoard(defaultZones(), defaultBays(), []);
+    expect(board.map((row) => row.zone.name)).toEqual(["Plovykla", "Detailingas", "Klijavimas"]);
+    expect(board.map((row) => row.bays.length)).toEqual([2, 3, 2]);
+    expect(board.every((row) => row.occupied === 0 && row.bays.every((b) => b.job === null))).toBe(true);
+  });
+
+  it("puts cars in their bays; legacy jobs go to bay-N; booked and handed-over cars do not occupy", () => {
+    const jobs = [
+      job("bay-plovykla-1", 1, "checkedIn", undefined, "Audi A6"),
+      job(null, 2, "inProgress", undefined, "Tesla 3"),
+      job("bay-klijavimas-2", 2, "scheduled"),
+      job("bay-klijavimas-1", 1, "done"),
+    ];
+    const board = workshopBoard(defaultZones(), defaultBays(), jobs);
+    expect(board[0].bays[0].job?.vehicle).toBe("Audi A6");
+    expect(board[1].bays[1].job?.vehicle).toBe("Tesla 3");
+    expect(board[2].occupied).toBe(0);
+    expect(board.map((row) => row.occupied)).toEqual([1, 1, 0]);
+  });
+
+  it("shows work in progress first and counts the other cars in the bay", () => {
+    const jobs = [job("bay-1", 1, "ready", "2026-12-14T07:00:00.000Z", "Old"), job("bay-1", 1, "inProgress", "2026-12-14T09:00:00.000Z", "Now")];
+    const bay = workshopBoard(defaultZones(), defaultBays(), jobs)[1].bays[0];
+    expect(bay.job?.vehicle).toBe("Now");
+    expect(bay.more).toBe(1);
+  });
+
+  it("adapts to new zones and bays and hides inactive or archived ones", () => {
+    const zones = [...defaultZones(), { id: "z4", name: "Poliravimas", order: 4, active: true, createdAt: "" }, { id: "z5", name: "Senas", order: 5, active: true, archived: true, createdAt: "" }];
+    const bays = [
+      ...defaultBays(),
+      ...Array.from({ length: 6 }, (_, i) => ({ id: `p${i}`, zoneId: "z4", name: `Boksas ${i + 1}`, order: i + 1, active: true, createdAt: "" })),
+      { id: "off", zoneId: "z4", name: "Off", order: 9, active: false, createdAt: "" },
+    ];
+    const board = workshopBoard(zones, bays, [job("p5", 0, "pending")]);
+    expect(board.map((row) => row.zone.name)).toEqual(["Plovykla", "Detailingas", "Klijavimas", "Poliravimas"]);
+    expect(board[3].bays.length).toBe(6);
+    expect(board[3].bays[5].job).not.toBeNull();
   });
 });

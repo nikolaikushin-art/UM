@@ -57,6 +57,17 @@ import com.rork.uniquedetailingopsandroid.ui.components.EmptyState
 import com.rork.uniquedetailingopsandroid.ui.components.PrimaryButton
 import com.rork.uniquedetailingopsandroid.ui.components.Screen
 import com.rork.uniquedetailingopsandroid.ui.components.SectionHeader
+import com.rork.uniquedetailingopsandroid.ui.components.Segmented
+import com.rork.uniquedetailingopsandroid.ui.components.PillOption
+import com.rork.uniquedetailingopsandroid.data.BoardBay
+import com.rork.uniquedetailingopsandroid.data.BoardZone
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.runtime.DisposableEffect
 import com.rork.uniquedetailingopsandroid.ui.components.StatBlock
 import com.rork.uniquedetailingopsandroid.ui.components.StatusBadge
 import com.rork.uniquedetailingopsandroid.ui.components.VehicleThumb
@@ -86,10 +97,24 @@ fun TodayScreen(
         todayJobs
     }
 
+    // Apžvalga (the workshop floor) always opens first; the day dashboard is one tap away.
+    var overview by remember { mutableStateOf(true) }
+
     Screen(
         title = L10n.t("Šiandien", "Today", "Сегодня"),
         subtitle = "${Fmt.weekdayName(state.now)}, ${Fmt.longDate(state.now)}",
         wide = true,
+        lead = {
+            Segmented(
+                options = listOf(
+                    PillOption(true, L10n.t("Apžvalga", "Overview", "Обзор")),
+                    PillOption(false, if (showsMoney) L10n.t("Pajamos", "Revenue", "Выручка") else L10n.t("Šiandien", "Today", "Сегодня")),
+                ),
+                selection = overview,
+                modifier = Modifier.widthIn(max = 240.dp).testTag("home.view"),
+                onSelect = { overview = it },
+            )
+        },
         toolbar = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BrandIconButton(
@@ -113,6 +138,10 @@ fun TodayScreen(
         // full-width block above a split leaves the summary column running out
         // of content halfway down while the order list keeps scrolling — the
         // tall empty band this layout exists to remove.
+        if (overview) {
+            WorkshopBoard(state, onOpenJob)
+            return@Screen
+        }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val isWide = maxWidth >= WideLayoutBreakpoint
 
@@ -571,5 +600,112 @@ private fun LowStockCard(store: AppStore, state: StudioState) {
                 orders?.let { list -> SupplierOrdersSheet(list) { orders = null } }
             }
         }
+    }
+}
+
+
+/**
+ * Apžvalga — the workshop floor: every zone with its bays, the car in each and
+ * whether it is free. Built from the synced zones, bays and jobs only, so a zone
+ * or bay added in Studio appears here by itself.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WorkshopBoard(state: StudioState, onOpenJob: (String) -> Unit) {
+    val board = Zones.workshopBoard(state.zones, state.bays, state.jobs)
+    // A tablet mounted in a zone is a live board: keep its screen on while
+    // Apžvalga is showing (sync refreshes it every few seconds).
+    val view = LocalView.current
+    val isTablet = LocalConfiguration.current.screenWidthDp >= 600
+    DisposableEffect(isTablet) {
+        view.keepScreenOn = isTablet
+        onDispose { view.keepScreenOn = false }
+    }
+    val total = board.sumOf { it.bays.size }
+    val busy = board.sumOf { it.occupied }
+    if (total == 0) {
+        BrandCard(Modifier.fillMaxWidth()) {
+            EmptyState(
+                icon = Icons.Filled.DirectionsCar,
+                title = L10n.t("Zonų dar nėra", "No zones yet", "Зон пока нет"),
+                message = L10n.t("Zonas ir boksus administratorius sukuria skiltyje Studija → Zonos ir boksai.", "The administrator creates zones and bays in Studio → Zones and bays.", "Зоны и боксы администратор создаёт в разделе Студия → Зоны и боксы."),
+            )
+        }
+        return
+    }
+    Text(
+        L10n.t("$busy iš $total boksų užimta", "$busy of $total bays occupied", "$busy из $total боксов занято"),
+        fontSize = 13.sp,
+        color = Brand.colors.textSecondary,
+        modifier = Modifier.testTag("board.summary"),
+    )
+    BoxWithConstraints(Modifier.fillMaxWidth().testTag("board")) {
+        // Zones side by side when there is room (tablet in a zone, desktop), stacked on a phone.
+        val perRow = maxOf(1, minOf(board.size, (maxWidth / 300.dp).toInt()))
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            board.chunked(perRow).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    row.forEach { zone -> ZoneCard(zone, onOpenJob, Modifier.weight(1f)) }
+                    repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ZoneCard(row: BoardZone, onOpenJob: (String) -> Unit, modifier: Modifier) {
+    BrandCard(modifier.testTag("board.zone.${row.zone.id}")) {
+        SectionHeader(title = row.zone.name, trailing = "${row.occupied}/${row.bays.size}")
+        Spacer(Modifier.height(12.dp))
+        if (row.bays.isEmpty()) {
+            Text(L10n.t("Boksų nėra.", "No bays.", "Боксов нет."), fontSize = 13.sp, color = Brand.colors.textSecondary)
+        } else {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val cols = maxOf(2, (maxWidth / 140.dp).toInt())
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.bays.chunked(cols).forEach { line ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            line.forEach { BayTile(it, onOpenJob, Modifier.weight(1f)) }
+                            repeat(cols - line.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BayTile(item: BoardBay, onOpenJob: (String) -> Unit, modifier: Modifier) {
+    val job = item.job
+    val shape = RoundedCornerShape(12.dp)
+    var m = modifier
+        .clip(shape)
+        .background(if (job == null) Brand.colors.surfaceElevated else Brand.colors.accent.copy(alpha = 0.12f))
+        .border(1.dp, if (job == null) Brand.colors.divider else Brand.colors.accent.copy(alpha = 0.45f), shape)
+        .testTag("board.bay.${item.bay.id}")
+    if (job != null) m = m.pressable { onOpenJob(job.id) }
+    Column(m.padding(horizontal = 12.dp, vertical = 10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(7.dp).clip(CircleShape).background(if (job == null) Brand.colors.success else Brand.colors.accent))
+            Spacer(Modifier.width(6.dp))
+            Text(item.bay.name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Brand.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Spacer(Modifier.height(5.dp))
+        Text(
+            job?.vehicle ?: L10n.t("Laisvas", "Free", "Свободен"),
+            fontSize = 15.sp, fontWeight = FontWeight.Bold,
+            color = if (job == null) Brand.colors.success else Brand.colors.textPrimary,
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            when {
+                job == null -> L10n.t("Galima priimti", "Available", "Можно принять")
+                item.more > 0 -> L10n.t("Užimtas · +${item.more}", "Occupied · +${item.more}", "Занят · +${item.more}")
+                else -> L10n.t("Užimtas", "Occupied", "Занят")
+            },
+            fontSize = 12.sp, color = Brand.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
     }
 }

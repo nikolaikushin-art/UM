@@ -496,6 +496,7 @@ export const PaneContext = createContext<"list" | "detail" | null>(null);
 export function Screen({
   title,
   subtitle,
+  lead,
   toolbar,
   children,
   actionBar,
@@ -504,6 +505,8 @@ export function Screen({
 }: {
   title: string;
   subtitle?: string;
+  /** Replaces the visible title (e.g. a view switcher); the title stays for screen readers. */
+  lead?: ReactNode;
   toolbar?: ReactNode;
   children: ReactNode;
   actionBar?: ReactNode;
@@ -521,14 +524,21 @@ export function Screen({
             width,
           )}
         >
-          <div className="flex min-w-0 flex-col">
-            <h1 className="truncate text-[20px] font-bold leading-tight lg:text-[24px]">
-              {title}
-            </h1>
-            {subtitle ? (
-              <p className="truncate text-[12px] text-ink-secondary lg:text-[13px]">{subtitle}</p>
-            ) : null}
-          </div>
+          {lead ? (
+            <>
+              <h1 className="sr-only">{title}</h1>
+              <div className="flex min-w-0 items-center gap-3">{lead}</div>
+            </>
+          ) : (
+            <div className="flex min-w-0 flex-col">
+              <h1 className="truncate text-[20px] font-bold leading-tight lg:text-[24px]">
+                {title}
+              </h1>
+              {subtitle ? (
+                <p className="truncate text-[12px] text-ink-secondary lg:text-[13px]">{subtitle}</p>
+              ) : null}
+            </div>
+          )}
           <div className="flex-1" />
           {toolbar}
         </div>

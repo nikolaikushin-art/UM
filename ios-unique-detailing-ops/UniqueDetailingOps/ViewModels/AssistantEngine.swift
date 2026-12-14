@@ -786,21 +786,43 @@ enum AssistantEngine {
         guard store.can(.clientsCreate) else { return deny() }
         let name = AssistantNlu.findPersonName(parsed.raw, data: nluData(store))
         let phone = parsed.phone ?? ""
+        // "Naujas klientas Jonas Jonaitis +370… BMW X5 ABC123" also registers the car.
+        let model = AssistantNlu.findVehicle(parsed.raw)
+        let plate = parsed.plate ?? ""
+        let carModel = model.isEmpty ? plate : model
+        let carText = carModel.isEmpty ? "" : " · \(carModel)\(plate.isEmpty || plate == carModel ? "" : " \(plate)")"
+        func attach(_ customerID: UUID) {
+            guard !carModel.isEmpty else { return }
+            let owned = store.vehicles(for: customerID).contains {
+                plate.isEmpty ? $0.model == carModel : $0.plate.replacingOccurrences(of: " ", with: "").uppercased() == plate
+            }
+            if !owned { _ = store.addVehicle(Vehicle(customerID: customerID, model: carModel, plate: plate)) }
+        }
         guard !name.isEmpty, !phone.isEmpty else {
-            return AssistantReply(text: T("Nurodykite vardą ir telefoną, pvz. „Naujas klientas Marius Kairys +37064444444“.", "Give a name and phone, e.g. “New client Marius Kairys +37064444444”.", "Укажите имя и телефон, напр. «Новый клиент Marius Kairys +37064444444»."))
+            return AssistantReply(text: T("Nurodykite vardą ir telefoną, pvz. „Naujas klientas Marius Kairys +37064444444 BMW X5 ABC123“.", "Give a name and phone, e.g. “New client Marius Kairys +37064444444 BMW X5 ABC123”.", "Укажите имя и телефон, напр. «Новый клиент Marius Kairys +37064444444 BMW X5 ABC123»."))
         }
         if let existing = store.customers.first(where: { tail($0.phone) == tail(phone) }) {
             var reply = clientProfile(ctx, existing)
-            reply.text = T("Toks klientas jau yra: \(existing.fullName).", "This client already exists: \(existing.fullName).", "Такой клиент уже есть: \(existing.fullName).")
+            guard !carModel.isEmpty, store.can(.clientsUpdate) else {
+                reply.text = T("Toks klientas jau yra: \(existing.fullName).", "This client already exists: \(existing.fullName).", "Такой клиент уже есть: \(existing.fullName).")
+                return reply
+            }
+            reply.text = T("Klientas jau yra: \(existing.fullName). Pridėti automobilį\(carText)?", "Client already exists: \(existing.fullName). Add the car\(carText)?", "Клиент уже есть: \(existing.fullName). Добавить авто\(carText)?")
+            reply.actions.insert(AssistantAction(label: T("Pridėti automobilį", "Add car", "Добавить авто"), kind: .confirm) {
+                attach(existing.id)
+                ctx.session.lastCustomerID = existing.id
+                return AssistantReply(text: T("Automobilis pridėtas: \(existing.fullName)\(carText).", "Car added: \(existing.fullName)\(carText).", "Авто добавлено: \(existing.fullName)\(carText)."))
+            }, at: 0)
             return reply
         }
         return AssistantReply(
             text: T("Sukurti klientą?", "Create this client?", "Создать клиента?"),
-            items: [AssistantItem(title: name, detail: phone)],
+            items: [AssistantItem(title: name, detail: phone + carText)],
             actions: [AssistantAction(label: T("Sukurti klientą", "Create client", "Создать клиента"), kind: .confirm) {
                 let customer = store.findOrCreateCustomer(name: name, phone: phone)
+                attach(customer.id)
                 ctx.session.lastCustomerID = customer.id
-                return AssistantReply(text: T("Klientas sukurtas: \(customer.fullName).", "Client created: \(customer.fullName).", "Клиент создан: \(customer.fullName)."))
+                return AssistantReply(text: T("Klientas sukurtas: \(customer.fullName)\(carText).", "Client created: \(customer.fullName)\(carText).", "Клиент создан: \(customer.fullName)\(carText)."))
             }]
         )
     }

@@ -701,16 +701,43 @@ object AssistantEngine {
         if (!state.can(Permission.CLIENTS_CREATE)) return deny()
         val name = AssistantNlu.findPersonName(parsed.raw, nluData(state))
         val phone = parsed.phone ?: ""
-        if (name.isEmpty() || phone.isEmpty()) return Reply(T("Nurodykite vardą ir telefoną, pvz. „Naujas klientas Marius Kairys +37064444444“.", "Give a name and phone, e.g. “New client Marius Kairys +37064444444”.", "Укажите имя и телефон, напр. «Новый клиент Marius Kairys +37064444444»."))
+        // "Naujas klientas Jonas Jonaitis +370… BMW X5 ABC123" also registers the car.
+        val model = AssistantNlu.findVehicle(parsed.raw)
+        val plate = parsed.plate ?: ""
+        val carModel = model.ifEmpty { plate }
+        val carText = if (carModel.isEmpty()) "" else " · $carModel" + (if (plate.isEmpty() || plate == carModel) "" else " $plate")
+        fun attach(customerID: String) {
+            if (carModel.isEmpty()) return
+            val owned = ctx.store.vehiclesFor(customerID).any {
+                if (plate.isEmpty()) it.model == carModel else it.plate.replace(" ", "").uppercase() == plate
+            }
+            if (!owned) ctx.store.addVehicle(Vehicle(customerID = customerID, model = carModel, plate = plate))
+        }
+        if (name.isEmpty() || phone.isEmpty()) return Reply(T("Nurodykite vardą ir telefoną, pvz. „Naujas klientas Marius Kairys +37064444444 BMW X5 ABC123“.", "Give a name and phone, e.g. “New client Marius Kairys +37064444444 BMW X5 ABC123”.", "Укажите имя и телефон, напр. «Новый клиент Marius Kairys +37064444444 BMW X5 ABC123»."))
         val existing = state.customers.firstOrNull { tail(it.phone) == tail(phone) }
-        if (existing != null) return clientProfile(ctx, existing).copy(text = T("Toks klientas jau yra: ${existing.fullName}.", "This client already exists: ${existing.fullName}.", "Такой клиент уже есть: ${existing.fullName}."))
+        if (existing != null) {
+            val profile = clientProfile(ctx, existing)
+            if (carModel.isEmpty() || !state.can(Permission.CLIENTS_UPDATE)) {
+                return profile.copy(text = T("Toks klientas jau yra: ${existing.fullName}.", "This client already exists: ${existing.fullName}.", "Такой клиент уже есть: ${existing.fullName}."))
+            }
+            val add = Action(T("Pridėti automobilį", "Add car", "Добавить авто"), Kind.CONFIRM) {
+                attach(existing.id)
+                ctx.session.lastCustomerID = existing.id
+                Reply(T("Automobilis pridėtas: ${existing.fullName}$carText.", "Car added: ${existing.fullName}$carText.", "Авто добавлено: ${existing.fullName}$carText."))
+            }
+            return profile.copy(
+                text = T("Klientas jau yra: ${existing.fullName}. Pridėti automobilį$carText?", "Client already exists: ${existing.fullName}. Add the car$carText?", "Клиент уже есть: ${existing.fullName}. Добавить авто$carText?"),
+                actions = listOf(add) + profile.actions,
+            )
+        }
         return Reply(
             T("Sukurti klientą?", "Create this client?", "Создать клиента?"),
-            listOf(Item(name, phone)),
+            listOf(Item(name, phone + carText)),
             actions = listOf(Action(T("Sukurti klientą", "Create client", "Создать клиента"), Kind.CONFIRM) {
                 val customer = ctx.store.findOrCreateCustomer(name, phone)
+                attach(customer.id)
                 ctx.session.lastCustomerID = customer.id
-                Reply(T("Klientas sukurtas: ${customer.fullName}.", "Client created: ${customer.fullName}.", "Клиент создан: ${customer.fullName}."))
+                Reply(T("Klientas sukurtas: ${customer.fullName}$carText.", "Client created: ${customer.fullName}$carText.", "Клиент создан: ${customer.fullName}$carText."))
             }),
         )
     }

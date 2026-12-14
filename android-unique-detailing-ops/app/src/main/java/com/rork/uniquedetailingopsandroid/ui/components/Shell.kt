@@ -322,6 +322,8 @@ fun Screen(
     toolbar: (@Composable () -> Unit)? = null,
     actionBar: (@Composable () -> Unit)? = null,
     wide: Boolean = false,
+    /** Replaces the visible title (e.g. a view switcher). */
+    lead: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
@@ -336,7 +338,9 @@ fun Screen(
                 .padding(horizontal = Metrics.gutter, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(Modifier.weight(1f)) {
+            if (lead != null) {
+                Box(Modifier.weight(1f).padding(end = 8.dp)) { lead() }
+            } else Column(Modifier.weight(1f)) {
                 Text(
                     text = title,
                     fontSize = 22.sp,
