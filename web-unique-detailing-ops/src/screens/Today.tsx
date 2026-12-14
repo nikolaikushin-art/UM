@@ -31,7 +31,7 @@ import { Screen } from "@/components/Shell";
 import { canSeeMoney, jobProgress, completedStepCount, type SupplierOrder } from "@/lib/domain";
 import { SupplierOrdersSheet } from "@/screens/StudioPages";
 import * as fmt from "@/lib/format";
-import { placeLabel, workshopBoard } from "@/lib/zones";
+import { nextBooking, placeLabel, workshopBoard, zoneQueue } from "@/lib/zones";
 import { bayTitle, zoneTitle } from "@/lib/zoneTitles";
 import { useStore } from "@/lib/store";
 
@@ -57,6 +57,13 @@ export function Today({
   // Apžvalga (the workshop floor) always opens first; Pajamos / Šiandien is the
   // existing day dashboard, one tap away.
   const [view, setView] = useState<"overview" | "day">("overview");
+  // The zone shown in detail (bottom switches); null = all zones at a glance.
+  const [zoneFocus, setZoneFocus] = useState<string | null>(null);
+  const zoneRows = useMemo(
+    () => workshopBoard(store.zones, store.bays, store.jobs).filter((row) => row.bays.length > 0),
+    [store.zones, store.bays, store.jobs],
+  );
+  const focusedZone = zoneRows.find((row) => row.zone.id === zoneFocus) ? zoneFocus : null;
 
   const myJobs = useMemo(
     () =>
@@ -90,6 +97,38 @@ export function Today({
           </span>
         </>
       }
+      actionBar={
+        zoneRows.length ? (
+          <div className="flex gap-2 overflow-x-auto" role="tablist" aria-label={L10n.t("Zonos", "Zones", "Зоны")} data-testid="zone-switches">
+            {zoneRows.map(({ zone, bays, occupied }) => {
+              const on = focusedZone === zone.id;
+              return (
+                <button
+                  key={zone.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  data-testid={`zone-switch-${zone.id}`}
+                  onClick={() => {
+                    setZoneFocus(on ? null : zone.id);
+                    setView("overview");
+                  }}
+                  className={`brand-pressable flex min-h-[52px] flex-1 flex-col items-center justify-center rounded-[14px] px-1 transition-colors ${
+                    zoneRows.length > 3 ? "min-w-[110px]" : "min-w-0"
+                  } ${
+                    on ? "bg-accent text-white" : "bg-elevated text-ink"
+                  }`}
+                >
+                  <span className="max-w-full truncate text-[clamp(11px,3vw,15px)] font-bold tracking-tight">{zoneTitle(zone.name)}</span>
+                  <span className="tnum text-[12px] font-semibold opacity-80">
+                    {occupied}/{bays.length}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        ) : undefined
+      }
       wide
       toolbar={
         <div className="flex items-center gap-1">
@@ -109,7 +148,13 @@ export function Today({
         </div>
       }
     >
-      {view === "overview" ? (
+      {view === "overview" && focusedZone ? (
+        <ZoneDashboard
+          zoneID={focusedZone}
+          onOpenJob={onOpenJob}
+          onBook={store.can("orders.create") ? (bay) => onNewOrder({ start: nextSlot(), bay }) : undefined}
+        />
+      ) : view === "overview" ? (
         <WorkshopBoard onOpenJob={onOpenJob} onBook={store.can("orders.create") ? (bay) => onNewOrder({ start: nextSlot(), bay }) : undefined} />
       ) : (
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-start">
@@ -576,5 +621,124 @@ function LowStockCard() {
         ) : null}
       </div>
     </BrandCard>
+  );
+}
+
+
+/**
+ * One zone in detail: every bay with the car, client, service, who is working,
+ * the time, progress and (for roles that see money) the amount — then today's
+ * queue for the zone.
+ */
+function ZoneDashboard({ zoneID, onOpenJob, onBook }: { zoneID: string; onOpenJob: (id: string) => void; onBook?: (bayID: string) => void }) {
+  const store = useStore();
+  const row = workshopBoard(store.zones, store.bays, store.jobs).find((item) => item.zone.id === zoneID);
+  if (!row) return null;
+  const queue = zoneQueue(zoneID, store.bays, store.jobs);
+  const ready = row.bays.filter((item) => item.job?.status === "ready").length;
+  const money = canSeeMoney(store.role);
+  const clients = store.can("clients.read");
+  const stat = (value: number, label: string, tone: string) => (
+    <BrandCard className="flex-1 !p-3 text-center">
+      <p className={`tnum text-[22px] font-bold ${tone}`}>{value}</p>
+      <p className="truncate text-[12px] text-ink-secondary">{label}</p>
+    </BrandCard>
+  );
+  return (
+    <div className="flex flex-col gap-3" data-testid={`zone-dashboard-${zoneID}`}>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="truncate text-[24px] font-bold">{zoneTitle(row.zone.name)}</h2>
+        <span className="tnum text-[14px] font-semibold text-ink-secondary">
+          {L10n.t(`${row.occupied} iš ${row.bays.length} užimta`, `${row.occupied} of ${row.bays.length} occupied`, `${row.occupied} из ${row.bays.length} занято`)}
+        </span>
+      </div>
+      <div className="flex gap-2">
+        {stat(row.occupied, L10n.t("Viduje", "Inside", "Внутри"), "text-accent")}
+        {stat(ready, L10n.t("Paruošti", "Ready", "Готовы"), "text-success")}
+        {stat(queue.length, L10n.t("Atvyks šiandien", "Due today", "Приедут сегодня"), "text-warning")}
+      </div>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {row.bays.map(({ bay, job, more }) => {
+          const next = job ? null : nextBooking(bay.id, store.jobs);
+          const body = (
+            <>
+              <div className="flex items-center gap-2">
+                <span className={`h-2 w-2 shrink-0 rounded-full ${job ? "bg-accent" : "bg-success"}`} aria-hidden />
+                <span className="flex-1 truncate text-[15px] font-bold">{bayTitle(bay.name)}</span>
+                {job ? <StatusBadge status={job.status} compact /> : <span className="text-[12px] font-semibold text-success">{L10n.t("Laisvas", "Free", "Свободен")}</span>}
+              </div>
+              {job ? (
+                <div className="mt-2 flex flex-col gap-1 text-[14px] text-ink-secondary">
+                  <p className="truncate text-[19px] font-bold text-ink">{job.vehicle}</p>
+                  {job.plate ? <p className="font-mono text-[13px] font-semibold">{job.plate}</p> : null}
+                  <p className="truncate">{job.service}</p>
+                  {clients ? <p className="truncate">{job.customerName}{job.customerPhone ? ` · ${job.customerPhone}` : ""}</p> : null}
+                  <p className="tnum">{fmt.timeRange(job.start, job.end)}</p>
+                  <p className="truncate">{job.assignedTo || L10n.t("Meistras nepriskirtas", "No technician yet", "Мастер не назначен")}</p>
+                  {job.steps.length ? (
+                    <div className="mt-1">
+                      <div className="h-1.5 overflow-hidden rounded-full bg-elevated">
+                        <div className="h-full bg-accent" style={{ width: `${Math.round(jobProgress(job) * 100)}%` }} />
+                      </div>
+                      <p className="mt-1 text-[12px]">
+                        {L10n.t(`Etapai: ${completedStepCount(job)} iš ${job.steps.length}`, `Steps: ${completedStepCount(job)} of ${job.steps.length}`, `Этапы: ${completedStepCount(job)} из ${job.steps.length}`)}
+                      </p>
+                    </div>
+                  ) : null}
+                  <div className="mt-1 flex items-center justify-between">
+                    <span className="text-[12px] font-semibold text-warning">
+                      {more > 0 ? L10n.t(`Dar ${more} bokse`, `+${more} more in bay`, `Ещё ${more} в боксе`) : ""}
+                    </span>
+                    {money ? <span className="tnum text-[17px] font-bold text-ink">{fmt.money(jobTotal(job))}</span> : null}
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-2 flex flex-col gap-1 text-[14px] text-ink-secondary">
+                  <p className="truncate">
+                    {next
+                      ? L10n.t(`Kitas: ${fmt.time(next.start)} · ${next.vehicle}`, `Next: ${fmt.time(next.start)} · ${next.vehicle}`, `Следующий: ${fmt.time(next.start)} · ${next.vehicle}`)
+                      : L10n.t("Šiandien daugiau rezervacijų nėra", "No more bookings today", "Сегодня записей больше нет")}
+                  </p>
+                  {onBook ? <p className="text-[12px] font-semibold text-success">{L10n.t("Paspauskite – nauja rezervacija", "Tap to book", "Нажмите – новая запись")}</p> : null}
+                </div>
+              )}
+            </>
+          );
+          const base = `min-w-0 rounded-[16px] border p-4 text-left ${job ? "border-accent/40 bg-accent/5" : "border-divider bg-surface"}`;
+          return job ? (
+            <button key={bay.id} type="button" className={`${base} brand-pressable`} onClick={() => onOpenJob(job.id)} data-testid={`zone-bay-${bay.id}`}>
+              {body}
+            </button>
+          ) : onBook ? (
+            <button key={bay.id} type="button" className={`${base} brand-pressable`} onClick={() => onBook(bay.id)} data-testid={`zone-bay-${bay.id}`}>
+              {body}
+            </button>
+          ) : (
+            <div key={bay.id} className={base} data-testid={`zone-bay-${bay.id}`}>
+              {body}
+            </div>
+          );
+        })}
+      </div>
+      {queue.length ? (
+        <BrandCard>
+          <SectionHeader title={L10n.t("Eilė šiandien", "Today's queue", "Очередь на сегодня")} trailing={String(queue.length)} />
+          <div className="mt-2 flex flex-col divide-y divide-divider">
+            {queue.map((job) => (
+              <button key={job.id} type="button" className="brand-pressable flex items-center gap-3 py-2.5 text-left" onClick={() => onOpenJob(job.id)}>
+                <span className="tnum w-12 shrink-0 text-[15px] font-bold text-accent">{fmt.time(job.start)}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] font-semibold">{job.vehicle}</span>
+                  <span className="block truncate text-[12px] text-ink-secondary">
+                    {[job.service, clients ? job.customerName : "", job.assignedTo].filter(Boolean).join(" · ")}
+                  </span>
+                </span>
+                <span className="shrink-0 text-[12px] font-semibold text-ink-tertiary">{placeLabel(store.zones, store.bays, job).split(" · ").pop()}</span>
+              </button>
+            ))}
+          </div>
+        </BrandCard>
+      ) : null}
+    </div>
   );
 }

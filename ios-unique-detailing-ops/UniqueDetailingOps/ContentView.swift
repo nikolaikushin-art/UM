@@ -115,6 +115,10 @@ struct ContentView: View {
             .background { AssistantFloatingButton() }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
+            if !router.isDetailPresented && router.selection == .today {
+                ZoneSwitcherBar(isWide: isWide)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
             if !router.isDetailPresented {
                 BottomTabBar(tabs: tabs, selection: router.selection, isWide: isWide) { tab in
                     router.select(tab)

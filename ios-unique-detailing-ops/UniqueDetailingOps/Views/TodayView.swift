@@ -55,7 +55,13 @@ struct TodayView: View {
                         // stack spacing after the (zero-height) scroll anchor.
                         .padding(.top, -14)
 
-                        if homeView == .overview {
+                        if homeView == .overview, let zoneID = router.zoneFocus, Zones.activeZones(store.zones).contains(where: { $0.id == zoneID }) {
+                            ZoneDashboardView(
+                                zoneID: zoneID,
+                                onOpenJob: { jobID in router.push(.job(jobID)) },
+                                onBook: store.can(.ordersCreate) ? { bayID in bookingBay = BookBay(id: bayID) } : nil
+                            )
+                        } else if homeView == .overview {
                             WorkshopBoardView(
                                 onOpenJob: { jobID in router.push(.job(jobID)) },
                                 onBook: store.can(.ordersCreate) ? { bayID in bookingBay = BookBay(id: bayID) } : nil
@@ -88,6 +94,10 @@ struct TodayView: View {
             }
             .sheet(isPresented: $isCreating) {
                 NewOrderSheet()
+            }
+            // A zone switch at the bottom always shows that zone's floor (Apžvalga).
+            .onChange(of: router.zoneFocus) { _, zone in
+                if zone != nil, homeView != .overview { homeView = .overview }
             }
             .sheet(item: $bookingBay) { item in
                 NewOrderSheet(preselectedBayID: item.id)
@@ -777,5 +787,207 @@ struct WorkshopBoardView: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("board.bay.\(item.bay.id)")
         }
+    }
+}
+
+
+/// One zone in detail: every bay with the car in it, the client, the service,
+/// who is working, when it started and is due, progress and (for roles that
+/// see money) the amount — then today's queue for the zone.
+struct ZoneDashboardView: View {
+    @Environment(AppStore.self) private var store
+    @Environment(\.isWideLayout) private var isWideLayout
+    let zoneID: String
+    let onOpenJob: (UUID) -> Void
+    var onBook: ((String) -> Void)? = nil
+
+    var body: some View {
+        let board = Zones.workshopBoard(zones: store.zones, bays: store.bays, jobs: store.jobs)
+        if let row = board.first(where: { $0.zone.id == zoneID }) {
+            let queue = Zones.zoneQueue(zoneID: zoneID, bays: store.bays, jobs: store.jobs)
+            let ready = row.bays.compactMap(\.job).filter { $0.status == .ready }.count
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(Zones.zoneTitle(row.zone.name))
+                        .font(.system(size: 26, weight: .bold))
+                        .foregroundStyle(Theme.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Spacer()
+                    Text(L10n.t("\(row.occupied) iš \(row.bays.count) užimta", "\(row.occupied) of \(row.bays.count) occupied", "\(row.occupied) из \(row.bays.count) занято"))
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Theme.textSecondary)
+                        .monospacedDigit()
+                }
+                HStack(spacing: 8) {
+                    stat("\(row.occupied)", L10n.t("Viduje", "Inside", "Внутри"), Theme.accent)
+                    stat("\(ready)", L10n.t("Paruošti", "Ready", "Готовы"), Theme.success)
+                    stat("\(queue.count)", L10n.t("Atvyks šiandien", "Due today", "Приедут сегодня"), Theme.warning)
+                }
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: isWideLayout ? 320 : 280), spacing: 12, alignment: .top)], spacing: 12) {
+                    ForEach(row.bays) { item in
+                        bayCard(item)
+                    }
+                }
+                if !queue.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        SectionHeader(title: L10n.t("Eilė šiandien", "Today's queue", "Очередь на сегодня"), trailing: "\(queue.count)")
+                        ForEach(queue) { job in
+                            Button { onOpenJob(job.id) } label: { queueRow(job) }
+                                .buttonStyle(.pressable)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .brandCard(padding: 14)
+                }
+            }
+            .accessibilityIdentifier("zoneDashboard.\(zoneID)")
+        }
+    }
+
+    private func stat(_ value: String, _ label: String, _ tint: Color) -> some View {
+        VStack(spacing: 2) {
+            Text(value)
+                .font(.system(size: 22, weight: .bold))
+                .foregroundStyle(tint)
+                .monospacedDigit()
+            Text(label)
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 10)
+        .brandCard(padding: 0)
+    }
+
+    @ViewBuilder
+    private func bayCard(_ item: BoardBay) -> some View {
+        let content = VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Circle().fill(item.job == nil ? Theme.success : Theme.accent).frame(width: 8, height: 8)
+                Text(Zones.bayTitle(item.bay.name))
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(Theme.textPrimary)
+                    .lineLimit(1)
+                Spacer()
+                Text(item.job?.status.title ?? L10n.t("Laisvas", "Free", "Свободен"))
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(item.job?.status.tint ?? Theme.success)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background((item.job?.status.tint ?? Theme.success).opacity(0.14), in: .capsule)
+            }
+            if let job = item.job {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(job.vehicle)
+                        .font(.system(size: 19, weight: .bold))
+                        .foregroundStyle(Theme.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    if !job.plate.isEmpty {
+                        Text(job.plate)
+                            .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                            .foregroundStyle(Theme.textSecondary)
+                    }
+                }
+                line("wrench.and.screwdriver", job.service)
+                if store.can(.clientsRead) {
+                    line("person", job.customerPhone.isEmpty ? job.customerName : "\(job.customerName) · \(job.customerPhone)")
+                }
+                line("clock", L10n.t("\(Formatters.time(job.start))–\(Formatters.time(job.end))", "\(Formatters.time(job.start))–\(Formatters.time(job.end))", "\(Formatters.time(job.start))–\(Formatters.time(job.end))"))
+                line("person.badge.clock", job.assignedTo.isEmpty ? L10n.t("Meistras nepriskirtas", "No technician yet", "Мастер не назначен") : job.assignedTo)
+                if !job.steps.isEmpty {
+                    VStack(alignment: .leading, spacing: 4) {
+                        ProgressView(value: Double(job.completedStepCount), total: Double(job.steps.count))
+                            .tint(Theme.accent)
+                        Text(L10n.t("Etapai: \(job.completedStepCount) iš \(job.steps.count)", "Steps: \(job.completedStepCount) of \(job.steps.count)", "Этапы: \(job.completedStepCount) из \(job.steps.count)"))
+                            .font(.system(size: 12))
+                            .foregroundStyle(Theme.textSecondary)
+                    }
+                }
+                HStack {
+                    if item.more > 0 {
+                        Text(L10n.t("Dar \(item.more) bokse", "+\(item.more) more in bay", "Ещё \(item.more) в боксе"))
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(Theme.warning)
+                    }
+                    Spacer()
+                    if store.role.canSeeMoney {
+                        Text(Formatters.money(job.total))
+                            .font(.system(size: 17, weight: .bold))
+                            .monospacedDigit()
+                            .foregroundStyle(Theme.textPrimary)
+                    }
+                }
+            } else {
+                if let next = Zones.nextBooking(bayID: item.bay.id, jobs: store.jobs) {
+                    line("calendar", L10n.t("Kitas: \(Formatters.time(next.start)) · \(next.vehicle)", "Next: \(Formatters.time(next.start)) · \(next.vehicle)", "Следующий: \(Formatters.time(next.start)) · \(next.vehicle)"))
+                } else {
+                    line("calendar", L10n.t("Šiandien daugiau rezervacijų nėra", "No more bookings today", "Сегодня записей больше нет"))
+                }
+                if onBook != nil {
+                    Text(L10n.t("Paspauskite – nauja rezervacija", "Tap to book", "Нажмите – новая запись"))
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Theme.success)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(item.job == nil ? Theme.surface : Theme.accent.opacity(0.08), in: .rect(cornerRadius: Theme.cardRadius))
+        .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius).strokeBorder(item.job == nil ? Theme.divider : Theme.accent.opacity(0.4), lineWidth: 1))
+
+        if let job = item.job {
+            Button { onOpenJob(job.id) } label: { content }
+                .buttonStyle(.pressable)
+                .accessibilityIdentifier("zoneBay.\(item.bay.id)")
+        } else if let onBook {
+            Button { onBook(item.bay.id) } label: { content }
+                .buttonStyle(.pressable)
+                .accessibilityIdentifier("zoneBay.\(item.bay.id)")
+        } else {
+            content.accessibilityIdentifier("zoneBay.\(item.bay.id)")
+        }
+    }
+
+    private func line(_ symbol: String, _ text: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol)
+                .font(.system(size: 13))
+                .foregroundStyle(Theme.textTertiary)
+                .frame(width: 18)
+            Text(text)
+                .font(.system(size: 14))
+                .foregroundStyle(Theme.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+        }
+    }
+
+    private func queueRow(_ job: Job) -> some View {
+        HStack(spacing: 12) {
+            Text(Formatters.time(job.start))
+                .font(.system(size: 15, weight: .bold))
+                .monospacedDigit()
+                .foregroundStyle(Theme.accent)
+                .frame(width: 52, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(job.vehicle)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Theme.textPrimary)
+                    .lineLimit(1)
+                Text([job.service, store.can(.clientsRead) ? job.customerName : "", job.assignedTo].filter { !$0.isEmpty }.joined(separator: " · "))
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.textSecondary)
+                    .lineLimit(1)
+            }
+            Spacer()
+            Text(Zones.placeLabel(zones: store.zones, bays: store.bays, job: job).components(separatedBy: " · ").last ?? "")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(Theme.textTertiary)
+        }
+        .contentShape(.rect)
     }
 }

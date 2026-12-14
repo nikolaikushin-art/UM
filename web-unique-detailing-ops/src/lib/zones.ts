@@ -320,3 +320,50 @@ export const workshopBoard = <J extends BoardJob>(zones: Zone[], bays: Bay[], jo
     return { zone, bays: rows, occupied: rows.filter((row) => row.job).length };
   });
 };
+
+/* ------------------------------------------------------------------------ */
+/* One zone's day (zone dashboard)                                          */
+/* ------------------------------------------------------------------------ */
+
+type DayJob = BoardJob & { start: string; price: number; discount: number };
+
+export interface ZoneDay<J> {
+  /** Booked for this zone on the day and not in the studio yet, by start time. */
+  queue: J[];
+  /** All of the zone's orders on the day (any status). */
+  cars: number;
+  /** Handed over on the day. */
+  done: number;
+  /** Sum of the day's orders after discounts. */
+  revenue: number;
+}
+
+const sameDay = (iso: string, day: Date): boolean => {
+  const date = new Date(iso);
+  return date.getFullYear() === day.getFullYear() && date.getMonth() === day.getMonth() && date.getDate() === day.getDate();
+};
+
+/** The zone's orders for a day: the queue still to come and the day's totals. */
+export const zoneDay = <J extends DayJob>(zoneID: string, bays: Bay[], jobs: J[], day: Date = new Date()): ZoneDay<J> => {
+  const inZone = new Set(bays.filter((bay) => bay.zoneId === zoneID).map((bay) => bay.id));
+  const today = jobs.filter((job) => inZone.has(jobBayID(job)) && sameDay(job.start, day));
+  return {
+    queue: today.filter((job) => job.status === "scheduled").sort((a, b) => Date.parse(a.start) - Date.parse(b.start)),
+    cars: today.length,
+    done: today.filter((job) => job.status === "done").length,
+    revenue: today.reduce((sum, job) => sum + Math.max(job.price - job.discount, 0), 0),
+  };
+};
+
+/** Today's bookings in a zone that are not in yet, earliest first. */
+export const zoneQueue = <J extends BoardJob & { start: string }>(zoneID: string, bays: Bay[], jobs: J[], day = new Date()): J[] => {
+  const ids = new Set(bays.filter((bay) => bay.zoneId === zoneID).map((bay) => bay.id));
+  const same = (iso: string) => new Date(iso).toDateString() === day.toDateString();
+  return jobs.filter((job) => job.status === "scheduled" && ids.has(jobBayID(job)) && same(job.start)).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+};
+
+/** The next booking in a bay today (shown on a free bay). */
+export const nextBooking = <J extends BoardJob & { start: string; end: string }>(bayID: string, jobs: J[], after = new Date()): J | null =>
+  jobs
+    .filter((job) => job.status === "scheduled" && jobBayID(job) === bayID && new Date(job.start).toDateString() === after.toDateString() && Date.parse(job.end) > after.getTime())
+    .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))[0] ?? null;

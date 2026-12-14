@@ -292,3 +292,21 @@ extension Zones {
         }
     }
 }
+
+// MARK: - One zone in detail (zone dashboards)
+
+extension Zones {
+    /// Today's bookings in a zone that are not in yet, earliest first.
+    static func zoneQueue(zoneID: String, bays: [Bay], jobs: [Job], day: Date = Date(), calendar: Calendar = .current) -> [Job] {
+        let ids = Set(bays.filter { $0.zoneId == zoneID }.map(\.id))
+        return jobs
+            .filter { $0.status == .scheduled && ids.contains(jobBayID($0)) && calendar.isDate($0.start, inSameDayAs: day) }
+            .sorted { $0.start < $1.start }
+    }
+
+    /// The next booking in a bay today (shown on a free bay).
+    static func nextBooking(bayID: String, jobs: [Job], after: Date = Date(), calendar: Calendar = .current) -> Job? {
+        jobs.filter { $0.status == .scheduled && jobBayID($0) == bayID && calendar.isDate($0.start, inSameDayAs: after) && $0.end > after }
+            .min { $0.start < $1.start }
+    }
+}

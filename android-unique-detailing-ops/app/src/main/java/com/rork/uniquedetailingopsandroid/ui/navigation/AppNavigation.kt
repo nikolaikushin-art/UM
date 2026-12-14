@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import com.rork.uniquedetailingopsandroid.ui.components.AppTab
 import com.rork.uniquedetailingopsandroid.ui.components.BottomTabBar
+import com.rork.uniquedetailingopsandroid.ui.screens.ZoneSwitcherBar
 import com.rork.uniquedetailingopsandroid.ui.components.NavigationRail
 import com.rork.uniquedetailingopsandroid.ui.components.WideLayoutBreakpoint
 import com.rork.uniquedetailingopsandroid.ui.screens.AppLockScreen
@@ -194,6 +195,8 @@ private fun SignedInShell(
 
     // A section the role cannot see must never stay selected after a role change.
     if (!tabs.contains(tab)) tab = AppTab.TODAY
+    // The zone shown in detail on Šiandien (bottom zone switches); null = all zones.
+    var zoneFocus by remember { mutableStateOf<String?>(null) }
 
     // System back closes the pushed card before it leaves the app.
     BackHandler(enabled = detail != null) { detail = null }
@@ -222,6 +225,7 @@ private fun SignedInShell(
                         onDetail = { detail = it },
                         onNewOrder = { isCreatingOrder = true },
                         onBookBay = { bookingBay = it },
+                        zoneFocus = zoneFocus,
                         onOpenNotifications = { isShowingNotifications = true },
                         onConvertLead = { convertingLeadID = it },
                     )
@@ -249,6 +253,7 @@ private fun SignedInShell(
                         onDetail = { detail = it },
                         onNewOrder = { isCreatingOrder = true },
                         onBookBay = { bookingBay = it },
+                        zoneFocus = zoneFocus,
                         onOpenNotifications = { isShowingNotifications = true },
                         onConvertLead = { convertingLeadID = it },
                     )
@@ -262,6 +267,9 @@ private fun SignedInShell(
                     }
                 }
                 // The bar steps aside while a full-screen card is open.
+                if (detail == null && tab == AppTab.TODAY) {
+                    ZoneSwitcherBar(state, zoneFocus) { zoneFocus = it }
+                }
                 if (detail == null) {
                     BottomTabBar(tabs = tabs, selection = tab) { tab = it }
                 }
@@ -338,6 +346,7 @@ private fun ShellContent(
     onBookBay: (String) -> Unit,
     onOpenNotifications: () -> Unit,
     onConvertLead: (String) -> Unit,
+    zoneFocus: String? = null,
 ) {
     AnimatedContent(
         targetState = detail to tab,
@@ -390,6 +399,7 @@ private fun ShellContent(
                         onNewOrder = onNewOrder,
                         onBookBay = onBookBay,
                         onOpenNotifications = onOpenNotifications,
+                        zoneFocus = zoneFocus,
                     )
 
                     AppTab.ORDERS -> OrdersScreen(
