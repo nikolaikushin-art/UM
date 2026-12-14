@@ -555,6 +555,62 @@ final class SyncEngine {
         store.save(state, key: "syncState")
     }
 
+    // MARK: - Server session (role checks on the server)
+
+    /// The signed-in person's server token (POST /auth/session). With it the
+    /// server applies that person's role to what this device may read and
+    /// write. Without it (offline sign-in, older server) sync works as before.
+    nonisolated struct UserSession: Codable, Sendable {
+        let token: String
+        let staffId: String
+        let expiresAt: String
+    }
+
+    nonisolated static let userSessionKey = "syncUserSession"
+
+    var userToken: String? {
+        guard let session = secureStore.load(UserSession.self, key: Self.userSessionKey),
+              let expiry = Self.parseDate(session.expiresAt),
+              expiry > Date() else { return nil }
+        return session.token
+    }
+
+    nonisolated private static func parseDate(_ text: String) -> Date? {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter.date(from: text) ?? ISO8601DateFormatter().date(from: text)
+    }
+
+    func clearUserSession() {
+        secureStore.delete(key: Self.userSessionKey)
+    }
+
+    /// Signs the person in on the server in the background; never throws.
+    func signInOnServer(email: String, password: String) async {
+        guard let config, config.isValid else { return }
+        let base = config.url.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        guard let url = URL(string: base + "/auth/session"),
+              let body = try? JSONSerialization.data(withJSONObject: ["email": email, "password": password]) else { return }
+        var request = URLRequest(url: url, timeoutInterval: 20)
+        request.httpMethod = "POST"
+        request.setValue(config.anonKey.trimmingCharacters(in: .whitespacesAndNewlines), forHTTPHeaderField: "apikey")
+        request.setValue(config.studioKey.trimmingCharacters(in: .whitespacesAndNewlines), forHTTPHeaderField: "x-studio-key")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = body
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              (response as? HTTPURLResponse)?.statusCode == 200,
+              let session = try? JSONDecoder().decode(UserSession.self, from: data) else { return }
+        let previous = secureStore.load(UserSession.self, key: Self.userSessionKey)
+        secureStore.save(session, key: Self.userSessionKey)
+        // Another person on this device (a shared zone iPad): read everything
+        // again with their rights, so nothing their role may see is missing.
+        if let previous, previous.staffId != session.staffId {
+            state.cursor = 0
+            saveState()
+        }
+        await sync()
+    }
+
     /// One full round. Safe to call any time; concurrent calls are merged.
     func sync() async {
         guard let config else {
@@ -614,6 +670,7 @@ final class SyncEngine {
         request.setValue(key, forHTTPHeaderField: "apikey")
         request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
         request.setValue(config.studioKey.trimmingCharacters(in: .whitespacesAndNewlines), forHTTPHeaderField: "x-studio-key")
+        if let token = userToken { request.setValue(token, forHTTPHeaderField: "x-user-token") }
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if let body {
@@ -621,6 +678,8 @@ final class SyncEngine {
             request.httpBody = body
         }
         let (data, response) = try await URLSession.shared.data(for: request)
+        // The person's token no longer works (left, deactivated, expired).
+        if (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "x-user-session") == "invalid" { clearUserSession() }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else {
             let text = String(data: data.prefix(200), encoding: .utf8) ?? ""
@@ -735,3 +794,4 @@ final class SyncEngine {
         }
     }
 }
+

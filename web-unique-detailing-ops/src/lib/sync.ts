@@ -112,6 +112,69 @@ export const saveSyncConfig = (config: SyncConfig | null): void => {
   }
 };
 
+/* --------------------------------------------------------- user session */
+
+/**
+ * The signed-in person's server token (POST /auth/session). It lets the server
+ * apply that person's role to what this device may read and write. Without it
+ * (offline sign-in, older server) sync works as before.
+ */
+const USER_SESSION_KEY = "umw.sync.user";
+
+interface UserSession {
+  token: string;
+  staffId: string;
+  expiresAt: string;
+}
+
+export const loadUserSession = (): UserSession | null => {
+  try {
+    const raw = localStorage.getItem(USER_SESSION_KEY);
+    const value = raw ? (JSON.parse(raw) as UserSession) : null;
+    return value && typeof value.token === "string" && Date.parse(value.expiresAt) > Date.now() ? value : null;
+  } catch {
+    return null;
+  }
+};
+
+export const clearUserSession = (): void => {
+  try {
+    localStorage.removeItem(USER_SESSION_KEY);
+  } catch {
+    /* nothing stored */
+  }
+};
+
+/** Signs the person in on the server; true when a token was stored. Never throws. */
+export const requestUserSession = async (email: string, password: string, onPersonChanged?: () => void): Promise<boolean> => {
+  const config = loadSyncConfig();
+  if (!config || typeof fetch !== "function") return false;
+  try {
+    const response = await fetch(`${config.url.trim().replace(/\/+$/, "")}/auth/session`, {
+      method: "POST",
+      headers: { apikey: config.anonKey.trim(), "x-studio-key": config.studioKey.trim(), "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    if (!response.ok) return false;
+    const body = (await response.json()) as Partial<UserSession>;
+    if (typeof body.token !== "string" || typeof body.staffId !== "string" || typeof body.expiresAt !== "string") return false;
+    const previous = loadUserSession();
+    localStorage.setItem(USER_SESSION_KEY, JSON.stringify({ token: body.token, staffId: body.staffId, expiresAt: body.expiresAt }));
+    // Another person on this device (a shared zone iPad): re-read everything
+    // with their rights, so nothing the previous role could not see is missing.
+    if (previous && previous.staffId !== body.staffId) onPersonChanged?.();
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/** Headers that identify the signed-in person to the server, if known. */
+export const userHeaders = (): Record<string, string> => {
+  const session = loadUserSession();
+  return session ? { "x-user-token": session.token } : {};
+};
+
 export const isValidConfig = (config: Partial<SyncConfig> | null | undefined): config is SyncConfig =>
   !!config &&
   typeof config.url === "string" &&
@@ -269,6 +332,13 @@ export class SyncEngine {
     }, delayMs);
   }
 
+  /** Pulls everything again from the start (another person signed in on this device). */
+  repull(): void {
+    this.state = { ...this.state, cursor: 0 };
+    this.saveState();
+    void this.sync();
+  }
+
   /** Forgets everything this device knew about the server (e.g. new studio). */
   reset(): void {
     this.state = { cursor: 0, initialised: false, fingerprints: {} };
@@ -339,7 +409,13 @@ export class SyncEngine {
       Authorization: `Bearer ${config.anonKey.trim()}`,
       "x-studio-key": config.studioKey.trim(),
       "Content-Type": "application/json",
+      ...userHeaders(),
     };
+  }
+
+  /** A response saying the person's token is no longer valid (left, deactivated, expired). */
+  private noteSession(response: Response): void {
+    if (response.headers.get("x-user-session") === "invalid") clearUserSession();
   }
 
   private endpoint(config: SyncConfig): string {
@@ -389,6 +465,7 @@ export class SyncEngine {
         headers: { ...this.headers(config), Prefer: "resolution=merge-duplicates,return=minimal" },
         body: JSON.stringify(batch),
       });
+      this.noteSession(response);
       if (!response.ok) throw new Error(`Sync push ${response.status}: ${(await response.text()).slice(0, 200)}`);
       batchDone.forEach((done) => done());
       this.saveState();
@@ -415,6 +492,7 @@ export class SyncEngine {
         `${this.endpoint(config)}?select=collection,id,data,deleted,client_ts,rev` +
         `&studio=eq.${this.studioHash}&rev=gt.${from}&order=rev.asc&limit=${PAGE}`;
       const response = await fetch(query, { headers: this.headers(config) });
+      this.noteSession(response);
       if (!response.ok) throw new Error(`Sync pull ${response.status}: ${(await response.text()).slice(0, 200)}`);
       const rows = (await response.json()) as RemoteRow[];
       if (!rows.length) break;

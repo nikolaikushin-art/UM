@@ -488,10 +488,16 @@ class AppStore(application: Application) : AndroidViewModel(application) {
                 ) + it.auditEvents,
             )
         }
+        // Server session: lets the server apply this person's role (background, offline-safe).
+        viewModelScope.launch { sync.signInOnServer(email.trim().lowercase(), password) }
         return Result.success(Unit)
     }
 
+    /** The signed-in person's server token, for Senis' server questions. */
+    val userToken: String? get() = sync.userToken
+
     fun signOut() {
+        sync.clearUserSession()
         val email = state.value.account?.email ?: ""
         logAudit(AuditAction.SIGN_OUT, objectName = email)
         mutate { current ->

@@ -17,6 +17,8 @@
  */
 import type { Pool } from "pg";
 
+import { deniedCollections, type Role } from "./access.ts";
+
 const COLLECTIONS: Record<string, number> = {
   jobs: 80,
   customers: 60,
@@ -61,9 +63,10 @@ const rateLimited = (studio: string): boolean => {
   return recent.length > LIMIT_PER_MINUTE;
 };
 
-export async function studioContext(pool: Pool, studio: string): Promise<string> {
+export async function studioContext(pool: Pool, studio: string, hidden: readonly string[] = []): Promise<string> {
   const parts: string[] = [];
   for (const [collection, limit] of Object.entries(COLLECTIONS)) {
+    if (hidden.includes(collection)) continue;
     const { rows } = await pool.query(
       `select data from sync_records
         where studio = $1 and collection = $2 and not deleted
@@ -126,6 +129,8 @@ export async function assistant(
   studio: string,
   pool: Pool,
   json: (status: number, body: unknown) => Response,
+  /** The signed-in person's role from the server session; wins over what the app says. */
+  verifiedRole?: string,
 ): Promise<Response> {
   // Any OpenAI-compatible server works: the Neon AI Gateway, or a free
   // open-source model on your own machine (Ollama, llama.cpp server, LM Studio)
@@ -145,7 +150,7 @@ export async function assistant(
   if (!question) return json(400, { message: "question is required" });
   const lang = typeof body.lang === "string" && body.lang in LANGUAGE ? body.lang : "lt";
   const now = typeof body.now === "string" ? body.now.slice(0, 60) : new Date().toISOString();
-  const role = typeof body.role === "string" ? body.role.slice(0, 20) : "";
+  const role = verifiedRole ?? (typeof body.role === "string" ? body.role.slice(0, 20) : "");
   const name = typeof body.name === "string" ? body.name.slice(0, 80) : "";
   const history = Array.isArray(body.history)
     ? body.history
@@ -154,7 +159,8 @@ export async function assistant(
         .map((m) => ({ role: m.from === "me" ? ("user" as const) : ("assistant" as const), content: m.text.slice(0, 600) }))
     : [];
 
-  const context = await studioContext(pool, studio);
+  // A verified role only sees (and lets the model see) what that role may read.
+  const context = await studioContext(pool, studio, verifiedRole ? deniedCollections(verifiedRole as Role) : []);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 25_000);
   try {

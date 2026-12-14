@@ -345,6 +345,60 @@ class SyncEngine(private val store: LocalStore, private val scope: CoroutineScop
         store.saveString("syncState", json.encodeToString(SyncStateData.serializer(), state))
     }
 
+    // ---- Server session (role checks on the server) ----
+    //
+    // The signed-in person's server token (POST /auth/session). With it the
+    // server applies that person's role to what this device may read and
+    // write. Without it (offline sign-in, older server) sync works as before.
+
+    /** The current token, when present and not expired. */
+    val userToken: String?
+        get() {
+            val raw = store.loadString(USER_SESSION_KEY) ?: return null
+            val obj = runCatching { Json.parseToJsonElement(raw).jsonObject }.getOrNull() ?: return null
+            val token = (obj["token"] as? JsonPrimitive)?.content ?: return null
+            val expires = (obj["expiresAt"] as? JsonPrimitive)?.content ?: return null
+            val expiry = runCatching { java.time.Instant.parse(expires).toEpochMilli() }.getOrNull() ?: return null
+            return token.takeIf { expiry > System.currentTimeMillis() }
+        }
+
+    fun clearUserSession() = store.remove(USER_SESSION_KEY)
+
+    /** Signs the person in on the server in the background; never throws. */
+    suspend fun signInOnServer(email: String, password: String) = withContext(Dispatchers.IO) {
+        val config = config ?: return@withContext
+        val result = runCatching {
+            val connection = URL(config.url.trim().trimEnd('/') + "/auth/session").openConnection() as HttpURLConnection
+            try {
+                connection.requestMethod = "POST"
+                connection.connectTimeout = 10_000
+                connection.readTimeout = 20_000
+                connection.setRequestProperty("apikey", config.anonKey.trim())
+                connection.setRequestProperty("x-studio-key", config.studioKey.trim())
+                connection.setRequestProperty("Content-Type", "application/json")
+                connection.doOutput = true
+                val body = buildJsonObject { put("email", email); put("password", password) }.toString()
+                connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                if (connection.responseCode != 200) null
+                else connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            } finally {
+                connection.disconnect()
+            }
+        }.getOrNull() ?: return@withContext
+        val obj = runCatching { Json.parseToJsonElement(result).jsonObject }.getOrNull() ?: return@withContext
+        val staffId = (obj["staffId"] as? JsonPrimitive)?.content ?: return@withContext
+        if ((obj["token"] as? JsonPrimitive)?.content.isNullOrEmpty()) return@withContext
+        val previous = store.loadString(USER_SESSION_KEY)?.let { runCatching { Json.parseToJsonElement(it).jsonObject }.getOrNull() }
+        store.saveString(USER_SESSION_KEY, result)
+        // Another person on this device (a shared zone tablet): read everything
+        // again with their rights, so nothing their role may see is missing.
+        if (previous != null && (previous["staffId"] as? JsonPrimitive)?.content != staffId) {
+            state = state.copy(cursor = 0)
+            saveState()
+        }
+        syncNow()
+    }
+
     suspend fun syncNow() = withContext(Dispatchers.IO) {
         val config = config ?: run {
             _status.value = SyncStatus(SyncPhase.OFF)
@@ -499,6 +553,7 @@ class SyncEngine(private val store: LocalStore, private val scope: CoroutineScop
             connection.setRequestProperty("apikey", config.anonKey.trim())
             connection.setRequestProperty("Authorization", "Bearer ${config.anonKey.trim()}")
             connection.setRequestProperty("x-studio-key", config.studioKey.trim())
+            userToken?.let { connection.setRequestProperty("x-user-token", it) }
             connection.setRequestProperty("Content-Type", "application/json")
             connection.setRequestProperty("Accept", "application/json")
             if (body != null) {
@@ -507,6 +562,8 @@ class SyncEngine(private val store: LocalStore, private val scope: CoroutineScop
                 connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
             }
             val code = connection.responseCode
+            // The person's token no longer works (left, deactivated, expired).
+            if (connection.getHeaderField("x-user-session") == "invalid") clearUserSession()
             val stream = if (code in 200..299) connection.inputStream else connection.errorStream
             val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
             if (code !in 200..299) throw IllegalStateException("Sync $method $code: ${text.take(200)}")
@@ -517,6 +574,8 @@ class SyncEngine(private val store: LocalStore, private val scope: CoroutineScop
     }
 
     companion object {
+        const val USER_SESSION_KEY = "syncUserSession"
+
         fun sha256Hex(text: String): String =
             MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
 

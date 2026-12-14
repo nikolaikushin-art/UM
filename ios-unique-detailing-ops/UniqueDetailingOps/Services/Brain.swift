@@ -46,6 +46,10 @@ nonisolated enum Brain {
         request.httpMethod = "POST"
         request.setValue(config.anonKey.trimmingCharacters(in: .whitespacesAndNewlines), forHTTPHeaderField: "apikey")
         request.setValue(config.studioKey.trimmingCharacters(in: .whitespacesAndNewlines), forHTTPHeaderField: "x-studio-key")
+        // The server then uses the signed-in person's real role, not what the app says.
+        if let session = SecureStore.shared.load(SyncEngine.UserSession.self, key: SyncEngine.userSessionKey) {
+            request.setValue(session.token, forHTTPHeaderField: "x-user-token")
+        }
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         guard let data = try? JSONEncoder().encode(body) else { return nil }
         request.httpBody = data

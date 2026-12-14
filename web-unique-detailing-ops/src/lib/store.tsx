@@ -63,6 +63,8 @@ import {
   keyById,
   loadSyncConfig,
   mergeById,
+  clearUserSession,
+  requestUserSession,
   saveSyncConfig,
 } from "./sync";
 import { seedServices } from "./priceList";
@@ -725,6 +727,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
 
       completeSignIn(member, "");
+      // Server session: lets the server apply this person's role (background, offline-safe).
+      void requestUserSession(email, password, () => syncEngine.repull());
     },
     [failedAttempts, lockoutUntil, logAudit, staff],
   );
@@ -824,6 +828,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setCurrentSessionID(null);
     setAccount(null);
     setRequiresPasswordChange(false);
+    clearUserSession();
   }, [account, currentSessionID, logAudit]);
 
   // A manager on another device changed this person's role or closed access.
@@ -897,6 +902,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
       await credentials.set(account.email, next, false);
       setRequiresPasswordChange(false);
+      // Once the new password has reached the server, renew the server session with it.
+      const email = account.email;
+      window.setTimeout(() => void requestUserSession(email, next), 4000);
       logAudit("passwordChanged", { object: account.email });
       pushNotification(
         "security",
