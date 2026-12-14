@@ -339,10 +339,13 @@ def prepare_availability():
         page = call("GET", url).json()
         territories += [t["id"] for t in page.get("data", [])]
         url = page.get("links", {}).get("next")
+    # The studio does not operate in China mainland (its AI-content rules need a
+    # state security assessment), so it is never offered there.
+    territories = [t for t in territories if t != "CHN"]
     lid = lambda t: "${" + t + "}"
     included = [{"type": "territoryAvailabilities", "id": lid(t), "attributes": {"available": True},
                  "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for t in territories]
-    payload = {"data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": True},
+    payload = {"data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": False},
                         "relationships": {"app": {"data": {"type": "apps", "id": APP_ID}},
                                           "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": lid(t)} for t in territories]}}},
                "included": included}
@@ -379,10 +382,14 @@ def set_free_price():
 
 
 def submit():
-    set_free_price()
     """Sends the prepared version to App Review (manual release afterwards)."""
+    set_free_price()
     version = editable_version()
     vid = version["id"]
+    # Always review the newest processed build.
+    build, short_version = latest_build()
+    print(f"newest processed build {build['attributes']['version']} ({short_version})")
+    ok(call("PATCH", f"/v1/appStoreVersions/{vid}/relationships/build", json={"data": {"type": "builds", "id": build["id"]}}), "newest build attached")
     existing = [s for s in get(f"/v1/apps/{APP_ID}/reviewSubmissions", **{"filter[platform]": "IOS"}).get("data", [])
                 if s["attributes"].get("state") in ("READY_FOR_REVIEW",)]
     if existing:
