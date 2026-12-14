@@ -68,7 +68,7 @@ extension NotificationKind: CaseIterable {
         switch self {
         case .job: return L10n.t("Užsakymai", "Orders", "Заказы")
         case .payment: return L10n.t("Mokėjimai ir sąskaitos", "Payments and invoices", "Оплаты и счета")
-        case .stock: return L10n.t("Sandėlis", "Warehouse", "Склад")
+        case .stock: return L10n.t("Sandėlis", "Stock", "Склад")
         case .shift: return L10n.t("Pamainos", "Shifts", "Смены")
         case .security: return L10n.t("Saugumas", "Security", "Безопасность")
         }

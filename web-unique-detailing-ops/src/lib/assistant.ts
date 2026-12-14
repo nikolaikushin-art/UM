@@ -944,7 +944,7 @@ export const orderActions = (ctx: AssistantContext, job: Job, parsed: Parsed): A
 const SECTION_TITLE = (id: string): string =>
   ({
     today: T("Šiandien", "Today", "Сегодня"), orders: T("Užsakymai", "Orders", "Заказы"), clients: T("Klientai", "Clients", "Клиенты"), team: T("Komanda", "Team", "Команда"), studio: T("Studija", "Studio", "Студия"),
-    inventory: T("Sandėlis", "Warehouse", "Склад"), prices: T("Paslaugų kainoraštis", "Service prices", "Прайс услуг"), requisites: T("Studijos rekvizitai", "Studio details", "Реквизиты студии"), sync: T("Sinchronizavimas", "Sync", "Синхронизация"),
+    inventory: T("Sandėlis", "Stock", "Склад"), prices: T("Paslaugų kainoraštis", "Service prices", "Прайс услуг"), requisites: T("Studijos rekvizitai", "Studio details", "Реквизиты студии"), sync: T("Sinchronizavimas", "Sync", "Синхронизация"),
     appearance: T("Išvaizda", "Appearance", "Оформление"), staff: T("Darbuotojai ir prieiga", "Staff and access", "Сотрудники и доступ"), permissions: T("Rolių teisės", "Role permissions", "Права ролей"), account: T("Paskyra", "Account", "Аккаунт"),
     reports: T("Ataskaitos", "Reports", "Отчёты"), payments: T("Mokėjimai ir grąžinimai", "Payments and refunds", "Оплаты и возвраты"), compliance: T("Atitiktis", "Compliance", "Соответствие"), requests: T("Duomenų prašymai", "Data requests", "Обращения по данным"),
     security: T("Saugumo centras", "Security centre", "Центр безопасности"), sessions: T("Aktyvios sesijos", "Active sessions", "Активные сессии"), notifications: T("Pranešimai", "Notifications", "Уведомления"), audit: T("Veiksmų žurnalas", "Audit journal", "Журнал действий"),

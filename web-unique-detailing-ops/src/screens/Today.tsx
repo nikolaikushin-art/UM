@@ -237,7 +237,7 @@ function MoneyCard() {
   return (
     <BrandCard>
       <div className="flex flex-col gap-3">
-        <SectionHeader title={L10n.t("Pinigai", "Money", "Деньги")} />
+        <SectionHeader title={L10n.t("Pajamos", "Revenue", "Выручка")} />
         <div className="flex gap-3">
           <StatBlock caption={L10n.t("Dienos pajamos", "Revenue today", "Выручка за день")} value={fmt.money(store.todayRevenue)} />
           <StatBlock

@@ -55,7 +55,15 @@ struct TeamView: View {
             .background(Theme.canvas.ignoresSafeArea())
             // Section title with alerts and quick add on one line; no wordmark.
             .safeAreaInset(edge: .top, spacing: 0) {
-                TabHeader(title: L10n.t("Komanda", "Team", "Команда"), isShowingNotifications: $isShowingNotifications, onAdd: nil)
+                TabHeader(isShowingNotifications: $isShowingNotifications, onAdd: nil) {
+                    let active = store.staff.filter(\.isActive)
+                    let onShift = active.filter { store.shiftState(for: $0).isOnShift }.count
+                    HeaderChip(
+                        systemImage: "circle.fill",
+                        text: L10n.t("Pamainoje \(onShift) iš \(active.count)", "On shift \(onShift) of \(active.count)", "На смене \(onShift) из \(active.count)"),
+                        tint: onShift > 0 ? Theme.success : Theme.textTertiary
+                    )
+                }
                     .padding(.horizontal, Theme.gutter)
                     .padding(.top, 4)
                     .padding(.bottom, 8)

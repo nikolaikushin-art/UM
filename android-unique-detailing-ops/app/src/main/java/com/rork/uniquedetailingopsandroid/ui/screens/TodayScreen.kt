@@ -348,7 +348,7 @@ private fun ShiftCard(store: AppStore, state: StudioState) {
 private fun MoneyCard(store: AppStore, state: StudioState) {
     BrandCard {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SectionHeader(L10n.t("Pinigai", "Money", "Деньги"))
+            SectionHeader(L10n.t("Pajamos", "Revenue", "Выручка"))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatBlock(L10n.t("Dienos pajamos", "Revenue today", "Выручка за день"), Fmt.money(store.todayRevenue()), Modifier.weight(1f))
                 StatBlock(

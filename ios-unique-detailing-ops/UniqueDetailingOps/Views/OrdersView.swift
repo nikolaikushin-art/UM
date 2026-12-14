@@ -72,22 +72,22 @@ struct OrdersView: View {
                     switch displayMode {
                     case .list: queue(isCompact: true)
                     case .schedule:
-                        // The List/Schedule switch lives inside the list's scroll
-                        // view; the schedule needs its own copy, or switching to it
-                        // left no way back to the list.
-                        VStack(spacing: 0) {
-                            modeToggle
-                                .padding(.horizontal, Theme.gutter)
-                                .padding(.vertical, 8)
-                            ScheduleContentView()
-                        }
+                        // The List/Schedule switch sits in the header line.
+                        ScheduleContentView()
                     }
                 }
             }
             .background(Theme.canvas)
             // Section title with alerts and quick add on one line; no wordmark.
             .safeAreaInset(edge: .top, spacing: 0) {
-                TabHeader(title: L10n.t("Užsakymai", "Orders", "Заказы"), isShowingNotifications: $isShowingNotifications, onAdd: { isCreating = true })
+                TabHeader(isShowingNotifications: $isShowingNotifications, onAdd: { isCreating = true }) {
+                    if !isWideLayout {
+                        modeToggle
+                            .frame(maxWidth: 240)
+                    } else {
+                        HeaderChip(systemImage: "calendar", text: Formatters.headerDate(Date()))
+                    }
+                }
                     .padding(.horizontal, Theme.gutter)
                     .padding(.top, 4)
                     .padding(.bottom, 8)
@@ -173,10 +173,6 @@ struct OrdersView: View {
 
                         summaryHeader
                             .padding(.bottom, 2)
-
-                        if !isWideLayout {
-                            modeToggle
-                        }
 
                         filterBar
 

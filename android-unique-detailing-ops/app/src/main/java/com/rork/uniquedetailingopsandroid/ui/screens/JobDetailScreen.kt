@@ -319,7 +319,7 @@ fun JobDetailScreen(
         if (showsMoney) {
             BrandCard {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SectionHeader(L10n.t("Pinigai", "Money", "Деньги"))
+                    SectionHeader(L10n.t("Mokėjimas", "Payment", "Оплата"))
                     if (job.discount > 0) {
                         InfoRow(
                             Icons.Filled.Receipt,

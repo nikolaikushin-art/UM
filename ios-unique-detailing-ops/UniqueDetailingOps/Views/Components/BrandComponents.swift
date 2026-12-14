@@ -430,26 +430,19 @@ struct LanguageSwitcher: View {
     }
 }
 
-/// Top line of a main tab: the section title on the left, alerts and quick
-/// add on the right — no wordmark, so the content starts higher.
-struct TabHeader: View {
+/// Top line of a main tab: the section's own switcher (or a compact status
+/// chip) on the left, alerts and quick add on the right — one aligned row,
+/// no wordmark and no repeated title, so the content starts high.
+struct TabHeader<Leading: View>: View {
     @Environment(AppStore.self) private var store
-    let title: String
     @Binding var isShowingNotifications: Bool
     var onAdd: (() -> Void)?
+    @ViewBuilder var leading: () -> Leading
 
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(title)
-                    .font(.system(size: 22, weight: .bold))
-                    .foregroundStyle(Theme.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .accessibilityAddTraits(.isHeader)
-                AccentRule()
-            }
-            Spacer(minLength: 8)
+            leading()
+                .frame(maxWidth: .infinity, alignment: .leading)
             Button {
                 isShowingNotifications = true
             } label: {
@@ -487,5 +480,29 @@ struct TabHeader: View {
                 .accessibilityLabel(L10n.t("Pridėti", "Add", "Добавить"))
             }
         }
+        .frame(minHeight: 44)
+    }
+}
+
+/// A small capsule for the header's left side: an icon and a short status.
+struct HeaderChip: View {
+    let systemImage: String
+    let text: String
+    var tint: Color = Theme.textSecondary
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: systemImage)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(tint)
+            Text(text)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Theme.textPrimary)
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 36)
+        .background(Theme.surface, in: Capsule())
+        .overlay(Capsule().strokeBorder(Theme.divider, lineWidth: 1))
     }
 }

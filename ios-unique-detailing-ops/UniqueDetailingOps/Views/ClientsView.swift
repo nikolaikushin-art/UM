@@ -59,8 +59,6 @@ struct ClientsView: View {
                         LazyVStack(spacing: 12) {
                             TopAnchor()
 
-                            segmentToggle
-
                             // Two columns on a tablet: the client base is the longest
                             // list in the app and a single narrow strip wastes half
                             // the screen.
@@ -130,7 +128,9 @@ struct ClientsView: View {
             }
             // Section title with alerts and quick add on one line; no wordmark.
             .safeAreaInset(edge: .top, spacing: 0) {
-                TabHeader(title: L10n.t("Klientai", "Clients", "Клиенты"), isShowingNotifications: $isShowingNotifications, onAdd: { isAddingLead = true })
+                TabHeader(isShowingNotifications: $isShowingNotifications, onAdd: { isAddingLead = true }) {
+                    segmentToggle
+                }
                     .padding(.horizontal, Theme.gutter)
                     .padding(.top, 4)
                     .padding(.bottom, 8)

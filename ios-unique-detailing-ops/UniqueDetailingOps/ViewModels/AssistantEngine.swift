@@ -1005,7 +1005,7 @@ enum AssistantEngine {
         case "clients": return T("Klientai", "Clients", "Клиенты")
         case "team": return T("Komanda", "Team", "Команда")
         case "studio": return T("Studija", "Studio", "Студия")
-        case "inventory": return T("Sandėlis", "Warehouse", "Склад")
+        case "inventory": return T("Sandėlis", "Stock", "Склад")
         case "prices": return T("Paslaugų kainoraštis", "Service prices", "Прайс услуг")
         case "requisites": return T("Studijos rekvizitai", "Studio details", "Реквизиты студии")
         case "sync": return T("Sinchronizavimas", "Sync", "Синхронизация")

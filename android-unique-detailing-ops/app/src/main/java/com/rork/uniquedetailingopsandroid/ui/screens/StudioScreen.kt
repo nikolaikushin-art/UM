@@ -89,7 +89,7 @@ private data class StudioSection(
  */
 @Composable
 private fun catalog(): List<StudioSection> = listOf(
-    StudioSection(StudioRoute.INVENTORY, L10n.t("Sandėlis", "Warehouse", "Склад"), L10n.t("Medžiagos, nurašymai, judėjimas", "Materials, write-offs, movement", "Материалы, списания, движение"), UMIcons.Inventory, Brand.colors.info, StudioGroup.WORKSPACE, Permission.INVENTORY_READ),
+    StudioSection(StudioRoute.INVENTORY, L10n.t("Sandėlis", "Stock", "Склад"), L10n.t("Medžiagos, nurašymai, judėjimas", "Materials, write-offs, movement", "Материалы, списания, движение"), UMIcons.Inventory, Brand.colors.info, StudioGroup.WORKSPACE, Permission.INVENTORY_READ),
     StudioSection(StudioRoute.ZONES, L10n.t("Zonos ir boksai", "Zones and bays", "Зоны и боксы"), L10n.t("Plovykla, Detailingas, Klijavimas ir jų boksai", "Wash, detailing, wrapping and their bays", "Мойка, детейлинг, оклейка и их боксы"), UMIcons.Requisites, Brand.colors.warning, StudioGroup.WORKSPACE, Permission.ORDERS_READ),
     StudioSection(StudioRoute.OFFERS, L10n.t("Akcijos ir nuolaidos", "Offers and discounts", "Акции и скидки"), L10n.t("Akcijos, kodai, nuolaidos nuolatiniams klientams", "Promotions, codes, loyalty discounts", "Акции, коды, скидки постоянным клиентам"), UMIcons.Payments, Brand.colors.success, StudioGroup.WORKSPACE, Permission.PRICES_READ),
     StudioSection(StudioRoute.PRICES, L10n.t("Paslaugų kainoraštis", "Service prices", "Прайс услуг"), L10n.t("Kainos, trukmė, kontroliniai sąrašai", "Prices, duration, checklists", "Цены, длительность, чек-листы"), UMIcons.Prices, Brand.colors.accent, StudioGroup.WORKSPACE, Permission.PRICES_READ),

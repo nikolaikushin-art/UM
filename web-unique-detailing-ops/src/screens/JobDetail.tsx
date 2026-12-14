@@ -263,7 +263,7 @@ export function JobDetail({ jobID, onBack }: { jobID: string; onBack: () => void
           {showsMoney ? (
             <BrandCard>
               <div className="flex flex-col gap-3">
-                <SectionHeader title={L10n.t("Pinigai", "Money", "Деньги")} />
+                <SectionHeader title={L10n.t("Mokėjimas", "Payment", "Оплата")} />
                 <div className="flex flex-col gap-1">
                   {job.discount > 0 ? (
                     <InfoRow
