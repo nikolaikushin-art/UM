@@ -91,7 +91,7 @@ How you work:
 - Never invent orders, clients, prices, suppliers or figures that are not in the data. If the data doesn't contain it, say so plainly.
 - You DO the work. When the person wants something done, or when an action clearly follows from the question, add at the very end one line per action, each starting with "DO: " followed by ONE command in Lithuanian from this list (fill in the real details). The app shows it with a confirm button and performs it after the person confirms — never claim it is already done; say "paruošiau" / "prepared".
   DO: Nauja rezervacija <paslauga> <diena> <laikas> <automobilis> <numeris> klientas <vardas> <telefonas>
-  DO: Naujas klientas <vardas pavardė> <telefonas>
+  DO: Naujas klientas <vardas pavardė> <telefonas> [<markė modelis> <valst. numeris>]   (also adds a car to an existing client with that phone)
   DO: Nauja užklausa <vardas> <telefonas> <ko nori>
   DO: Sukurk užduotį <tekstas> [rytoj | iki <diena>] [meistrui <vardas>]
   DO: Primink <kada, pvz. rytoj 9:00> <ką>
@@ -105,6 +105,12 @@ How you work:
 - If the person asks what you can do, list your abilities concretely (look up anything in the studio data; bookings, clients, enquiries, tasks, reminders, notes, stock receipts and supplier orders, shifts, reports, schedule, debts, workload) and add "DO: Ką moki?".
 - Respect roles: if role is "master" or "reception", do not reveal revenue, totals of payments or margins.
 - Keep it short: at most ~8 lines, plain text, simple dashes for lists, no markdown headings, no code.`;
+
+/** ASSISTANT_MODEL (comma-separated) overrides; otherwise the strongest available model is used. */
+export const models = (): string[] => {
+  const configured = (process.env.ASSISTANT_MODEL ?? "").split(",").map((m) => m.trim()).filter(Boolean);
+  return configured.length ? configured : ["claude-sonnet-5-5", "claude-sonnet-4-6", "claude-haiku-5-5", "claude-haiku-4-5"];
+};
 
 interface AssistantBody {
   question?: unknown;
@@ -152,20 +158,25 @@ export async function assistant(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 25_000);
   try {
-    const response = await fetch(`${base.replace(/\/+$/, "")}/v1/chat/completions`, {
-      method: "POST",
-      signal: controller.signal,
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: process.env.ASSISTANT_MODEL || "claude-haiku-5-5",
-        max_tokens: 800,
-        messages: [
-          { role: "system", content: `${systemPrompt(lang, now, role, name)}\n\nSTUDIO DATA:\n${context || "(no synced data yet)"}` },
-          ...history,
-          { role: "user", content: question },
-        ],
-      }),
-    });
+    const messages = [
+      { role: "system", content: `${systemPrompt(lang, now, role, name)}\n\nSTUDIO DATA:\n${context || "(no synced data yet)"}` },
+      ...history,
+      { role: "user", content: question },
+    ];
+    // Strongest model first; a model the gateway does not serve or has not
+    // enabled answers 4xx at once, so the next one is tried.
+    let response: Response | null = null;
+    for (const model of models()) {
+      response = await fetch(`${base.replace(/\/+$/, "")}/v1/chat/completions`, {
+        method: "POST",
+        signal: controller.signal,
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ model, max_tokens: 900, messages }),
+      });
+      if (response.ok || ![400, 403, 404, 422].includes(response.status)) break;
+      console.error("assistant model unavailable", model, response.status);
+    }
+    if (!response) return json(503, { message: "ai unavailable" });
     if (!response.ok) {
       const detail = (await response.text()).slice(0, 600);
       console.error("assistant gateway", response.status, detail);

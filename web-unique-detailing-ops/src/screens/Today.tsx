@@ -13,7 +13,7 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   BrandCard,
@@ -21,6 +21,7 @@ import {
   IconButton,
   PrimaryButton,
   SectionHeader,
+  Segmented,
   StatBlock,
   StatusBadge,
   VehicleThumb,
@@ -30,7 +31,7 @@ import { Screen } from "@/components/Shell";
 import { canSeeMoney, jobProgress, completedStepCount, type SupplierOrder } from "@/lib/domain";
 import { SupplierOrdersSheet } from "@/screens/StudioPages";
 import * as fmt from "@/lib/format";
-import { placeLabel } from "@/lib/zones";
+import { placeLabel, workshopBoard } from "@/lib/zones";
 import { useStore } from "@/lib/store";
 
 import { jobTotal, L10n } from "@/lib/domain";
@@ -45,12 +46,16 @@ export function Today({
   onOpenNotifications,
 }: {
   onOpenJob: (id: string) => void;
-  onNewOrder: () => void;
+  onNewOrder: (prefill?: { start: Date; bay: string }) => void;
   onOpenNotifications: () => void;
 }) {
   const store = useStore();
   const role = store.role;
   const showsMoney = canSeeMoney(role);
+
+  // Apžvalga (the workshop floor) always opens first; Pajamos / Šiandien is the
+  // existing day dashboard, one tap away.
+  const [view, setView] = useState<"overview" | "day">("overview");
 
   const myJobs = useMemo(
     () =>
@@ -64,6 +69,26 @@ export function Today({
     <Screen
       title={L10n.t("Šiandien", "Today", "Сегодня")}
       subtitle={`${fmt.weekdayName(new Date())}, ${fmt.longDate(new Date())}`}
+      lead={
+        <>
+          <Segmented<"overview" | "day">
+            compact
+            label={L10n.t("Pradžios rodinys", "Home view", "Вид главной")}
+            value={view}
+            onChange={setView}
+            options={[
+              { id: "overview", label: L10n.t("Apžvalga", "Overview", "Обзор") },
+              {
+                id: "day",
+                label: showsMoney ? L10n.t("Pajamos", "Revenue", "Выручка") : L10n.t("Šiandien", "Today", "Сегодня"),
+              },
+            ]}
+          />
+          <span className="hidden truncate text-[13px] text-ink-secondary lg:inline">
+            {fmt.weekdayName(new Date())}, {fmt.longDate(new Date())}
+          </span>
+        </>
+      }
       wide
       toolbar={
         <div className="flex items-center gap-1">
@@ -83,6 +108,9 @@ export function Today({
         </div>
       }
     >
+      {view === "overview" ? (
+        <WorkshopBoard onOpenJob={onOpenJob} onBook={store.can("orders.create") ? (bay) => onNewOrder({ start: nextSlot(), bay }) : undefined} />
+      ) : (
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-start">
         {/* Two whole columns, never a full-width block above a split: money and
             counters spanning the top leave the summary column running out of
@@ -199,7 +227,139 @@ export function Today({
           )}
         </div>
       </div>
+      )}
     </Screen>
+  );
+}
+
+/**
+ * Apžvalga — the workshop floor: every zone with its bays, the car in each and
+ * whether it is free. Built from the synced zones, bays and jobs only, so a
+ * zone or bay added in Studio appears here by itself.
+ */
+/** The next half hour: a free bay booked from Apžvalga starts now-ish. */
+const nextSlot = (): Date => {
+  const date = new Date();
+  date.setMinutes(date.getMinutes() < 30 ? 30 : 60, 0, 0);
+  return date;
+};
+
+function WorkshopBoard({ onOpenJob, onBook }: { onOpenJob: (id: string) => void; onBook?: (bayID: string) => void }) {
+  const store = useStore();
+  const board = useMemo(() => workshopBoard(store.zones, store.bays, store.jobs), [store.zones, store.bays, store.jobs]);
+
+  // A tablet or screen mounted in a zone is a live board: keep it awake while
+  // Apžvalga is showing (where the browser allows it; sync refreshes every 5 s).
+  useEffect(() => {
+    if (typeof window === "undefined" || window.innerWidth < 768) return;
+    type Lock = { release: () => Promise<void> };
+    const nav = navigator as Navigator & { wakeLock?: { request: (type: "screen") => Promise<Lock> } };
+    let lock: Lock | null = null;
+    let alive = true;
+    const acquire = () => {
+      if (document.visibilityState !== "visible") return;
+      nav.wakeLock?.request("screen").then((l) => { if (alive) lock = l; else void l.release(); }).catch(() => undefined);
+    };
+    acquire();
+    document.addEventListener("visibilitychange", acquire);
+    return () => {
+      alive = false;
+      document.removeEventListener("visibilitychange", acquire);
+      void lock?.release().catch(() => undefined);
+    };
+  }, []);
+  const total = board.reduce((sum, row) => sum + row.bays.length, 0);
+  const busy = board.reduce((sum, row) => sum + row.occupied, 0);
+
+  if (board.length === 0 || total === 0) {
+    return (
+      <BrandCard>
+        <EmptyState
+          icon={CarFront}
+          title={L10n.t("Zonų dar nėra", "No zones yet", "Зон пока нет")}
+          message={L10n.t(
+            "Zonas ir boksus administratorius sukuria skiltyje Studija → Zonos ir boksai.",
+            "The administrator creates zones and bays in Studio → Zones and bays.",
+            "Зоны и боксы администратор создаёт в разделе Студия → Зоны и боксы.",
+          )}
+        />
+      </BrandCard>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-3" data-testid="workshop-board">
+      <p className="text-[13px] text-ink-secondary">
+        <span className="tnum font-semibold text-ink">{busy}</span>{" "}
+        {L10n.t(`iš ${total} boksų užimta`, `of ${total} bays occupied`, `из ${total} боксов занято`)}
+      </p>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(280px,1fr))]">
+        {board.map(({ zone, bays, occupied }) => (
+          <div key={zone.id} className="min-w-0" data-testid={`zone-${zone.id}`}>
+          <BrandCard className="h-full">
+            <SectionHeader title={zone.name} trailing={`${occupied}/${bays.length}`} />
+            {bays.length === 0 ? (
+              <p className="mt-3 text-[13px] text-ink-secondary">
+                {L10n.t("Boksų nėra.", "No bays.", "Боксов нет.")}
+              </p>
+            ) : (
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(140px,1fr))]">
+                {bays.map(({ bay, job, more }) => {
+                  const tile = (
+                    <>
+                      <div className="flex items-center gap-1.5">
+                        <span className={`h-2 w-2 shrink-0 rounded-full ${job ? "bg-accent" : "bg-success"}`} aria-hidden />
+                        <span className="truncate text-[12px] font-semibold text-ink-secondary">{bay.name}</span>
+                      </div>
+                      <p className={`mt-1.5 truncate text-[15px] font-bold leading-tight ${job ? "text-ink" : "text-success"}`}>
+                        {job ? job.vehicle : L10n.t("Laisvas", "Free", "Свободен")}
+                      </p>
+                      <p className="mt-0.5 truncate text-[12px] text-ink-secondary">
+                        {job
+                          ? more > 0
+                            ? L10n.t(`Užimtas · +${more}`, `Occupied · +${more}`, `Занят · +${more}`)
+                            : L10n.t("Užimtas", "Occupied", "Занят")
+                          : L10n.t("Galima priimti", "Available", "Можно принять")}
+                      </p>
+                    </>
+                  );
+                  const base = "min-w-0 rounded-[12px] border px-3 py-2.5 text-left";
+                  return job ? (
+                    <button
+                      key={bay.id}
+                      type="button"
+                      data-testid={`bay-${bay.id}`}
+                      data-state="occupied"
+                      onClick={() => onOpenJob(job.id)}
+                      className={`${base} brand-pressable border-accent/40 bg-accent/10 hover:bg-accent/15`}
+                    >
+                      {tile}
+                    </button>
+                  ) : onBook ? (
+                    <button
+                      key={bay.id}
+                      type="button"
+                      data-testid={`bay-${bay.id}`}
+                      data-state="free"
+                      onClick={() => onBook(bay.id)}
+                      aria-label={`${zone.name} · ${bay.name}: ${L10n.t("laisvas, nauja rezervacija", "free, new booking", "свободен, новая запись")}`}
+                      className={`${base} brand-pressable border-divider bg-elevated hover:border-success/50`}
+                    >
+                      {tile}
+                    </button>
+                  ) : (
+                    <div key={bay.id} data-testid={`bay-${bay.id}`} data-state="free" className={`${base} border-divider bg-elevated`}>
+                      {tile}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </BrandCard>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 

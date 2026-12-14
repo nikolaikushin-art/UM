@@ -1338,6 +1338,34 @@ struct ZoneStructureTests {
         #expect(store.moveBay(bays[2].id, toZone: Zones.wrap) == .duplicate || store.bays.first { $0.id == bays[2].id }?.zoneId == Zones.wrap)
     }
 
+    @Test func workshopBoardShowsCarsInTheirBaysAndGrowsWithNewZones() throws {
+        let store = try manager()
+        var board = Zones.workshopBoard(zones: store.zones, bays: store.bays, jobs: [])
+        #expect(board.map(\.zone.name) == ["Plovykla", "Detailingas", "Klijavimas"])
+        #expect(board.map { $0.bays.count } == [2, 3, 2])
+        func car(_ bayID: String?, _ number: Int, _ status: JobStatus, _ name: String, minutes: Double = 0) -> Job {
+            Job(vehicle: name, plate: "AAA111", customerName: "Testas", customerPhone: "+37060000000", service: "Plovimas",
+                bay: number, bayId: bayID, start: Date().addingTimeInterval(minutes * 60), end: Date().addingTimeInterval(3600),
+                price: 1000, status: status, assetName: "", assignedTo: "", steps: [])
+        }
+        let jobs = [
+            car("bay-plovykla-1", 1, .checkedIn, "Audi A6"),
+            car(nil, 2, .ready, "Old", minutes: -60), car(nil, 2, .inProgress, "Tesla 3"),
+            car("bay-klijavimas-1", 1, .scheduled, "Booked"), car("bay-klijavimas-2", 2, .done, "Gone"),
+        ]
+        board = Zones.workshopBoard(zones: store.zones, bays: store.bays, jobs: jobs)
+        #expect(board[0].bays[0].job?.vehicle == "Audi A6")
+        #expect(board[1].bays[1].job?.vehicle == "Tesla 3")
+        #expect(board[1].bays[1].more == 1)
+        #expect(board.map(\.occupied) == [1, 1, 0])
+        #expect(store.addZone("Poliravimas") == nil)
+        let zone = try #require(store.zones.first { $0.name == "Poliravimas" })
+        #expect(store.addBays(to: zone.id, count: 6) == 6)
+        board = Zones.workshopBoard(zones: store.zones, bays: store.bays, jobs: jobs)
+        #expect(board.map(\.zone.name).last == "Poliravimas")
+        #expect(board.last?.bays.count == 6)
+    }
+
     @Test func zoneWithUnfinishedOrderCannotBeDeleted() throws {
         let store = try manager()
         let bay = try #require(store.bookableBays.first { $0.zoneId == Zones.wash })

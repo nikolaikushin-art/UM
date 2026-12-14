@@ -18,3 +18,16 @@ describe("assistant understanding (shared cases)", () => {
     });
   }
 });
+
+describe("new client with a car in one sentence", () => {
+  it("finds the name, phone, make/model and plate", async () => {
+    const { understand, findPersonName, findVehicle } = await import("./assistantNlu");
+    const raw = "Naujas klientas Marius Kairys +37064444444 BMW X5 ABC123";
+    const parsed = understand(raw, { services: [], staff: [], customers: [], items: [] });
+    expect(parsed.intent).toBe("newClient");
+    expect(parsed.phone).toContain("64444444");
+    expect(parsed.plate).toBe("ABC123");
+    expect(findVehicle(raw)).toBe("BMW X5");
+    expect(findPersonName(raw, { services: [], staff: [], customers: [], items: [] })).toBe("Marius Kairys");
+  });
+});

@@ -188,4 +188,34 @@ object Zones {
     /** Bookings that clash with `bayID` from `start` to `end` (handed-over jobs free the bay). */
     fun bayConflicts(jobs: List<Job>, bayID: String, start: Long, end: Long, excludeID: String? = null): List<Job> =
         jobs.filter { it.id != excludeID && jobBayID(it) == bayID && it.status != JobStatus.DONE && start < it.end && it.start < end }
+
+    /** A car physically in the studio occupies its bay until it is handed over. */
+    private fun occupyRank(status: JobStatus): Int? = when (status) {
+        JobStatus.IN_PROGRESS -> 0
+        JobStatus.CHECKED_IN -> 1
+        JobStatus.PENDING -> 2
+        JobStatus.READY -> 3
+        else -> null
+    }
+
+    /**
+     * Apžvalga: every active zone with its active bays and the car in each,
+     * built only from the synced zones, bays and jobs (same rule as web
+     * `workshopBoard` and iOS `Zones.workshopBoard`).
+     */
+    fun workshopBoard(zones: List<Zone>, bays: List<Bay>, jobs: List<Job>): List<BoardZone> {
+        val inside = jobs.filter { occupyRank(it.status) != null }.groupBy { jobBayID(it) }
+        return activeZones(zones).map { zone ->
+            BoardZone(zone, zoneBays(bays, zone.id).map { bay ->
+                val cars = (inside[bay.id] ?: emptyList()).sortedWith(compareBy<Job>({ occupyRank(it.status) ?: 9 }, { it.start }))
+                BoardBay(bay, cars.firstOrNull(), maxOf(0, cars.size - 1))
+            })
+        }
+    }
+}
+
+data class BoardBay(val bay: Bay, val job: Job?, val more: Int)
+
+data class BoardZone(val zone: Zone, val bays: List<BoardBay>) {
+    val occupied: Int get() = bays.count { it.job != null }
 }

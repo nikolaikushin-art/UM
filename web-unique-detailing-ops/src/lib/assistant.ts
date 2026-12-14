@@ -20,6 +20,7 @@ import {
   jobProgress,
   jobStatusTitle,
   jobTotal,
+  uuid,
   vehicleAsset,
   type Customer,
   type Job,
@@ -771,19 +772,42 @@ const newClient = (ctx: AssistantContext, parsed: Parsed): AssistantReply => {
   if (!store.can("clients.create")) return deny();
   const name = findPersonName(parsed.raw, nluData(store));
   const phone = parsed.phone ?? "";
-  if (!name || !phone) return { text: T("Nurodykite vardą ir telefoną, pvz. „Naujas klientas Marius Kairys +37064444444“.", "Give a name and phone, e.g. “New client Marius Kairys +37064444444”.", "Укажите имя и телефон, напр. «Новый клиент Marius Kairys +37064444444».") };
+  // "Naujas klientas Jonas Jonaitis +370… BMW X5 ABC123" also registers the car.
+  const model = findVehicle(parsed.raw);
+  const plate = parsed.plate ?? "";
+  const car = model || plate ? { model: model || plate, plate } : null;
+  const attach = (customerID: string) => {
+    if (!car) return;
+    const owned = store.vehicles.some((v) => v.customerID === customerID && (plate ? v.plate.replace(/\s/g, "").toUpperCase() === plate : v.model === car.model));
+    if (!owned) store.addVehicle({ id: uuid(), customerID, model: car.model, plate: car.plate, year: "", color: "", assetName: vehicleAsset(car.model) });
+  };
+  const carText = car ? ` · ${car.model}${car.plate && car.plate !== car.model ? ` ${car.plate}` : ""}` : "";
+  if (!name || !phone) return { text: T("Nurodykite vardą ir telefoną, pvz. „Naujas klientas Marius Kairys +37064444444 BMW X5 ABC123“.", "Give a name and phone, e.g. “New client Marius Kairys +37064444444 BMW X5 ABC123”.", "Укажите имя и телефон, напр. «Новый клиент Marius Kairys +37064444444 BMW X5 ABC123».") };
   const existing = store.customers.find((customer) => digitsTail(customer.phone) === digitsTail(phone));
-  if (existing) return { ...clientProfile(ctx, existing), text: T(`Toks klientas jau yra: ${existing.fullName}.`, `This client already exists: ${existing.fullName}.`, `Такой клиент уже есть: ${existing.fullName}.`) };
+  if (existing) {
+    const profile = clientProfile(ctx, existing);
+    if (!car || !store.can("clients.update")) return { ...profile, text: T(`Toks klientas jau yra: ${existing.fullName}.`, `This client already exists: ${existing.fullName}.`, `Такой клиент уже есть: ${existing.fullName}.`) };
+    return {
+      ...profile,
+      text: T(`Klientas jau yra: ${existing.fullName}. Pridėti automobilį${carText}?`, `Client already exists: ${existing.fullName}. Add the car${carText}?`, `Клиент уже есть: ${existing.fullName}. Добавить авто${carText}?`),
+      actions: [{
+        label: T("Pridėti automobilį", "Add car", "Добавить авто"),
+        kind: "confirm",
+        run: () => { attach(existing.id); ctx.session.lastCustomerID = existing.id; return { text: T(`Automobilis pridėtas: ${existing.fullName}${carText}.`, `Car added: ${existing.fullName}${carText}.`, `Авто добавлено: ${existing.fullName}${carText}.`) }; },
+      }, ...(profile.actions ?? [])],
+    };
+  }
   return {
     text: T("Sukurti klientą?", "Create this client?", "Создать клиента?"),
-    items: [{ title: name, detail: phone }],
+    items: [{ title: name, detail: `${phone}${carText}` }],
     actions: [{
       label: T("Sukurti klientą", "Create client", "Создать клиента"),
       kind: "confirm",
       run: () => {
         const customer = store.findOrCreateCustomer(name, phone);
+        attach(customer.id);
         ctx.session.lastCustomerID = customer.id;
-        return { text: T(`Klientas sukurtas: ${customer.fullName}.`, `Client created: ${customer.fullName}.`, `Клиент создан: ${customer.fullName}.`) };
+        return { text: T(`Klientas sukurtas: ${customer.fullName}${carText}.`, `Client created: ${customer.fullName}${carText}.`, `Клиент создан: ${customer.fullName}${carText}.`) };
       },
     }],
   };

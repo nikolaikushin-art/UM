@@ -98,7 +98,8 @@ final class AppStore {
     }
     func issueInvoice(jobID: UUID, sentTo email: String) -> InvoiceRecord? { nil }
     func customer(id: UUID) -> Customer? { customers.first { $0.id == id } }
-    func vehicles(for customerID: UUID) -> [Vehicle] { [] }
+    func vehicles(for customerID: UUID) -> [Vehicle] { vehiclesList.filter { $0.customerID == customerID } }
+    @discardableResult func addVehicle(_ vehicle: Vehicle) -> Vehicle { vehiclesList.append(vehicle); return vehicle }
     func jobs(forCustomer customerID: UUID) -> [Job] { jobs.filter { $0.clientID == customerID } }
     func findOrCreateCustomer(name: String, phone: String) -> Customer { let c = Customer(fullName: name, phone: phone); customers.append(c); return c }
     var openLeads: [Lead] { leads.filter { !$0.isConverted } }

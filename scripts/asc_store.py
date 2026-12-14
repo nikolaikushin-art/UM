@@ -20,7 +20,7 @@ def call(method, path, **kw):
     url = path if path.startswith("http") else API + path
     r = requests.request(method, url, headers={"Authorization": f"Bearer {token()}"}, timeout=90, **kw)
     if r.status_code >= 400:
-        print(f"!! {method} {path} -> {r.status_code}: {r.text[:500]}")
+        print(f"!! {method} {path} -> {r.status_code}: {r.text[:4000]}")
     return r
 
 
@@ -362,11 +362,54 @@ def prepare():
     audit()
 
 
+def set_free_price():
+    """Free app: the USD price point of 0.00 as the base for every territory."""
+    points = get(f"/v1/apps/{APP_ID}/appPricePoints", **{"filter[territory]": "USA", "limit": 200}).get("data", [])
+    free = next((p for p in points if float(p["attributes"].get("customerPrice") or 0) == 0), None)
+    if not free:
+        print("ERR no free price point found")
+        return
+    payload = {"data": {"type": "appPriceSchedules",
+                        "relationships": {"app": {"data": {"type": "apps", "id": APP_ID}},
+                                          "baseTerritory": {"data": {"type": "territories", "id": "USA"}},
+                                          "manualPrices": {"data": [{"type": "appPrices", "id": "${price}"}]}}},
+               "included": [{"type": "appPrices", "id": "${price}", "attributes": {"startDate": None},
+                             "relationships": {"appPricePoint": {"data": {"type": "appPricePoints", "id": free["id"]}}}}]}
+    ok(call("POST", "/v1/appPriceSchedules", json=payload), "price: free (all territories)")
+
+
+def submit():
+    set_free_price()
+    """Sends the prepared version to App Review (manual release afterwards)."""
+    version = editable_version()
+    vid = version["id"]
+    existing = [s for s in get(f"/v1/apps/{APP_ID}/reviewSubmissions", **{"filter[platform]": "IOS"}).get("data", [])
+                if s["attributes"].get("state") in ("READY_FOR_REVIEW",)]
+    if existing:
+        sub_id = existing[0]["id"]
+    else:
+        r = call("POST", "/v1/reviewSubmissions", json=body("reviewSubmissions", {"platform": "IOS"},
+                 {"app": {"data": {"type": "apps", "id": APP_ID}}}))
+        if not ok(r, "review submission created"):
+            return
+        sub_id = r.json()["data"]["id"]
+    r = call("POST", "/v1/reviewSubmissionItems", json=body("reviewSubmissionItems", rels={
+        "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sub_id}},
+        "appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}))
+    ok(r, f"version {version['attributes']['versionString']} added to the submission")
+    r = call("PATCH", f"/v1/reviewSubmissions/{sub_id}", json=body("reviewSubmissions", {"submitted": True}, id_=sub_id))
+    if ok(r, "SUBMITTED FOR APP REVIEW"):
+        state = get(f"/v1/reviewSubmissions/{sub_id}").get("data", {}).get("attributes", {}).get("state")
+        print("submission state:", state)
+
+
 mode = os.environ.get("MODE", "audit")
 if mode == "audit":
     audit()
 elif mode == "prepare":
     prepare()
+elif mode == "submit":
+    submit()
 elif mode == "age":
     info = next(i for i in get(f"/v1/apps/{APP_ID}/appInfos").get("data", []) if (i["attributes"].get("appStoreState") or i["attributes"].get("state")) != "READY_FOR_SALE")
     answer_age_rating(info["id"])

@@ -8,6 +8,8 @@ struct NewOrderSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var preselectedCustomerID: UUID?
+    /// A free bay tapped on Apžvalga: book it, starting at the next half hour.
+    var preselectedBayID: String? = nil
 
     // Client
     @State private var selectedCustomerID: UUID?
@@ -308,6 +310,13 @@ struct NewOrderSheet: View {
 
     private func setup() {
         assignedTo = store.assignableStaff.first?.fullName ?? ""
+        if let preselectedBayID, store.bookableBays.contains(where: { $0.id == preselectedBayID }) {
+            bay = preselectedBayID
+            let now = Date()
+            let minute = Calendar.current.component(.minute, from: now)
+            let base = Calendar.current.date(bySetting: .second, value: 0, of: now) ?? now
+            start = Calendar.current.date(byAdding: .minute, value: (minute < 30 ? 30 : 60) - minute, to: base) ?? now
+        }
         if bay.isEmpty { bay = store.bookableBays.first?.id ?? "" }
         if let preselectedCustomerID, let customer = store.customer(id: preselectedCustomerID) {
             selectedCustomerID = preselectedCustomerID

@@ -639,22 +639,40 @@ export function Segmented<T extends string>({
   options,
   value,
   onChange,
+  compact = false,
+  label,
 }: {
   options: { id: T; label: string }[];
   value: T;
   onChange: (id: T) => void;
+  /** Header size: hugs its labels instead of filling the row. */
+  compact?: boolean;
+  label?: string;
 }) {
   return (
-    <div className="flex gap-1 rounded-control border border-divider bg-surface p-1">
+    <div
+      role="tablist"
+      aria-label={label}
+      className={cn(
+        "flex gap-1 rounded-control border border-divider bg-surface p-1",
+        compact && "shrink-0 rounded-full p-[3px]",
+      )}
+    >
       {options.map((option) => {
         const isActive = option.id === value;
         return (
           <button
             key={option.id}
             type="button"
+            role="tab"
+            aria-selected={isActive}
+            data-testid={`segment-${option.id}`}
             onClick={() => onChange(option.id)}
             className={cn(
-              "brand-pressable min-h-[36px] flex-1 rounded-[9px] px-3 text-[13px] font-semibold transition-colors",
+              "brand-pressable font-semibold transition-colors duration-200",
+              compact
+                ? "min-h-[34px] whitespace-nowrap rounded-full px-3.5 text-[13px]"
+                : "min-h-[36px] flex-1 rounded-[9px] px-3 text-[13px]",
               isActive ? "bg-accent text-white" : "text-ink-secondary hover:text-ink",
             )}
           >

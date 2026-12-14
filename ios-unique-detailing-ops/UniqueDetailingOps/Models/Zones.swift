@@ -223,3 +223,54 @@ nonisolated enum Zones {
         jobs.filter { $0.id != excluding && jobBayID($0) == bayID && $0.status != .done && start < $0.end && $0.start < end }
     }
 }
+
+// MARK: - Workshop board (Apžvalga)
+
+nonisolated struct BoardBay: Identifiable, Sendable {
+    let bay: Bay
+    /// The car shown in the bay: work in progress first, then the earliest.
+    let job: Job?
+    /// Other cars parked in the same bay.
+    let more: Int
+    var id: String { bay.id }
+}
+
+nonisolated struct BoardZone: Identifiable, Sendable {
+    let zone: Zone
+    let bays: [BoardBay]
+    var occupied: Int { bays.filter { $0.job != nil }.count }
+    var id: String { zone.id }
+}
+
+extension Zones {
+    /// A car physically in the studio occupies its bay until it is handed over.
+    private static func occupyRank(_ status: JobStatus) -> Int? {
+        switch status {
+        case .inProgress: return 0
+        case .checkedIn: return 1
+        case .pending: return 2
+        case .ready: return 3
+        case .scheduled, .done: return nil
+        }
+    }
+
+    /// Every active zone with its active bays and the car in each, built only
+    /// from the synced zones, bays and jobs (same rule as web `workshopBoard`
+    /// and Android `Zones.workshopBoard`).
+    static func workshopBoard(zones: [Zone], bays: [Bay], jobs: [Job]) -> [BoardZone] {
+        var inside: [String: [Job]] = [:]
+        for job in jobs where occupyRank(job.status) != nil {
+            inside[jobBayID(job), default: []].append(job)
+        }
+        return activeZones(zones).map { zone in
+            let rows = zoneBays(bays, zoneID: zone.id).map { bay -> BoardBay in
+                let cars = (inside[bay.id] ?? []).sorted {
+                    let a = occupyRank($0.status) ?? 9, b = occupyRank($1.status) ?? 9
+                    return a != b ? a < b : $0.start < $1.start
+                }
+                return BoardBay(bay: bay, job: cars.first, more: max(0, cars.count - 1))
+            }
+            return BoardZone(zone: zone, bays: rows)
+        }
+    }
+}
