@@ -53,9 +53,12 @@ final class ScreenshotTests: XCTestCase {
         // Studio → Zones and bays (Zona → Boksas).
         let zones = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'zon' OR label CONTAINS[c] 'зон'")).firstMatch
         if zones.waitForExistence(timeout: 3) {
+            if !zones.isHittable { app.swipeUp() }
             zones.tap()
             snap("10b-zones")
-            app.navigationBars.buttons.element(boundBy: 0).tap()
+            // Back to the Studio root through the tab bar (the bar's first
+            // button on the root screen is the bell, not "back").
+            tap("tab.studio")
         }
 
         tap("tab.today")
