@@ -293,26 +293,31 @@ struct ZoneSwitcherBar: View {
     @Environment(AppStore.self) private var store
     @Environment(TabRouter.self) private var router
     var isWide: Bool = false
+    @Namespace private var highlight
 
     var body: some View {
         let board = Zones.workshopBoard(zones: store.zones, bays: store.bays, jobs: store.jobs).filter { !$0.bays.isEmpty }
         if !board.isEmpty {
             Group {
                 if board.count <= 3 {
-                    // Up to three zones: equal, wide switches across the screen.
-                    HStack(spacing: 8) { switches(board, minWidth: 0) }
+                    // Like the Apžvalga | Pajamos switch: one quiet track, full width.
+                    HStack(spacing: 3) { switches(board, minWidth: 0) }
                 } else {
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) { switches(board, minWidth: 120) }
+                        HStack(spacing: 3) { switches(board, minWidth: 112) }
                     }
                 }
             }
+            .padding(3)
+            .background(Theme.surfaceElevated.opacity(0.7), in: .rect(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.divider, lineWidth: 1))
             .padding(.horizontal, isWide ? 16 : 12)
             .frame(maxWidth: isWide ? 760 : .infinity)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
             .background(Theme.surface)
             .overlay(alignment: .top) { Rectangle().fill(Theme.divider).frame(height: 1) }
+            .animation(.easeInOut(duration: 0.2), value: router.zoneFocus)
         }
     }
 
@@ -321,29 +326,35 @@ struct ZoneSwitcherBar: View {
         ForEach(board) { row in
             let isOn = router.zoneFocus == row.zone.id
             Button {
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    router.zoneFocus = isOn ? nil : row.zone.id
-                }
+                router.zoneFocus = isOn ? nil : row.zone.id
                 UISelectionFeedbackGenerator().selectionChanged()
             } label: {
-                VStack(spacing: 2) {
+                VStack(spacing: 1) {
                     Text(Zones.zoneTitle(row.zone.name))
-                        .font(.system(size: isWide ? 16 : 15, weight: .bold))
+                        .font(.system(size: isWide ? 15 : 14, weight: isOn ? .semibold : .medium))
+                        .foregroundStyle(isOn ? Theme.textPrimary : Theme.textSecondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                     Text("\(row.occupied)/\(row.bays.count)")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: 11, weight: .medium))
                         .monospacedDigit()
-                        .opacity(0.8)
+                        .foregroundStyle(isOn ? Theme.accent : Theme.textTertiary)
                 }
-                .foregroundStyle(isOn ? Color.white : Theme.textPrimary)
                 .frame(minWidth: minWidth)
-                .frame(maxWidth: .infinity, minHeight: isWide ? 56 : 50)
-                .padding(.horizontal, 6)
-                .background(isOn ? Theme.accent : Theme.surfaceElevated, in: .rect(cornerRadius: 14))
+                .frame(maxWidth: .infinity, minHeight: isWide ? 48 : 44)
+                .padding(.horizontal, 4)
+                .background {
+                    if isOn {
+                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                            // Same lift as the system segmented control: grey on dark, white on light.
+                            .fill(Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.36, alpha: 1) : .white }))
+                            .shadow(color: .black.opacity(0.12), radius: 2, y: 1)
+                            .matchedGeometryEffect(id: "zoneHighlight", in: highlight)
+                    }
+                }
                 .contentShape(.rect)
             }
-            .buttonStyle(.pressable)
+            .buttonStyle(.plain)
             .accessibilityIdentifier("zoneSwitch.\(row.zone.id)")
             .accessibilityAddTraits(isOn ? [.isSelected, .isButton] : .isButton)
         }
