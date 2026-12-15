@@ -10,7 +10,8 @@ extension Font {
     /// have fixed-height controls (pills, 52-pt fields, the tab bar) that stay
     /// readable up to there; beyond it they would clip.
     static func app(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> Font {
-        .system(size: TextScale.scaled(size), weight: weight, design: design)
+        // Nothing below 11 pt: Apple's floor for readable text.
+        .system(size: TextScale.scaled(max(size, 11)), weight: weight, design: design)
     }
 }
 

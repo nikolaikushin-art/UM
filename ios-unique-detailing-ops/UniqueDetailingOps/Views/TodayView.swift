@@ -756,7 +756,7 @@ struct WorkshopBoardView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Text(item.job == nil
-                 ? L10n.t("Galima priimti", "Available", "Можно принять")
+                 ? (Zones.nextBooking(bayID: item.bay.id, jobs: store.jobs).map { L10n.t("Kitas: \(Formatters.time($0.start))", "Next: \(Formatters.time($0.start))", "Следующий: \(Formatters.time($0.start))") } ?? L10n.t("Šiandien laisva", "Free all day", "Свободен весь день"))
                  : item.more > 0 ? L10n.t("Užimtas · +\(item.more)", "Occupied · +\(item.more)", "Занят · +\(item.more)") : L10n.t("Užimtas", "Occupied", "Занят"))
                 .font(.app(size: 12))
                 .foregroundStyle(Theme.textSecondary)
