@@ -14,9 +14,11 @@
  * `apikey` header must match the app key from the pairing code (SYNC_APP_KEY),
  * which keeps random traffic away from the database.
  *
- * Order of writes: the server stamps every accepted row with its own clock, so
- * the last write to arrive wins (a phone with a wrong clock cannot overwrite
- * newer data). Orders are merged field by field instead (merge.ts).
+ * Last write wins by the device clock (client_ts), capped at the server's clock
+ * so a phone set in the future cannot win every conflict; an older edit is
+ * ignored but still bumps the revision so every device re-pulls the winner
+ * (trigger in migrations/001_sync.sql). Orders are merged field by field
+ * (merge.ts) so concurrent edits to one order are combined, not lost.
  */
 import { createHash, timingSafeEqual } from "node:crypto";
 
@@ -234,19 +236,31 @@ async function push(request: Request, studio: string, person: Person | null): Pr
   const jobIndexes = verdict.accepted.filter((index) => collections[index] === "jobs" && !deleteds[index] && datas[index] !== null);
   if (jobIndexes.length) {
     const { rows: storedJobs } = await pool.query(
-      `select id, data from sync_records where studio = $1 and collection = 'jobs' and deleted = false and id = any($2::text[])`,
+      `select id, data, client_ts from sync_records where studio = $1 and collection = 'jobs' and deleted = false and id = any($2::text[])`,
       [studio, jobIndexes.map((index) => ids[index])],
     );
-    const storedById = new Map(storedJobs.map((row) => [String(row.id), row.data as Record<string, unknown>]));
+    const storedById = new Map(storedJobs.map((row) => [String(row.id), { data: row.data as Record<string, unknown>, ts: Number(row.client_ts) }]));
+    const serverClock = Date.now();
     for (const index of jobIndexes) {
       const stored = storedById.get(ids[index]);
-      if (stored) datas[index] = JSON.stringify(mergeJob(stored, rows[index].data as Record<string, unknown>));
+      if (!stored) continue;
+      const incoming = rows[index].data as Record<string, unknown>;
+      const incomingTs = Math.min(Number(stamps[index]), serverClock);
+      if (incomingTs >= stored.ts) {
+        datas[index] = JSON.stringify(mergeJob(stored.data, incoming));
+      } else {
+        // An older (offline) edit: the newer stored order keeps its values, but
+        // the steps, photos and history the offline phone added are kept too.
+        datas[index] = JSON.stringify(mergeJob(incoming, stored.data));
+        stamps[index] = String(stored.ts);
+      }
     }
   }
-  // Order of writes by the server's clock, not each phone's: a phone set to the
-  // wrong time can no longer overwrite newer data (or be ignored as "older").
-  const serverNow = String(Date.now());
-  for (const index of verdict.accepted) stamps[index] = serverNow;
+  // A phone whose clock runs ahead would win every conflict for as long as it
+  // is wrong. Edit times are capped at the server's clock; an edit made earlier
+  // offline still loses to a newer one, as before.
+  const serverNow = Date.now();
+  for (const index of verdict.accepted) stamps[index] = String(Math.min(Number(stamps[index]), serverNow));
 
   const keep = (list: unknown[]) => verdict.accepted.map((index) => list[index]);
   const headers = { ...CORS, "x-sync-rejected": String(verdict.rejected.length) };
