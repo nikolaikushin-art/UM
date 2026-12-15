@@ -21,22 +21,6 @@ struct StudioView: View {
     @State private var isShowingNotifications: Bool = false
     @State private var query: String = ""
 
-    /// Senis, alerts — the same capsule as on the other tabs. On iOS 26 the
-    /// bar's own glass is hidden so the capsule is not drawn twice.
-    @ToolbarContentBuilder
-    private var studioActions: some ToolbarContent {
-        if #available(iOS 26.0, *) {
-            ToolbarItem(placement: .topBarTrailing) {
-                HeaderActions(isShowingNotifications: $isShowingNotifications, onAdd: nil)
-            }
-            .sharedBackgroundVisibility(.hidden)
-        } else {
-            ToolbarItem(placement: .topBarTrailing) {
-                HeaderActions(isShowingNotifications: $isShowingNotifications, onAdd: nil)
-            }
-        }
-    }
-
     var body: some View {
         @Bindable var router = router
 
@@ -63,24 +47,20 @@ struct StudioView: View {
             .readablePageWidth(isWideLayout ? 820 : .infinity)
             .background(Theme.canvas)
             .scrollDismissesKeyboard(.immediately)
-            .searchable(
-                text: $query,
-                placement: .navigationBarDrawer(displayMode: .always),
-                prompt: L10n.t("Paieška studijoje", "Search the studio", "Поиск по студии")
-            )
-            // Inline, not large: the bottom bar already says which section this
-            // is, so a full-height title band would cost a third of the first
-            // screen to repeat a word the user just tapped.
-            .navigationTitle(L10n.t("Studija", "Studio", "Студия"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                // Like the other tabs: no title text in the bar — the tab bar
-                // says where you are; the bar keeps search and the bell.
-                ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) }
-                studioActions
+            // Search sits in the header row beside Senis and the bell (no empty
+            // band above it), the same header as the other tabs.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                TabHeader(isShowingNotifications: $isShowingNotifications, onAdd: nil) {
+                    searchField
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 4)
+                .padding(.bottom, 8)
+                .frame(maxWidth: isWideLayout ? 820 : .infinity)
+                .frame(maxWidth: .infinity)
+                .background(Theme.canvas)
             }
-            .toolbarBackground(Theme.canvas, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: NavRoute.self) { route in
                 destination(route)
             }
@@ -91,6 +71,39 @@ struct StudioView: View {
                 NotificationsSheet()
             }
         }
+    }
+
+    @FocusState private var isSearchFocused: Bool
+
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(Theme.textTertiary)
+            TextField(L10n.t("Paieška studijoje", "Search the studio", "Поиск по студии"), text: $query)
+                .font(.system(size: 16))
+                .foregroundStyle(Theme.textPrimary)
+                .focused($isSearchFocused)
+                .submitLabel(.search)
+                .autocorrectionDisabled()
+                .accessibilityIdentifier("studio.search")
+            if !query.isEmpty {
+                Button {
+                    query = ""
+                    isSearchFocused = false
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 16))
+                        .foregroundStyle(Theme.textTertiary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.t("Išvalyti paiešką", "Clear search", "Очистить поиск"))
+            }
+        }
+        .padding(.horizontal, 14)
+        .frame(height: 44)
+        .background(Theme.surface, in: Capsule())
+        .overlay(Capsule().strokeBorder(Theme.divider, lineWidth: 1))
     }
 
     private var isSearching: Bool {
