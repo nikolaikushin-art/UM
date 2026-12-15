@@ -192,6 +192,7 @@ struct StaffManagementView: View {
                     .foregroundStyle(Theme.textSecondary)
                     .frame(width: 40, height: 40)
             }
+            .accessibilityLabel(L10n.t("Darbuotojo veiksmai", "Staff member actions", "Действия с сотрудником"))
         }
         .padding(.vertical, 9)
     }

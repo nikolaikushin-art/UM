@@ -8,6 +8,7 @@ import {
   Trash2,
   Wallet,
 } from "lucide-react";
+import { ContactActions } from "@/components/ContactActions";
 import { useMemo, useState } from "react";
 
 import { NewOrderSheet } from "./JobSheets";
@@ -407,6 +408,12 @@ export function ClientDetail({
                   tone={balance > 0 ? "accent" : "success"}
                 />
               </div>
+              <ContactActions
+                name={customer.fullName}
+                phone={customer.phone}
+                vehicle={store.vehicles.find((vehicle) => vehicle.customerID === customer.id)?.model ?? ""}
+                suggested={["blank", "reminder", "carReady"]}
+              />
 
               {customer.note ? (
                 <p className="border-t border-divider pt-3 text-[13px] text-ink-secondary">

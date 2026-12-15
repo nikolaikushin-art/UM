@@ -315,6 +315,7 @@ struct TodayView: View {
                         .font(.app(size: 15))
                         .foregroundStyle(Theme.textTertiary)
                 }
+                .accessibilityLabel(L10n.t("Išvalyti paiešką", "Clear search", "Очистить поиск"))
             }
         }
         .padding(.horizontal, 14)

@@ -295,6 +295,7 @@ struct JobDetailView: View {
                     .frame(width: 44, height: 44)
                     .contentShape(.rect)
             }
+            .accessibilityLabel(L10n.t("Daugiau veiksmų", "More actions", "Ещё действия"))
         }
     }
 
@@ -854,6 +855,18 @@ struct JobDetailView: View {
                 }
                 .padding(.vertical, 4)
             }
+            // Message the client from here: "car ready" once the work is done,
+            // "booking confirmed" before it starts.
+            ContactActions(
+                name: job.customerName,
+                phone: job.customerPhone,
+                vehicle: job.vehicle,
+                start: job.start,
+                suggested: job.status == .ready || job.status == .done
+                    ? [.carReady, .blank, .reminder]
+                    : [.bookingConfirmed, .blank]
+            )
+            .padding(.vertical, 4)
             Divider().background(Theme.divider)
             infoRow(symbol: "wrench.adjustable", title: L10n.t("Meistras", "Technician", "Мастер"), value: job.assignedTo)
 

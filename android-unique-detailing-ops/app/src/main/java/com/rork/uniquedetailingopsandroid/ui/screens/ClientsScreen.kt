@@ -1,6 +1,8 @@
 package com.rork.uniquedetailingopsandroid.ui.screens
 
 import com.rork.uniquedetailingopsandroid.data.L10n
+import com.rork.uniquedetailingopsandroid.ui.components.ClientMessage
+import com.rork.uniquedetailingopsandroid.ui.components.ContactActions
 import com.rork.uniquedetailingopsandroid.data.Tr
 
 import androidx.compose.foundation.background
@@ -375,6 +377,13 @@ fun ClientDetailScreen(
                 InfoRow(
                     Icons.Filled.Wallet, L10n.t("Skola", "Debt", "Долг"), Fmt.money(balance),
                     if (balance > 0) Brand.colors.accent else Brand.colors.success,
+                )
+                ContactActions(
+                    name = customer.fullName,
+                    phone = customer.phone,
+                    studio = state.studioProfile.name,
+                    vehicle = state.vehicles.firstOrNull { it.customerID == customer.id }?.model ?: "",
+                    suggested = listOf(ClientMessage.BLANK, ClientMessage.REMINDER, ClientMessage.CAR_READY),
                 )
 
                 if (customer.note.isNotEmpty()) {

@@ -42,7 +42,7 @@ struct ScheduleContentView: View {
     }
 
     private func jobs(on day: Date) -> [Job] {
-        filteredJobs.filter { Calendar.current.isDate($0.start, inSameDayAs: day) }.sorted { $0.start < $1.start }
+        filteredJobs.filter { $0.occurs(on: day) }.sorted { $0.start < $1.start }
     }
 
     private var dayJobs: [Job] { jobs(on: selectedDate) }
@@ -467,7 +467,7 @@ struct ScheduleContentView: View {
                     }
                     .buttonStyle(.pressable)
                     .contextMenu { jobMenu(job) }
-                    .offset(y: offset(for: job.start))
+                    .offset(y: offset(for: visibleStart(job)))
                 }
             }
             .frame(width: width, height: CGFloat(endHour - startHour + 1) * hourHeight, alignment: .topLeading)
@@ -542,8 +542,25 @@ struct ScheduleContentView: View {
         return max(0, hoursFromStart * hourHeight)
     }
 
+    /// The part of a booking that falls inside this day's grid: a 48-hour wrap
+    /// fills the whole grid on its middle day instead of running off the page.
+    private func dayWindow() -> (start: Date, end: Date) {
+        let calendar = Calendar.current
+        let day = calendar.startOfDay(for: selectedDate)
+        let start = calendar.date(byAdding: .hour, value: startHour, to: day) ?? day
+        let end = calendar.date(byAdding: .hour, value: endHour + 1, to: day) ?? day
+        return (start, end)
+    }
+
+    private func visibleStart(_ job: Job) -> Date {
+        max(job.start, dayWindow().start)
+    }
+
     private func blockHeight(_ job: Job) -> CGFloat {
-        let seconds = job.end.timeIntervalSince(job.start)
+        let window = dayWindow()
+        let start = max(job.start, window.start)
+        let end = min(job.end, window.end)
+        let seconds = max(end.timeIntervalSince(start), 0)
         return CGFloat(seconds / 3600) * hourHeight - 6
     }
 

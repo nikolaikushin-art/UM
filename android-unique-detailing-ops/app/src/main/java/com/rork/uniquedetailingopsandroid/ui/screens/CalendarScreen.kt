@@ -103,6 +103,13 @@ object CalendarLogic {
 
     fun sameDay(a: Long, b: Long): Boolean = Fmt.startOfDay(a) == Fmt.startOfDay(b)
 
+    /** Any part of the booking falls on `day` (a 48-hour wrap shows on each of its days). */
+    fun occursOn(start: Long, end: Long, day: Long): Boolean {
+        val from = Fmt.startOfDay(day)
+        val to = Calendar.getInstance().apply { timeInMillis = from; add(Calendar.DAY_OF_YEAR, 1) }.timeInMillis
+        return start < to && maxOf(end, start + 1) > from
+    }
+
     fun month(millis: Long): Int = Calendar.getInstance().apply { timeInMillis = millis }.get(Calendar.MONTH)
 
     fun dayOfMonth(millis: Long): Int = Calendar.getInstance().apply { timeInMillis = millis }.get(Calendar.DAY_OF_MONTH)
@@ -135,7 +142,7 @@ fun BookingCalendar(store: AppStore, state: StudioState, onOpenJob: (String) -> 
     val label = { job: Job -> Zones.placeLabel(state.zones, state.bays, job) }
 
     fun jobsOn(day: Long) = state.jobs
-        .filter { CalendarLogic.sameDay(it.start, day) && (zoneFilter.isEmpty() || zoneOf(it) == zoneFilter) }
+        .filter { CalendarLogic.occursOn(it.start, it.end, day) && (zoneFilter.isEmpty() || zoneOf(it) == zoneFilter) }
         .sortedBy { it.start }
 
     fun shift(direction: Int) {

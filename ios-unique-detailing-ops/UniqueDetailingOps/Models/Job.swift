@@ -56,8 +56,32 @@ nonisolated struct Job: Identifiable, Codable, Hashable, Sendable {
     }
 
     var timeRangeText: String {
-        "\(Self.timeFormatter.string(from: start))–\(Self.timeFormatter.string(from: end))"
+        guard spansDays else {
+            return "\(Self.timeFormatter.string(from: start))–\(Self.timeFormatter.string(from: end))"
+        }
+        // Multi-day work (wrapping runs up to 72 h): show the dates too.
+        return "\(Self.dayTimeFormatter.string(from: start)) – \(Self.dayTimeFormatter.string(from: end))"
     }
+
+    /// True when the work runs past midnight (multi-day wrapping).
+    var spansDays: Bool {
+        !Calendar.current.isDate(start, inSameDayAs: end.addingTimeInterval(-1))
+    }
+
+    /// True when any part of the booking falls on `day` — a 48-hour wrap shows
+    /// on each of the days it occupies, not only the day it starts.
+    func occurs(on day: Date, calendar: Calendar = .current) -> Bool {
+        let dayStart = calendar.startOfDay(for: day)
+        guard let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) else { return false }
+        return start < dayEnd && max(end, start.addingTimeInterval(1)) > dayStart
+    }
+
+    nonisolated static let dayTimeFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "dd.MM HH:mm"
+        return formatter
+    }()
 
     nonisolated static let timeFormatter: DateFormatter = {
         let formatter = DateFormatter()

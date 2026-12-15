@@ -79,10 +79,28 @@ export const shiftAnchor = (view: CalendarView, anchor: Date, direction: 1 | -1)
   }
 };
 
+/** Any part of the booking falls on `day` (a 48-hour wrap shows on each of its days). */
+export const occursOn = (job: Pick<Job, "start" | "end">, day: Date): boolean => {
+  const from = new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime();
+  const to = from + 86_400_000;
+  const start = new Date(job.start).getTime();
+  const end = Math.max(new Date(job.end).getTime(), start + 1);
+  return start < to && end > from;
+};
+
 export const jobsOnDay = (jobs: Job[], day: Date): Job[] =>
   jobs
-    .filter((job) => sameDay(new Date(job.start), day))
+    .filter((job) => occursOn(job, day))
     .sort((a, b) => a.start.localeCompare(b.start));
+
+/** The hours of `day`'s working grid that a booking covers (multi-day work is clipped to the day). */
+export const hoursOnDay = (job: Pick<Job, "start" | "end">, day: Date): { from: number; to: number } => {
+  const base = new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime();
+  const hour = (ms: number) => (ms - base) / 3_600_000;
+  const from = Math.max(hour(new Date(job.start).getTime()), WORK_START);
+  const to = Math.min(hour(new Date(job.end).getTime()), WORK_END);
+  return { from, to: Math.max(to, from) };
+};
 
 export const overlaps = (aStart: number, aEnd: number, bStart: number, bEnd: number): boolean =>
   aStart < bEnd && bStart < aEnd;
@@ -115,7 +133,10 @@ export const staffConflicts = (jobs: Job[], assignee: string, start: Date, end: 
 /** Outside the studio's working hours? */
 export const outsideHours = (start: Date, end: Date): boolean => {
   const from = start.getHours() + start.getMinutes() / 60;
-  const to = end.getHours() + end.getMinutes() / 60 + (sameDay(start, end) ? 0 : 24);
+  const to = end.getHours() + end.getMinutes() / 60;
+  // Multi-day work (wrapping, 6–72 h) runs overnight by design: only its start
+  // and its finish have to fall inside working hours.
+  if (!sameDay(start, end)) return from < WORK_START || from >= WORK_END || to > WORK_END || to < WORK_START;
   return from < WORK_START || to > WORK_END;
 };
 
