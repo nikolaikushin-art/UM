@@ -100,7 +100,7 @@ struct BookingEditSheet: View {
             Form {
                 Section {
                     Text("\(job.service) · \(job.customerName)")
-                        .font(.system(size: 14))
+                        .font(.app(size: 14))
                         .foregroundStyle(Theme.textSecondary)
                 }
                 Section(L10n.t("Laikas", "Time", "Время")) {
@@ -123,7 +123,7 @@ struct BookingEditSheet: View {
                 if cancelBlocked {
                     Section {
                         Text(L10n.t("Rezervacija turi mokėjimą — pirmiausia jį grąžinkite.", "The booking has a payment — refund it first.", "У записи есть оплата — сначала оформите возврат."))
-                            .font(.system(size: 13))
+                            .font(.app(size: 13))
                             .foregroundStyle(Theme.accent)
                     }
                 }
@@ -228,22 +228,22 @@ struct CalendarJobRow: View {
                 .frame(width: 4, height: 38)
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(job.vehicle) \(job.plate)")
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.app(size: 14, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                 Text("\(job.service) · \(store.placeLabel(job)) · \(job.assignedTo)")
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
             }
             Spacer(minLength: 6)
             VStack(alignment: .trailing, spacing: 2) {
                 Text(job.timeRangeText)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.app(size: 13, weight: .semibold))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textPrimary)
                 Text(job.status.title)
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.app(size: 11, weight: .medium))
                     .foregroundStyle(job.status.tint)
             }
         }

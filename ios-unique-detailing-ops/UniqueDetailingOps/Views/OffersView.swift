@@ -21,14 +21,14 @@ struct OffersView: View {
                     "Apply an offer on the order: Payment → Apply discount; a new booking suggests the best one. Manual discounts need a reason; the front desk may give up to \(Pricing.frontDeskManualLimitPercent)%. A manager creates and edits offers.",
                     "Акцию применяйте в заказе: Оплата → Применить скидку; при записи лучшая предлагается сама. Ручная скидка — с причиной; администратору до \(Pricing.frontDeskManualLimitPercent) %. Акции создаёт и меняет руководитель."
                 ))
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(Theme.textSecondary)
                 if canEdit {
                     Button {
                         editing = Offer(name: "", value: 10, createdAt: ISO8601DateFormatter().string(from: Date()))
                     } label: {
                         Label(L10n.t("Nauja akcija", "New offer", "Новая акция"), systemImage: "plus.circle.fill")
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.app(size: 15, weight: .semibold))
                             .foregroundStyle(Theme.accent)
                     }
                 }
@@ -38,7 +38,7 @@ struct OffersView: View {
             Section {
                 if offers.isEmpty {
                     Text(L10n.t("Akcijų dar nėra.", "No offers yet.", "Акций пока нет."))
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .foregroundStyle(Theme.textTertiary)
                 }
                 ForEach(offers) { offer in
@@ -65,22 +65,22 @@ struct OffersView: View {
         return HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(offer.name)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.app(size: 15, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                 Text(terms(offer))
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(2)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 Text(offer.kind == .percent ? "−\(offer.value) %" : "−\(Formatters.money(offer.value))")
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.app(size: 15, weight: .bold))
                     .monospacedDigit()
                     .foregroundStyle(block == nil ? Theme.accent : Theme.textTertiary)
                 Text(status(block))
-                    .font(.system(size: 11))
+                    .font(.app(size: 11))
                     .foregroundStyle(Theme.textTertiary)
             }
         }

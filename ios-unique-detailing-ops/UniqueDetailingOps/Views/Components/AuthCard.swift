@@ -36,7 +36,7 @@ struct AuthCard<Content: View>: View {
                     BrandMark(height: 96)
                         .frame(maxWidth: .infinity)
                     Text(subtitle)
-                        .font(.system(size: 15))
+                        .font(.app(size: 15))
                         .foregroundStyle(Theme.textSecondary)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
@@ -102,7 +102,7 @@ struct AuthField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
             Text(title.uppercased())
-                .font(.system(size: 12, weight: .semibold))
+                .font(.app(size: 12, weight: .semibold))
                 .kerning(0.5)
                 .foregroundStyle(Theme.textSecondary)
             HStack(spacing: 8) {
@@ -117,7 +117,7 @@ struct AuthField: View {
                     }
                 }
                 .textContentType(contentType)
-                .font(.system(size: 16))
+                .font(.app(size: 16))
                 .foregroundStyle(Theme.textPrimary)
                 .focused($isFocused)
                 .submitLabel(.go)
@@ -147,7 +147,7 @@ struct AuthLink: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 14, weight: .medium))
+                .font(.app(size: 14, weight: .medium))
                 .foregroundStyle(Theme.textSecondary)
                 .padding(.horizontal, 8)
                 .frame(minHeight: 44)
@@ -172,7 +172,7 @@ struct AuthFooter: View {
                         UISelectionFeedbackGenerator().selectionChanged()
                     } label: {
                         Text(language.code)
-                            .font(.system(size: 12, weight: .bold))
+                            .font(.app(size: 12, weight: .bold))
                             .foregroundStyle(isSelected ? Theme.textPrimary : Theme.textTertiary)
                             .frame(minWidth: 40, minHeight: 32)
                             .background(isSelected ? Theme.surfaceElevated : .clear, in: Capsule())
@@ -184,13 +184,13 @@ struct AuthFooter: View {
                 Spacer(minLength: 8)
                 Button(L10n.t("Sąlygos", "Terms", "Условия")) { document = .terms }
                     .buttonStyle(.plain)
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundStyle(Theme.textTertiary)
                     .frame(minHeight: 44)
                     .padding(.horizontal, 4)
                 Button(L10n.t("Privatumas", "Privacy", "Конфиденциальность")) { document = .privacy }
                     .buttonStyle(.plain)
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundStyle(Theme.textTertiary)
                     .frame(minHeight: 44)
                     .padding(.horizontal, 4)

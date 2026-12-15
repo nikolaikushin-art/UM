@@ -229,15 +229,15 @@ struct InventoryView: View {
         HStack(spacing: 0) {
             HStack(spacing: 10) {
                 Image(systemName: "shippingbox.fill")
-                    .font(.system(size: 17))
+                    .font(.app(size: 17))
                     .foregroundStyle(Theme.textSecondary)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L10n.t("Pozicijų: \(store.inventory.count)", "\(store.inventory.count) items", "\(store.inventory.count) позиции"))
-                        .font(.system(size: 17, weight: .bold))
+                        .font(.app(size: 17, weight: .bold))
                         .monospacedDigit()
                         .foregroundStyle(Theme.textPrimary)
                     Text(L10n.t("Iš viso sandėlyje", "Total in stock", "Всего на складе"))
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .foregroundStyle(Theme.textSecondary)
                 }
             }
@@ -250,15 +250,15 @@ struct InventoryView: View {
 
             HStack(spacing: 10) {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 17))
+                    .font(.app(size: 17))
                     .foregroundStyle(store.lowStockItems.isEmpty ? Theme.success : Theme.accent)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L10n.t("Baigiasi: \(store.lowStockItems.count)", "\(store.lowStockItems.count) running out", "\(store.lowStockItems.count) заканчиваются"))
-                        .font(.system(size: 17, weight: .bold))
+                        .font(.app(size: 17, weight: .bold))
                         .monospacedDigit()
                         .foregroundStyle(Theme.textPrimary)
                     Text(L10n.t("Reikia papildyti", "Need restocking", "Требуют пополнения"))
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .foregroundStyle(Theme.textSecondary)
                 }
             }
@@ -285,7 +285,7 @@ struct InventoryView: View {
             UISelectionFeedbackGenerator().selectionChanged()
         } label: {
             Text(title)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.app(size: 13, weight: .semibold))
                 .foregroundStyle(isSelected ? .white : Theme.textSecondary)
                 .padding(.horizontal, 16)
                 .frame(height: 36)
@@ -306,21 +306,21 @@ struct InventoryView: View {
                 ForEach(Array(store.movements.prefix(6).enumerated()), id: \.element.id) { index, movement in
                     HStack(spacing: 12) {
                         Image(systemName: movement.kind == .issued ? "arrow.down.circle.fill" : "arrow.up.circle.fill")
-                            .font(.system(size: 14))
+                            .font(.app(size: 14))
                             .foregroundStyle(movement.kind == .issued ? Theme.accent : Theme.success)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(movement.itemName)
-                                .font(.system(size: 14, weight: .medium))
+                                .font(.app(size: 14, weight: .medium))
                                 .foregroundStyle(Theme.textPrimary)
                                 .lineLimit(1)
                             Text("\(movement.kind.title) · \(movement.reason)")
-                                .font(.system(size: 11))
+                                .font(.app(size: 11))
                                 .foregroundStyle(Theme.textTertiary)
                                 .lineLimit(1)
                         }
                         Spacer()
                         Text("\(movement.kind == .issued ? "−" : "+")\(formatted(movement.quantity)) \(movement.unit)")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.app(size: 13, weight: .semibold))
                             .monospacedDigit()
                             .foregroundStyle(movement.kind == .issued ? Theme.accent : Theme.success)
                     }
@@ -367,7 +367,7 @@ private struct InventoryRow: View {
                 .clipShape(.rect(cornerRadius: 12))
         } else {
             Image(systemName: symbol)
-                .font(.system(size: 20))
+                .font(.app(size: 20))
                 .foregroundStyle(item.isLow ? Theme.accent : Theme.textSecondary)
                 .frame(width: 54, height: 54)
                 .background(Theme.surfaceElevated, in: .rect(cornerRadius: 12))
@@ -382,23 +382,23 @@ private struct InventoryRow: View {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.name)
-                            .font(.system(size: 16, weight: .bold))
+                            .font(.app(size: 16, weight: .bold))
                             .foregroundStyle(Theme.textPrimary)
                             .lineLimit(1)
                         Text(item.subtitle)
-                            .font(.system(size: 12))
+                            .font(.app(size: 12))
                             .foregroundStyle(Theme.textSecondary)
                             .lineLimit(1)
                     }
                     Spacer(minLength: 6)
                     VStack(alignment: .trailing, spacing: 4) {
                         Text(item.quantityText)
-                            .font(.system(size: 15, weight: .bold))
+                            .font(.app(size: 15, weight: .bold))
                             .monospacedDigit()
                             .foregroundStyle(Theme.textPrimary)
                         if item.isLow {
                             Text(L10n.t("Mažai!", "Low!", "Мало!"))
-                                .font(.system(size: 10, weight: .bold))
+                                .font(.app(size: 10, weight: .bold))
                                 .foregroundStyle(.white)
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 3)
@@ -414,7 +414,7 @@ private struct InventoryRow: View {
                         tint: item.isLow ? Theme.accent : Theme.success
                     )
                     Text("\(Int(item.fillRatio * 100))%")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.app(size: 11, weight: .semibold))
                         .monospacedDigit()
                         .foregroundStyle(Theme.textTertiary)
                         .frame(width: 34, alignment: .trailing)
@@ -422,7 +422,7 @@ private struct InventoryRow: View {
             }
 
             Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.app(size: 12, weight: .semibold))
                 .foregroundStyle(Theme.textTertiary)
                 .padding(.top, 18)
 
@@ -461,33 +461,33 @@ struct SupplierOrdersSheet: View {
                         "E-mails are prepared from the items running low. Review and send them from your mail app.",
                         "Письма подготовлены по заканчивающимся позициям. Проверьте и отправьте из своей почты."
                     ))
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textSecondary)
 
                     ForEach(orders) { order in
                         VStack(alignment: .leading, spacing: 10) {
                             Text(order.supplier)
-                                .font(.system(size: 16, weight: .semibold))
+                                .font(.app(size: 16, weight: .semibold))
                                 .foregroundStyle(Theme.textPrimary)
                             Text(order.email.isEmpty ? L10n.t("El. paštas nenurodytas", "No e-mail set", "Почта не указана") : order.email)
-                                .font(.system(size: 12))
+                                .font(.app(size: 12))
                                 .foregroundStyle(Theme.textSecondary)
                             ForEach(order.lines, id: \.self) { line in
                                 HStack {
                                     Text(line.name)
-                                        .font(.system(size: 13))
+                                        .font(.app(size: 13))
                                         .foregroundStyle(Theme.textSecondary)
                                         .lineLimit(1)
                                     Spacer(minLength: 8)
                                     Text("\(Formatters.decimal(line.amount)) \(line.unit)")
-                                        .font(.system(size: 13, weight: .semibold))
+                                        .font(.app(size: 13, weight: .semibold))
                                         .foregroundStyle(Theme.textPrimary)
                                 }
                             }
                             if let url = order.mailtoURL {
                                 Link(destination: url) {
                                     Label(L10n.t("Atidaryti laišką", "Open e-mail", "Открыть письмо"), systemImage: "envelope.fill")
-                                        .font(.system(size: 15, weight: .semibold))
+                                        .font(.app(size: 15, weight: .semibold))
                                         .frame(maxWidth: .infinity, minHeight: 44)
                                         .foregroundStyle(.white)
                                         .background(Theme.accent, in: .rect(cornerRadius: 12))
@@ -498,7 +498,7 @@ struct SupplierOrdersSheet: View {
                                 copied = order.id
                             } label: {
                                 Text(copied == order.id ? L10n.t("Nukopijuota", "Copied", "Скопировано") : L10n.t("Kopijuoti tekstą", "Copy text", "Копировать текст"))
-                                    .font(.system(size: 14, weight: .semibold))
+                                    .font(.app(size: 14, weight: .semibold))
                                     .frame(maxWidth: .infinity, minHeight: 44)
                                     .foregroundStyle(Theme.textPrimary)
                                     .background(Theme.surfaceElevated, in: .rect(cornerRadius: 12))

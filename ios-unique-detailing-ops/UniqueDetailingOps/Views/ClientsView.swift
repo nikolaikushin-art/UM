@@ -177,11 +177,11 @@ struct ClientsView: View {
                             .lineLimit(1)
                             .fixedSize()
                         Text("\(count)")
-                            .font(.system(size: 12, weight: .bold))
+                            .font(.app(size: 12, weight: .bold))
                             .monospacedDigit()
                             .opacity(0.75)
                     }
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.app(size: 13, weight: .semibold))
                     .foregroundStyle(segment == option ? .white : Theme.textSecondary)
                     .padding(.horizontal, 10)
                     .frame(height: 36)
@@ -210,7 +210,7 @@ struct ClientRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Text(customer.initials)
-                .font(.system(size: 14, weight: .bold))
+                .font(.app(size: 14, weight: .bold))
                 .foregroundStyle(Theme.textPrimary)
                 .frame(width: 44, height: 44)
                 .background(Theme.surfaceElevated, in: Circle())
@@ -220,15 +220,15 @@ struct ClientRow: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(customer.fullName)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.app(size: 15, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                 Text(customer.phone)
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textSecondary)
                 if !vehicles.isEmpty {
                     Text(vehicles.map { $0.plate.isEmpty ? $0.model : $0.plate }.joined(separator: " · "))
-                        .font(.system(size: 11))
+                        .font(.app(size: 11))
                         .foregroundStyle(Theme.textTertiary)
                         .lineLimit(1)
                 }
@@ -240,17 +240,17 @@ struct ClientRow: View {
             if balance > 0 {
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(Formatters.money(balance))
-                        .font(.system(size: 13, weight: .bold))
+                        .font(.app(size: 13, weight: .bold))
                         .monospacedDigit()
                         .foregroundStyle(Theme.warning)
                     Text(L10n.t("skola", "debt", "долг"))
-                        .font(.system(size: 10))
+                        .font(.app(size: 10))
                         .foregroundStyle(Theme.textTertiary)
                 }
             }
 
             Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.app(size: 12, weight: .semibold))
                 .foregroundStyle(Theme.textTertiary)
         }
         .brandCard()
@@ -269,23 +269,23 @@ struct LeadRow: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
                 Image(systemName: lead.source.symbol)
-                    .font(.system(size: 14))
+                    .font(.app(size: 14))
                     .foregroundStyle(Theme.textSecondary)
                     .frame(width: 40, height: 40)
                     .background(Theme.surfaceElevated, in: Circle())
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(lead.fullName)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.app(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                     HStack(spacing: 6) {
                         Text(lead.phone)
-                            .font(.system(size: 12))
+                            .font(.app(size: 12))
                             .monospacedDigit()
                         Text("·")
                             .foregroundStyle(Theme.textTertiary)
                         Text(lead.source.title)
-                            .font(.system(size: 12))
+                            .font(.app(size: 12))
                     }
                     .foregroundStyle(Theme.textSecondary)
                 }
@@ -295,11 +295,11 @@ struct LeadRow: View {
                 if let callbackAt = lead.callbackAt {
                     VStack(alignment: .trailing, spacing: 2) {
                         Text(Formatters.time(callbackAt))
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.app(size: 13, weight: .semibold))
                             .monospacedDigit()
                             .foregroundStyle(Theme.warning)
                         Text(L10n.t("perskambinti", "call back", "перезвон"))
-                            .font(.system(size: 10))
+                            .font(.app(size: 10))
                             .foregroundStyle(Theme.textTertiary)
                     }
                 }
@@ -319,7 +319,7 @@ struct LeadRow: View {
 
             if !lead.note.isEmpty {
                 Text(lead.note)
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundStyle(Theme.textTertiary)
             }
 
@@ -327,9 +327,9 @@ struct LeadRow: View {
                 Link(destination: URL(string: "tel://\(lead.phone.filter { $0.isNumber || $0 == "+" })")!) {
                     HStack(spacing: 7) {
                         Image(systemName: "phone.fill")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.app(size: 13, weight: .semibold))
                         Text(L10n.t("Skambinti", "Call", "Позвонить"))
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.app(size: 14, weight: .semibold))
                     }
                     .foregroundStyle(Theme.textPrimary)
                     .frame(maxWidth: .infinity)
@@ -342,9 +342,9 @@ struct LeadRow: View {
                 } label: {
                     HStack(spacing: 7) {
                         Image(systemName: "calendar.badge.plus")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.app(size: 13, weight: .semibold))
                         Text(L10n.t("Registruoti", "Book", "Записать"))
-                            .font(.system(size: 14, weight: .bold))
+                            .font(.app(size: 14, weight: .bold))
                     }
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
@@ -362,7 +362,7 @@ struct LeadRow: View {
 
     private func chip(text: String) -> some View {
         Text(text)
-            .font(.system(size: 12, weight: .medium))
+            .font(.app(size: 12, weight: .medium))
             .foregroundStyle(Theme.textSecondary)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
@@ -500,7 +500,7 @@ struct ClientDetailView: View {
             }
         } label: {
             Image(systemName: "ellipsis.circle")
-                .font(.system(size: 16, weight: .semibold))
+                .font(.app(size: 16, weight: .semibold))
                 .foregroundStyle(Theme.textPrimary)
                 .frame(width: 34, height: 34)
                 .background(Theme.surface, in: Circle())
@@ -514,7 +514,7 @@ struct ClientDetailView: View {
     private func header(_ customer: Customer) -> some View {
         HStack(spacing: 14) {
             Text(customer.initials)
-                .font(.system(size: 20, weight: .bold))
+                .font(.app(size: 20, weight: .bold))
                 .foregroundStyle(Theme.textPrimary)
                 .frame(width: 60, height: 60)
                 .background(Theme.surfaceElevated, in: Circle())
@@ -524,10 +524,10 @@ struct ClientDetailView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(customer.fullName)
-                    .font(.system(size: 20, weight: .bold))
+                    .font(.app(size: 20, weight: .bold))
                     .foregroundStyle(Theme.textPrimary)
                 Text(L10n.t("Klientas nuo \(Formatters.longDate(customer.createdAt))", "Client since \(Formatters.longDate(customer.createdAt))", "Клиент с \(Formatters.longDate(customer.createdAt))"))
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                 AccentRule(width: 30)
             }
@@ -560,15 +560,15 @@ struct ClientDetailView: View {
     private func contactRow(symbol: String, title: String, value: String, tint: Color) -> some View {
         HStack(spacing: 12) {
             Image(systemName: symbol)
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(Theme.textTertiary)
                 .frame(width: 22)
             Text(title)
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(Theme.textSecondary)
             Spacer()
             Text(value)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.app(size: 14, weight: .semibold))
                 .foregroundStyle(tint)
                 .lineLimit(1)
         }
@@ -585,7 +585,7 @@ struct ClientDetailView: View {
                     isAddingVehicle = true
                 } label: {
                     Image(systemName: "plus")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                         .frame(width: 30, height: 30)
                         .background(Theme.surfaceElevated, in: Circle())
@@ -597,7 +597,7 @@ struct ClientDetailView: View {
 
             if cars.isEmpty {
                 Text(L10n.t("Automobilių dar nepridėta.", "No cars added yet.", "Автомобили ещё не добавлены."))
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                     .padding(.vertical, 6)
             } else {
@@ -617,7 +617,7 @@ struct ClientDetailView: View {
 
             if history.isEmpty {
                 Text(L10n.t("Užsakymų dar nebuvo.", "No orders yet.", "Заказов пока не было."))
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                     .padding(.vertical, 6)
             } else {
@@ -642,11 +642,11 @@ struct ClientDetailView: View {
             VehicleThumbnail(assetName: job.assetName, width: 44, height: 44, cornerRadius: 10)
             VStack(alignment: .leading, spacing: 2) {
                 Text(job.service)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.app(size: 14, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                 Text("\(Formatters.longDate(job.start)) · \(job.vehicle)")
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
             }
@@ -655,7 +655,7 @@ struct ClientDetailView: View {
                 StatusBadge(status: job.status, compact: true)
                 if store.role.canSeeMoney {
                     Text(Formatters.money(job.total))
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.app(size: 12, weight: .semibold))
                         .monospacedDigit()
                         .foregroundStyle(Theme.textSecondary)
                 }
@@ -668,7 +668,7 @@ struct ClientDetailView: View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeader(title: L10n.t("Pastabos", "Notes", "Заметки"))
             Text(customer.note)
-                .font(.system(size: 14))
+                .font(.app(size: 14))
                 .foregroundStyle(Theme.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -691,27 +691,27 @@ struct VehicleCard: View {
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(vehicle.displayTitle)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.app(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                     HStack(spacing: 8) {
                         if !vehicle.plate.isEmpty {
                             Text(vehicle.plate)
-                                .font(.system(size: 12, weight: .medium))
+                                .font(.app(size: 12, weight: .medium))
                                 .monospaced()
                         }
                         if !vehicle.color.isEmpty {
                             Text(vehicle.color)
-                                .font(.system(size: 12))
+                                .font(.app(size: 12))
                         }
                         Text(L10n.t("· užsakymų: \(store.jobs(forVehicle: vehicle.id).count)", "· \(store.jobs(forVehicle: vehicle.id).count) orders", "· \(store.jobs(forVehicle: vehicle.id).count) заказов"))
-                            .font(.system(size: 12))
+                            .font(.app(size: 12))
                     }
                     .foregroundStyle(Theme.textSecondary)
                 }
 
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.app(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.textTertiary)
             }
             .padding(10)

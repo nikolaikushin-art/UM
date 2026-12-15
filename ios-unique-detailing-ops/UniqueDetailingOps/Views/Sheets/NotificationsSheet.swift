@@ -22,21 +22,21 @@ struct NotificationsSheet: View {
                             ForEach(store.notifications) { notification in
                                 HStack(alignment: .top, spacing: 12) {
                                     Image(systemName: notification.kind.symbol)
-                                        .font(.system(size: 14))
+                                        .font(.app(size: 14))
                                         .foregroundStyle(notification.isRead ? Theme.textTertiary : Theme.accent)
                                         .frame(width: 36, height: 36)
                                         .background(Theme.surfaceElevated, in: Circle())
 
                                     VStack(alignment: .leading, spacing: 3) {
                                         Text(notification.title)
-                                            .font(.system(size: 14, weight: .semibold))
+                                            .font(.app(size: 14, weight: .semibold))
                                             .foregroundStyle(Theme.textPrimary)
                                         Text(notification.message)
-                                            .font(.system(size: 13))
+                                            .font(.app(size: 13))
                                             .foregroundStyle(Theme.textSecondary)
                                             .fixedSize(horizontal: false, vertical: true)
                                         Text(Formatters.time(notification.date))
-                                            .font(.system(size: 11))
+                                            .font(.app(size: 11))
                                             .monospacedDigit()
                                             .foregroundStyle(Theme.textTertiary)
                                     }

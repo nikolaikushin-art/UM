@@ -82,7 +82,7 @@ struct ProfileView: View {
     private var profileHeader: some View {
         HStack(spacing: 14) {
             Text(account?.initials ?? "—")
-                .font(.system(size: 20, weight: .bold))
+                .font(.app(size: 20, weight: .bold))
                 .foregroundStyle(Theme.textPrimary)
                 .frame(width: 60, height: 60)
                 .background(Theme.surfaceElevated, in: Circle())
@@ -92,10 +92,10 @@ struct ProfileView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(account?.fullName ?? L10n.t("Meistras", "Technician", "Мастер"))
-                    .font(.system(size: 20, weight: .bold))
+                    .font(.app(size: 20, weight: .bold))
                     .foregroundStyle(Theme.textPrimary)
                 Text(account?.role.title ?? L10n.t("Studijos darbuotojas", "Studio staff member", "Сотрудник студии"))
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                 AccentRule(width: 30)
             }
@@ -111,12 +111,12 @@ struct ProfileView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(store.isOnShift ? L10n.t("Pamainoje", "On shift", "На смене") : L10n.t("Pamaina nepradėta", "Shift not started", "Смена не начата"))
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.app(size: 15, weight: .semibold))
                         .foregroundStyle(store.isOnShift ? Theme.accent : Theme.textSecondary)
                     Text(store.isOnShift
                          ? Formatters.duration(seconds: store.shiftSeconds)
                          : L10n.t("Pažymėkite, kad pradėtumėte laiko apskaitą", "Clock in to start tracking time", "Отметьтесь, чтобы начать учёт времени"))
-                        .font(.system(size: store.isOnShift ? 28 : 13, weight: store.isOnShift ? .bold : .regular, design: .rounded))
+                        .font(.app(size: store.isOnShift ? 28 : 13, weight: store.isOnShift ? .bold : .regular, design: .rounded))
                         .monospacedDigit()
                         .foregroundStyle(store.isOnShift ? Theme.textPrimary : Theme.textTertiary)
                         .contentTransition(.numericText())
@@ -200,17 +200,17 @@ struct ProfileView: View {
     private func metric(caption: String, value: String, detail: String, tint: Color = Theme.textPrimary) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(caption)
-                .font(.system(size: 11))
+                .font(.app(size: 11))
                 .foregroundStyle(Theme.textTertiary)
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text(value)
-                    .font(.system(size: 19, weight: .bold, design: .rounded))
+                    .font(.app(size: 19, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(tint)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Text(detail)
-                    .font(.system(size: 11))
+                    .font(.app(size: 11))
                     .foregroundStyle(Theme.textTertiary)
             }
         }
@@ -229,7 +229,7 @@ struct ProfileView: View {
                 ForEach(Array(data.enumerated()), id: \.offset) { _, entry in
                     VStack(spacing: 7) {
                         Text(entry.count > 0 ? "\(entry.count)" : "")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.app(size: 11, weight: .semibold))
                             .monospacedDigit()
                             .foregroundStyle(Theme.textSecondary)
                         RoundedRectangle(cornerRadius: 5)
@@ -237,7 +237,7 @@ struct ProfileView: View {
                             .frame(height: max(CGFloat(entry.count) / CGFloat(maxCount) * 88, 6))
                             .animation(.spring(response: 0.5, dampingFraction: 0.8), value: entry.count)
                         Text(entry.label)
-                            .font(.system(size: 11))
+                            .font(.app(size: 11))
                             .foregroundStyle(Theme.textTertiary)
                     }
                     .frame(maxWidth: .infinity)
@@ -261,7 +261,7 @@ struct ProfileView: View {
 
             if recent.isEmpty {
                 Text(L10n.t("Atiduotų užsakymų dar nėra.", "No orders handed over yet.", "Выданных заказов пока нет."))
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                     .padding(.vertical, 6)
             } else {
@@ -271,10 +271,10 @@ struct ProfileView: View {
                             VehicleThumbnail(assetName: job.assetName, width: 40, height: 40, cornerRadius: 9)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(job.vehicle)
-                                    .font(.system(size: 14, weight: .semibold))
+                                    .font(.app(size: 14, weight: .semibold))
                                     .foregroundStyle(Theme.textPrimary)
                                 Text(job.service)
-                                    .font(.system(size: 11))
+                                    .font(.app(size: 11))
                                     .foregroundStyle(Theme.textTertiary)
                                     .lineLimit(1)
                             }
@@ -282,12 +282,12 @@ struct ProfileView: View {
                             VStack(alignment: .trailing, spacing: 2) {
                                 if canSeeMoney {
                                     Text(Formatters.money(job.total))
-                                        .font(.system(size: 13, weight: .semibold))
+                                        .font(.app(size: 13, weight: .semibold))
                                         .monospacedDigit()
                                         .foregroundStyle(Theme.textPrimary)
                                 }
                                 Text(Formatters.time(job.completedAt ?? job.end))
-                                    .font(.system(size: 11))
+                                    .font(.app(size: 11))
                                     .monospacedDigit()
                                     .foregroundStyle(Theme.textTertiary)
                             }
@@ -311,15 +311,15 @@ struct ProfileView: View {
 
             HStack(spacing: 12) {
                 Image(systemName: "envelope")
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textTertiary)
                     .frame(width: 22)
                 Text("E-mail")
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                 Spacer()
                 Text(account?.email ?? "—")
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.app(size: 13, weight: .medium))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
             }
@@ -329,15 +329,15 @@ struct ProfileView: View {
 
             HStack(spacing: 12) {
                 Image(systemName: "target")
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textTertiary)
                     .frame(width: 22)
                 Text(L10n.t("Pamainos užduočių norma", "Daily task target", "Норма задач в смену"))
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                 Spacer()
                 Text("\(account?.dailyTarget ?? 0)")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.app(size: 13, weight: .semibold))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textPrimary)
             }
@@ -350,10 +350,10 @@ struct ProfileView: View {
             } label: {
                 HStack(spacing: 12) {
                     Image(systemName: "rectangle.portrait.and.arrow.right")
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .frame(width: 22)
                     Text(L10n.t("Atsijungti nuo paskyros", "Sign out of the account", "Выйти из аккаунта"))
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                     Spacer()
                 }
                 .foregroundStyle(Theme.accent)

@@ -68,28 +68,28 @@ struct DataRequestsView: View {
     private func requestRow(_ request: DataRequest) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: request.kind.symbol)
-                .font(.system(size: 15))
+                .font(.app(size: 15))
                 .foregroundStyle(request.isOverdue ? Theme.accent : Theme.textSecondary)
                 .frame(width: 38, height: 38)
                 .background(Theme.surfaceElevated, in: .rect(cornerRadius: 10))
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(request.kind.title)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.app(size: 15, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                 Text(request.subjectName)
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
                 Text(statusLine(request))
-                    .font(.system(size: 11))
+                    .font(.app(size: 11))
                     .foregroundStyle(request.isOverdue ? Theme.accent : Theme.textTertiary)
             }
 
             Spacer(minLength: 6)
 
             Text(request.status.title)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.app(size: 11, weight: .semibold))
                 .foregroundStyle(request.status.isOpen ? Theme.warning : Theme.success)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
@@ -119,7 +119,7 @@ struct DataRequestsView: View {
         Text(L10n.t(
             "Atsakymo į prašymą terminas — \(DataRequest.responseWindowDays) d. nuo gavimo dienos (BDAR 12 str.). Prieš pateikiant duomenis tikrinama prašytojo tapatybė.", "The response window is \(DataRequest.responseWindowDays) days from receipt (GDPR Art. 12). Verify the requester's identity before releasing data.", "Срок ответа на обращение — \(DataRequest.responseWindowDays) дней с даты получения (ст. 12 GDPR). Личность заявителя проверяется до выдачи данных."
         ))
-        .font(.system(size: 11))
+        .font(.app(size: 11))
         .foregroundStyle(Theme.textTertiary)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -197,14 +197,14 @@ struct NewDataRequestSheet: View {
                     } label: {
                         HStack(alignment: .top, spacing: 12) {
                             Image(systemName: kind == item ? "largecircle.fill.circle" : "circle")
-                                .font(.system(size: 17))
+                                .font(.app(size: 17))
                                 .foregroundStyle(kind == item ? Theme.accent : Theme.textTertiary)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(item.title)
-                                    .font(.system(size: 15, weight: .semibold))
+                                    .font(.app(size: 15, weight: .semibold))
                                     .foregroundStyle(Theme.textPrimary)
                                 Text(item.explanation)
-                                    .font(.system(size: 12))
+                                    .font(.app(size: 12))
                                     .foregroundStyle(Theme.textSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
                                     .multilineTextAlignment(.leading)
@@ -230,7 +230,7 @@ struct NewDataRequestSheet: View {
 
             TextField("", text: $subjectName, prompt: Text(L10n.t("Kliento vardas", "Client name", "Имя клиента"))
                 .foregroundStyle(Theme.textTertiary))
-                .font(.system(size: 16))
+                .font(.app(size: 16))
                 .foregroundStyle(Theme.textPrimary)
                 .padding(.horizontal, 14)
                 .frame(height: 48)
@@ -238,7 +238,7 @@ struct NewDataRequestSheet: View {
 
             if !store.customers.isEmpty {
                 Text(L10n.t("Susieti su kliento kortele", "Link to a client card", "Связать с карточкой клиента"))
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.app(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.textSecondary)
 
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -251,7 +251,7 @@ struct NewDataRequestSheet: View {
                                 }
                             } label: {
                                 Text(customer.fullName)
-                                    .font(.system(size: 13, weight: .medium))
+                                    .font(.app(size: 13, weight: .medium))
                                     .foregroundStyle(linkedClientID == customer.id ? .white : Theme.textSecondary)
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 8)
@@ -285,7 +285,7 @@ struct NewDataRequestSheet: View {
             SectionHeader(title: L10n.t("Komentaras", "Note", "Комментарий"))
 
             TextEditor(text: $note)
-                .font(.system(size: 15))
+                .font(.app(size: 15))
                 .foregroundStyle(Theme.textPrimary)
                 .scrollContentBackground(.hidden)
                 .frame(height: 100)
@@ -396,7 +396,7 @@ struct DataRequestDetailSheet: View {
             if !current.note.isEmpty {
                 Divider().background(Theme.divider)
                 Text(current.note)
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -419,15 +419,15 @@ struct DataRequestDetailSheet: View {
             } label: {
                 HStack(spacing: 12) {
                     Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 14))
+                        .font(.app(size: 14))
                         .foregroundStyle(Theme.textPrimary)
                         .frame(width: 22)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(L10n.t("Eksportuoti kliento duomenis", "Export client data", "Выгрузить данные клиента"))
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.app(size: 14, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
                         Text(L10n.t("JSON: kontaktai, automobiliai, užsakymai, mokėjimai", "JSON: contacts, cars, orders, payments", "JSON: контакты, машины, заказы, платежи"))
-                            .font(.system(size: 11))
+                            .font(.app(size: 11))
                             .foregroundStyle(Theme.textTertiary)
                     }
                     Spacer()
@@ -444,17 +444,17 @@ struct DataRequestDetailSheet: View {
                 } label: {
                     HStack(spacing: 12) {
                         Image(systemName: "person.crop.circle.badge.xmark")
-                            .font(.system(size: 14))
+                            .font(.app(size: 14))
                             .foregroundStyle(Theme.accent)
                             .frame(width: 22)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(L10n.t("Nuasmeninti ir uždaryti", "Anonymise and close", "Обезличить и закрыть"))
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(.app(size: 14, weight: .semibold))
                                 .foregroundStyle(Theme.accent)
                             Text(L10n.t(
                                 "Asmens duomenys ištrinami, finansiniai išsaugomi", "Personal data is erased, financial records are kept", "Персональные данные стираются, финансовые сохраняются"
                             ))
-                            .font(.system(size: 11))
+                            .font(.app(size: 11))
                             .foregroundStyle(Theme.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                             .multilineTextAlignment(.leading)
@@ -483,10 +483,10 @@ struct DataRequestDetailSheet: View {
                         } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: current.status == status ? "largecircle.fill.circle" : "circle")
-                                    .font(.system(size: 16))
+                                    .font(.app(size: 16))
                                     .foregroundStyle(current.status == status ? Theme.accent : Theme.textTertiary)
                                 Text(status.title)
-                                    .font(.system(size: 14, weight: .medium))
+                                    .font(.app(size: 14, weight: .medium))
                                     .foregroundStyle(Theme.textPrimary)
                                 Spacer()
                             }

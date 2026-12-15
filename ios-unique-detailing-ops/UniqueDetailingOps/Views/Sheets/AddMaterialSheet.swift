@@ -43,20 +43,20 @@ struct AddMaterialSheet: View {
                                 HStack(spacing: 10) {
                                     TextField("0", text: $quantityText)
                                         .keyboardType(.decimalPad)
-                                        .font(.system(size: 24, weight: .bold, design: .rounded))
+                                        .font(.app(size: 24, weight: .bold, design: .rounded))
                                         .monospacedDigit()
                                         .foregroundStyle(Theme.textPrimary)
                                         .padding(.horizontal, 14)
                                         .frame(height: 54)
                                         .background(Theme.surfaceElevated, in: .rect(cornerRadius: Theme.controlRadius))
                                     Text(selectedItem.unit)
-                                        .font(.system(size: 16, weight: .semibold))
+                                        .font(.app(size: 16, weight: .semibold))
                                         .foregroundStyle(Theme.textSecondary)
                                         .frame(width: 44)
                                 }
                                 if quantity > selectedItem.quantity {
                                     Text(L10n.t("Sandėlyje nepakanka likučio", "Not enough in stock", "На складе недостаточно остатка"))
-                                        .font(.system(size: 12, weight: .medium))
+                                        .font(.app(size: 12, weight: .medium))
                                         .foregroundStyle(Theme.accent)
                                 }
                             }
@@ -72,20 +72,20 @@ struct AddMaterialSheet: View {
                                 } label: {
                                     HStack(spacing: 12) {
                                         Image(systemName: selectedItemID == item.id ? "largecircle.fill.circle" : "circle")
-                                            .font(.system(size: 18))
+                                            .font(.app(size: 18))
                                             .foregroundStyle(selectedItemID == item.id ? Theme.accent : Theme.textTertiary)
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text(item.name)
-                                                .font(.system(size: 14, weight: .semibold))
+                                                .font(.app(size: 14, weight: .semibold))
                                                 .foregroundStyle(Theme.textPrimary)
                                             Text(item.subtitle)
-                                                .font(.system(size: 12))
+                                                .font(.app(size: 12))
                                                 .foregroundStyle(Theme.textSecondary)
                                                 .lineLimit(1)
                                         }
                                         Spacer()
                                         Text(item.quantityText)
-                                            .font(.system(size: 13, weight: .medium))
+                                            .font(.app(size: 13, weight: .medium))
                                             .monospacedDigit()
                                             .foregroundStyle(item.isLow ? Theme.accent : Theme.textSecondary)
                                     }

@@ -161,17 +161,17 @@ private struct AssistantSheet: View {
             AssistantBadge(size: 36, iconSize: 18)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Senis")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.app(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                 Text(L10n.t("Studijos skaitmeninis kolega", "The studio's digital colleague", "Цифровой коллега студии"))
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundStyle(Theme.textTertiary)
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
             Button { dismiss() } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.app(size: 15, weight: .semibold))
                     .foregroundStyle(Theme.textSecondary)
                     .frame(width: 44, height: 44)
             }
@@ -191,7 +191,7 @@ private struct AssistantSheet: View {
                             HStack {
                                 Spacer(minLength: 40)
                                 Text(message.text)
-                                    .font(.system(size: 15))
+                                    .font(.app(size: 15))
                                     .foregroundStyle(.white)
                                     .padding(.horizontal, 14)
                                     .padding(.vertical, 8)
@@ -218,7 +218,7 @@ private struct AssistantSheet: View {
     private func replyView(_ message: AssistantMessage) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(message.text)
-                .font(.system(size: 15))
+                .font(.app(size: 15))
                 .foregroundStyle(Theme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             if let reply = message.reply, !reply.items.isEmpty {
@@ -254,7 +254,7 @@ private struct AssistantSheet: View {
                     ForEach(suggestions, id: \.self) { suggestion in
                         Button { ask(suggestion) } label: {
                             Text(suggestion)
-                                .font(.system(size: 14, weight: .medium))
+                                .font(.app(size: 14, weight: .medium))
                                 .foregroundStyle(Theme.textPrimary)
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 9)
@@ -280,12 +280,12 @@ private struct AssistantSheet: View {
                 .padding(.top, 6)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title)
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.app(size: 14, weight: .medium))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                 if !item.detail.isEmpty {
                     Text(item.detail)
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .foregroundStyle(Theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -293,7 +293,7 @@ private struct AssistantSheet: View {
             Spacer(minLength: 0)
             if item.jobID != nil {
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.app(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.textTertiary)
                     .padding(.top, 4)
             }
@@ -314,7 +314,7 @@ private struct AssistantSheet: View {
         let spent = confirm && message.spent
         return Button { run(action, in: message) } label: {
             Text(spent ? L10n.t("Atlikta", "Done", "Готово") : action.label)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.app(size: 14, weight: .semibold))
                 .foregroundStyle(confirm ? Color.white : Theme.textPrimary)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
@@ -333,7 +333,7 @@ private struct AssistantSheet: View {
     private var composer: some View {
         HStack(spacing: 8) {
             TextField(L10n.t("Seni, …", "Ask Senis…", "Сенис, …"), text: $draft)
-                .font(.system(size: 16))
+                .font(.app(size: 16))
                 .focused($isFocused)
                 .submitLabel(.send)
                 .onSubmit { ask(draft) }
@@ -343,7 +343,7 @@ private struct AssistantSheet: View {
             let canSend = !draft.trimmingCharacters(in: .whitespaces).isEmpty
             Button { ask(draft) } label: {
                 Image(systemName: "arrow.up")
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.app(size: 17, weight: .bold))
                     .foregroundStyle(.white)
                     .frame(width: 44, height: 44)
                     .background(Theme.accent.opacity(canSend ? 1 : 0.3), in: Circle())

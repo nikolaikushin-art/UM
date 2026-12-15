@@ -99,7 +99,7 @@ struct ScheduleContentView: View {
                         .lineLimit(1)
                         .fixedSize()
                 }
-                .font(.system(size: 13, weight: .semibold))
+                .font(.app(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.textPrimary)
                 .padding(.horizontal, 12)
                 .frame(height: 36)
@@ -116,7 +116,7 @@ struct ScheduleContentView: View {
             .padding(.horizontal, Theme.gutter)
 
             Text(periodTitle)
-                .font(.system(size: 17, weight: .bold))
+                .font(.app(size: 17, weight: .bold))
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
@@ -137,7 +137,7 @@ struct ScheduleContentView: View {
     private func navButton(_ icon: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.app(size: 14, weight: .semibold))
                 .foregroundStyle(Theme.textPrimary)
                 .frame(width: 36, height: 36)
                 .background(Theme.surface, in: .rect(cornerRadius: 10))
@@ -171,7 +171,7 @@ struct ScheduleContentView: View {
             Image(systemName: masterFilter.isEmpty && statusFilter == nil && zoneFilter.isEmpty
                   ? "line.3.horizontal.decrease.circle"
                   : "line.3.horizontal.decrease.circle.fill")
-                .font(.system(size: 22))
+                .font(.app(size: 22))
                 .foregroundStyle(masterFilter.isEmpty && statusFilter == nil && zoneFilter.isEmpty ? Theme.textPrimary : Theme.accent)
                 .frame(width: 36, height: 36)
         }
@@ -223,11 +223,11 @@ struct ScheduleContentView: View {
                             } label: {
                                 HStack {
                                     Text("\(Formatters.weekdayName(day)), \(Formatters.longDate(day))")
-                                        .font(.system(size: 14, weight: .bold))
+                                        .font(.app(size: 14, weight: .bold))
                                         .foregroundStyle(Calendar.current.isDateInToday(day) ? Theme.accent : Theme.textPrimary)
                                     Spacer()
                                     Text(items.isEmpty ? L10n.t("laisva", "free", "свободно") : String(format: "%d · %.1f h", items.count, CalendarLogic.hours(items)))
-                                        .font(.system(size: 12))
+                                        .font(.app(size: 12))
                                         .monospacedDigit()
                                         .foregroundStyle(Theme.textTertiary)
                                 }
@@ -265,7 +265,7 @@ struct ScheduleContentView: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 4) {
                 ForEach(grid.prefix(7), id: \.self) { day in
                     Text(Formatters.shortWeekday(day))
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.app(size: 11, weight: .semibold))
                         .foregroundStyle(Theme.textTertiary)
                 }
                 ForEach(grid, id: \.self) { day in
@@ -277,7 +277,7 @@ struct ScheduleContentView: View {
                     } label: {
                         VStack(spacing: 4) {
                             Text(dayNumber(day))
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(.app(size: 14, weight: .semibold))
                                 .monospacedDigit()
                                 .foregroundStyle(Calendar.current.isDateInToday(day) ? .white : Theme.textPrimary)
                                 .frame(width: 28, height: 28)
@@ -289,7 +289,7 @@ struct ScheduleContentView: View {
                             }
                             .frame(height: 6)
                             Text(items.isEmpty ? " " : "\(items.count)")
-                                .font(.system(size: 10, weight: .medium))
+                                .font(.app(size: 10, weight: .medium))
                                 .foregroundStyle(Theme.textSecondary)
                         }
                         .frame(maxWidth: .infinity, minHeight: 64)
@@ -334,9 +334,9 @@ struct ScheduleContentView: View {
                         } label: {
                             VStack(spacing: 2) {
                                 Text(Formatters.shortWeekday(day))
-                                    .font(.system(size: 12, weight: .medium))
+                                    .font(.app(size: 12, weight: .medium))
                                 Text(dayNumber(day))
-                                    .font(.system(size: 15, weight: .bold))
+                                    .font(.app(size: 15, weight: .bold))
                                     .monospacedDigit()
                             }
                             .foregroundStyle(isSelected ? .white : Theme.textSecondary)
@@ -413,7 +413,7 @@ struct ScheduleContentView: View {
             Color.clear.frame(height: 44)
             ForEach(startHour...endHour, id: \.self) { hour in
                 Text(String(format: "%02d:00", hour))
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.app(size: 11, weight: .medium))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textTertiary)
                     .frame(height: hourHeight, alignment: .top)
@@ -431,16 +431,16 @@ struct ScheduleContentView: View {
             VStack(spacing: 2) {
                 HStack(spacing: 6) {
                     Image(systemName: "car.side")
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .foregroundStyle(Theme.textSecondary)
                     Text(bay.bayName)
-                        .font(.system(size: 15, weight: .bold))
+                        .font(.app(size: 15, weight: .bold))
                         .foregroundStyle(bay.bookable ? Theme.textPrimary : Theme.textTertiary)
                         .lineLimit(1)
                 }
                 // Zone above every column (Zona → Boksas), then who works there.
                 Text(bay.zoneName.isEmpty ? master : "\(bay.zoneName) · \(master)")
-                    .font(.system(size: 11))
+                    .font(.app(size: 11))
                     .foregroundStyle(Theme.textTertiary)
                     .lineLimit(1)
             }
@@ -481,20 +481,20 @@ struct ScheduleContentView: View {
 
         return VStack(alignment: .leading, spacing: 3) {
             Text(job.vehicle)
-                .font(.system(size: 13, weight: .bold))
+                .font(.app(size: 13, weight: .bold))
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
             Text(job.customerName)
-                .font(.system(size: 11))
+                .font(.app(size: 11))
                 .foregroundStyle(Theme.textSecondary)
                 .lineLimit(1)
             Text(job.timeRangeText)
-                .font(.system(size: 11, weight: .medium))
+                .font(.app(size: 11, weight: .medium))
                 .monospacedDigit()
                 .foregroundStyle(Theme.textSecondary)
             if hasRoomForService {
                 Text(job.service)
-                    .font(.system(size: 11))
+                    .font(.app(size: 11))
                     .foregroundStyle(Theme.textTertiary)
                     .lineLimit(2)
             }
@@ -504,7 +504,7 @@ struct ScheduleContentView: View {
                     .fill(job.status.tint)
                     .frame(width: 7, height: 7)
                 Text(job.status.title)
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.app(size: 10, weight: .semibold))
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
             }
@@ -570,7 +570,7 @@ struct ScheduleContentView: View {
         HStack(spacing: 6) {
             Circle().fill(color).frame(width: 9, height: 9)
             Text(title)
-                .font(.system(size: 12))
+                .font(.app(size: 12))
                 .foregroundStyle(Theme.textSecondary)
         }
     }

@@ -51,7 +51,7 @@ struct AddStaffSheet: View {
                             .pickerStyle(.segmented)
 
                             Text(role.subtitle)
-                                .font(.system(size: 12))
+                                .font(.app(size: 12))
                                 .foregroundStyle(Theme.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -77,16 +77,16 @@ struct AddStaffSheet: View {
                             } label: {
                                 HStack(spacing: 7) {
                                     Image(systemName: "wand.and.stars")
-                                        .font(.system(size: 12))
+                                        .font(.app(size: 12))
                                     Text(L10n.t("Sugeneruoti slaptažodį", "Generate password", "Придумать пароль"))
-                                        .font(.system(size: 13, weight: .semibold))
+                                        .font(.app(size: 13, weight: .semibold))
                                 }
                                 .foregroundStyle(Theme.accent)
                             }
                             .buttonStyle(.pressable)
 
                             Text(L10n.t("Perduokite šį slaptažodį darbuotojui asmeniškai. Pirmą kartą prisijungęs jis pakeis jį savuoju — po to slaptažodį žinos tik jis.", "Hand this password to the staff member in person. At first sign-in they replace it with their own — from then on only they know it.", "Передайте этот пароль сотруднику лично. При первом входе он заменит его на свой — после этого пароль будете знать только он."))
-                                .font(.system(size: 12))
+                                .font(.app(size: 12))
                                 .foregroundStyle(Theme.textTertiary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -178,14 +178,14 @@ struct ResetPasswordSheet: View {
                     VStack(spacing: 14) {
                         VStack(alignment: .leading, spacing: 10) {
                             Image(systemName: "key.horizontal.fill")
-                                .font(.system(size: 24))
+                                .font(.app(size: 24))
                                 .foregroundStyle(Theme.accent)
                             Text(member.fullName)
-                                .font(.system(size: 19, weight: .bold))
+                                .font(.app(size: 19, weight: .bold))
                                 .foregroundStyle(Theme.textPrimary)
                             AccentRule(width: 30)
                             Text("\(member.role.title) · \(member.email)")
-                                .font(.system(size: 12))
+                                .font(.app(size: 12))
                                 .foregroundStyle(Theme.textSecondary)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -211,16 +211,16 @@ struct ResetPasswordSheet: View {
                             } label: {
                                 HStack(spacing: 7) {
                                     Image(systemName: "wand.and.stars")
-                                        .font(.system(size: 12))
+                                        .font(.app(size: 12))
                                     Text(L10n.t("Sugeneruoti kitą", "Generate another", "Придумать другой"))
-                                        .font(.system(size: 13, weight: .semibold))
+                                        .font(.app(size: 13, weight: .semibold))
                                 }
                                 .foregroundStyle(Theme.accent)
                             }
                             .buttonStyle(.pressable)
 
                             Text(L10n.t("Visos atviros šio darbuotojo sesijos bus užbaigtos. Kitą kartą prisijungdamas jis privalės nustatyti savo slaptažodį.", "All open sessions of this staff member will be ended. At the next sign-in they must set their own password.", "Все открытые сессии этого сотрудника будут завершены. При следующем входе он обязан задать свой пароль."))
-                                .font(.system(size: 12))
+                                .font(.app(size: 12))
                                 .foregroundStyle(Theme.textTertiary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -307,14 +307,14 @@ struct ChangePasswordSheet: View {
                         if isForced {
                             VStack(alignment: .leading, spacing: 10) {
                                 Image(systemName: "lock.rotation")
-                                    .font(.system(size: 24))
+                                    .font(.app(size: 24))
                                     .foregroundStyle(Theme.accent)
                                 Text(L10n.t("Nustatykite savo slaptažodį", "Set your own password", "Задайте свой пароль"))
-                                    .font(.system(size: 19, weight: .bold))
+                                    .font(.app(size: 19, weight: .bold))
                                     .foregroundStyle(Theme.textPrimary)
                                 AccentRule(width: 30)
                                 Text(L10n.t("Dabar dirbate su vadovo išduotu slaptažodžiu. Pakeiskite jį savuoju — po to slaptažodį žinosite tik jūs.", "You are using a password issued by a manager. Replace it with your own — from then on only you will know it.", "Сейчас вы работаете под паролем, который выдал руководитель. Замените его на свой — после этого пароль будете знать только вы."))
-                                    .font(.system(size: 13))
+                                    .font(.app(size: 13))
                                     .foregroundStyle(Theme.textSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -424,7 +424,7 @@ struct LabeledTextField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.app(size: 12, weight: .semibold))
                 .foregroundStyle(Theme.textSecondary)
             Group {
                 if isSecure {
@@ -442,7 +442,7 @@ struct LabeledTextField: View {
                     .autocorrectionDisabled(isEmail)
                 }
             }
-            .font(.system(size: 16))
+            .font(.app(size: 16))
             .foregroundStyle(Theme.textPrimary)
             .padding(.horizontal, 14)
             .frame(height: 48)

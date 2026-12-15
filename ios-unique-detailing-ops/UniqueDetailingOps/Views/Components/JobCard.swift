@@ -16,11 +16,11 @@ struct JobCard: View {
                     HStack(alignment: .top, spacing: 8) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(job.vehicle)
-                                .font(.system(size: 17, weight: .bold))
+                                .font(.app(size: 17, weight: .bold))
                                 .foregroundStyle(Theme.textPrimary)
                                 .lineLimit(1)
                             Text("\(job.customerName) · \(job.plate)")
-                                .font(.system(size: 12))
+                                .font(.app(size: 12))
                                 .foregroundStyle(Theme.textSecondary)
                                 .lineLimit(1)
                         }
@@ -40,7 +40,7 @@ struct JobCard: View {
                             tint: job.status == .done ? Theme.success : Theme.accent
                         )
                         Text("\(Int(job.progress * 100))%")
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.app(size: 12, weight: .semibold))
                             .monospacedDigit()
                             .foregroundStyle(Theme.textSecondary)
                             .frame(width: 38, alignment: .trailing)
@@ -55,20 +55,20 @@ struct JobCard: View {
 
             HStack(spacing: 8) {
                 Image(systemName: job.progress >= 1 ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 15))
+                    .font(.app(size: 15))
                     .foregroundStyle(job.progress >= 1 ? Theme.accent : Theme.textTertiary)
                 Text(L10n.t("Baigta etapų: \(job.completedStepCount)/\(job.steps.count)", "\(job.completedStepCount)/\(job.steps.count) steps done", "\(job.completedStepCount)/\(job.steps.count) этапов завершено"))
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.app(size: 13, weight: .medium))
                     .foregroundStyle(Theme.textSecondary)
                 Spacer()
                 if showsPrice {
                     Text(Formatters.money(job.total))
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.app(size: 13, weight: .semibold))
                         .monospacedDigit()
                         .foregroundStyle(Theme.textPrimary)
                 }
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.app(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.textTertiary)
             }
         }
@@ -78,11 +78,11 @@ struct JobCard: View {
     private func metaRow(symbol: String, text: String) -> some View {
         HStack(spacing: 7) {
             Image(systemName: symbol)
-                .font(.system(size: 11))
+                .font(.app(size: 11))
                 .foregroundStyle(Theme.textTertiary)
                 .frame(width: 14)
             Text(text)
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(Theme.textSecondary)
                 .lineLimit(1)
         }

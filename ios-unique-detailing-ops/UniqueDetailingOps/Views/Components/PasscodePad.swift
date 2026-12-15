@@ -24,7 +24,7 @@ struct PasscodePad: View {
             .accessibilityLabel(L10n.t("Įvesta skaitmenų: \(code.count)", "\(code.count) digits entered", "Введено цифр: \(code.count)"))
 
             Text(error ?? " ")
-                .font(.system(size: 13, weight: .medium))
+                .font(.app(size: 13, weight: .medium))
                 .foregroundStyle(Theme.accent)
                 .multilineTextAlignment(.center)
                 .frame(minHeight: 18)
@@ -39,7 +39,7 @@ struct PasscodePad: View {
                     if let biometric, biometric != .none, let onBiometric {
                         Button(action: onBiometric) {
                             Image(systemName: biometric.symbol)
-                                .font(.system(size: 26))
+                                .font(.app(size: 26))
                                 .foregroundStyle(Theme.textPrimary)
                                 .frame(width: 74, height: 74)
                         }
@@ -52,7 +52,7 @@ struct PasscodePad: View {
                         if !code.isEmpty { code.removeLast() }
                     } label: {
                         Image(systemName: "delete.left")
-                            .font(.system(size: 22))
+                            .font(.app(size: 22))
                             .foregroundStyle(Theme.textPrimary)
                             .frame(width: 74, height: 74)
                     }
@@ -76,7 +76,7 @@ struct PasscodePad: View {
             if code.count == AppPasscode.length { onComplete(code) }
         } label: {
             Text(digit)
-                .font(.system(size: 30, weight: .regular, design: .rounded))
+                .font(.app(size: 30, weight: .regular, design: .rounded))
                 .foregroundStyle(Theme.textPrimary)
                 .frame(width: 74, height: 74)
                 .background(Theme.surfaceElevated, in: Circle())
@@ -101,19 +101,19 @@ struct PasscodeSetupSheet: View {
             VStack(spacing: 18) {
                 Spacer(minLength: 8)
                 Image(systemName: "lock.shield.fill")
-                    .font(.system(size: 40))
+                    .font(.app(size: 40))
                     .foregroundStyle(Theme.accent)
                 Text(first.isEmpty
                      ? L10n.t("Sukurkite 6 skaitmenų kodą", "Create a 6-digit code", "Придумайте 6-значный код")
                      : L10n.t("Pakartokite kodą", "Repeat the code", "Повторите код"))
-                    .font(.system(size: 20, weight: .bold))
+                    .font(.app(size: 20, weight: .bold))
                     .foregroundStyle(Theme.textPrimary)
                 Text(L10n.t(
                     "Programėlė atsidarys su Face ID arba šiuo kodu — slaptažodžio nereikės kiekvieną kartą.",
                     "The app will open with Face ID or this code — no password every time.",
                     "Приложение будет открываться по Face ID или этому коду — без пароля каждый раз."
                 ))
-                .font(.system(size: 14))
+                .font(.app(size: 14))
                 .foregroundStyle(Theme.textSecondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)

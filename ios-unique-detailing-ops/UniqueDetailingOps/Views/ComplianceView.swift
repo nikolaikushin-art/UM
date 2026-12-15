@@ -70,7 +70,7 @@ struct ComplianceView: View {
             Divider().background(Theme.divider)
 
             Text(summary.dataResidency)
-                .font(.system(size: 12))
+                .font(.app(size: 12))
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -86,22 +86,22 @@ struct ComplianceView: View {
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: "envelope.badge.shield.half.filled")
-                    .font(.system(size: 17))
+                    .font(.app(size: 17))
                     .foregroundStyle(summary.overdueRequests > 0 ? Theme.accent : Theme.textSecondary)
                     .frame(width: 44, height: 44)
                     .background(Theme.surfaceElevated, in: .rect(cornerRadius: 12))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(L10n.t("Duomenų prašymai", "Data subject requests", "Обращения по данным"))
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.app(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                     Text(requestsSubtitle)
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .foregroundStyle(Theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.app(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.textTertiary)
             }
             .brandCard(padding: 12)
@@ -195,13 +195,13 @@ struct ComplianceView: View {
     private func retentionRow(_ title: String, _ value: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Text(title)
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .layoutPriority(1)
             Spacer(minLength: 8)
             Text(value)
-                .font(.system(size: 13, weight: .medium))
+                .font(.app(size: 13, weight: .medium))
                 .foregroundStyle(Theme.textPrimary)
                 .multilineTextAlignment(.trailing)
                 .fixedSize(horizontal: false, vertical: true)
@@ -218,7 +218,7 @@ struct ComplianceView: View {
             Text(L10n.t(
                 "Programėlė nenaudoja trečiųjų šalių SDK; vienintelis tinklo ryšys — studijos sinchronizavimas su studijos serveriu.", "The app links no third-party SDK; its only network traffic is studio sync with the studio's own server.", "Приложение не подключает сторонние SDK; единственный сетевой трафик — синхронизация с сервером студии."
             ))
-            .font(.system(size: 12))
+            .font(.app(size: 12))
             .foregroundStyle(Theme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
 
@@ -255,7 +255,7 @@ struct ComplianceView: View {
             Text(L10n.t(
                 "Techninius punktus įgyvendina programėlė. Organizacinius užduotis studija užbaigia kartu su teisininku.", "Technical items are handled by the app. Organisational items are closed by the studio and its lawyer.", "Технические пункты выполнены приложением. Отмеченные как организационные закрывает студия вместе с юристом."
             ))
-            .font(.system(size: 12))
+            .font(.app(size: 12))
             .foregroundStyle(Theme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
 
@@ -263,18 +263,18 @@ struct ComplianceView: View {
                 ForEach(Array(Self.checklist.enumerated()), id: \.offset) { index, item in
                     HStack(alignment: .top, spacing: 10) {
                         Image(systemName: item.isTechnical ? "checkmark.circle.fill" : "circle.dashed")
-                            .font(.system(size: 14))
+                            .font(.app(size: 14))
                             .foregroundStyle(item.isTechnical ? Theme.success : Theme.warning)
                             .frame(width: 20)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.title)
-                                .font(.system(size: 13, weight: .medium))
+                                .font(.app(size: 13, weight: .medium))
                                 .foregroundStyle(Theme.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
                             Text(item.isTechnical
                                  ? L10n.t("Įgyvendinta programėlėje", "Implemented in the app", "Реализовано в приложении")
                                  : L10n.t("Studijos organizacinė užduotis", "Studio's organisational task", "Организационная задача студии"))
-                                .font(.system(size: 11))
+                                .font(.app(size: 11))
                                 .foregroundStyle(Theme.textTertiary)
                         }
                         Spacer(minLength: 0)

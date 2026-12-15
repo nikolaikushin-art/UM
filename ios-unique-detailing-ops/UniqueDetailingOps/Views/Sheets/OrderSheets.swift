@@ -115,9 +115,9 @@ struct CheckInSheet: View {
                     } label: {
                         VStack(spacing: 5) {
                             Image(systemName: "camera.fill")
-                                .font(.system(size: 16, weight: .semibold))
+                                .font(.app(size: 16, weight: .semibold))
                             Text(L10n.t("Fotografuoti", "Shoot", "Снять"))
-                                .font(.system(size: 11))
+                                .font(.app(size: 11))
                         }
                         .foregroundStyle(Theme.textSecondary)
                         .frame(width: 104, height: 84)
@@ -132,9 +132,9 @@ struct CheckInSheet: View {
                     PhotosPicker(selection: $photoItem, matching: .images) {
                         VStack(spacing: 5) {
                             Image(systemName: "photo.on.rectangle")
-                                .font(.system(size: 15, weight: .semibold))
+                                .font(.app(size: 15, weight: .semibold))
                             Text(L10n.t("Galerija", "Gallery", "Галерея"))
-                                .font(.system(size: 11))
+                                .font(.app(size: 11))
                         }
                         .foregroundStyle(Theme.textSecondary)
                         .frame(width: 104, height: 84)
@@ -153,16 +153,16 @@ struct CheckInSheet: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(L10n.t("Rida", "Mileage", "Пробег"))
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.app(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.textSecondary)
                 HStack(spacing: 8) {
                     TextField("45 900", text: $mileageText)
                         .keyboardType(.numberPad)
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.app(size: 17, weight: .semibold))
                         .monospacedDigit()
                         .foregroundStyle(Theme.textPrimary)
                     Text(L10n.t("km", "km", "км"))
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                         .foregroundStyle(Theme.textSecondary)
                 }
                 .padding(.horizontal, 14)
@@ -172,11 +172,11 @@ struct CheckInSheet: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(L10n.t("Pažeidimai (įbrėžimai, skilimai…)", "Damage (scratches, chips…)", "Повреждения (царапины, сколы…)"))
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.app(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.textSecondary)
                 TextField(L10n.t("Pavyzdžiui: skilimas ant vairuotojo durelių", "For example: chip on the driver's door", "Например: скол на водительской двери"), text: $damageNotes, axis: .vertical)
                     .lineLimit(2...4)
-                    .font(.system(size: 15))
+                    .font(.app(size: 15))
                     .foregroundStyle(Theme.textPrimary)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 12)
@@ -193,14 +193,14 @@ struct CheckInSheet: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: servicesConfirmed ? "checkmark.square.fill" : "square")
-                    .font(.system(size: 20))
+                    .font(.app(size: 20))
                     .foregroundStyle(servicesConfirmed ? Theme.accent : Theme.textTertiary)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L10n.t("Klientas patvirtino paslaugas", "Services confirmed by the client", "Услуги подтверждены клиентом"))
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                     Text(job.map { "\($0.service) · \($0.timeRangeText)" } ?? "")
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .foregroundStyle(Theme.textSecondary)
                 }
                 Spacer()
@@ -219,7 +219,7 @@ struct CheckInSheet: View {
                         signature = nil
                     } label: {
                         Text(L10n.t("Išvalyti", "Clear", "Очистить"))
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.app(size: 12, weight: .semibold))
                             .foregroundStyle(Theme.accent)
                     }
                     .buttonStyle(.pressable)
@@ -267,7 +267,7 @@ struct SignaturePad: View {
 
                 if strokes.isEmpty && currentStroke.isEmpty {
                     Text(L10n.t("Pasirašykite pirštu", "Sign with your finger", "Распишитесь пальцем"))
-                        .font(.system(size: 14, weight: .medium))
+                        .font(.app(size: 14, weight: .medium))
                         .foregroundStyle(Color(Theme.textTertiary))
                         .allowsHitTesting(false)
                 }
@@ -465,10 +465,10 @@ struct HandoverSheet: View {
                 } label: {
                     HStack(spacing: 12) {
                         Image(systemName: inspection[key] == true ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: 20))
+                            .font(.app(size: 20))
                             .foregroundStyle(inspection[key] == true ? Theme.success : Theme.textTertiary)
                         Text(key)
-                            .font(.system(size: 15, weight: .medium))
+                            .font(.app(size: 15, weight: .medium))
                             .foregroundStyle(Theme.textPrimary)
                         Spacer()
                     }
@@ -486,17 +486,17 @@ struct HandoverSheet: View {
 
             if due <= 0 && paymentAmount <= 0 {
                 Text(L10n.t("Užsakymas apmokėtas pilnai — galima atiduoti.", "The order is paid in full — ready to hand over.", "Заказ оплачен полностью — можно выдавать."))
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.success)
             } else {
                 HStack(spacing: 8) {
                     TextField(Formatters.moneyInput(due), text: $paymentText)
                         .keyboardType(.decimalPad)
-                        .font(.system(size: 20, weight: .bold, design: .rounded))
+                        .font(.app(size: 20, weight: .bold, design: .rounded))
                         .monospacedDigit()
                         .foregroundStyle(Theme.textPrimary)
                     Text(Formatters.currencySymbol)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.app(size: 16, weight: .semibold))
                         .foregroundStyle(Theme.textSecondary)
                 }
                 .padding(.horizontal, 14)
@@ -512,7 +512,7 @@ struct HandoverSheet: View {
                 .tint(Theme.surfaceElevated)
 
                 TextField(L10n.t("Komentaras (neprivaloma)", "Comment (optional)", "Комментарий (необязательно)"), text: $note)
-                    .font(.system(size: 14))
+                    .font(.app(size: 14))
                     .foregroundStyle(Theme.textPrimary)
                     .padding(.horizontal, 14)
                     .frame(height: 46)
@@ -579,11 +579,11 @@ struct PaymentSheet: View {
                             HStack(spacing: 8) {
                                 TextField(Formatters.moneyInput(max(due, 0)), text: $amountText)
                                     .keyboardType(.decimalPad)
-                                    .font(.system(size: 26, weight: .bold, design: .rounded))
+                                    .font(.app(size: 26, weight: .bold, design: .rounded))
                                     .monospacedDigit()
                                     .foregroundStyle(Theme.textPrimary)
                                 Text(Formatters.currencySymbol)
-                                    .font(.system(size: 18, weight: .semibold))
+                                    .font(.app(size: 18, weight: .semibold))
                                     .foregroundStyle(Theme.textSecondary)
                             }
                             .padding(.horizontal, 14)
@@ -595,7 +595,7 @@ struct PaymentSheet: View {
                                     amountText = Formatters.moneyInput(due)
                                 } label: {
                                     Text(L10n.t("Įvesti visą sumą", "Enter full amount", "Внести всю сумму"))
-                                        .font(.system(size: 13, weight: .semibold))
+                                        .font(.app(size: 13, weight: .semibold))
                                         .foregroundStyle(Theme.accent)
                                 }
                                 .buttonStyle(.pressable)
@@ -613,15 +613,15 @@ struct PaymentSheet: View {
                                     } label: {
                                         HStack(spacing: 12) {
                                             Image(systemName: option.symbol)
-                                                .font(.system(size: 14))
+                                                .font(.app(size: 14))
                                                 .foregroundStyle(method == option ? Theme.accent : Theme.textTertiary)
                                                 .frame(width: 24)
                                             Text(option.title)
-                                                .font(.system(size: 15, weight: .medium))
+                                                .font(.app(size: 15, weight: .medium))
                                                 .foregroundStyle(Theme.textPrimary)
                                             Spacer()
                                             Image(systemName: method == option ? "checkmark.circle.fill" : "circle")
-                                                .font(.system(size: 18))
+                                                .font(.app(size: 18))
                                                 .foregroundStyle(method == option ? Theme.accent : Theme.textTertiary)
                                         }
                                         .padding(.vertical, 10)
@@ -638,7 +638,7 @@ struct PaymentSheet: View {
                         VStack(alignment: .leading, spacing: 12) {
                             SectionHeader(title: L10n.t("Komentaras", "Note", "Комментарий"))
                             TextField(L10n.t("Neprivaloma", "Optional", "Необязательно"), text: $note)
-                                .font(.system(size: 14))
+                                .font(.app(size: 14))
                                 .foregroundStyle(Theme.textPrimary)
                                 .padding(.horizontal, 14)
                                 .frame(height: 46)
@@ -770,12 +770,12 @@ struct InvoiceSheet: View {
                 VStack(alignment: .leading, spacing: 4) {
                     BrandMark(height: 46)
                     Text(L10n.t("Tavo automobilio estetikos centras", "Your car's aesthetics centre", "Центр эстетики вашего автомобиля"))
-                        .font(.system(size: 11))
+                        .font(.app(size: 11))
                         .foregroundStyle(Theme.textTertiary)
                     // Seller requisites, as on Android and the desktop invoice.
                     if !store.studioProfile.documentRequisites.isEmpty {
                         Text(store.studioProfile.documentRequisites)
-                            .font(.system(size: 10))
+                            .font(.app(size: 10))
                             .foregroundStyle(Theme.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -783,10 +783,10 @@ struct InvoiceSheet: View {
                 Spacer()
                 VStack(alignment: .trailing, spacing: 4) {
                     Text(invoice != nil ? L10n.t("SĄSKAITA Nr. \(invoice!.number)", "INVOICE No. \(invoice!.number)", "СЧЁТ № \(invoice!.number)") : L10n.t("SĄSKAITA FAKTŪRA", "INVOICE", "СЧЁТ"))
-                        .font(.system(size: 15, weight: .bold))
+                        .font(.app(size: 15, weight: .bold))
                         .foregroundStyle(Theme.textPrimary)
                     Text(Formatters.invoiceDate(invoice?.issuedAt ?? Date()))
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .monospacedDigit()
                         .foregroundStyle(Theme.textSecondary)
                 }
@@ -818,7 +818,7 @@ struct InvoiceSheet: View {
             Text(due > 0
                  ? L10n.t("Visiškai apmokėjus dokumentas taps kvitu.", "Once fully paid, the document becomes a receipt.", "Документ станет чеком после полной оплаты.")
                  : L10n.t("Apmokėta pilnai — dokumentas yra kvitas.", "Paid in full — this document is a receipt.", "Оплачено полностью — документ является чеком."))
-                .font(.system(size: 11))
+                .font(.app(size: 11))
                 .foregroundStyle(due > 0 ? Theme.textTertiary : Theme.success)
         }
         .padding(16)
@@ -832,11 +832,11 @@ struct InvoiceSheet: View {
     private func invoiceRow(_ caption: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(caption)
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(Theme.textSecondary)
             Spacer()
             Text(value)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.app(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.textPrimary)
                 .multilineTextAlignment(.trailing)
         }
@@ -848,13 +848,13 @@ struct InvoiceSheet: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(L10n.t("Kliento el. paštas", "Client e-mail", "E-mail клиента"))
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.app(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.textSecondary)
                 TextField("klientas@gmail.com", text: $email)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                    .font(.system(size: 15))
+                    .font(.app(size: 15))
                     .foregroundStyle(Theme.textPrimary)
                     .padding(.horizontal, 14)
                     .frame(height: 48)
@@ -871,16 +871,16 @@ struct InvoiceSheet: View {
 
             if let invoice {
                 Text(L10n.t("Sąskaita Nr. \(invoice.number) sugeneruota \(Formatters.invoiceDate(invoice.issuedAt)).", "Invoice No. \(invoice.number) generated \(Formatters.invoiceDate(invoice.issuedAt)).", "Счёт № \(invoice.number) сформирован \(Formatters.invoiceDate(invoice.issuedAt))."))
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundStyle(Theme.textTertiary)
             }
 
             ShareLink(item: invoiceText(job)) {
                 HStack(spacing: 8) {
                     Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                     Text(L10n.t("Bendrinti tekstą", "Share text", "Поделиться текстом"))
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                 }
                 .foregroundStyle(Theme.textPrimary)
                 .frame(maxWidth: .infinity)

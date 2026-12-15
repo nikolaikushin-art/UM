@@ -85,10 +85,10 @@ struct StudioView: View {
     private var searchField: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 15, weight: .medium))
+                .font(.app(size: 15, weight: .medium))
                 .foregroundStyle(Theme.textTertiary)
             TextField(L10n.t("Paieška studijoje", "Search the studio", "Поиск по студии"), text: $query)
-                .font(.system(size: 16))
+                .font(.app(size: 16))
                 .foregroundStyle(Theme.textPrimary)
                 .focused($isSearchFocused)
                 .submitLabel(.search)
@@ -101,7 +101,7 @@ struct StudioView: View {
                     isSearchFocused = false
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 16))
+                        .font(.app(size: 16))
                         .foregroundStyle(Theme.textTertiary)
                 }
                 .buttonStyle(.plain)
@@ -124,13 +124,13 @@ struct StudioView: View {
         } label: {
             ZStack(alignment: .topTrailing) {
                 Image(systemName: "bell")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.app(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                     .frame(width: 34, height: 34)
                     .toolbarDisc()
                 if store.unreadNotificationCount > 0 {
                     Text("\(min(store.unreadNotificationCount, 9))")
-                        .font(.system(size: 10, weight: .bold))
+                        .font(.app(size: 10, weight: .bold))
                         .foregroundStyle(.white)
                         .frame(width: 17, height: 17)
                         .background(Theme.accent, in: Circle())
@@ -152,19 +152,19 @@ struct StudioView: View {
             NavigationLink(value: StudioDestination.account) {
                 HStack(spacing: 14) {
                     Text(store.account?.initials ?? "—")
-                        .font(.system(size: 21, weight: .bold))
+                        .font(.app(size: 21, weight: .bold))
                         .foregroundStyle(Theme.textPrimary)
                         .frame(width: 58, height: 58)
                         .background(Theme.surfaceElevated, in: Circle())
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(store.account?.fullName ?? L10n.t("Neprisijungta", "Not signed in", "Не выполнен вход"))
-                            .font(.system(size: 18, weight: .semibold))
+                            .font(.app(size: 18, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
                             .lineLimit(1)
                         if let email = store.account?.email, !email.isEmpty {
                             Text(email)
-                                .font(.system(size: 13))
+                                .font(.app(size: 13))
                                 .foregroundStyle(Theme.textSecondary)
                                 .lineLimit(1)
                         }
@@ -193,10 +193,10 @@ struct StudioView: View {
 
                     VStack(alignment: .leading, spacing: 3) {
                         Text(L10n.t("Sistemos būklė", "System status", "Состояние системы"))
-                            .font(.system(size: 16))
+                            .font(.app(size: 16))
                             .foregroundStyle(Theme.textPrimary)
                         Text(store.systemHeadline)
-                            .font(.system(size: 12))
+                            .font(.app(size: 12))
                             .foregroundStyle(Theme.textSecondary)
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
@@ -263,12 +263,12 @@ struct StudioView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(alert.title)
-                    .font(.system(size: 16))
+                    .font(.app(size: 16))
                     .foregroundStyle(Theme.textPrimary)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(alert.detail)
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundStyle(Theme.textSecondary)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -338,11 +338,11 @@ struct StudioView: View {
             ForEach(store.businessSnapshot) { metric in
                 HStack {
                     Text(metric.caption)
-                        .font(.system(size: 16))
+                        .font(.app(size: 16))
                         .foregroundStyle(Theme.textPrimary)
                     Spacer(minLength: 8)
                     Text(metric.value)
-                        .font(.system(size: 16))
+                        .font(.app(size: 16))
                         .monospacedDigit()
                         .foregroundStyle(Theme.textSecondary)
                 }
@@ -362,7 +362,7 @@ struct StudioView: View {
             Section {
                 if changes.isEmpty {
                     Text(L10n.t("Nustatymų pakeitimų dar nebuvo.", "No configuration changes yet.", "Изменений настроек пока не было."))
-                        .font(.system(size: 14))
+                        .font(.app(size: 14))
                         .foregroundStyle(Theme.textSecondary)
                         .listRowBackground(Theme.surface)
                 } else {
@@ -371,10 +371,10 @@ struct StudioView: View {
                             SettingsIcon(symbol: event.action.symbol, tint: Theme.textSecondary)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(event.action.title)
-                                    .font(.system(size: 15))
+                                    .font(.app(size: 15))
                                     .foregroundStyle(Theme.textPrimary)
                                 Text("\(event.actorName) · \(Formatters.historyDate(event.date))")
-                                    .font(.system(size: 12))
+                                    .font(.app(size: 12))
                                     .foregroundStyle(Theme.textTertiary)
                             }
                             Spacer(minLength: 0)
@@ -385,7 +385,7 @@ struct StudioView: View {
 
                     NavigationLink(value: StudioDestination.audit) {
                         Text(L10n.t("Atidaryti veiksmų žurnalą", "Open the audit journal", "Открыть журнал действий"))
-                            .font(.system(size: 16))
+                            .font(.app(size: 16))
                             .foregroundStyle(Theme.accent)
                     }
                     .listRowBackground(Theme.surface)
@@ -434,14 +434,14 @@ struct StudioView: View {
 
     private func sectionHeader(_ title: String) -> some View {
         Text(title.uppercased())
-            .font(.system(size: 12, weight: .semibold))
+            .font(.app(size: 12, weight: .semibold))
             .foregroundStyle(Theme.textTertiary)
             .tracking(0.4)
     }
 
     private func sectionFooter(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 12))
+            .font(.app(size: 12))
             .foregroundStyle(Theme.textTertiary)
     }
 
@@ -471,11 +471,11 @@ struct StudioSettingsRow: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(section.title)
-                        .font(.system(size: 16))
+                        .font(.app(size: 16))
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(1)
                     Text(section.subtitle)
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .foregroundStyle(Theme.textSecondary)
                         .lineLimit(1)
                 }
@@ -484,7 +484,7 @@ struct StudioSettingsRow: View {
 
                 if store.isStudioPinned(section.id) {
                     Image(systemName: "pin.fill")
-                        .font(.system(size: 10))
+                        .font(.app(size: 10))
                         .foregroundStyle(Theme.accent)
                 }
             }
@@ -524,7 +524,7 @@ struct SettingsIcon: View {
                 .frame(width: 18, height: 18)
         } else {
             Image(systemName: symbol)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.app(size: 14, weight: .semibold))
         }
     }
 
@@ -573,7 +573,7 @@ struct RolePill: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 11, weight: .bold))
+            .font(.app(size: 11, weight: .bold))
             .foregroundStyle(tint)
             .padding(.horizontal, 9)
             .padding(.vertical, 4)

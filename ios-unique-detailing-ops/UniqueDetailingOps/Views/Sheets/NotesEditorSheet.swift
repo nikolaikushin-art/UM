@@ -18,7 +18,7 @@ struct NotesEditorSheet: View {
                 VStack(alignment: .leading, spacing: 10) {
                     TextEditor(text: $text)
                         .focused($isFocused)
-                        .font(.system(size: 16))
+                        .font(.app(size: 16))
                         .foregroundStyle(Theme.textPrimary)
                         .scrollContentBackground(.hidden)
                         .padding(10)
@@ -26,7 +26,7 @@ struct NotesEditorSheet: View {
                         .overlay(alignment: .topLeading) {
                             if text.isEmpty {
                                 Text(L10n.t("Kliento pageidavimai, pastabos apie kėbulą, susitarimai…", "Client wishes, body notes, agreements…", "Пожелания клиента, замечания по кузову, договорённости…"))
-                                    .font(.system(size: 15))
+                                    .font(.app(size: 15))
                                     .foregroundStyle(Theme.textTertiary)
                                     .padding(18)
                                     .allowsHitTesting(false)

@@ -22,7 +22,7 @@ struct StatusBadge: View {
 
     var body: some View {
         Text(status.title)
-            .font(.system(size: compact ? 11 : 12, weight: .semibold))
+            .font(.app(size: compact ? 11 : 12, weight: .semibold))
             .foregroundStyle(status == .pending ? Theme.textPrimary : .white)
             .padding(.horizontal, compact ? 8 : 10)
             .padding(.vertical, compact ? 4 : 5)
@@ -63,7 +63,7 @@ struct SectionHeader: View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(title)
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.app(size: 17, weight: .bold))
                     .foregroundStyle(Theme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 AccentRule()
@@ -72,7 +72,7 @@ struct SectionHeader: View {
             Spacer(minLength: 8)
             if let trailing {
                 Text(trailing)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.app(size: 13, weight: .medium))
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
@@ -90,11 +90,11 @@ struct StatBlock: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(caption)
-                .font(.system(size: 12))
+                .font(.app(size: 12))
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Text(value)
-                .font(.system(size: 19, weight: .bold, design: .rounded))
+                .font(.app(size: 19, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(tint)
                 .lineLimit(1)
@@ -117,10 +117,10 @@ struct PrimaryActionButton: View {
             HStack(spacing: 9) {
                 if let systemImage {
                     Image(systemName: systemImage)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.app(size: 16, weight: .semibold))
                 }
                 Text(title)
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.app(size: 17, weight: .bold))
             }
             // Disabled: readable grey on grey in both themes (white on light grey vanished).
             .foregroundStyle(isEnabled ? Color.white : Theme.textTertiary)
@@ -156,9 +156,9 @@ struct InlineErrorBanner: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: systemImage)
-                .font(.system(size: 14))
+                .font(.app(size: 14))
             Text(message)
-                .font(.system(size: 13, weight: .medium))
+                .font(.app(size: 13, weight: .medium))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
@@ -185,7 +185,7 @@ struct LegalFooter: View {
             Text(L10n.t(
                 "Tęsdami sutinkate su studijos sąlygomis ir duomenų tvarkymo politika.", "By continuing you accept the studio's terms and data processing policy.", "Продолжая, вы принимаете условия и политику обработки данных студии."
             ))
-            .font(.system(size: 11))
+            .font(.app(size: 11))
             .foregroundStyle(Theme.textTertiary)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
@@ -196,7 +196,7 @@ struct LegalFooter: View {
                         document = item
                     } label: {
                         Text(item.title)
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.app(size: 12, weight: .semibold))
                             .foregroundStyle(Theme.textSecondary)
                             .underline()
                     }
@@ -221,9 +221,9 @@ struct SuccessBanner: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: systemImage)
-                .font(.system(size: 14))
+                .font(.app(size: 14))
             Text(message)
-                .font(.system(size: 13, weight: .medium))
+                .font(.app(size: 13, weight: .medium))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
@@ -248,11 +248,11 @@ struct InfoRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: symbol)
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(Theme.textTertiary)
                 .frame(width: 22)
             Text(title)
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .layoutPriority(1)
@@ -260,7 +260,7 @@ struct InfoRow: View {
             if !value.isEmpty {
                 // Wraps under itself instead of widening the card.
                 Text(value)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.app(size: 13, weight: .medium))
                     .foregroundStyle(tint)
                     .multilineTextAlignment(.trailing)
                     .fixedSize(horizontal: false, vertical: true)
@@ -279,13 +279,13 @@ struct EmptyStateView: View {
     var body: some View {
         VStack(spacing: 12) {
             Image(systemName: systemImage)
-                .font(.system(size: 34, weight: .light))
+                .font(.app(size: 34, weight: .light))
                 .foregroundStyle(Theme.textTertiary)
             Text(title)
-                .font(.system(size: 16, weight: .semibold))
+                .font(.app(size: 16, weight: .semibold))
                 .foregroundStyle(Theme.textPrimary)
             Text(message)
-                .font(.system(size: 14))
+                .font(.app(size: 14))
                 .foregroundStyle(Theme.textSecondary)
                 .multilineTextAlignment(.center)
         }
@@ -312,11 +312,11 @@ struct RingGauge: View {
                 .animation(.spring(response: 0.6, dampingFraction: 0.8), value: progress)
             VStack(spacing: 2) {
                 Text(value)
-                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                    .font(.app(size: 22, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textPrimary)
                 Text(caption)
-                    .font(.system(size: 11))
+                    .font(.app(size: 11))
                     .foregroundStyle(Theme.textSecondary)
             }
         }
@@ -342,7 +342,7 @@ struct VehicleThumbnail: View {
                         .allowsHitTesting(false)
                 } else {
                     Image(systemName: "car.fill")
-                        .font(.system(size: 24))
+                        .font(.app(size: 24))
                         .foregroundStyle(Theme.textTertiary)
                 }
             }
@@ -365,13 +365,13 @@ struct BrandToolbar: ToolbarContent {
                 } label: {
                     ZStack(alignment: .topTrailing) {
                         Image(systemName: "bell")
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.app(size: 16, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
                             .frame(width: 34, height: 34)
                             .toolbarDisc()
                         if store.unreadNotificationCount > 0 {
                             Text("\(min(store.unreadNotificationCount, 9))")
-                                .font(.system(size: 10, weight: .bold))
+                                .font(.app(size: 10, weight: .bold))
                                 .foregroundStyle(.white)
                                 .frame(width: 17, height: 17)
                                 .background(Theme.accent, in: Circle())
@@ -386,7 +386,7 @@ struct BrandToolbar: ToolbarContent {
                 if let onAdd {
                     Button(action: onAdd) {
                         Image(systemName: "plus")
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.app(size: 16, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
                             .frame(width: 34, height: 34)
                             .toolbarDisc()
@@ -429,7 +429,7 @@ struct LanguageSwitcher: View {
                     UISelectionFeedbackGenerator().selectionChanged()
                 } label: {
                     Text(language.code)
-                        .font(.system(size: 13, weight: .bold))
+                        .font(.app(size: 13, weight: .bold))
                         .foregroundStyle(isSelected ? .white : Theme.textSecondary)
                         .frame(minWidth: 44, minHeight: 32)
                         .background(isSelected ? Theme.accent : Theme.surfaceElevated, in: Capsule())
@@ -470,10 +470,10 @@ struct HeaderChip: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: systemImage)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.app(size: 12, weight: .semibold))
                 .foregroundStyle(tint)
             Text(text)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.app(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
         }
@@ -512,12 +512,12 @@ struct HeaderActions: View {
                    badge: store.unreadNotificationCount, id: "header.notifications") {
                 isShowingNotifications = true
             } icon: {
-                Image(systemName: "bell").font(.system(size: 16, weight: .semibold))
+                Image(systemName: "bell").font(.app(size: 16, weight: .semibold))
             }
             if let onAdd {
                 divider
                 button(label: L10n.t("Pridėti", "Add", "Добавить"), badge: 0, id: "header.add", action: onAdd) {
-                    Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
+                    Image(systemName: "plus").font(.app(size: 17, weight: .semibold))
                 }
             }
         }
@@ -539,7 +539,7 @@ struct HeaderActions: View {
                 .overlay(alignment: .topTrailing) {
                     if badge > 0 {
                         Text(badge > 9 ? "9+" : "\(badge)")
-                            .font(.system(size: 10, weight: .bold))
+                            .font(.app(size: 10, weight: .bold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 4)
                             .frame(minWidth: 16, minHeight: 16)

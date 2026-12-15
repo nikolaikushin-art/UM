@@ -11,6 +11,8 @@ struct UniqueDetailingOpsApp: App {
 
     init() {
         configureAppearance()
+        // Crash and hang reports from Apple's MetricKit, kept on the device.
+        CrashDiagnostics.shared.start()
     }
 
     /// Debug builds launched with `-uiScreenshots` (the screenshot UI test) start
@@ -38,7 +40,9 @@ struct UniqueDetailingOpsApp: App {
         WindowGroup {
             // Order matters: the appearance modifier reads the store from the
             // environment, so the store has to be injected *outside* it.
-            ContentView()
+            TextSizeRoot {
+                ContentView()
+            }
                 // Every label is resolved through `L10n` at render time; giving
                 // the tree the language as identity re-renders all of it at
                 // once when the person switches LT / EN / RU.

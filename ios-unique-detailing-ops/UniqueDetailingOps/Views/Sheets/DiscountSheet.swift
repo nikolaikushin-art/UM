@@ -54,16 +54,16 @@ struct DiscountSheet: View {
             VStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("\(job.service) · \(Formatters.money(job.price))")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.app(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                     if job.discount > 0 {
                         Text(L10n.t("Dabar", "Now", "Сейчас") + ": −\(Formatters.money(job.discount))" + (job.offerName.map { " (\($0))" } ?? ""))
-                            .font(.system(size: 13))
+                            .font(.app(size: 13))
                             .foregroundStyle(Theme.textSecondary)
                     }
                     if visits > 0 {
                         Text(L10n.t("Atliktų vizitų: \(visits)", "Completed visits: \(visits)", "Выполненных визитов: \(visits)"))
-                            .font(.system(size: 13))
+                            .font(.app(size: 13))
                             .foregroundStyle(Theme.textSecondary)
                     }
                     Picker("", selection: $mode) {
@@ -81,7 +81,7 @@ struct DiscountSheet: View {
                             .textInputAutocapitalization(.characters)
                         if offers.isEmpty {
                             Text(L10n.t("Šiam užsakymui akcijų nėra.", "No offers apply to this order.", "Для этого заказа акций нет."))
-                                .font(.system(size: 13))
+                                .font(.app(size: 13))
                                 .foregroundStyle(Theme.textTertiary)
                         }
                         ForEach(Array(offers.enumerated()), id: \.element.offer.id) { index, match in
@@ -91,16 +91,16 @@ struct DiscountSheet: View {
                                 HStack(spacing: 10) {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(match.offer.name + (index == 0 ? " · " + L10n.t("Geriausia", "Best", "Лучшая") : ""))
-                                            .font(.system(size: 14, weight: .semibold))
+                                            .font(.app(size: 14, weight: .semibold))
                                             .foregroundStyle(Theme.textPrimary)
                                             .lineLimit(1)
                                         Text(match.offer.kind == .percent ? "\(match.offer.value) %" : Formatters.money(match.offer.value))
-                                            .font(.system(size: 12))
+                                            .font(.app(size: 12))
                                             .foregroundStyle(Theme.textSecondary)
                                     }
                                     Spacer()
                                     Text("−\(Formatters.money(match.discount))")
-                                        .font(.system(size: 15, weight: .bold))
+                                        .font(.app(size: 15, weight: .bold))
                                         .monospacedDigit()
                                         .foregroundStyle(Theme.accent)
                                 }
@@ -122,13 +122,13 @@ struct DiscountSheet: View {
                             .keyboardType(.decimalPad)
                         if manualAmount > 0 {
                             Text("−\(Formatters.money(manualAmount))")
-                                .font(.system(size: 13, weight: .semibold))
+                                .font(.app(size: 13, weight: .semibold))
                                 .foregroundStyle(Theme.accent)
                         }
                         field(L10n.t("Priežastis", "Reason", "Причина"), text: $reason)
                         if !isManager {
                             Text(L10n.t("Administratorius — iki \(Pricing.frontDeskManualLimitPercent) %", "Front desk — up to \(Pricing.frontDeskManualLimitPercent)%", "Администратор — до \(Pricing.frontDeskManualLimitPercent) %"))
-                                .font(.system(size: 12))
+                                .font(.app(size: 12))
                                 .foregroundStyle(Theme.textTertiary)
                         }
                         PrimaryActionButton(title: L10n.t("Taikyti nuolaidą", "Apply discount", "Применить скидку"), systemImage: "percent", isEnabled: manualAmount > 0) {
@@ -143,7 +143,7 @@ struct DiscountSheet: View {
                         apply(amount: 0, reason: "", offer: nil)
                     } label: {
                         Text(L10n.t("Panaikinti nuolaidą", "Remove discount", "Снять скидку"))
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.app(size: 14, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
                             .frame(maxWidth: .infinity)
                             .frame(height: 46)
@@ -163,7 +163,7 @@ struct DiscountSheet: View {
 
     private func field(_ title: String, text: Binding<String>) -> some View {
         TextField(title, text: text)
-            .font(.system(size: 14))
+            .font(.app(size: 14))
             .foregroundStyle(Theme.textPrimary)
             .padding(.horizontal, 14)
             .frame(height: 46)

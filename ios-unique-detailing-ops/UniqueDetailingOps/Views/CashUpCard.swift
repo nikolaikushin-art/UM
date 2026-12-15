@@ -48,7 +48,7 @@ struct CashUpCard: View {
 
             if cash.count == 0 {
                 Text(L10n.t("Šią dieną mokėjimų nebuvo.", "No payments that day.", "В этот день оплат не было."))
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textTertiary)
             }
             ForEach(PaymentMethod.allCases.filter { cash.byMethod[$0] != nil }, id: \.self) { method in
@@ -58,19 +58,19 @@ struct CashUpCard: View {
                     Spacer()
                     Text(Formatters.money(cash.byMethod[method] ?? 0)).monospacedDigit().fontWeight(.semibold).foregroundStyle(Theme.textPrimary)
                 }
-                .font(.system(size: 14))
+                .font(.app(size: 14))
             }
 
             if let closing {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(L10n.t("Kasa uždaryta", "Drawer closed", "Касса закрыта") + " · \(closing.closedBy)")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.app(size: 13, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                     Text(L10n.t("Suskaičiuota", "Counted", "Посчитано") + " \(Formatters.money(closing.counted)) · " + L10n.t("sistemoje", "system", "в системе") + " \(Formatters.money(closing.expected)) · " + differenceText(closing.difference))
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .foregroundStyle(closing.difference == 0 ? Theme.success : Theme.accent)
                     if !closing.note.isEmpty {
-                        Text(closing.note).font(.system(size: 13)).foregroundStyle(Theme.textSecondary)
+                        Text(closing.note).font(.app(size: 13)).foregroundStyle(Theme.textSecondary)
                     }
                 }
                 .padding(12)
@@ -84,7 +84,7 @@ struct CashUpCard: View {
                     errorMessage = nil
                 } label: {
                     Text(L10n.t("Uždaryti kasą", "Close the drawer", "Закрыть кассу"))
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                         .frame(maxWidth: .infinity)
                         .frame(height: 46)
@@ -98,7 +98,7 @@ struct CashUpCard: View {
                 "At closing, count the cash and close the drawer: a difference goes to the journal and notifies the manager.",
                 "В конце дня посчитайте наличные и закройте кассу: расхождение попадает в журнал и уведомляет руководителя."
             ))
-            .font(.system(size: 12))
+            .font(.app(size: 12))
             .foregroundStyle(Theme.textTertiary)
             .fixedSize(horizontal: false, vertical: true)
         }
@@ -109,21 +109,21 @@ struct CashUpCard: View {
         let counted = Formatters.parseMoney(countedText)
         return VStack(alignment: .leading, spacing: 10) {
             Text(L10n.t("Grynųjų pagal sistemą", "Cash per the system", "Наличные по системе") + ": \(Formatters.money(expected))")
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(Theme.textSecondary)
             TextField(L10n.t("Suskaičiuota kasoje, €", "Counted in the drawer, €", "Посчитано в кассе, €"), text: $countedText)
                 .keyboardType(.decimalPad)
-                .font(.system(size: 15))
+                .font(.app(size: 15))
                 .padding(.horizontal, 14)
                 .frame(height: 46)
                 .background(Theme.surfaceElevated, in: .rect(cornerRadius: Theme.controlRadius))
             if let counted, counted != expected {
                 Text((counted > expected ? L10n.t("Perteklius", "Surplus", "Излишек") : L10n.t("Trūkumas", "Shortfall", "Недостача")) + " \(Formatters.money(abs(counted - expected)))")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.app(size: 13, weight: .semibold))
                     .foregroundStyle(Theme.accent)
             }
             TextField(L10n.t("Pastaba (privaloma, jei nesutampa)", "Note (required if different)", "Комментарий (обязателен при расхождении)"), text: $note)
-                .font(.system(size: 14))
+                .font(.app(size: 14))
                 .padding(.horizontal, 14)
                 .frame(height: 46)
                 .background(Theme.surfaceElevated, in: .rect(cornerRadius: Theme.controlRadius))
@@ -142,7 +142,7 @@ struct CashUpCard: View {
                 }
             }
             Button(L10n.t("Atšaukti", "Cancel", "Отмена")) { isClosing = false }
-                .font(.system(size: 14, weight: .semibold))
+                .font(.app(size: 14, weight: .semibold))
                 .foregroundStyle(Theme.textSecondary)
         }
     }

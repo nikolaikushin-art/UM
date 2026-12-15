@@ -36,7 +36,7 @@ struct ZoneBayPicker: View {
     private func row<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         HStack {
             Text(title)
-                .font(.system(size: 14))
+                .font(.app(size: 14))
                 .foregroundStyle(Theme.textSecondary)
                 .lineLimit(1)
                 .fixedSize()
