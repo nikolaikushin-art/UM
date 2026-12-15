@@ -28,8 +28,14 @@ extension View {
     /// picker, a fixed-width column) makes the page wider than the screen, and
     /// iOS then lets it slide and rubber-band sideways — the "shaking" page.
     /// With the width pinned, the page can only ever scroll vertically.
+    ///
+    /// Uses `minWidth: 0` frames rather than `containerRelativeFrame`: the latter
+    /// measured the whole window inside iPad's two-column layouts (Orders list
+    /// beside the order panel) and spread the list under the panel. A flexible
+    /// frame with a zero minimum is exactly as wide as the space it is offered —
+    /// never wider, whatever a row inside asks for — in a column or full screen.
     func scrollPageWidth(_ maxWidth: CGFloat = 720) -> some View {
-        readablePageWidth(maxWidth)
-            .containerRelativeFrame(.horizontal)
+        frame(minWidth: 0, maxWidth: maxWidth)
+            .frame(minWidth: 0, maxWidth: .infinity)
     }
 }
