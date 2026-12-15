@@ -26,8 +26,8 @@
     --surface: 23 23 27;
     --surface-elevated: 31 31 36;
     --text-primary: 245 245 240;
-    --text-secondary: 139 139 144;
-    --text-tertiary: 94 94 100;
+    --text-secondary: 161 161 168;
+    --text-tertiary: 124 124 132;
     --accent: 241 13 67;
     --divider: 42 42 46;
     --success: 46 158 91;
@@ -42,8 +42,8 @@
     --surface: 255 255 255;
     --surface-elevated: 235 235 240;
     --text-primary: 16 16 20;
-    --text-secondary: 102 102 110;
-    --text-tertiary: 148 148 156;
+    --text-secondary: 90 90 98;
+    --text-tertiary: 122 122 130;
     --accent: 217 11 60;
     --divider: 221 221 226;
     --success: 28 125 68;
@@ -57,8 +57,8 @@
     --surface: 23 23 27;
     --surface-elevated: 31 31 36;
     --text-primary: 245 245 240;
-    --text-secondary: 139 139 144;
-    --text-tertiary: 94 94 100;
+    --text-secondary: 161 161 168;
+    --text-tertiary: 124 124 132;
     --accent: 241 13 67;
     --divider: 42 42 46;
     color-scheme: dark;

@@ -437,7 +437,7 @@ extension AppStore {
 
         // The absent server is the studio's real architectural risk, so it is
         // stated here plainly rather than hidden in a document.
-        if !backend.isRemote {
+        if !backend.isRemote, sync.config == nil, lastAutomaticBackupAt == nil {
             alerts.append(StudioAlert(
                 id: "backup",
                 severity: .high,

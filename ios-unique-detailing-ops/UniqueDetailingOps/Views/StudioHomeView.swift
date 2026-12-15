@@ -170,9 +170,11 @@ struct StudioView: View {
                         }
                         HStack(spacing: 6) {
                             RolePill(text: store.role.title, tint: Theme.accent)
+                            #if DEBUG
                             if store.environment != .production {
                                 RolePill(text: store.environment.title, tint: Theme.warning)
                             }
+                            #endif
                         }
                         .padding(.top, 2)
                     }
