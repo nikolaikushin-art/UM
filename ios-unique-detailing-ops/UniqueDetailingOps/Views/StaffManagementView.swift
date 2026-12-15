@@ -135,7 +135,7 @@ struct StaffManagementView: View {
 
         return HStack(spacing: 12) {
             Text(member.initials)
-                .font(.system(size: 13, weight: .bold))
+                .font(.app(size: 13, weight: .bold))
                 .foregroundStyle(Theme.textPrimary)
                 .frame(width: 40, height: 40)
                 .background(Theme.surfaceElevated, in: Circle())
@@ -149,12 +149,12 @@ struct StaffManagementView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(member.fullName)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(1)
                     if isSelf {
                         Text(L10n.t("jūs", "you", "вы"))
-                            .font(.system(size: 10, weight: .bold))
+                            .font(.app(size: 10, weight: .bold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
@@ -162,7 +162,7 @@ struct StaffManagementView: View {
                     }
                 }
                 Text("\(member.role.title) · \(member.email)")
-                    .font(.system(size: 11))
+                    .font(.app(size: 11))
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
             }
@@ -188,7 +188,7 @@ struct StaffManagementView: View {
                 }
             } label: {
                 Image(systemName: "ellipsis.circle")
-                    .font(.system(size: 18))
+                    .font(.app(size: 18))
                     .foregroundStyle(Theme.textSecondary)
                     .frame(width: 40, height: 40)
             }
@@ -203,16 +203,16 @@ struct StaffManagementView: View {
             ForEach(store.formerStaff) { member in
                 HStack(spacing: 12) {
                     Image(systemName: "person.badge.minus")
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .foregroundStyle(Theme.textTertiary)
                         .frame(width: 40, height: 40)
                         .background(Theme.surfaceElevated, in: Circle())
                     VStack(alignment: .leading, spacing: 2) {
                         Text(member.fullName)
-                            .font(.system(size: 14, weight: .medium))
+                            .font(.app(size: 14, weight: .medium))
                             .foregroundStyle(Theme.textSecondary)
                         Text(L10n.t("Prieiga uždaryta · \(member.role.title)", "Access closed · \(member.role.title)", "Доступ закрыт · \(member.role.title)"))
-                            .font(.system(size: 11))
+                            .font(.app(size: 11))
                             .foregroundStyle(Theme.textTertiary)
                     }
                     Spacer()
@@ -227,14 +227,14 @@ struct StaffManagementView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 7) {
                 Image(systemName: "lock.shield")
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                 Text(L10n.t("Kaip veikia slaptažodžiai", "How passwords work", "Как устроены пароли"))
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.app(size: 12, weight: .bold))
             }
             .foregroundStyle(Theme.textSecondary)
 
             Text(L10n.t("Darbuotojui nustatote tik pradinį slaptažodį. Pirmą kartą prisijungęs jis privalo pakeisti jį savuoju — po to slaptažodį žino tik jis.\n\nSlaptažodžiai saugomi apsaugotoje įrenginio saugykloje ir negali būti perskaityti atgal: nei jūs, nei mes negalime sužinoti svetimo slaptažodžio. Pamiršto slaptažodžio neatkuriame — išduodamas naujas pradinis.", "You only set a starting password for a staff member. At first sign-in they must replace it with their own — from then on only they know it.\n\nPasswords are kept in the device's protected storage and cannot be read back: neither you nor we can learn someone else's password. A forgotten password is not recovered; a new starting one is issued.", "Вы задаёте сотруднику только стартовый пароль. При первом входе он обязан заменить его на свой — после этого пароль знает только он.\n\nПароли хранятся в защищённом хранилище устройства и не читаются обратно: ни вы, ни мы не можем узнать чужой пароль. Забытый пароль не восстанавливают, а выдают новый стартовый."))
-            .font(.system(size: 12))
+            .font(.app(size: 12))
             .foregroundStyle(Theme.textTertiary)
             .fixedSize(horizontal: false, vertical: true)
         }

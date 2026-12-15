@@ -51,7 +51,7 @@ struct ConsentSheet: View {
                         Text(canContinue
                              ? L10n.t("Sutikimus galima keisti skiltyje Studija → Saugumas.", "Consents can be changed under Studio → Security.", "Согласия можно изменить в разделе Студия → Безопасность.")
                              : L10n.t("Be sutikimo tvarkyti duomenis dirbti sistemoje neįmanoma.", "Working in the system is impossible without consent to data processing.", "Без согласия на обработку данных работа в системе невозможна."))
-                            .font(.system(size: 11))
+                            .font(.app(size: 11))
                             .foregroundStyle(Theme.textTertiary)
                             .multilineTextAlignment(.center)
                     }
@@ -81,11 +81,11 @@ struct ConsentSheet: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L10n.t("Rūpestingai saugome duomenis", "We take care of your data", "Мы бережно относимся к данным"))
-                .font(.system(size: 20, weight: .bold))
+                .font(.app(size: 20, weight: .bold))
                 .foregroundStyle(Theme.textPrimary)
             AccentRule(width: 34)
             Text(L10n.t("Sistema saugo studijos klientų duomenis. Pažymėkite, su kuo sutinkate — privalomas tik vienas punktas.", "The system stores the studio's client data. Tick what you agree to — only one item is required.", "Система хранит данные клиентов студии. Отметьте, с чем вы согласны — обязательный пункт только один."))
-                .font(.system(size: 14))
+                .font(.app(size: 14))
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -106,18 +106,18 @@ struct ConsentSheet: View {
         } label: {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: accepted.contains(type) ? "checkmark.square.fill" : "square")
-                    .font(.system(size: 21))
+                    .font(.app(size: 21))
                     .foregroundStyle(accepted.contains(type) ? Theme.accent : Theme.textTertiary)
 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
                         Text(type.title)
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.app(size: 15, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
                             .multilineTextAlignment(.leading)
                         if type.isRequired {
                             Text(L10n.t("privaloma", "required", "обязательно"))
-                                .font(.system(size: 10, weight: .bold))
+                                .font(.app(size: 10, weight: .bold))
                                 .foregroundStyle(Theme.accent)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
@@ -125,7 +125,7 @@ struct ConsentSheet: View {
                         }
                     }
                     Text(type.explanation)
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .foregroundStyle(Theme.textSecondary)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
@@ -154,15 +154,15 @@ struct ConsentSheet: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 Image(systemName: symbol)
-                    .font(.system(size: 14))
+                    .font(.app(size: 14))
                     .foregroundStyle(Theme.textTertiary)
                     .frame(width: 24)
                 Text(title)
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.app(size: 14, weight: .medium))
                     .foregroundStyle(Theme.textPrimary)
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.app(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.textTertiary)
             }
             .padding(.horizontal, 10)

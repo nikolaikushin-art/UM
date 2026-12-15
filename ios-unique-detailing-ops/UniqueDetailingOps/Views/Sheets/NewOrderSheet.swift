@@ -158,7 +158,7 @@ struct NewOrderSheet: View {
             } else {
                 Toggle(isOn: $isNewClient.animation(.easeInOut(duration: 0.2))) {
                     Text(L10n.t("Naujas klientas", "New client", "Новый клиент"))
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                 }
                 .tint(Theme.accent)
@@ -189,7 +189,7 @@ struct NewOrderSheet: View {
             if !isNewClient && !vehicleChoices.isEmpty {
                 Toggle(isOn: $isNewVehicle.animation(.easeInOut(duration: 0.2))) {
                     Text(L10n.t("Kitas automobilis", "Another car", "Другое авто"))
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                 }
                 .tint(Theme.accent)
@@ -278,20 +278,20 @@ struct NewOrderSheet: View {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(selectedService?.name ?? L10n.t("Pasirinkite paslaugą", "Choose a service", "Выберите услугу"))
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.app(size: 15, weight: .semibold))
                             .foregroundStyle(selectedService == nil ? Theme.accent : Theme.textPrimary)
                             .multilineTextAlignment(.leading)
                             .lineLimit(2)
                         if let service = selectedService, store.role.canSeeMoney {
                             Text(Formatters.money(service.price))
-                                .font(.system(size: 13))
+                                .font(.app(size: 13))
                                 .foregroundStyle(Theme.textSecondary)
                                 .monospacedDigit()
                         }
                     }
                     Spacer(minLength: 8)
                     Image(systemName: "chevron.up.chevron.down")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.app(size: 13, weight: .semibold))
                         .foregroundStyle(Theme.accent)
                 }
                 .padding(.horizontal, 14)
@@ -310,11 +310,11 @@ struct NewOrderSheet: View {
 
             if let service = selectedService {
                 Text(L10n.t("Kontroliniame sąraše etapų: \(service.steps.count) · \(Formatters.duration(seconds: Int(service.hours * 3600)))", "\(service.steps.count) steps in the checklist · \(Formatters.duration(seconds: Int(service.hours * 3600)))", "\(service.steps.count) этапов в чек-листе · \(Formatters.duration(seconds: Int(service.hours * 3600)))"))
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundStyle(Theme.textTertiary)
             } else {
                 Text(L10n.t("Pasirinkite paslaugą — kaina ir trukmė įsirašys automatiškai.", "Choose a service — price and duration fill in automatically.", "Выберите услугу — цена и длительность подставятся сами."))
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundStyle(Theme.textTertiary)
             }
         }
@@ -327,7 +327,7 @@ struct NewOrderSheet: View {
             HStack(spacing: 10) {
                 TextField("0", text: $discountPercentText)
                     .keyboardType(.numberPad)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.app(size: 17, weight: .semibold))
                     .monospacedDigit()
                     .padding(.horizontal, 14)
                     .frame(width: 96, height: 46)
@@ -338,30 +338,30 @@ struct NewOrderSheet: View {
                         if digits != value { discountPercentText = digits }
                     }
                 Text("%")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.app(size: 17, weight: .semibold))
                     .foregroundStyle(Theme.textSecondary)
                 Spacer()
                 if manualPercent > 0 {
                     Text("−\(Formatters.money(manualDiscount))")
-                        .font(.system(size: 15, weight: .bold))
+                        .font(.app(size: 15, weight: .bold))
                         .monospacedDigit()
                         .foregroundStyle(Theme.accent)
                 }
             }
             if manualPercent > 0 {
                 TextField(L10n.t("Priežastis (privaloma)", "Reason (required)", "Причина (обязательно)"), text: $discountReason)
-                    .font(.system(size: 15))
+                    .font(.app(size: 15))
                     .padding(.horizontal, 14)
                     .frame(height: 46)
                     .background(Theme.surfaceElevated, in: .rect(cornerRadius: Theme.controlRadius))
                     .accessibilityIdentifier("booking.discountReason")
                 if let error = manualDiscountError {
                     Text(error.localizedDescription)
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .foregroundStyle(Theme.accent)
                 } else {
                     Text(L10n.t("Rankinė nuolaida pakeičia akciją.", "A manual discount replaces the offer.", "Ручная скидка заменяет акцию."))
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .foregroundStyle(Theme.textTertiary)
                 }
             }
@@ -375,7 +375,7 @@ struct NewOrderSheet: View {
             SectionHeader(title: L10n.t("Pastabos", "Notes", "Заметки"))
             TextField(L10n.t("Pvz. klientas atveš 9:00, svarbūs ratlankiai", "E.g. client drops off at 9:00, wheels matter", "Напр. клиент привезёт в 9:00, важны диски"), text: $notes, axis: .vertical)
                 .lineLimit(2...5)
-                .font(.system(size: 15))
+                .font(.app(size: 15))
                 .padding(12)
                 .background(Theme.surfaceElevated, in: .rect(cornerRadius: Theme.controlRadius))
                 .accessibilityIdentifier("booking.notes")
@@ -389,7 +389,7 @@ struct NewOrderSheet: View {
 
             if store.bookableBays.isEmpty {
                 Text(L10n.t("Nėra aktyvių boksų — juos pridėkite: Studija → Zonos ir boksai.", "No active bays — add them in Studio → Zones and bays.", "Нет активных боксов — добавьте их: Студия → Зоны и боксы."))
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.accent)
             } else {
                 ZoneBayPicker(options: store.bookableBays, selection: $bay, labelledRows: true, showZone: false)
@@ -401,24 +401,24 @@ struct NewOrderSheet: View {
                     "\(bayOption.label) is taken then: \(clash.vehicle) \(clash.timeRangeText). Pick another time or bay.",
                     "\(bayOption.label) в это время занят: \(clash.vehicle) \(clash.timeRangeText). Выберите другое время или бокс."
                 ))
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(Theme.accent)
             }
 
             DatePicker(L10n.t("Pradžia", "Start", "Начало"), selection: $start)
                 .datePickerStyle(.compact)
-                .font(.system(size: 14))
+                .font(.app(size: 14))
                 .foregroundStyle(Theme.textSecondary)
                 .tint(Theme.accent)
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Text(L10n.t("Trukmė", "Duration", "Длительность"))
-                        .font(.system(size: 14))
+                        .font(.app(size: 14))
                         .foregroundStyle(Theme.textSecondary)
                     Spacer()
                     Text(Formatters.duration(seconds: Int(durationHours * 3600)))
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                         .monospacedDigit()
                         .foregroundStyle(Theme.textPrimary)
                 }
@@ -437,11 +437,11 @@ struct NewOrderSheet: View {
                     Text(L10n.t("Trukmė", "Duration", "Длительность"))
                 } minimumValueLabel: {
                     Text("\(Int(Zones.durationRange(zoneID: bookingZoneID).lowerBound.rounded(.down)))")
-                        .font(.system(size: 11))
+                        .font(.app(size: 11))
                         .foregroundStyle(Theme.textTertiary)
                 } maximumValueLabel: {
                     Text("\(Int(Zones.durationRange(zoneID: bookingZoneID).upperBound))")
-                        .font(.system(size: 11))
+                        .font(.app(size: 11))
                         .foregroundStyle(Theme.textTertiary)
                 }
                 .tint(Theme.accent)
@@ -453,7 +453,7 @@ struct NewOrderSheet: View {
 
             HStack {
                 Text(L10n.t("Meistras", "Technician", "Мастер"))
-                    .font(.system(size: 14))
+                    .font(.app(size: 14))
                     .foregroundStyle(Theme.textSecondary)
                 Spacer()
                 Picker(L10n.t("Meistras", "Technician", "Мастер"), selection: $assignedTo) {
@@ -477,14 +477,14 @@ struct NewOrderSheet: View {
             HStack(spacing: 8) {
                 TextField(Formatters.moneyInput(selectedService?.price ?? 0), text: $priceText)
                     .keyboardType(.decimalPad)
-                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                    .font(.app(size: 22, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textPrimary)
                     .padding(.horizontal, 14)
                     .frame(height: 52)
                     .background(Theme.surfaceElevated, in: .rect(cornerRadius: Theme.controlRadius))
                 Text(Formatters.currencySymbol)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.app(size: 18, weight: .semibold))
                     .foregroundStyle(Theme.textSecondary)
                     .frame(width: 28)
             }
@@ -530,16 +530,16 @@ struct NewOrderSheet: View {
     private func selectedRow(symbol: String, title: String, subtitle: String) -> some View {
         HStack(spacing: 12) {
             Image(systemName: symbol)
-                .font(.system(size: 14))
+                .font(.app(size: 14))
                 .foregroundStyle(Theme.accent)
                 .frame(width: 38, height: 38)
                 .background(Theme.surfaceElevated, in: Circle())
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.app(size: 14, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                 Text(subtitle)
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundStyle(Theme.textSecondary)
             }
             Spacer()
@@ -555,12 +555,12 @@ struct NewOrderSheet: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.app(size: 12, weight: .semibold))
                 .foregroundStyle(Theme.textSecondary)
             TextField(placeholder, text: text)
                 .keyboardType(keyboard)
                 .textInputAutocapitalization(autocapitalize ? .characters : .words)
-                .font(.system(size: 16))
+                .font(.app(size: 16))
                 .foregroundStyle(Theme.textPrimary)
                 .padding(.horizontal, 14)
                 .frame(height: 48)
@@ -691,7 +691,7 @@ struct ConvertLeadSheet: View {
 
                             DatePicker(L10n.t("Pradžia", "Start", "Начало"), selection: $start)
                                 .datePickerStyle(.compact)
-                                .font(.system(size: 14))
+                                .font(.app(size: 14))
                                 .foregroundStyle(Theme.textSecondary)
                                 .tint(Theme.accent)
 
@@ -699,7 +699,7 @@ struct ConvertLeadSheet: View {
 
                             HStack {
                                 Text(L10n.t("Meistras", "Technician", "Мастер"))
-                                    .font(.system(size: 14))
+                                    .font(.app(size: 14))
                                     .foregroundStyle(Theme.textSecondary)
                                 Spacer()
                                 Picker(L10n.t("Meistras", "Technician", "Мастер"), selection: $master) {
@@ -751,7 +751,7 @@ struct ConvertLeadSheet: View {
 
     private func chip(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 12, weight: .medium))
+            .font(.app(size: 12, weight: .medium))
             .foregroundStyle(Theme.textSecondary)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
@@ -761,16 +761,16 @@ struct ConvertLeadSheet: View {
     private func selectedRow(symbol: String, title: String, subtitle: String) -> some View {
         HStack(spacing: 12) {
             Image(systemName: symbol)
-                .font(.system(size: 14))
+                .font(.app(size: 14))
                 .foregroundStyle(Theme.accent)
                 .frame(width: 38, height: 38)
                 .background(Theme.surfaceElevated, in: Circle())
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.app(size: 14, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                 Text(subtitle)
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textSecondary)
             }
@@ -859,12 +859,12 @@ struct AddVehicleSheet: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.app(size: 12, weight: .semibold))
                 .foregroundStyle(Theme.textSecondary)
             TextField(placeholder, text: text)
                 .keyboardType(keyboard)
                 .textInputAutocapitalization(autocapitalize ? .characters : .words)
-                .font(.system(size: 16))
+                .font(.app(size: 16))
                 .foregroundStyle(Theme.textPrimary)
                 .padding(.horizontal, 14)
                 .frame(height: 48)
@@ -911,22 +911,22 @@ struct ServicePickerSheet: View {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(service.name)
-                                .font(.system(size: 15, weight: .semibold))
+                                .font(.app(size: 15, weight: .semibold))
                                 .foregroundStyle(Theme.textPrimary)
                             Text(Formatters.duration(seconds: Int(service.hours * 3600)))
-                                .font(.system(size: 12))
+                                .font(.app(size: 12))
                                 .foregroundStyle(Theme.textSecondary)
                         }
                         Spacer(minLength: 8)
                         if store.role.canSeeMoney {
                             Text(Formatters.money(service.price))
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(.app(size: 14, weight: .semibold))
                                 .monospacedDigit()
                                 .foregroundStyle(Theme.textPrimary)
                         }
                         if service.id == selected {
                             Image(systemName: "checkmark")
-                                .font(.system(size: 14, weight: .bold))
+                                .font(.app(size: 14, weight: .bold))
                                 .foregroundStyle(Theme.accent)
                         }
                     }

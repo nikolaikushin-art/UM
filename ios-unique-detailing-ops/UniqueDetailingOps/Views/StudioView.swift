@@ -29,7 +29,7 @@ struct ServiceCatalogView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(groups, id: \.title) { group in
                         Text(group.title.uppercased())
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.app(size: 13, weight: .semibold))
                             .foregroundStyle(Theme.textSecondary)
                             .padding(.top, 8)
                             .padding(.leading, 4)
@@ -86,7 +86,7 @@ struct ServiceRow: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(service.name)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.app(size: 15, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                 HStack(spacing: 6) {
@@ -97,7 +97,7 @@ struct ServiceRow: View {
                         Text(L10n.t("· priminimas po \(months) mėn.", "· reminder in \(months) mo", "· напоминание через \(months) мес"))
                     }
                 }
-                .font(.system(size: 12))
+                .font(.app(size: 12))
                 .foregroundStyle(Theme.textSecondary)
                 .lineLimit(1)
             }
@@ -106,21 +106,21 @@ struct ServiceRow: View {
 
             VStack(alignment: .trailing, spacing: 3) {
                 Text(Formatters.servicePrice(service.price))
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.app(size: 15, weight: .bold))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textPrimary)
                 if service.price > 0 {
                     Text(Formatters.netPriceLabel(service.price))
-                        .font(.system(size: 11))
+                        .font(.app(size: 11))
                         .monospacedDigit()
                         .foregroundStyle(Theme.textTertiary)
                 }
                 if canEdit {
                     HStack(spacing: 4) {
                         Image(systemName: "pencil")
-                            .font(.system(size: 9, weight: .bold))
+                            .font(.app(size: 9, weight: .bold))
                         Text(L10n.t("keisti", "change", "изменить"))
-                            .font(.system(size: 10))
+                            .font(.app(size: 10))
                     }
                     .foregroundStyle(Theme.textTertiary)
                 }
@@ -174,7 +174,7 @@ struct EditServiceSheet: View {
                             SectionHeader(title: L10n.t("Zona", "Zone", "Зона"))
                             if activeZones.isEmpty {
                                 Text(L10n.t("Nėra aktyvių zonų. Įjunkite zoną skiltyje „Zonos ir boksai“.", "No active zones. Turn one on in Zones and bays.", "Нет активных зон. Включите зону в разделе «Зоны и боксы»."))
-                                    .font(.system(size: 12))
+                                    .font(.app(size: 12))
                                     .foregroundStyle(Theme.warning)
                                     .fixedSize(horizontal: false, vertical: true)
                             } else if activeZones.count <= 3 {
@@ -203,7 +203,7 @@ struct EditServiceSheet: View {
                         VStack(alignment: .leading, spacing: 12) {
                             SectionHeader(title: L10n.t("Paslauga", "Service", "Услуга"))
                             TextField(L10n.t("Pavadinimas", "Name", "Название"), text: $service.name)
-                                .font(.system(size: 16, weight: .semibold))
+                                .font(.app(size: 16, weight: .semibold))
                                 .textInputAutocapitalization(.sentences)
                                 .submitLabel(.done)
                                 .padding(.horizontal, 14)
@@ -214,17 +214,17 @@ struct EditServiceSheet: View {
                             // name simply keeps Save disabled.
                             if let nameError, !service.name.trimmingCharacters(in: .whitespaces).isEmpty {
                                 Text(nameError)
-                                    .font(.system(size: 12))
+                                    .font(.app(size: 12))
                                     .foregroundStyle(Theme.accent)
                             }
                             if !isNew {
                                 Text(L10n.t("Pervadinus, pakeitimas pritaikomas akcijoms ir atviroms užklausoms. Jau sukurti užsakymai išlaiko seną pavadinimą.", "A rename carries over to offers and open leads. Existing orders keep the old name.", "Переименование применяется к акциям и открытым заявкам. Уже созданные заказы сохраняют старое название."))
-                                    .font(.system(size: 11))
+                                    .font(.app(size: 11))
                                     .foregroundStyle(Theme.textTertiary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             Text(L10n.t("Kontroliniame sąraše etapų: \(service.steps.count)", "\(service.steps.count) steps in the checklist", "\(service.steps.count) этапов в чек-листе"))
-                                .font(.system(size: 12))
+                                .font(.app(size: 12))
                                 .foregroundStyle(Theme.textTertiary)
                         }
                         .brandCard()
@@ -234,11 +234,11 @@ struct EditServiceSheet: View {
                             HStack(spacing: 8) {
                                 TextField(L10n.t("Kaina", "Price", "Цена"), text: $priceText)
                                     .keyboardType(.decimalPad)
-                                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                                    .font(.app(size: 20, weight: .bold, design: .rounded))
                                     .monospacedDigit()
                                     .foregroundStyle(Theme.textPrimary)
                                 Text(Formatters.currencySymbol)
-                                    .font(.system(size: 16, weight: .semibold))
+                                    .font(.app(size: 16, weight: .semibold))
                                     .foregroundStyle(Theme.textSecondary)
                             }
                             .padding(.horizontal, 14)
@@ -248,11 +248,11 @@ struct EditServiceSheet: View {
                             HStack(spacing: 8) {
                                 TextField(L10n.t("Valandos", "Hours", "Часы"), text: $hoursText)
                                     .keyboardType(.decimalPad)
-                                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                                    .font(.app(size: 20, weight: .bold, design: .rounded))
                                     .monospacedDigit()
                                     .foregroundStyle(Theme.textPrimary)
                                 Text(L10n.t("val.", "h", "ч"))
-                                    .font(.system(size: 16, weight: .semibold))
+                                    .font(.app(size: 16, weight: .semibold))
                                     .foregroundStyle(Theme.textSecondary)
                             }
                             .padding(.horizontal, 14)
@@ -261,7 +261,7 @@ struct EditServiceSheet: View {
 
                             if parsedHours == nil, !hoursText.isEmpty {
                                 Text(L10n.t("Šios zonos trukmė: \(Zones.durationRangeText(zoneID: zoneID))", "Duration for this zone: \(Zones.durationRangeText(zoneID: zoneID))", "Длительность для этой зоны: \(Zones.durationRangeText(zoneID: zoneID))"))
-                                    .font(.system(size: 12))
+                                    .font(.app(size: 12))
                                     .foregroundStyle(Theme.accent)
                             }
                         }
@@ -276,7 +276,7 @@ struct EditServiceSheet: View {
                                 isConfirmingDelete = true
                             } label: {
                                 Label(L10n.t("Pašalinti paslaugą", "Delete service", "Удалить услугу"), systemImage: "trash")
-                                    .font(.system(size: 15, weight: .semibold))
+                                    .font(.app(size: 15, weight: .semibold))
                                     .foregroundStyle(Theme.accent)
                                     .frame(maxWidth: .infinity)
                                     .frame(height: 50)
@@ -301,7 +301,7 @@ struct EditServiceSheet: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(L10n.t("Išsaugoti", "Save", "Сохранить")) { save() }
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.app(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.accent)
                         .disabled(!canSave)
                 }
@@ -429,7 +429,7 @@ struct ReportsView: View {
             Text(L10n.t(
                 "Failas atsidarys Excel ar „Numbers“. Kur jį siųsti — sprendžiate jūs, programėlė pati nieko nesiunčia. Kiekvienas eksportas įrašomas į veiksmų žurnalą.", "The file opens in Excel or Numbers. You choose where it goes — the app sends nothing by itself. Every export is written to the journal.", "Файл откроется в Excel или «Таблицах». Куда его отправить — решаете вы, приложение ничего не отправляет само. Каждая выгрузка попадает в журнал действий."
             ))
-            .font(.system(size: 12))
+            .font(.app(size: 12))
             .foregroundStyle(Theme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
 
@@ -443,10 +443,10 @@ struct ReportsView: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 8) {
                             Image(systemName: kind.symbol)
-                                .font(.system(size: 15))
+                                .font(.app(size: 15))
                                 .foregroundStyle(Theme.accent)
                             Text(kind.title)
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.app(size: 12, weight: .semibold))
                                 .foregroundStyle(Theme.textPrimary)
                                 .multilineTextAlignment(.leading)
                                 .lineLimit(2)
@@ -516,7 +516,7 @@ struct ReportsView: View {
 
             if debts.isEmpty {
                 Text(L10n.t("Visi užsakymai apmokėti.", "All orders are paid.", "Все заказы оплачены."))
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                     .padding(.vertical, 6)
             } else {
@@ -524,17 +524,17 @@ struct ReportsView: View {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("\(job.vehicle) · \(job.customerName)")
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(.app(size: 14, weight: .semibold))
                                 .foregroundStyle(Theme.textPrimary)
                                 .lineLimit(1)
                             Text(job.service)
-                                .font(.system(size: 12))
+                                .font(.app(size: 12))
                                 .foregroundStyle(Theme.textSecondary)
                                 .lineLimit(1)
                         }
                         Spacer()
                         Text(Formatters.money(store.dueAmount(job)))
-                            .font(.system(size: 14, weight: .bold))
+                            .font(.app(size: 14, weight: .bold))
                             .monospacedDigit()
                             .foregroundStyle(Theme.warning)
                     }
@@ -559,21 +559,21 @@ struct ReportsView: View {
 
                 HStack(spacing: 12) {
                     Text(member.initials)
-                        .font(.system(size: 12, weight: .bold))
+                        .font(.app(size: 12, weight: .bold))
                         .foregroundStyle(Theme.textPrimary)
                         .frame(width: 34, height: 34)
                         .background(Theme.surfaceElevated, in: Circle())
                     VStack(alignment: .leading, spacing: 2) {
                         Text(member.fullName)
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.app(size: 14, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
                         Text(L10n.t("Našumas: \(done) užsakymų", "Output: \(done) orders", "Выработка: \(done) заказов"))
-                            .font(.system(size: 12))
+                            .font(.app(size: 12))
                             .foregroundStyle(Theme.textSecondary)
                     }
                     Spacer()
                     Text(Formatters.duration(seconds: hours))
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.app(size: 13, weight: .semibold))
                         .monospacedDigit()
                         .foregroundStyle(Theme.textPrimary)
                 }
@@ -592,7 +592,7 @@ struct ReportsView: View {
 
             if top.isEmpty {
                 Text(L10n.t("Baigtų užsakymų dar nėra.", "No completed orders yet.", "Пока нет завершённых заказов."))
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                     .padding(.vertical, 6)
             } else {
@@ -600,19 +600,19 @@ struct ReportsView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
                             Text("\(index + 1). \(item.name)")
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(.app(size: 14, weight: .semibold))
                                 .foregroundStyle(Theme.textPrimary)
                                 .lineLimit(1)
                             Spacer()
                             Text(Formatters.money(item.revenue))
-                                .font(.system(size: 13, weight: .bold))
+                                .font(.app(size: 13, weight: .bold))
                                 .monospacedDigit()
                                 .foregroundStyle(Theme.accent)
                         }
                         HStack(spacing: 8) {
                             BrandProgressBar(value: Double(item.revenue) / Double(maxRevenue), height: 5)
                             Text("\(item.count)")
-                                .font(.system(size: 11, weight: .semibold))
+                                .font(.app(size: 11, weight: .semibold))
                                 .monospacedDigit()
                                 .foregroundStyle(Theme.textTertiary)
                                 .frame(width: 26, alignment: .trailing)

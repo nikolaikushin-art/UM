@@ -56,16 +56,16 @@ struct ZonesView: View {
                     "Zone → Bay. Changes appear at once in bookings, the calendar, filters and on every device.",
                     "Зона → Бокс. Изменения сразу видны в записях, календаре, фильтрах и на всех устройствах."
                 ))
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(Theme.textSecondary)
                 if !canEdit {
                     Text(L10n.t("Keisti gali tik vadovas.", "Only a manager can change this.", "Изменять может только руководитель."))
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.app(size: 13, weight: .semibold))
                         .foregroundStyle(Theme.accent)
                 }
                 if let notice {
                     Text(notice.text)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.app(size: 13, weight: .semibold))
                         .foregroundStyle(notice.ok ? Theme.success : Theme.accent)
                         .onTapGesture { self.notice = nil }
                 }
@@ -153,11 +153,11 @@ struct ZonesView: View {
         } header: {
             HStack {
                 Text(Zones.zoneTitle(zone.name))
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.app(size: 15, weight: .bold))
                     .foregroundStyle(zone.active ? Theme.textPrimary : Theme.textTertiary)
                     .textCase(nil)
                 Text(L10n.t("· \(bays.count) boks.", "· \(bays.count) bays", "· \(bays.count) бокс."))
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundStyle(Theme.textSecondary)
                     .textCase(nil)
                 Spacer()
@@ -176,7 +176,7 @@ struct ZonesView: View {
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle")
-                            .font(.system(size: 18))
+                            .font(.app(size: 18))
                             .foregroundStyle(Theme.accent)
                     }
                     .accessibilityLabel(L10n.t("Zonos veiksmai", "Zone actions", "Действия с зоной"))
@@ -190,12 +190,12 @@ struct ZonesView: View {
         return HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(Zones.bayTitle(bay.name))
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.app(size: 15, weight: .semibold))
                     .foregroundStyle(bay.active ? Theme.textPrimary : Theme.textTertiary)
                 Text(active > 0
                      ? L10n.t("Nebaigtų užsakymų: \(active)", "Unfinished orders: \(active)", "Незавершённых заказов: \(active)")
                      : L10n.t("Laisvas", "Free", "Свободен"))
-                    .font(.system(size: 11))
+                    .font(.app(size: 11))
                     .foregroundStyle(Theme.textTertiary)
             }
             Spacer()
@@ -206,7 +206,7 @@ struct ZonesView: View {
                     .accessibilityLabel(L10n.t("Boksas aktyvus", "Bay active", "Бокс активен"))
             } else {
                 Text(bay.active ? L10n.t("Aktyvus", "Active", "Активен") : L10n.t("Išjungtas", "Inactive", "Отключён"))
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundStyle(Theme.textTertiary)
             }
         }

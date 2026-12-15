@@ -76,17 +76,17 @@ struct ConfirmCodeSheet: View {
     private var headerCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Image(systemName: "lock.shield.fill")
-                .font(.system(size: 26))
+                .font(.app(size: 26))
                 .foregroundStyle(Theme.accent)
 
             Text(purpose)
-                .font(.system(size: 19, weight: .bold))
+                .font(.app(size: 19, weight: .bold))
                 .foregroundStyle(Theme.textPrimary)
 
             AccentRule(width: 30)
 
             Text(explanation)
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -99,7 +99,7 @@ struct ConfirmCodeSheet: View {
             Text(L10n.t(
                 "Šešiaženklį kodą išsiųsime į jūsų darbo adresą. Kodas galioja 5 minutes.", "We will send a six-digit code to your work address. It is valid for 5 minutes.", "Мы отправим шестизначный код на ваш рабочий адрес. Код действует 5 минут."
             ))
-            .font(.system(size: 13))
+            .font(.app(size: 13))
             .foregroundStyle(Theme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
 
@@ -116,13 +116,13 @@ struct ConfirmCodeSheet: View {
     private var codeCard: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(L10n.t("Įveskite kodą", "Enter the code", "Введите код"))
-                .font(.system(size: 13, weight: .semibold))
+                .font(.app(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.textSecondary)
 
             TextField("", text: $code, prompt: Text("000000").foregroundStyle(Theme.textTertiary))
                 .keyboardType(.numberPad)
                 .textContentType(.oneTimeCode)
-                .font(.system(size: 30, weight: .bold, design: .rounded))
+                .font(.app(size: 30, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .multilineTextAlignment(.center)
                 .foregroundStyle(Theme.textPrimary)
@@ -140,9 +140,9 @@ struct ConfirmCodeSheet: View {
                 // the code is shown instead of a form that silently never works.
                 HStack(spacing: 8) {
                     Image(systemName: "hammer.fill")
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                     Text(L10n.t("Testinė aplinka · kodas: \(visible)", "Test environment · code: \(visible)", "Тестовая среда · код: \(visible)"))
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.app(size: 12, weight: .semibold))
                 }
                 .foregroundStyle(Theme.warning)
                 .padding(10)
@@ -154,7 +154,7 @@ struct ConfirmCodeSheet: View {
                 Text(L10n.t(
                     "Kodas galioja dar \(pending.secondsRemaining) s", "The code is valid for \(pending.secondsRemaining) more seconds", "Код действует ещё \(pending.secondsRemaining) сек"
                 ))
-                .font(.system(size: 11))
+                .font(.app(size: 11))
                 .foregroundStyle(Theme.textTertiary)
             }
 
@@ -164,7 +164,7 @@ struct ConfirmCodeSheet: View {
                 Text(store.codeResendCooldown > 0
                      ? L10n.t("Naujas kodas po \(store.codeResendCooldown) s", "New code in \(store.codeResendCooldown) s", "Новый код через \(store.codeResendCooldown) сек")
                      : L10n.t("Siųsti kodą iš naujo", "Resend the code", "Отправить код заново"))
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.app(size: 13, weight: .semibold))
                     .foregroundStyle(store.codeResendCooldown > 0 ? Theme.textTertiary : Theme.accent)
             }
             .buttonStyle(.pressable)

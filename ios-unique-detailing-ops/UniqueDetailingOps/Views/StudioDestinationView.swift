@@ -103,7 +103,7 @@ private struct NoteText: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: 12))
+            .font(.app(size: 12))
             .foregroundStyle(Theme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -314,9 +314,9 @@ struct AppearanceView: View {
                         } label: {
                             VStack(spacing: 7) {
                                 Image(systemName: option.symbol)
-                                    .font(.system(size: 17))
+                                    .font(.app(size: 17))
                                 Text(option.title)
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(.app(size: 12, weight: .semibold))
                             }
                             .foregroundStyle(store.settings.appearance == option ? .white : Theme.textSecondary)
                             .frame(maxWidth: .infinity)
@@ -342,7 +342,7 @@ struct AppearanceView: View {
                             UISelectionFeedbackGenerator().selectionChanged()
                         } label: {
                             Text(language.title)
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(.app(size: 14, weight: .semibold))
                                 .foregroundStyle(store.settings.language == language ? .white : Theme.textSecondary)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 46)
@@ -393,7 +393,7 @@ struct SessionsView: View {
 
                 if store.accountSessions.isEmpty {
                     Text(L10n.t("Prisijungimų įrašų nėra.", "No sign-in records.", "Записей о входах нет."))
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .foregroundStyle(Theme.textSecondary)
                 } else {
                     VStack(spacing: 0) {
@@ -433,7 +433,7 @@ struct SessionsView: View {
 
         return HStack(spacing: 12) {
             Image(systemName: session.platform == "iOS" ? "iphone" : "desktopcomputer")
-                .font(.system(size: 15))
+                .font(.app(size: 15))
                 .foregroundStyle(session.isActive ? Theme.textPrimary : Theme.textTertiary)
                 .frame(width: 34, height: 34)
                 .background(Theme.surfaceElevated, in: Circle())
@@ -441,12 +441,12 @@ struct SessionsView: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(session.deviceName)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(1)
                     if isCurrent {
                         Text(L10n.t("šis įrenginys", "this device", "это устройство"))
-                            .font(.system(size: 10, weight: .bold))
+                            .font(.app(size: 10, weight: .bold))
                             .foregroundStyle(Theme.success)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
@@ -456,10 +456,10 @@ struct SessionsView: View {
                 Text(session.isActive
                      ? L10n.t("Aktyvumas: \(Formatters.historyDate(session.lastActiveAt))", "Active: \(Formatters.historyDate(session.lastActiveAt))", "Активность: \(Formatters.historyDate(session.lastActiveAt))")
                      : (session.endReason?.title ?? L10n.t("Baigta", "Ended", "Завершена")))
-                    .font(.system(size: 11))
+                    .font(.app(size: 11))
                     .foregroundStyle(Theme.textTertiary)
                 Text("\(session.platform) · \(session.appVersion)")
-                    .font(.system(size: 10))
+                    .font(.app(size: 10))
                     .foregroundStyle(Theme.textTertiary)
             }
 
@@ -470,7 +470,7 @@ struct SessionsView: View {
                     revokeCandidate = session
                 } label: {
                     Text(L10n.t("Baigti", "End", "Завершить"))
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.app(size: 12, weight: .semibold))
                         .foregroundStyle(Theme.accent)
                 }
                 .buttonStyle(.pressable)
@@ -520,10 +520,10 @@ struct NotificationSettingsView: View {
                 )) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(L10n.t("Sistemos pranešimai", "System notifications", "Системные уведомления"))
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.app(size: 14, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
                         Text(L10n.t("Įspėjimai, kai programėlė uždaryta.", "Alerts while the app is closed.", "Оповещения, когда приложение закрыто."))
-                            .font(.system(size: 11))
+                            .font(.app(size: 11))
                             .foregroundStyle(Theme.textSecondary)
                     }
                 }
@@ -538,22 +538,22 @@ struct NotificationSettingsView: View {
                     ForEach(Array(NotificationKind.allCases.enumerated()), id: \.element) { index, kind in
                         HStack(alignment: .top, spacing: 12) {
                             Image(systemName: kind.symbol)
-                                .font(.system(size: 13))
+                                .font(.app(size: 13))
                                 .foregroundStyle(Theme.textTertiary)
                                 .frame(width: 22)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(kind.title)
-                                    .font(.system(size: 14, weight: .semibold))
+                                    .font(.app(size: 14, weight: .semibold))
                                     .foregroundStyle(Theme.textPrimary)
                                 Text(kind.explanation)
-                                    .font(.system(size: 11))
+                                    .font(.app(size: 11))
                                     .foregroundStyle(Theme.textSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer(minLength: 8)
                             if kind.isMandatory {
                                 Text(L10n.t("visada", "always", "всегда"))
-                                    .font(.system(size: 10, weight: .bold))
+                                    .font(.app(size: 10, weight: .bold))
                                     .foregroundStyle(Theme.textTertiary)
                             } else {
                                 Toggle("", isOn: Binding(
@@ -595,7 +595,7 @@ struct PermissionMatrixView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     ForEach(StaffRole.allCases.sorted { $0.sortOrder < $1.sortOrder }, id: \.self) { role in
                         Text(role.title)
-                            .font(.system(size: 10, weight: .bold))
+                            .font(.app(size: 10, weight: .bold))
                             .foregroundStyle(Theme.textTertiary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
@@ -608,7 +608,7 @@ struct PermissionMatrixView: View {
             ForEach(permissionGroups, id: \.title) { group in
                 VStack(alignment: .leading, spacing: 10) {
                     Text(group.title.uppercased())
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.app(size: 11, weight: .bold))
                         .foregroundStyle(Theme.textTertiary)
                         .tracking(0.6)
 
@@ -616,14 +616,14 @@ struct PermissionMatrixView: View {
                         ForEach(Array(group.permissions.enumerated()), id: \.element) { index, permission in
                             HStack(spacing: 0) {
                                 Text(permission.title)
-                                    .font(.system(size: 13))
+                                    .font(.app(size: 13))
                                     .foregroundStyle(Theme.textPrimary)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .fixedSize(horizontal: false, vertical: true)
 
                                 ForEach(StaffRole.allCases.sorted { $0.sortOrder < $1.sortOrder }, id: \.self) { role in
                                     Image(systemName: role.can(permission) ? "checkmark.circle.fill" : "minus")
-                                        .font(.system(size: 13))
+                                        .font(.app(size: 13))
                                         .foregroundStyle(role.can(permission) ? Theme.success : Theme.textTertiary)
                                         .frame(width: 62)
                                         .accessibilityLabel(
@@ -732,7 +732,7 @@ struct FinanceView: View {
 
                 if recent.isEmpty {
                     Text(L10n.t("Operacijų dar nebuvo.", "No transactions yet.", "Операций пока не было."))
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .foregroundStyle(Theme.textSecondary)
                         .padding(.vertical, 4)
                 } else {
@@ -760,21 +760,21 @@ struct FinanceView: View {
 
         return HStack(alignment: .top, spacing: 12) {
             Image(systemName: payment.isRefund ? "arrow.uturn.backward.circle" : payment.method.symbol)
-                .font(.system(size: 14))
+                .font(.app(size: 14))
                 .foregroundStyle(payment.isRefund ? Theme.warning : Theme.textSecondary)
                 .frame(width: 24)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(job.map { "\($0.vehicle) · \($0.customerName)" } ?? L10n.t("Užsakymas pašalintas", "Order removed", "Заказ удалён"))
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.app(size: 14, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                 Text("\(payment.method.title) · \(Formatters.historyDate(payment.date))")
-                    .font(.system(size: 11))
+                    .font(.app(size: 11))
                     .foregroundStyle(Theme.textTertiary)
                 if !payment.note.isEmpty {
                     Text(payment.note)
-                        .font(.system(size: 11))
+                        .font(.app(size: 11))
                         .foregroundStyle(Theme.textSecondary)
                         .lineLimit(2)
                 }
@@ -784,11 +784,11 @@ struct FinanceView: View {
 
             VStack(alignment: .trailing, spacing: 3) {
                 Text(Formatters.money(payment.amount))
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.app(size: 14, weight: .bold))
                     .monospacedDigit()
                     .foregroundStyle(payment.amount < 0 ? Theme.warning : Theme.textPrimary)
                 Text(payment.status.title)
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.app(size: 10, weight: .semibold))
                     .foregroundStyle(Theme.textTertiary)
             }
         }
@@ -832,22 +832,22 @@ struct IntegrationsView: View {
                     ForEach(Array(store.smsService.providers.enumerated()), id: \.offset) { index, provider in
                         HStack(spacing: 12) {
                             Image(systemName: provider.isReachable ? "checkmark.circle.fill" : "minus.circle")
-                                .font(.system(size: 14))
+                                .font(.app(size: 14))
                                 .foregroundStyle(provider.isReachable ? Theme.success : Theme.textTertiary)
                                 .frame(width: 22)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(provider.displayName)
-                                    .font(.system(size: 14, weight: .semibold))
+                                    .font(.app(size: 14, weight: .semibold))
                                     .foregroundStyle(Theme.textPrimary)
                                 Text(provider.jurisdiction)
-                                    .font(.system(size: 11))
+                                    .font(.app(size: 11))
                                     .foregroundStyle(Theme.textTertiary)
                             }
                             Spacer(minLength: 6)
                             Text(provider.isReachable
                                  ? L10n.t("Aktyvus", "Active", "Активен")
                                  : L10n.t("Neprijungtas", "Not configured", "Не подключён"))
-                                .font(.system(size: 11, weight: .semibold))
+                                .font(.app(size: 11, weight: .semibold))
                                 .foregroundStyle(provider.isReachable ? Theme.success : Theme.textTertiary)
                         }
                         .padding(.vertical, 9)
@@ -908,16 +908,16 @@ struct IntegrationsView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
                 Image(systemName: symbol)
-                    .font(.system(size: 15))
+                    .font(.app(size: 15))
                     .foregroundStyle(Theme.textSecondary)
                     .frame(width: 34, height: 34)
                     .background(Theme.surfaceElevated, in: .rect(cornerRadius: 10))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(.system(size: 15, weight: .bold))
+                        .font(.app(size: 15, weight: .bold))
                         .foregroundStyle(Theme.textPrimary)
                     Text(name)
-                        .font(.system(size: 11))
+                        .font(.app(size: 11))
                         .foregroundStyle(Theme.textSecondary)
                         .lineLimit(1)
                 }
@@ -937,9 +937,9 @@ struct StateBadge: View {
     var body: some View {
         HStack(spacing: 5) {
             Image(systemName: state.symbol)
-                .font(.system(size: 10, weight: .bold))
+                .font(.app(size: 10, weight: .bold))
             Text(state.title)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.app(size: 11, weight: .semibold))
         }
         .foregroundStyle(tint)
         .padding(.horizontal, 8)
@@ -986,17 +986,17 @@ struct SystemHealthView: View {
                         VStack(alignment: .leading, spacing: 6) {
                             HStack(spacing: 12) {
                                 Image(systemName: component.symbol)
-                                    .font(.system(size: 14))
+                                    .font(.app(size: 14))
                                     .foregroundStyle(Theme.textTertiary)
                                     .frame(width: 22)
                                 Text(component.title)
-                                    .font(.system(size: 14, weight: .semibold))
+                                    .font(.app(size: 14, weight: .semibold))
                                     .foregroundStyle(Theme.textPrimary)
                                 Spacer(minLength: 6)
                                 StateBadge(state: component.state)
                             }
                             Text(component.detail)
-                                .font(.system(size: 11))
+                                .font(.app(size: 11))
                                 .foregroundStyle(Theme.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .padding(.leading, 34)
@@ -1097,9 +1097,9 @@ struct SystemHealthView: View {
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "arrow.up.doc")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.app(size: 13, weight: .semibold))
                         Text(L10n.t("Atkurti iš kopijos", "Restore from a backup", "Восстановить из копии"))
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.app(size: 14, weight: .semibold))
                     }
                     .foregroundStyle(Theme.textPrimary)
                     .frame(maxWidth: .infinity)
@@ -1216,13 +1216,13 @@ struct SupportView: View {
                 } else {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(diagnosticID)
-                            .font(.system(size: 18, weight: .bold, design: .monospaced))
+                            .font(.app(size: 18, weight: .bold, design: .monospaced))
                             .foregroundStyle(Theme.textPrimary)
                             .textSelection(.enabled)
                         Text(L10n.t(
                             "Nurodykite šį numerį kreipdamiesi.", "Quote this number when you get in touch.", "Продиктуйте этот номер при обращении."
                         ))
-                        .font(.system(size: 11))
+                        .font(.app(size: 11))
                         .foregroundStyle(Theme.textSecondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -1247,15 +1247,15 @@ struct SupportView: View {
     private func documentRow(symbol: String, title: String) -> some View {
         HStack(spacing: 12) {
             Image(systemName: symbol)
-                .font(.system(size: 14))
+                .font(.app(size: 14))
                 .foregroundStyle(Theme.textSecondary)
                 .frame(width: 24)
             Text(title)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.app(size: 14, weight: .semibold))
                 .foregroundStyle(Theme.textPrimary)
             Spacer()
             Image(systemName: "chevron.right")
-                .font(.system(size: 11, weight: .semibold))
+                .font(.app(size: 11, weight: .semibold))
                 .foregroundStyle(Theme.textTertiary)
         }
         .padding(.vertical, 8)

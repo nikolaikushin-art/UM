@@ -65,7 +65,7 @@ struct SignInView: View {
                     signInWithPasskey()
                 } label: {
                     Label(L10n.t("Prisijungti su passkey", "Sign in with a passkey", "Войти с passkey"), systemImage: "faceid")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.app(size: 16, weight: .semibold))
                         .frame(maxWidth: .infinity, minHeight: 52)
                         .foregroundStyle(Theme.textPrimary)
                         .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.divider, lineWidth: 1) }
@@ -76,11 +76,11 @@ struct SignInView: View {
             }
 
             Text(L10n.t("Prieiga tik vadovo pakvietimu", "Access by manager invitation only", "Доступ только по приглашению руководителя"))
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(Theme.textTertiary)
                 .frame(maxWidth: .infinity)
             Text(L10n.t("Versija", "Version", "Версия") + " " + AppStore.appVersion)
-                .font(.system(size: 11))
+                .font(.app(size: 11))
                 .foregroundStyle(Theme.textTertiary)
                 .frame(maxWidth: .infinity)
                 .accessibilityIdentifier("signIn.version")
@@ -120,7 +120,7 @@ struct SignInView: View {
         VStack(spacing: 16) {
             HStack(spacing: 8) {
                 Text(trimmedEmail)
-                    .font(.system(size: 16))
+                    .font(.app(size: 16))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                     .truncationMode(.middle)

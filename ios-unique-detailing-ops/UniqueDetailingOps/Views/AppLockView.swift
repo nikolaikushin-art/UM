@@ -18,12 +18,12 @@ struct AppLockView: View {
             Spacer(minLength: 12)
             BrandMark(height: 40)
             Text(store.account?.fullName ?? "")
-                .font(.system(size: 20, weight: .bold))
+                .font(.app(size: 20, weight: .bold))
                 .foregroundStyle(Theme.textPrimary)
             Text(store.hasPasscode
                  ? L10n.t("Įveskite kodą", "Enter your code", "Введите код")
                  : L10n.t("Programėlė užrakinta", "App locked", "Приложение заблокировано"))
-                .font(.system(size: 15))
+                .font(.app(size: 15))
                 .foregroundStyle(Theme.textSecondary)
 
             if store.hasPasscode {
@@ -56,7 +56,7 @@ struct AppLockView: View {
             Button(L10n.t("Prisijungti kitu vartotoju", "Sign in as someone else", "Войти под другим пользователем")) {
                 store.signOut()
             }
-            .font(.system(size: 14, weight: .semibold))
+            .font(.app(size: 14, weight: .semibold))
             .foregroundStyle(Theme.textSecondary)
             .padding(.top, 6)
             Spacer(minLength: 12)

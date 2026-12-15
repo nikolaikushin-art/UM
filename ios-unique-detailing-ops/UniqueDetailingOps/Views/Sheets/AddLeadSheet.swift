@@ -78,7 +78,7 @@ struct AddLeadSheet: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(L10n.t("Paslauga", "Service", "Услуга"))
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.app(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.textSecondary)
                 Picker(L10n.t("Paslauga", "Service", "Услуга"), selection: $serviceName) {
                     Text(L10n.t("Nepasirinkta", "Not selected", "Не выбрана")).tag("")
@@ -93,7 +93,7 @@ struct AddLeadSheet: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(L10n.t("Iš kur sužinojo", "Source", "Откуда узнал"))
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.app(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.textSecondary)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
@@ -104,9 +104,9 @@ struct AddLeadSheet: View {
                             } label: {
                                 HStack(spacing: 6) {
                                     Image(systemName: option.symbol)
-                                        .font(.system(size: 11))
+                                        .font(.app(size: 11))
                                     Text(option.title)
-                                        .font(.system(size: 13, weight: .semibold))
+                                        .font(.app(size: 13, weight: .semibold))
                                 }
                                 .foregroundStyle(source == option ? .white : Theme.textSecondary)
                                 .padding(.horizontal, 13)
@@ -129,7 +129,7 @@ struct AddLeadSheet: View {
 
             Toggle(isOn: $hasCallback.animation(.easeInOut(duration: 0.2))) {
                 Text(L10n.t("Sutarėme dėl skambučio laiko", "Agreed on a call time", "Договорились о времени звонка"))
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.app(size: 14, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
             }
             .tint(Theme.accent)
@@ -137,7 +137,7 @@ struct AddLeadSheet: View {
             if hasCallback {
                 DatePicker(L10n.t("Kada", "When", "Когда"), selection: $callbackAt)
                     .datePickerStyle(.compact)
-                    .font(.system(size: 14))
+                    .font(.app(size: 14))
                     .foregroundStyle(Theme.textSecondary)
                     .tint(Theme.accent)
             }
@@ -150,7 +150,7 @@ struct AddLeadSheet: View {
             SectionHeader(title: L10n.t("Pastaba", "Note", "Заметка"))
             TextField(L10n.t("Pavyzdžiui: klausė apie dangos garantiją", "For example: asked about the coating warranty", "Например: спросил про гарантию покрытия"), text: $note, axis: .vertical)
                 .lineLimit(2...4)
-                .font(.system(size: 15))
+                .font(.app(size: 15))
                 .foregroundStyle(Theme.textPrimary)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 12)
@@ -167,11 +167,11 @@ struct AddLeadSheet: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.app(size: 12, weight: .semibold))
                 .foregroundStyle(Theme.textSecondary)
             TextField(placeholder, text: text)
                 .keyboardType(keyboard)
-                .font(.system(size: 16))
+                .font(.app(size: 16))
                 .foregroundStyle(Theme.textPrimary)
                 .padding(.horizontal, 14)
                 .frame(height: 48)

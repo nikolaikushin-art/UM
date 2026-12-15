@@ -63,7 +63,7 @@ struct NewInventoryItemSheet: View {
 
                             HStack {
                                 Text(L10n.t("Vienetas", "Unit", "Единица"))
-                                    .font(.system(size: 14))
+                                    .font(.app(size: 14))
                                     .foregroundStyle(Theme.textSecondary)
                                 Spacer()
                                 Picker(L10n.t("Vienetas", "Unit", "Единица"), selection: $unit) {
@@ -166,10 +166,10 @@ struct NewInventoryItemSheet: View {
                     .overlay {
                         VStack(spacing: 6) {
                             Image(systemName: "photo.badge.plus")
-                                .font(.system(size: 22))
+                                .font(.app(size: 22))
                                 .foregroundStyle(Theme.textTertiary)
                             Text(L10n.t("Nuotrauka nepridėta", "No photo added", "Фото не добавлено"))
-                                .font(.system(size: 12))
+                                .font(.app(size: 12))
                                 .foregroundStyle(Theme.textTertiary)
                         }
                     }
@@ -183,7 +183,7 @@ struct NewInventoryItemSheet: View {
                         hasPhoto ? L10n.t("Pakeisti", "Replace", "Заменить") : L10n.t("Pridėti nuotrauką", "Add photo", "Добавить фото"),
                         systemImage: hasPhoto ? "arrow.triangle.2.circlepath.camera" : "camera"
                     )
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.app(size: 14, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                     .frame(maxWidth: .infinity)
                     .frame(height: 44)
@@ -197,7 +197,7 @@ struct NewInventoryItemSheet: View {
                         isRemovingPhoto = true
                     } label: {
                         Image(systemName: "trash")
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.app(size: 15, weight: .semibold))
                             .foregroundStyle(Theme.accent)
                             .frame(width: 52, height: 44)
                             .background(Theme.surfaceElevated, in: .rect(cornerRadius: Theme.controlRadius))
@@ -244,10 +244,10 @@ struct NewInventoryItemSheet: View {
     private func input(title: String, text: Binding<String>, placeholder: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.app(size: 12, weight: .semibold))
                 .foregroundStyle(Theme.textSecondary)
             TextField(placeholder, text: text)
-                .font(.system(size: 16))
+                .font(.app(size: 16))
                 .foregroundStyle(Theme.textPrimary)
                 .padding(.horizontal, 14)
                 .frame(height: 48)
@@ -263,11 +263,11 @@ struct NewInventoryItemSheet: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.app(size: 12, weight: .semibold))
                 .foregroundStyle(Theme.textSecondary)
             TextField(placeholder, text: text)
                 .keyboardType(isInteger ? .numberPad : .decimalPad)
-                .font(.system(size: 16, weight: .semibold))
+                .font(.app(size: 16, weight: .semibold))
                 .monospacedDigit()
                 .foregroundStyle(Theme.textPrimary)
                 .padding(.horizontal, 14)

@@ -247,7 +247,7 @@ struct BottomTabBar: View {
                 .frame(width: isWide ? 24 : 22, height: isWide ? 24 : 22)
                 .scaleEffect(isActive ? 1.06 : 1)
             Text(tab.title)
-                .font(.system(size: isWide ? 12 : 11, weight: isActive ? .semibold : .medium))
+                .font(.app(size: isWide ? 12 : 11, weight: isActive ? .semibold : .medium))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
@@ -342,12 +342,12 @@ struct ZoneSwitcherBar: View {
             } label: {
                 VStack(spacing: 1) {
                     Text(Zones.zoneTitle(row.zone.name))
-                        .font(.system(size: isWide ? 15 : 14, weight: isOn ? .semibold : .medium))
+                        .font(.app(size: isWide ? 15 : 14, weight: isOn ? .semibold : .medium))
                         .foregroundStyle(isOn ? Theme.textPrimary : Theme.textSecondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                     Text("\(row.occupied)/\(row.bays.count)")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.app(size: 11, weight: .medium))
                         .monospacedDigit()
                         .foregroundStyle(isOn ? Theme.accent : Theme.textTertiary)
                 }

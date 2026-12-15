@@ -125,11 +125,11 @@ struct SecurityView: View {
             HStack(alignment: .center, spacing: 16) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(score)")
-                        .font(.system(size: 40, weight: .bold, design: .rounded))
+                        .font(.app(size: 40, weight: .bold, design: .rounded))
                         .monospacedDigit()
                         .foregroundStyle(scoreTint(score))
                     Text(L10n.t("iš 100", "out of 100", "из 100"))
-                        .font(.system(size: 11))
+                        .font(.app(size: 11))
                         .foregroundStyle(Theme.textTertiary)
                 }
 
@@ -138,7 +138,7 @@ struct SecurityView: View {
                     Text(L10n.t(
                         "Atlikta patikrų: \(checks.filter(\.isPassing).count) iš \(checks.count)", "\(checks.filter(\.isPassing).count) of \(checks.count) checks passed", "Выполнено \(checks.filter(\.isPassing).count) из \(checks.count) проверок"
                     ))
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundStyle(Theme.textSecondary)
                 }
             }
@@ -146,10 +146,10 @@ struct SecurityView: View {
             if failing.isEmpty {
                 HStack(spacing: 10) {
                     Image(systemName: "checkmark.shield.fill")
-                        .font(.system(size: 14))
+                        .font(.app(size: 14))
                         .foregroundStyle(Theme.success)
                     Text(L10n.t("Visos patikros atliktos.", "All checks passed.", "Все проверки пройдены."))
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .foregroundStyle(Theme.textSecondary)
                 }
             } else {
@@ -157,16 +157,16 @@ struct SecurityView: View {
                     ForEach(Array(failing.enumerated()), id: \.element.id) { index, check in
                         HStack(alignment: .top, spacing: 12) {
                             Image(systemName: "exclamationmark.circle")
-                                .font(.system(size: 13))
+                                .font(.app(size: 13))
                                 .foregroundStyle(Theme.warning)
                                 .frame(width: 22)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(check.title)
-                                    .font(.system(size: 13, weight: .semibold))
+                                    .font(.app(size: 13, weight: .semibold))
                                     .foregroundStyle(Theme.textPrimary)
                                     .fixedSize(horizontal: false, vertical: true)
                                 Text(check.hint)
-                                    .font(.system(size: 11))
+                                    .font(.app(size: 11))
                                     .foregroundStyle(Theme.textSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -197,7 +197,7 @@ struct SecurityView: View {
             SectionHeader(title: L10n.t("Kur saugomi duomenys", "Where data is stored", "Где хранятся данные"))
 
             Text(store.backend.dataResidency)
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -221,7 +221,7 @@ struct SecurityView: View {
             Text(L10n.t(
                 "Slaptažodis saugomas apsaugota forma ir negali būti perskaitytas atgal — nei vadovo, nei kūrėjo.", "Your password is stored in a protected form and cannot be read back — not by a manager, not by a developer.", "Пароль хранится в защищённом виде и не читается обратно — ни руководителем, ни разработчиком."
             ))
-            .font(.system(size: 12))
+            .font(.app(size: 12))
             .foregroundStyle(Theme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
 
@@ -259,7 +259,7 @@ struct SecurityView: View {
                 "Sign in with Face ID — no password. The same passkey works in the browser too. The password stays as the fallback.",
                 "Вход по Face ID — без пароля. Тот же passkey работает и в браузере. Пароль остаётся запасным способом."
             ))
-            .font(.system(size: 12))
+            .font(.app(size: 12))
             .foregroundStyle(Theme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
 
@@ -269,23 +269,23 @@ struct SecurityView: View {
                         .foregroundStyle(Theme.textSecondary)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(record.deviceName)
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.app(size: 14, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
                         Text(Formatters.historyDate(record.createdAt))
-                            .font(.system(size: 11))
+                            .font(.app(size: 11))
                             .foregroundStyle(Theme.textTertiary)
                     }
                     Spacer()
                     Button(L10n.t("Pašalinti", "Remove", "Удалить"), role: .destructive) {
                         store.removePasskey(id: record.id)
                     }
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.app(size: 13, weight: .semibold))
                 }
             }
 
             if let passkeyNotice {
                 Text(passkeyNotice.text)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.app(size: 13, weight: .semibold))
                     .foregroundStyle(passkeyNotice.ok ? Theme.success : Theme.accent)
             }
 
@@ -326,7 +326,7 @@ struct SecurityView: View {
                 "The password is needed once every 30 days. Day to day the app opens with Face ID or a 6-digit code; it locks after a minute in another app.",
                 "Пароль нужен раз в 30 дней. Каждый день приложение открывается по Face ID или 6-значному коду; через минуту в другом приложении оно блокируется."
             ))
-            .font(.system(size: 12))
+            .font(.app(size: 12))
             .foregroundStyle(Theme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
 
@@ -352,7 +352,7 @@ struct SecurityView: View {
                     store.removePasscode()
                 } label: {
                     Text(L10n.t("Pašalinti kodą", "Remove code", "Удалить код"))
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                 }
             }
 
@@ -363,10 +363,10 @@ struct SecurityView: View {
                 )) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(L10n.t("Atrakinti su \(biometric.title)", "Unlock with \(biometric.title)", "Разблокировка через \(biometric.title)"))
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.app(size: 15, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
                         Text(L10n.t("Biometriją apdoroja iOS, programėlė jos negauna.", "Biometrics are handled by iOS; the app never receives them.", "Биометрию обрабатывает iOS, приложение её не получает."))
-                            .font(.system(size: 12))
+                            .font(.app(size: 12))
                             .foregroundStyle(Theme.textSecondary)
                     }
                 }
@@ -389,7 +389,7 @@ struct SecurityView: View {
 
             if sessions.isEmpty {
                 Text(L10n.t("Prisijungimų įrašų nėra.", "No sign-in records.", "Записей о входах нет."))
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textSecondary)
             } else {
                 VStack(spacing: 0) {
@@ -410,7 +410,7 @@ struct SecurityView: View {
 
         return HStack(spacing: 12) {
             Image(systemName: session.platform == "iOS" ? "iphone" : "desktopcomputer")
-                .font(.system(size: 15))
+                .font(.app(size: 15))
                 .foregroundStyle(session.isActive ? Theme.textPrimary : Theme.textTertiary)
                 .frame(width: 34, height: 34)
                 .background(Theme.surfaceElevated, in: Circle())
@@ -418,12 +418,12 @@ struct SecurityView: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(session.deviceName)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(1)
                     if isCurrent {
                         Text(L10n.t("šis įrenginys", "this device", "это устройство"))
-                            .font(.system(size: 10, weight: .bold))
+                            .font(.app(size: 10, weight: .bold))
                             .foregroundStyle(Theme.success)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
@@ -433,7 +433,7 @@ struct SecurityView: View {
                 Text(session.isActive
                      ? L10n.t("Aktyvumas: \(Formatters.historyDate(session.lastActiveAt))", "Active: \(Formatters.historyDate(session.lastActiveAt))", "Активность: \(Formatters.historyDate(session.lastActiveAt))")
                      : L10n.t("Baigta \(Formatters.historyDate(session.revokedAt ?? session.lastActiveAt))", "Ended \(Formatters.historyDate(session.revokedAt ?? session.lastActiveAt))", "Завершена \(Formatters.historyDate(session.revokedAt ?? session.lastActiveAt))"))
-                    .font(.system(size: 11))
+                    .font(.app(size: 11))
                     .foregroundStyle(Theme.textTertiary)
             }
 
@@ -444,7 +444,7 @@ struct SecurityView: View {
                     revokeCandidate = session
                 } label: {
                     Text(L10n.t("Baigti", "End", "Завершить"))
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.app(size: 12, weight: .semibold))
                         .foregroundStyle(Theme.accent)
                 }
                 .buttonStyle(.pressable)
@@ -477,11 +477,11 @@ struct SecurityView: View {
         return HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(type.title)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.app(size: 14, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(record.map { L10n.t("Duota \(Formatters.historyDate($0.grantedAt))", "Given \(Formatters.historyDate($0.grantedAt))", "Дано \(Formatters.historyDate($0.grantedAt))") } ?? L10n.t("Neduota", "Not given", "Не дано"))
-                    .font(.system(size: 11))
+                    .font(.app(size: 11))
                     .foregroundStyle(record == nil ? Theme.textTertiary : Theme.success)
             }
 
@@ -489,7 +489,7 @@ struct SecurityView: View {
 
             if type.isRequired {
                 Text(L10n.t("privaloma", "required", "обязательно"))
-                    .font(.system(size: 10, weight: .bold))
+                    .font(.app(size: 10, weight: .bold))
                     .foregroundStyle(Theme.textTertiary)
             } else {
                 Toggle("", isOn: Binding(
@@ -519,22 +519,22 @@ struct SecurityView: View {
                 ForEach(Array(NotificationKind.allCases.enumerated()), id: \.element) { index, kind in
                     HStack(alignment: .top, spacing: 12) {
                         Image(systemName: kind.symbol)
-                            .font(.system(size: 13))
+                            .font(.app(size: 13))
                             .foregroundStyle(Theme.textTertiary)
                             .frame(width: 22)
                         VStack(alignment: .leading, spacing: 3) {
                             Text(kind.title)
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(.app(size: 14, weight: .semibold))
                                 .foregroundStyle(Theme.textPrimary)
                             Text(kind.explanation)
-                                .font(.system(size: 11))
+                                .font(.app(size: 11))
                                 .foregroundStyle(Theme.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 8)
                         if kind.isMandatory {
                             Text(L10n.t("visada", "always", "всегда"))
-                                .font(.system(size: 10, weight: .bold))
+                                .font(.app(size: 10, weight: .bold))
                                 .foregroundStyle(Theme.textTertiary)
                         } else {
                             Toggle("", isOn: Binding(
@@ -568,7 +568,7 @@ struct SecurityView: View {
                         UISelectionFeedbackGenerator().selectionChanged()
                     } label: {
                         Text(language.title)
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.app(size: 14, weight: .semibold))
                             .foregroundStyle(store.settings.language == language ? .white : Theme.textSecondary)
                             .frame(maxWidth: .infinity)
                             .frame(height: 42)
@@ -592,21 +592,21 @@ struct SecurityView: View {
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: "checkmark.shield")
-                    .font(.system(size: 17))
+                    .font(.app(size: 17))
                     .foregroundStyle(store.overdueDataRequests.isEmpty ? Theme.textSecondary : Theme.accent)
                     .frame(width: 44, height: 44)
                     .background(Theme.surfaceElevated, in: .rect(cornerRadius: 12))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(L10n.t("Atitiktis ir prašymai", "Compliance and requests", "Соответствие и обращения"))
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.app(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                     Text(complianceSubtitle)
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .foregroundStyle(Theme.textSecondary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.app(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.textTertiary)
             }
             .brandCard(padding: 12)
@@ -646,15 +646,15 @@ struct SecurityView: View {
         Button(action: action) {
             HStack(spacing: 12) {
                 Image(systemName: document.symbol)
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textTertiary)
                     .frame(width: 22)
                 Text(document.title)
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.app(size: 14, weight: .medium))
                     .foregroundStyle(Theme.textPrimary)
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.app(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.textTertiary)
             }
             .padding(.vertical, 11)
@@ -670,21 +670,21 @@ struct SecurityView: View {
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: "list.bullet.rectangle.portrait")
-                    .font(.system(size: 17))
+                    .font(.app(size: 17))
                     .foregroundStyle(Theme.textSecondary)
                     .frame(width: 44, height: 44)
                     .background(Theme.surfaceElevated, in: .rect(cornerRadius: 12))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(L10n.t("Veiksmų žurnalas", "Audit journal", "Журнал действий"))
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.app(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                     Text(L10n.t("\(store.auditEvents.count) įrašų · saugoma \(store.settings.auditRetentionDays) d.", "\(store.auditEvents.count) records · kept for \(store.settings.auditRetentionDays) days", "\(store.auditEvents.count) записей · хранится \(store.settings.auditRetentionDays) дней"))
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .foregroundStyle(Theme.textSecondary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.app(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.textTertiary)
             }
             .brandCard(padding: 12)
@@ -746,15 +746,15 @@ struct SecurityView: View {
     private func actionRow(symbol: String, title: String, subtitle: String, tint: Color) -> some View {
         HStack(spacing: 12) {
             Image(systemName: symbol)
-                .font(.system(size: 14))
+                .font(.app(size: 14))
                 .foregroundStyle(tint)
                 .frame(width: 22)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.app(size: 14, weight: .semibold))
                     .foregroundStyle(tint)
                 Text(subtitle)
-                    .font(.system(size: 11))
+                    .font(.app(size: 11))
                     .foregroundStyle(Theme.textTertiary)
             }
             Spacer()
@@ -793,17 +793,17 @@ struct ExportPreviewSheet: View {
                     VStack(alignment: .leading, spacing: 14) {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(payload.title)
-                                .font(.system(size: 18, weight: .bold))
+                                .font(.app(size: 18, weight: .bold))
                                 .foregroundStyle(Theme.textPrimary)
                             AccentRule(width: 30)
                             Text("\(payload.fileName) · \(sizeText)")
-                                .font(.system(size: 12))
+                                .font(.app(size: 12))
                                 .foregroundStyle(Theme.textTertiary)
                         }
                         .brandCard(padding: 16)
 
                         Text(String(payload.text.prefix(6_000)))
-                            .font(.system(size: 11, design: .monospaced))
+                            .font(.app(size: 11, design: .monospaced))
                             .foregroundStyle(Theme.textSecondary)
                             .textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -818,9 +818,9 @@ struct ExportPreviewSheet: View {
                     ShareLink(item: payload.text) {
                         HStack(spacing: 9) {
                             Image(systemName: "square.and.arrow.up")
-                                .font(.system(size: 16, weight: .semibold))
+                                .font(.app(size: 16, weight: .semibold))
                             Text(L10n.t("Bendrinti failą", "Share file", "Поделиться файлом"))
-                                .font(.system(size: 17, weight: .bold))
+                                .font(.app(size: 17, weight: .bold))
                         }
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)

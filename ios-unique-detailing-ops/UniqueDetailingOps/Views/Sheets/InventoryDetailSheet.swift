@@ -74,16 +74,16 @@ struct InventoryDetailContent: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(item.name)
-                        .font(.system(size: 20, weight: .bold))
+                        .font(.app(size: 20, weight: .bold))
                         .foregroundStyle(Theme.textPrimary)
                     Text(item.subtitle)
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .foregroundStyle(Theme.textSecondary)
                 }
                 Spacer()
                 if item.isLow {
                     Text(L10n.t("Mažai!", "Low!", "Мало!"))
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.app(size: 11, weight: .bold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 9)
                         .padding(.vertical, 4)
@@ -98,7 +98,7 @@ struct InventoryDetailContent: View {
                     tint: item.isLow ? Theme.accent : Theme.success
                 )
                 Text("\(Int(item.fillRatio * 100))%")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.app(size: 13, weight: .bold))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textSecondary)
                     .frame(width: 40, alignment: .trailing)
@@ -121,14 +121,14 @@ struct InventoryDetailContent: View {
             HStack(spacing: 10) {
                 TextField("0", text: $amountText)
                     .keyboardType(.decimalPad)
-                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                    .font(.app(size: 22, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textPrimary)
                     .padding(.horizontal, 14)
                     .frame(height: 52)
                     .background(Theme.surfaceElevated, in: .rect(cornerRadius: Theme.controlRadius))
                 Text(item.unit)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.app(size: 16, weight: .semibold))
                     .foregroundStyle(Theme.textSecondary)
                     .frame(width: 44)
             }
@@ -166,15 +166,15 @@ struct InventoryDetailContent: View {
                 ForEach(Array(itemMovements.prefix(8).enumerated()), id: \.element.id) { index, movement in
                     HStack(spacing: 10) {
                         Text(movement.kind.title)
-                            .font(.system(size: 13, weight: .medium))
+                            .font(.app(size: 13, weight: .medium))
                             .foregroundStyle(Theme.textPrimary)
                         Text(movement.reason)
-                            .font(.system(size: 11))
+                            .font(.app(size: 11))
                             .foregroundStyle(Theme.textTertiary)
                             .lineLimit(1)
                         Spacer()
                         Text("\(movement.kind == .issued ? "−" : "+")\(formatted(movement.quantity)) \(movement.unit)")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.app(size: 13, weight: .semibold))
                             .monospacedDigit()
                             .foregroundStyle(movement.kind == .issued ? Theme.accent : Theme.success)
                     }
@@ -191,10 +191,10 @@ struct InventoryDetailContent: View {
     private func stat(_ caption: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(caption)
-                .font(.system(size: 11))
+                .font(.app(size: 11))
                 .foregroundStyle(Theme.textTertiary)
             Text(value)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.app(size: 13, weight: .semibold))
                 .monospacedDigit()
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
@@ -214,9 +214,9 @@ struct InventoryDetailContent: View {
         Button(action: action) {
             HStack(spacing: 7) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.app(size: 14, weight: .semibold))
                 Text(title)
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.app(size: 15, weight: .bold))
             }
             .foregroundStyle(isEnabled ? .white : Theme.textTertiary)
             .frame(maxWidth: .infinity)

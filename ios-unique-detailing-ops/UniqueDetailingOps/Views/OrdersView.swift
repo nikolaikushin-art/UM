@@ -309,12 +309,12 @@ struct OrdersView: View {
                 // 375-pt iPhone and was cut to "Šiandien, gr…": the date gets its
                 // own line, "Šiandien · weekday" the caption.
                 Text(Formatters.longDate(Date()))
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.app(size: 17, weight: .bold))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Text(L10n.t("Šiandien", "Today", "Сегодня") + " · " + Formatters.weekdayName(Date()))
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -354,7 +354,7 @@ struct OrdersView: View {
                         UISelectionFeedbackGenerator().selectionChanged()
                     } label: {
                         Text(option.title)
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.app(size: 13, weight: .semibold))
                             .foregroundStyle(filter == option ? .white : Theme.textSecondary)
                             .padding(.horizontal, 16)
                             .frame(height: 36)

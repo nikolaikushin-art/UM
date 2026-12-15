@@ -286,7 +286,7 @@ struct JobDetailView: View {
                 }
             } label: {
                 Image(systemName: "ellipsis")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.app(size: 15, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                     .frame(width: 34, height: 34)
                     .background(Theme.surface, in: Circle())
@@ -324,18 +324,18 @@ struct JobDetailView: View {
                 .overlay(alignment: .bottomLeading) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("\(job.vehicle) · \(job.customerName)")
-                            .font(.system(size: 22, weight: .bold))
+                            .font(.app(size: 22, weight: .bold))
                             .foregroundStyle(Theme.textPrimary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                         HStack(spacing: 8) {
                             Text(store.placeLabel(job))
-                                .font(.system(size: 13, weight: .medium))
+                                .font(.app(size: 13, weight: .medium))
                                 .foregroundStyle(Theme.textSecondary)
                             Text("·")
                                 .foregroundStyle(Theme.textTertiary)
                             Text(job.plate.isEmpty ? L10n.t("be numerio", "no plate", "без номера") : job.plate)
-                                .font(.system(size: 13, weight: .medium))
+                                .font(.app(size: 13, weight: .medium))
                                 .monospaced()
                                 .foregroundStyle(Theme.textSecondary)
                             StatusBadge(status: job.status, compact: true)
@@ -362,10 +362,10 @@ struct JobDetailView: View {
     private func detailStat(_ caption: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(caption)
-                .font(.system(size: 11))
+                .font(.app(size: 11))
                 .foregroundStyle(Theme.textTertiary)
             Text(value)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.app(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
@@ -382,14 +382,14 @@ struct JobDetailView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: "car.front.waves.up")
-                    .font(.system(size: 15))
+                    .font(.app(size: 15))
                     .foregroundStyle(Theme.accent)
                 Text(L10n.t("Klientas užregistruotas", "Client booked", "Клиент записан"))
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.app(size: 15, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
             }
             Text(L10n.t("Priimkite automobilį: nuotraukos aplink, rida, pažeidimai ir kliento parašas.", "Check the car in: photos all round, mileage, damage and the client's signature.", "Примите авто: фото по кругу, пробег, повреждения и подпись клиента."))
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(Theme.textSecondary)
 
             PrimaryActionButton(title: L10n.t("Priimti automobilį", "Check in car", "Принять авто"), systemImage: "car.front.waves.up") {
@@ -404,14 +404,14 @@ struct JobDetailView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: "checkmark.seal.fill")
-                    .font(.system(size: 15))
+                    .font(.app(size: 15))
                     .foregroundStyle(Theme.success)
                 Text(L10n.t("Darbas baigtas — automobilis paruoštas", "Work finished — the car is ready", "Работа завершена — машина готова"))
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.app(size: 15, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
             }
             Text(L10n.t("Atlikite galutinę apžiūrą, priimkite likusį mokėjimą ir atiduokite automobilį.", "Do the final inspection, take the remaining payment and hand the car over.", "Проведите финальный осмотр, примите остаток оплаты и выдайте авто."))
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(Theme.textSecondary)
 
             PrimaryActionButton(title: L10n.t("Atiduoti automobilį", "Hand over car", "Выдать авто"), systemImage: "car.front.waves.down") {
@@ -453,7 +453,7 @@ struct JobDetailView: View {
                     Text("−\(Formatters.money(job.discount)) (\(Pricing.discountPercent(price: job.price, discount: job.discount)) %)")
                         .monospacedDigit()
                 }
-                .font(.system(size: 13, weight: .semibold))
+                .font(.app(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.textSecondary)
             }
 
@@ -463,7 +463,7 @@ struct JobDetailView: View {
                     Image(systemName: "arrow.uturn.backward.circle.fill")
                     Text(L10n.t("Permoka \(Formatters.money(paid - job.total)) — grąžinkite klientui", "Overpaid \(Formatters.money(paid - job.total)) — refund the client", "Переплата \(Formatters.money(paid - job.total)) — верните клиенту"))
                 }
-                .font(.system(size: 13, weight: .semibold))
+                .font(.app(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.accent)
             }
 
@@ -474,10 +474,10 @@ struct JobDetailView: View {
             } else if due <= 0 && !jobPayments.isEmpty {
                 HStack(spacing: 6) {
                     Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .foregroundStyle(Theme.success)
                     Text(L10n.t("Apmokėta pilnai", "Paid in full", "Оплачено полностью"))
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.app(size: 13, weight: .semibold))
                         .foregroundStyle(Theme.success)
                 }
             }
@@ -488,9 +488,9 @@ struct JobDetailView: View {
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "percent")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.app(size: 13, weight: .semibold))
                         Text(job.discount > 0 ? L10n.t("Keisti nuolaidą", "Change discount", "Изменить скидку") : L10n.t("Taikyti nuolaidą", "Apply discount", "Применить скидку"))
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.app(size: 14, weight: .semibold))
                     }
                     .foregroundStyle(Theme.textPrimary)
                     .frame(maxWidth: .infinity)
@@ -506,9 +506,9 @@ struct JobDetailView: View {
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "paperplane.fill")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.app(size: 13, weight: .semibold))
                         Text(job.invoice == nil ? L10n.t("Sugeneruoti ir išsiųsti sąskaitą", "Generate and send invoice", "Сформировать и отправить счёт") : L10n.t("Atidaryti sąskaitą", "Open invoice", "Открыть счёт"))
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.app(size: 14, weight: .semibold))
                     }
                     .foregroundStyle(Theme.textPrimary)
                     .frame(maxWidth: .infinity)
@@ -544,7 +544,7 @@ struct JobDetailView: View {
 
         return HStack(spacing: 12) {
             Image(systemName: isRefund ? "arrow.uturn.backward.circle" : payment.method.symbol)
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(isRefund ? Theme.warning : Theme.textTertiary)
                 .frame(width: 22)
 
@@ -552,7 +552,7 @@ struct JobDetailView: View {
                 Text(isRefund
                      ? L10n.t("Grąžinimas · \(payment.note.isEmpty ? payment.method.title : payment.note)", "Refund · \(payment.note.isEmpty ? payment.method.title : payment.note)", "Возврат · \(payment.note.isEmpty ? payment.method.title : payment.note)")
                      : "\(payment.method.title) · \(payment.note.isEmpty ? L10n.t("mokėjimas", "payment", "оплата") : payment.note)")
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.app(size: 13, weight: .medium))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                 HStack(spacing: 5) {
@@ -562,7 +562,7 @@ struct JobDetailView: View {
                             .foregroundStyle(Theme.warning)
                     }
                 }
-                .font(.system(size: 11))
+                .font(.app(size: 11))
                 .foregroundStyle(Theme.textTertiary)
                 .lineLimit(1)
             }
@@ -570,7 +570,7 @@ struct JobDetailView: View {
             Spacer()
 
             Text(Formatters.money(payment.amount))
-                .font(.system(size: 14, weight: .bold))
+                .font(.app(size: 14, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(isRefund ? Theme.warning : (isRefunded ? Theme.textTertiary : Theme.success))
         }
@@ -593,10 +593,10 @@ struct JobDetailView: View {
     private func moneyStat(_ caption: String, _ value: String, tint: Color = Theme.textPrimary) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(caption)
-                .font(.system(size: 11))
+                .font(.app(size: 11))
                 .foregroundStyle(Theme.textTertiary)
             Text(value)
-                .font(.system(size: 16, weight: .bold, design: .rounded))
+                .font(.app(size: 16, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(tint)
                 .lineLimit(1)
@@ -617,7 +617,7 @@ struct JobDetailView: View {
             HStack(spacing: 10) {
                 BrandProgressBar(value: job.progress, height: 7)
                 Text("\(Int(job.progress * 100))%")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.app(size: 13, weight: .bold))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textSecondary)
                     .frame(width: 40, alignment: .trailing)
@@ -645,10 +645,10 @@ struct JobDetailView: View {
 
             HStack(spacing: 6) {
                 Image(systemName: "timer")
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundStyle(Theme.textTertiary)
                 Text(L10n.t("Iš viso darbe: \(Formatters.duration(seconds: job.loggedSeconds))", "Total working time: \(Formatters.duration(seconds: job.loggedSeconds))", "Всего в работе: \(Formatters.duration(seconds: job.loggedSeconds))"))
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.app(size: 12, weight: .medium))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textSecondary)
             }
@@ -666,7 +666,7 @@ struct JobDetailView: View {
                     isAddingMaterial = true
                 } label: {
                     Text(L10n.t("Pridėti", "Add", "Добавить"))
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.app(size: 12, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                         .padding(.horizontal, 12)
                         .frame(height: 30)
@@ -677,7 +677,7 @@ struct JobDetailView: View {
 
             if job.materials.isEmpty {
                 Text(L10n.t("Medžiagos dar nenurašytos. Nurašymas sumažina sandėlio likutį.", "No materials written off yet. A write-off reduces stock.", "Материалы ещё не списаны. Списание уменьшает остаток на складе."))
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                     .padding(.vertical, 6)
             } else {
@@ -685,23 +685,23 @@ struct JobDetailView: View {
                     ForEach(Array(job.materials.enumerated()), id: \.element.id) { index, material in
                         HStack(spacing: 12) {
                             Image(systemName: "drop.fill")
-                                .font(.system(size: 12))
+                                .font(.app(size: 12))
                                 .foregroundStyle(Theme.accent)
                                 .frame(width: 30, height: 30)
                                 .background(Theme.surfaceElevated, in: .rect(cornerRadius: 8))
                             Text(material.name)
-                                .font(.system(size: 14, weight: .medium))
+                                .font(.app(size: 14, weight: .medium))
                                 .foregroundStyle(Theme.textPrimary)
                             Spacer()
                             Text(material.displayQuantity)
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(.app(size: 14, weight: .semibold))
                                 .monospacedDigit()
                                 .foregroundStyle(Theme.textSecondary)
                             Button {
                                 store.removeMaterial(jobID: jobID, materialID: material.id)
                             } label: {
                                 Image(systemName: "xmark.circle.fill")
-                                    .font(.system(size: 15))
+                                    .font(.app(size: 15))
                                     .foregroundStyle(Theme.textTertiary)
                             }
                             .buttonStyle(.plain)
@@ -729,7 +729,7 @@ struct JobDetailView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 8) {
                         Text(stage.title)
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.app(size: 12, weight: .semibold))
                             .foregroundStyle(Theme.textSecondary)
                         Rectangle()
                             .fill(Theme.divider)
@@ -772,9 +772,9 @@ struct JobDetailView: View {
                             } label: {
                                 VStack(spacing: 5) {
                                     Image(systemName: "plus")
-                                        .font(.system(size: 16, weight: .semibold))
+                                        .font(.app(size: 16, weight: .semibold))
                                     Text(L10n.t("Pridėti", "Add", "Добавить"))
-                                        .font(.system(size: 11))
+                                        .font(.app(size: 11))
                                 }
                                 .foregroundStyle(Theme.textSecondary)
                                 .frame(width: 104, height: 84)
@@ -792,9 +792,9 @@ struct JobDetailView: View {
                             PhotosPicker(selection: $photoItem, matching: .images) {
                                 VStack(spacing: 5) {
                                     Image(systemName: "photo.on.rectangle")
-                                        .font(.system(size: 15, weight: .semibold))
+                                        .font(.app(size: 15, weight: .semibold))
                                     Text(L10n.t("Galerija", "Gallery", "Галерея"))
-                                        .font(.system(size: 11))
+                                        .font(.app(size: 11))
                                 }
                                 .foregroundStyle(Theme.textSecondary)
                                 .frame(width: 104, height: 84)
@@ -819,11 +819,11 @@ struct JobDetailView: View {
                 HStack {
                     SectionHeader(title: L10n.t("Pastabos", "Notes", "Заметки"))
                     Image(systemName: "square.and.pencil")
-                        .font(.system(size: 14))
+                        .font(.app(size: 14))
                         .foregroundStyle(Theme.textTertiary)
                 }
                 Text(job.notes.isEmpty ? L10n.t("Įrašykite kliento pageidavimus ar pastabas apie kėbulą.", "Add the client's wishes or notes about the body.", "Добавьте пожелания клиента или замечания по кузову.") : job.notes)
-                    .font(.system(size: 14))
+                    .font(.app(size: 14))
                     .foregroundStyle(job.notes.isEmpty ? Theme.textTertiary : Theme.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .multilineTextAlignment(.leading)
@@ -841,15 +841,15 @@ struct JobDetailView: View {
             Link(destination: URL(string: "tel://\(job.customerPhone.filter { $0.isNumber || $0 == "+" })")!) {
                 HStack(spacing: 12) {
                     Image(systemName: "phone.fill")
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .foregroundStyle(Theme.accent)
                         .frame(width: 22)
                     Text(L10n.t("Telefonas", "Phone", "Телефон"))
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .foregroundStyle(Theme.textSecondary)
                     Spacer()
                     Text(job.customerPhone)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                         .foregroundStyle(Theme.accent)
                 }
                 .padding(.vertical, 4)
@@ -867,11 +867,11 @@ struct JobDetailView: View {
                 infoSpacer()
                 HStack(spacing: 12) {
                     Image(systemName: "signature")
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .foregroundStyle(Theme.textTertiary)
                         .frame(width: 22)
                     Text(L10n.t("Kliento parašas", "Client signature", "Подпись клиента"))
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .foregroundStyle(Theme.textSecondary)
                     Spacer()
                     if let signature = checkIn.signature, let image = UIImage(data: signature) {
@@ -882,7 +882,7 @@ struct JobDetailView: View {
                             .frame(maxWidth: 90)
                     } else {
                         Text(checkIn.receivedBy.isEmpty ? L10n.t("Yra", "Yes", "Есть") : checkIn.receivedBy)
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.app(size: 13, weight: .semibold))
                             .foregroundStyle(Theme.textSecondary)
                     }
                 }
@@ -899,15 +899,15 @@ struct JobDetailView: View {
     private func infoRow(symbol: String, title: String, value: String) -> some View {
         HStack(spacing: 12) {
             Image(systemName: symbol)
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(Theme.textTertiary)
                 .frame(width: 22)
             Text(title)
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(Theme.textSecondary)
             Spacer()
             Text(value)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.app(size: 14, weight: .semibold))
                 .foregroundStyle(Theme.textPrimary)
                 .multilineTextAlignment(.trailing)
         }
@@ -941,22 +941,22 @@ struct JobDetailView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack(alignment: .firstTextBaseline) {
                                     Text(store.role.canSeeMoney ? event.title : Formatters.hideMoney(event.title))
-                                        .font(.system(size: 14, weight: .semibold))
+                                        .font(.app(size: 14, weight: .semibold))
                                         .foregroundStyle(Theme.textPrimary)
                                     Spacer()
                                     Text(Formatters.historyDate(event.date))
-                                        .font(.system(size: 11))
+                                        .font(.app(size: 11))
                                         .monospacedDigit()
                                         .foregroundStyle(Theme.textTertiary)
                                 }
                                 if !event.detail.isEmpty {
                                     Text(store.role.canSeeMoney ? event.detail : Formatters.hideMoney(event.detail))
-                                        .font(.system(size: 12))
+                                        .font(.app(size: 12))
                                         .foregroundStyle(Theme.textSecondary)
                                 }
                                 if !event.actor.isEmpty {
                                     Text(event.actor)
-                                        .font(.system(size: 11))
+                                        .font(.app(size: 11))
                                         .foregroundStyle(Theme.textTertiary)
                                 }
                             }
@@ -1004,7 +1004,7 @@ struct JobDetailView: View {
 
     private func hintLabel(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 13, weight: .medium))
+            .font(.app(size: 13, weight: .medium))
             .foregroundStyle(Theme.textTertiary)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
@@ -1030,7 +1030,7 @@ private struct StepRow: View {
                     if step.isDone {
                         Circle().fill(Theme.accent).frame(width: 24, height: 24)
                         Image(systemName: "checkmark")
-                            .font(.system(size: 12, weight: .bold))
+                            .font(.app(size: 12, weight: .bold))
                             .foregroundStyle(.white)
                     } else if step.isRunning {
                         Circle().fill(Theme.accent.opacity(0.25)).frame(width: 14, height: 14)
@@ -1041,7 +1041,7 @@ private struct StepRow: View {
             .accessibilityLabel(step.isDone ? L10n.t("Atšaukti etapą \(step.title)", "Undo step \(step.title)", "Отменить этап \(step.title)") : L10n.t("Baigti etapą \(step.title)", "Complete step \(step.title)", "Завершить этап \(step.title)"))
 
             Text(step.title)
-                .font(.system(size: 15, weight: .medium))
+                .font(.app(size: 15, weight: .medium))
                 .foregroundStyle(step.isDone ? Theme.textSecondary : Theme.textPrimary)
                 .strikethrough(step.isDone, color: Theme.textTertiary)
 
@@ -1049,12 +1049,12 @@ private struct StepRow: View {
 
             if step.isRunning {
                 Text(Formatters.duration(seconds: step.liveSeconds(now: now)))
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.app(size: 13, weight: .semibold))
                     .monospacedDigit()
                     .foregroundStyle(Theme.accent)
             } else if step.elapsedSeconds > 0 {
                 Text(Formatters.duration(seconds: step.elapsedSeconds))
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.app(size: 13, weight: .medium))
                     .monospacedDigit()
                     .foregroundStyle(Theme.textSecondary)
             }
@@ -1062,7 +1062,7 @@ private struct StepRow: View {
             if !step.isDone {
                 Button(action: onToggleTimer) {
                     Image(systemName: step.isRunning ? "pause.fill" : "play.fill")
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.app(size: 11, weight: .bold))
                         .foregroundStyle(step.isRunning ? .white : Theme.textPrimary)
                         .frame(width: 30, height: 30)
                         .background(step.isRunning ? Theme.accent : Theme.surfaceElevated, in: Circle())

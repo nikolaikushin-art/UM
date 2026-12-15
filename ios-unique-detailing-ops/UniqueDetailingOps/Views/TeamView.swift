@@ -98,21 +98,21 @@ struct TeamView: View {
         NavigationLink(value: TeamRoute.manageStaff) {
             HStack(spacing: 12) {
                 Image(systemName: "person.2.badge.gearshape")
-                    .font(.system(size: 16))
+                    .font(.app(size: 16))
                     .foregroundStyle(Theme.textSecondary)
                     .frame(width: 44, height: 44)
                     .background(Theme.surfaceElevated, in: .rect(cornerRadius: 12))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(L10n.t("Darbuotojai ir prieiga", "Staff and access", "Сотрудники и доступ"))
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.app(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                     Text(L10n.t("Pridėti, keisti rolę, uždaryti prieigą", "Add, change role, close access", "Добавить, сменить роль, закрыть доступ"))
-                        .font(.system(size: 12))
+                        .font(.app(size: 12))
                         .foregroundStyle(Theme.textSecondary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.app(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.textTertiary)
             }
             .brandCard(padding: 12)
@@ -149,7 +149,7 @@ struct StaffRow: View {
 
         return HStack(spacing: 12) {
             Text(member.initials)
-                .font(.system(size: 15, weight: .bold))
+                .font(.app(size: 15, weight: .bold))
                 .foregroundStyle(Theme.textPrimary)
                 .frame(width: 46, height: 46)
                 .background(Theme.surfaceElevated, in: Circle())
@@ -160,11 +160,11 @@ struct StaffRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(member.fullName)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.app(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                     if isSelf {
                         Text(L10n.t("jūs", "you", "вы"))
-                            .font(.system(size: 10, weight: .bold))
+                            .font(.app(size: 10, weight: .bold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
@@ -172,7 +172,7 @@ struct StaffRow: View {
                     }
                 }
                 Text(member.role.title)
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundStyle(Theme.textSecondary)
             }
 
@@ -183,26 +183,26 @@ struct StaffRow: View {
                     TimelineView(.periodic(from: .now, by: 60)) { _ in
                         Text(Formatters.shiftLength(seconds: store.shiftState(for: member).secondsToday))
                     }
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.app(size: 13, weight: .semibold))
                         .monospacedDigit()
                         .foregroundStyle(Theme.accent)
                     HStack(spacing: 4) {
                         Circle().fill(Theme.accent).frame(width: 6, height: 6)
                         Text(L10n.t("pamainoje", "on shift", "на смене"))
-                            .font(.system(size: 10))
+                            .font(.app(size: 10))
                             .foregroundStyle(Theme.textTertiary)
                     }
                 } else if state.workedToday {
                     Text(Formatters.duration(seconds: state.secondsToday))
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.app(size: 13, weight: .medium))
                         .monospacedDigit()
                         .foregroundStyle(Theme.textSecondary)
                     Text(L10n.t("pamaina uždaryta", "shift closed", "смена закрыта"))
-                        .font(.system(size: 10))
+                        .font(.app(size: 10))
                         .foregroundStyle(Theme.textTertiary)
                 } else {
                     Text(L10n.t("Neatvyko", "Absent", "Не пришёл"))
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.app(size: 12, weight: .semibold))
                         .foregroundStyle(Theme.warning)
                 }
             }
@@ -274,7 +274,7 @@ struct StaffDetailView: View {
     private func header(_ member: StaffMember) -> some View {
         HStack(spacing: 14) {
             Text(member.initials)
-                .font(.system(size: 20, weight: .bold))
+                .font(.app(size: 20, weight: .bold))
                 .foregroundStyle(Theme.textPrimary)
                 .frame(width: 60, height: 60)
                 .background(Theme.surfaceElevated, in: Circle())
@@ -284,10 +284,10 @@ struct StaffDetailView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(member.fullName)
-                    .font(.system(size: 20, weight: .bold))
+                    .font(.app(size: 20, weight: .bold))
                     .foregroundStyle(Theme.textPrimary)
                 Text(member.role.subtitle)
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                 AccentRule(width: 30)
             }
@@ -301,12 +301,12 @@ struct StaffDetailView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(store.isOnShift ? L10n.t("Pamainoje", "On shift", "На смене") : L10n.t("Pamaina nepradėta", "Shift not started", "Смена не начата"))
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.app(size: 15, weight: .semibold))
                         .foregroundStyle(store.isOnShift ? Theme.accent : Theme.textSecondary)
                     Text(store.isOnShift
                          ? Formatters.duration(seconds: store.shiftSeconds)
                          : L10n.t("Pažymėkite, kad pradėtumėte laiko apskaitą", "Clock in to start tracking time", "Отметьтесь, чтобы начать учёт времени"))
-                        .font(.system(size: store.isOnShift ? 28 : 13, weight: store.isOnShift ? .bold : .regular, design: .rounded))
+                        .font(.app(size: store.isOnShift ? 28 : 13, weight: store.isOnShift ? .bold : .regular, design: .rounded))
                         .monospacedDigit()
                         .foregroundStyle(store.isOnShift ? Theme.textPrimary : Theme.textTertiary)
                         .contentTransition(.numericText())
@@ -355,10 +355,10 @@ struct StaffDetailView: View {
     private func hourStat(_ caption: String, _ seconds: Int) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(caption)
-                .font(.system(size: 12))
+                .font(.app(size: 12))
                 .foregroundStyle(Theme.textSecondary)
             Text(Formatters.duration(seconds: seconds))
-                .font(.system(size: 17, weight: .bold, design: .rounded))
+                .font(.app(size: 17, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
@@ -391,7 +391,7 @@ struct StaffDetailView: View {
 
             if active.isEmpty {
                 Text(L10n.t("Aktyvių užsakymų nėra.", "No active orders.", "Активных заказов нет."))
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                     .padding(.vertical, 6)
             } else {
@@ -400,11 +400,11 @@ struct StaffDetailView: View {
                         VehicleThumbnail(assetName: job.assetName, width: 44, height: 44, cornerRadius: 10)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("\(job.vehicle) · \(job.customerName)")
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(.app(size: 14, weight: .semibold))
                                 .foregroundStyle(Theme.textPrimary)
                                 .lineLimit(1)
                             Text("\(job.service) · \(job.timeRangeText)")
-                                .font(.system(size: 12))
+                                .font(.app(size: 12))
                                 .foregroundStyle(Theme.textSecondary)
                                 .lineLimit(1)
                         }
@@ -424,15 +424,15 @@ struct StaffDetailView: View {
 
             HStack(spacing: 12) {
                 Image(systemName: "envelope")
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textTertiary)
                     .frame(width: 22)
                 Text("E-mail")
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                 Spacer()
                 Text(member.email)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.app(size: 13, weight: .medium))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
             }
@@ -445,10 +445,10 @@ struct StaffDetailView: View {
             } label: {
                 HStack(spacing: 12) {
                     Image(systemName: "rectangle.portrait.and.arrow.right")
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .frame(width: 22)
                     Text(L10n.t("Atsijungti nuo paskyros", "Sign out of the account", "Выйти из аккаунта"))
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                     Spacer()
                 }
                 .foregroundStyle(Theme.accent)

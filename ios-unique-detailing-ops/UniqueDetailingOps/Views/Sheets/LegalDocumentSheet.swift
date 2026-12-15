@@ -127,21 +127,21 @@ struct LegalDocumentSheet: View {
                     VStack(alignment: .leading, spacing: 20) {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(document.title)
-                                .font(.system(size: 22, weight: .bold))
+                                .font(.app(size: 22, weight: .bold))
                                 .foregroundStyle(Theme.textPrimary)
                             AccentRule(width: 34)
                             Text(L10n.t("Redakcija \(AppStore.policyVersion) · Lietuva", "Revision \(AppStore.policyVersion) · Lithuania", "Редакция \(AppStore.policyVersion) · Литва"))
-                                .font(.system(size: 12))
+                                .font(.app(size: 12))
                                 .foregroundStyle(Theme.textTertiary)
                         }
 
                         ForEach(document.sections) { section in
                             VStack(alignment: .leading, spacing: 7) {
                                 Text(section.title)
-                                    .font(.system(size: 15, weight: .semibold))
+                                    .font(.app(size: 15, weight: .semibold))
                                     .foregroundStyle(Theme.textPrimary)
                                 Text(section.body)
-                                    .font(.system(size: 14))
+                                    .font(.app(size: 14))
                                     .foregroundStyle(Theme.textSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -158,7 +158,7 @@ struct LegalDocumentSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(L10n.t("Atlikta", "Done", "Готово")) { dismiss() }
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.app(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.accent)
                 }
             }

@@ -36,7 +36,7 @@ struct JoinWithCodeForm: View {
                 "This device's records are replaced by the studio's data; then sign in with your own account.",
                 "Записи этого устройства будут заменены данными студии; затем войдите своей учётной записью."
             ))
-            .font(.system(size: 12))
+            .font(.app(size: 12))
             .foregroundStyle(Theme.textTertiary)
             .fixedSize(horizontal: false, vertical: true)
         }
@@ -72,7 +72,7 @@ struct SyncView: View {
                         store.syncNow()
                     } label: {
                         Label(L10n.t("Sinchronizuoti dabar", "Sync now", "Синхронизировать сейчас"), systemImage: "arrow.triangle.2.circlepath")
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.app(size: 15, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
                             .frame(maxWidth: .infinity)
                             .frame(height: 48)
@@ -109,7 +109,7 @@ struct SyncView: View {
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: 13))
+            .font(.app(size: 13))
             .foregroundStyle(Theme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -152,7 +152,7 @@ struct SyncView: View {
                 "Скопируйте код и вставьте его на новом устройстве: на первом экране приложения выберите «Подключиться к существующей студии». Храните код в секрете — он открывает данные студии."
             ))
             Text(Pairing.encode(config))
-                .font(.system(size: 11, design: .monospaced))
+                .font(.app(size: 11, design: .monospaced))
                 .foregroundStyle(Theme.textSecondary)
                 .textSelection(.enabled)
             PrimaryActionButton(
@@ -166,7 +166,7 @@ struct SyncView: View {
                 store.disconnectSync()
             } label: {
                 Text(L10n.t("Atjungti šį įrenginį", "Disconnect this device", "Отключить это устройство"))
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.app(size: 15, weight: .semibold))
                     .foregroundStyle(Theme.accent)
                     .frame(maxWidth: .infinity)
                     .frame(height: 44)
@@ -201,7 +201,7 @@ struct SyncView: View {
                 studioKey = Pairing.generateStudioKey()
             } label: {
                 Label(L10n.t("Sugeneruoti studijos raktą", "Generate studio key", "Создать ключ студии"), systemImage: "key.fill")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.app(size: 15, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                     .frame(maxWidth: .infinity)
                     .frame(height: 44)

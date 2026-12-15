@@ -37,7 +37,7 @@ struct PasswordStrengthBar: View {
             .frame(height: 4)
 
             Text(label)
-                .font(.system(size: 11, weight: .semibold))
+                .font(.app(size: 11, weight: .semibold))
                 .foregroundStyle(tint)
                 .frame(width: 74, alignment: .trailing)
         }

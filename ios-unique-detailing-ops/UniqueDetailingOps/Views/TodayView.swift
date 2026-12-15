@@ -163,12 +163,12 @@ struct TodayView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(store.isOnShift ? L10n.t("Pamainoje", "On shift", "На смене") : L10n.t("Pamaina nepradėta", "Shift not started", "Смена не начата"))
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.app(size: 15, weight: .semibold))
                         .foregroundStyle(store.isOnShift ? Theme.accent : Theme.textSecondary)
                     Text(store.isOnShift
                          ? Formatters.duration(seconds: store.shiftSeconds)
                          : L10n.t("Pažymėkite, kad pradėtumėte laiko apskaitą", "Clock in to start tracking time", "Отметьтесь, чтобы начать учёт времени"))
-                        .font(.system(size: store.isOnShift ? 28 : 13, weight: store.isOnShift ? .bold : .regular, design: .rounded))
+                        .font(.app(size: store.isOnShift ? 28 : 13, weight: store.isOnShift ? .bold : .regular, design: .rounded))
                         .monospacedDigit()
                         .foregroundStyle(store.isOnShift ? Theme.textPrimary : Theme.textTertiary)
                         .contentTransition(.numericText())
@@ -205,19 +205,19 @@ struct TodayView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 14))
+                    .font(.app(size: 14))
                     .foregroundStyle(Theme.warning)
                 Text(L10n.t("Baigiasi sandėlyje", "Running low in stock", "Заканчивается на складе"))
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.app(size: 14, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                 Spacer()
                 Text("\(store.lowStockItems.count)")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.app(size: 14, weight: .bold))
                     .monospacedDigit()
                     .foregroundStyle(Theme.warning)
             }
             Text(store.lowStockItems.prefix(3).map(\.name).joined(separator: " · "))
-                .font(.system(size: 12))
+                .font(.app(size: 12))
                 .foregroundStyle(Theme.textSecondary)
                 .lineLimit(1)
         }
@@ -299,20 +299,20 @@ struct TodayView: View {
     private var searchField: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 15))
+                .font(.app(size: 15))
                 .foregroundStyle(Theme.textTertiary)
             TextField(L10n.t("Valst. numeris, telefonas ar vardas…", "Plate, phone or name…", "Госномер, телефон или имя…"), text: $search)
                 .keyboardType(.default)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.characters)
-                .font(.system(size: 16))
+                .font(.app(size: 16))
                 .foregroundStyle(Theme.textPrimary)
             if !search.isEmpty {
                 Button {
                     search = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 15))
+                        .font(.app(size: 15))
                         .foregroundStyle(Theme.textTertiary)
                 }
             }
@@ -349,23 +349,23 @@ struct TodayView: View {
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: hit.symbol)
-                                .font(.system(size: 15))
+                                .font(.app(size: 15))
                                 .foregroundStyle(Theme.accent)
                                 .frame(width: 40, height: 40)
                                 .background(Theme.surfaceElevated, in: Circle())
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(hit.title)
-                                    .font(.system(size: 15, weight: .semibold))
+                                    .font(.app(size: 15, weight: .semibold))
                                     .foregroundStyle(Theme.textPrimary)
                                     .lineLimit(1)
                                 Text(hit.subtitle)
-                                    .font(.system(size: 12))
+                                    .font(.app(size: 12))
                                     .foregroundStyle(Theme.textSecondary)
                                     .lineLimit(1)
                             }
                             Spacer()
                             Image(systemName: "chevron.right")
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.app(size: 12, weight: .semibold))
                                 .foregroundStyle(Theme.textTertiary)
                         }
                         .brandCard()
@@ -394,11 +394,11 @@ struct TodayView: View {
     private func counterChip(value: Int, caption: String, tint: Color) -> some View {
         VStack(spacing: 3) {
             Text("\(value)")
-                .font(.system(size: 22, weight: .bold, design: .rounded))
+                .font(.app(size: 22, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(tint)
             Text(caption)
-                .font(.system(size: 11))
+                .font(.app(size: 11))
                 .foregroundStyle(Theme.textSecondary)
         }
         .frame(maxWidth: .infinity)
@@ -420,9 +420,9 @@ struct TodayView: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "person.2.fill")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.app(size: 15, weight: .semibold))
                     Text(L10n.t("Užklausos", "Leads", "Заявки"))
-                        .font(.system(size: 15, weight: .bold))
+                        .font(.app(size: 15, weight: .bold))
                 }
                 .foregroundStyle(Theme.textPrimary)
                 .frame(maxWidth: .infinity)
@@ -469,30 +469,30 @@ struct TodayView: View {
 
             if callbacks.isEmpty {
                 Text(L10n.t("Užklausų, kurioms reikia skambučio, nėra.", "No leads waiting for a call.", "Заявок, требующих звонка, нет."))
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                     .padding(.vertical, 6)
             } else {
                 ForEach(callbacks) { lead in
                     HStack(spacing: 12) {
                         Image(systemName: "phone.fill")
-                            .font(.system(size: 14))
+                            .font(.app(size: 14))
                             .foregroundStyle(Theme.warning)
                             .frame(width: 36, height: 36)
                             .background(Theme.surfaceElevated, in: Circle())
                         VStack(alignment: .leading, spacing: 2) {
                             Text(lead.fullName)
-                                .font(.system(size: 14, weight: .semibold))
+                                .font(.app(size: 14, weight: .semibold))
                                 .foregroundStyle(Theme.textPrimary)
                             Text(lead.serviceName.isEmpty ? lead.phone : "\(lead.serviceName) · \(lead.phone)")
-                                .font(.system(size: 12))
+                                .font(.app(size: 12))
                                 .foregroundStyle(Theme.textSecondary)
                                 .lineLimit(1)
                         }
                         Spacer()
                         if let callbackAt = lead.callbackAt {
                             Text(Formatters.time(callbackAt))
-                                .font(.system(size: 13, weight: .semibold))
+                                .font(.app(size: 13, weight: .semibold))
                                 .monospacedDigit()
                                 .foregroundStyle(Theme.warning)
                         }
@@ -585,16 +585,16 @@ struct TodayView: View {
                 let state = store.shiftState(for: member)
                 HStack(spacing: 12) {
                     Text(member.initials)
-                        .font(.system(size: 12, weight: .bold))
+                        .font(.app(size: 12, weight: .bold))
                         .foregroundStyle(Theme.textPrimary)
                         .frame(width: 34, height: 34)
                         .background(Theme.surfaceElevated, in: Circle())
                     VStack(alignment: .leading, spacing: 2) {
                         Text(member.fullName)
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.app(size: 14, weight: .semibold))
                             .foregroundStyle(Theme.textPrimary)
                         Text(member.role.title)
-                            .font(.system(size: 11))
+                            .font(.app(size: 11))
                             .foregroundStyle(Theme.textSecondary)
                     }
                     Spacer()
@@ -605,17 +605,17 @@ struct TodayView: View {
                             TimelineView(.periodic(from: .now, by: 60)) { _ in
                                 Text(Formatters.shiftLength(seconds: store.shiftState(for: member).secondsToday))
                             }
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.app(size: 12, weight: .semibold))
                                 .monospacedDigit()
                                 .foregroundStyle(Theme.accent)
                         }
                     } else if state.workedToday {
                         Text(L10n.t("Pamaina uždaryta", "Shift closed", "Смена закрыта"))
-                            .font(.system(size: 12))
+                            .font(.app(size: 12))
                             .foregroundStyle(Theme.textTertiary)
                     } else {
                         Text(L10n.t("Neatvyko", "Absent", "Не пришёл"))
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.app(size: 12, weight: .semibold))
                             .foregroundStyle(Theme.warning)
                     }
                 }
@@ -633,7 +633,7 @@ struct TodayView: View {
 
             if debts.isEmpty {
                 Text(L10n.t("Skolų nėra — visi užsakymai apmokėti.", "No debts — all orders are paid.", "Долгов нет — все заказы оплачены."))
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                     .padding(.vertical, 6)
             } else {
@@ -645,17 +645,17 @@ struct TodayView: View {
                             VehicleThumbnail(assetName: job.assetName, width: 44, height: 44, cornerRadius: 10)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("\(job.vehicle) · \(job.customerName)")
-                                    .font(.system(size: 14, weight: .semibold))
+                                    .font(.app(size: 14, weight: .semibold))
                                     .foregroundStyle(Theme.textPrimary)
                                     .lineLimit(1)
                                 Text(job.service)
-                                    .font(.system(size: 12))
+                                    .font(.app(size: 12))
                                     .foregroundStyle(Theme.textSecondary)
                                     .lineLimit(1)
                             }
                             Spacer()
                             Text(Formatters.money(store.dueAmount(job)))
-                                .font(.system(size: 14, weight: .bold))
+                                .font(.app(size: 14, weight: .bold))
                                 .monospacedDigit()
                                 .foregroundStyle(Theme.warning)
                         }
@@ -690,10 +690,10 @@ struct WorkshopBoardView: View {
             if total == 0 {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(L10n.t("Zonų dar nėra", "No zones yet", "Зон пока нет"))
-                        .font(.system(size: 17, weight: .bold))
+                        .font(.app(size: 17, weight: .bold))
                         .foregroundStyle(Theme.textPrimary)
                     Text(L10n.t("Zonas ir boksus administratorius sukuria skiltyje Studija → Zonos ir boksai.", "The administrator creates zones and bays in Studio → Zones and bays.", "Зоны и боксы администратор создаёт в разделе Студия → Зоны и боксы."))
-                        .font(.system(size: 13))
+                        .font(.app(size: 13))
                         .foregroundStyle(Theme.textSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -701,7 +701,7 @@ struct WorkshopBoardView: View {
             } else {
                 (Text("\(busy) ").bold().foregroundStyle(Theme.textPrimary)
                  + Text(L10n.t("iš \(total) boksų užimta", "of \(total) bays occupied", "из \(total) боксов занято")))
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textSecondary)
                     .monospacedDigit()
                     .accessibilityIdentifier("board.summary")
@@ -724,7 +724,7 @@ struct WorkshopBoardView: View {
             SectionHeader(title: Zones.zoneTitle(row.zone.name), trailing: "\(row.occupied)/\(row.bays.count)")
             if row.bays.isEmpty {
                 Text(L10n.t("Boksų nėra.", "No bays.", "Боксов нет."))
-                    .font(.system(size: 13))
+                    .font(.app(size: 13))
                     .foregroundStyle(Theme.textSecondary)
             } else {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 8)], spacing: 8) {
@@ -745,19 +745,19 @@ struct WorkshopBoardView: View {
             HStack(spacing: 6) {
                 Circle().fill(item.job == nil ? Theme.success : Theme.accent).frame(width: 7, height: 7)
                 Text(Zones.bayTitle(item.bay.name))
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.app(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
             }
             Text(item.job?.vehicle ?? L10n.t("Laisvas", "Free", "Свободен"))
-                .font(.system(size: 15, weight: .bold))
+                .font(.app(size: 15, weight: .bold))
                 .foregroundStyle(item.job == nil ? Theme.success : Theme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Text(item.job == nil
                  ? L10n.t("Galima priimti", "Available", "Можно принять")
                  : item.more > 0 ? L10n.t("Užimtas · +\(item.more)", "Occupied · +\(item.more)", "Занят · +\(item.more)") : L10n.t("Užimtas", "Occupied", "Занят"))
-                .font(.system(size: 12))
+                .font(.app(size: 12))
                 .foregroundStyle(Theme.textSecondary)
                 .lineLimit(1)
         }
@@ -809,13 +809,13 @@ struct ZoneDashboardView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(Zones.zoneTitle(row.zone.name))
-                        .font(.system(size: 26, weight: .bold))
+                        .font(.app(size: 26, weight: .bold))
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     Spacer()
                     Text(L10n.t("\(row.occupied) iš \(row.bays.count) užimta", "\(row.occupied) of \(row.bays.count) occupied", "\(row.occupied) из \(row.bays.count) занято"))
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.app(size: 14, weight: .semibold))
                         .foregroundStyle(Theme.textSecondary)
                         .monospacedDigit()
                 }
@@ -848,11 +848,11 @@ struct ZoneDashboardView: View {
     private func stat(_ value: String, _ label: String, _ tint: Color) -> some View {
         VStack(spacing: 2) {
             Text(value)
-                .font(.system(size: 22, weight: .bold))
+                .font(.app(size: 22, weight: .bold))
                 .foregroundStyle(tint)
                 .monospacedDigit()
             Text(label)
-                .font(.system(size: 12))
+                .font(.app(size: 12))
                 .foregroundStyle(Theme.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
@@ -868,12 +868,12 @@ struct ZoneDashboardView: View {
             HStack(spacing: 8) {
                 Circle().fill(item.job == nil ? Theme.success : Theme.accent).frame(width: 8, height: 8)
                 Text(Zones.bayTitle(item.bay.name))
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.app(size: 15, weight: .bold))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                 Spacer()
                 Text(item.job?.status.title ?? L10n.t("Laisvas", "Free", "Свободен"))
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.app(size: 12, weight: .semibold))
                     .foregroundStyle(item.job?.status.tint ?? Theme.success)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
@@ -882,13 +882,13 @@ struct ZoneDashboardView: View {
             if let job = item.job {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(job.vehicle)
-                        .font(.system(size: 19, weight: .bold))
+                        .font(.app(size: 19, weight: .bold))
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                     if !job.plate.isEmpty {
                         Text(job.plate)
-                            .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                            .font(.app(size: 13, weight: .semibold, design: .monospaced))
                             .foregroundStyle(Theme.textSecondary)
                     }
                 }
@@ -903,20 +903,20 @@ struct ZoneDashboardView: View {
                         ProgressView(value: Double(job.completedStepCount), total: Double(job.steps.count))
                             .tint(Theme.accent)
                         Text(L10n.t("Etapai: \(job.completedStepCount) iš \(job.steps.count)", "Steps: \(job.completedStepCount) of \(job.steps.count)", "Этапы: \(job.completedStepCount) из \(job.steps.count)"))
-                            .font(.system(size: 12))
+                            .font(.app(size: 12))
                             .foregroundStyle(Theme.textSecondary)
                     }
                 }
                 HStack {
                     if item.more > 0 {
                         Text(L10n.t("Dar \(item.more) bokse", "+\(item.more) more in bay", "Ещё \(item.more) в боксе"))
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(.app(size: 12, weight: .semibold))
                             .foregroundStyle(Theme.warning)
                     }
                     Spacer()
                     if store.role.canSeeMoney {
                         Text(Formatters.money(job.total))
-                            .font(.system(size: 17, weight: .bold))
+                            .font(.app(size: 17, weight: .bold))
                             .monospacedDigit()
                             .foregroundStyle(Theme.textPrimary)
                     }
@@ -929,7 +929,7 @@ struct ZoneDashboardView: View {
                 }
                 if onBook != nil {
                     Text(L10n.t("Paspauskite – nauja rezervacija", "Tap to book", "Нажмите – новая запись"))
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.app(size: 12, weight: .semibold))
                         .foregroundStyle(Theme.success)
                 }
             }
@@ -955,11 +955,11 @@ struct ZoneDashboardView: View {
     private func line(_ symbol: String, _ text: String) -> some View {
         HStack(spacing: 8) {
             Image(systemName: symbol)
-                .font(.system(size: 13))
+                .font(.app(size: 13))
                 .foregroundStyle(Theme.textTertiary)
                 .frame(width: 18)
             Text(text)
-                .font(.system(size: 14))
+                .font(.app(size: 14))
                 .foregroundStyle(Theme.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
@@ -969,23 +969,23 @@ struct ZoneDashboardView: View {
     private func queueRow(_ job: Job) -> some View {
         HStack(spacing: 12) {
             Text(Formatters.time(job.start))
-                .font(.system(size: 15, weight: .bold))
+                .font(.app(size: 15, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(Theme.accent)
                 .frame(width: 52, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 Text(job.vehicle)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.app(size: 15, weight: .semibold))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                 Text([job.service, store.can(.clientsRead) ? job.customerName : "", job.assignedTo].filter { !$0.isEmpty }.joined(separator: " · "))
-                    .font(.system(size: 12))
+                    .font(.app(size: 12))
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(1)
             }
             Spacer()
             Text(Zones.placeLabel(zones: store.zones, bays: store.bays, job: job).components(separatedBy: " · ").last ?? "")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.app(size: 12, weight: .semibold))
                 .foregroundStyle(Theme.textTertiary)
         }
         .contentShape(.rect)
