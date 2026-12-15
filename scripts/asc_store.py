@@ -410,6 +410,25 @@ def submit():
         print("submission state:", state)
 
 
+def withdraw():
+    """Removes the version from App Review (it returns to the developer, keeps
+    all metadata) so a newer build can be attached and submitted again."""
+    subs = get(f"/v1/apps/{APP_ID}/reviewSubmissions", **{"filter[platform]": "IOS"}).get("data", [])
+    waiting = [s for s in subs if s["attributes"].get("state") in ("WAITING_FOR_REVIEW", "IN_REVIEW", "UNRESOLVED_ISSUES")]
+    if not waiting:
+        print("nothing waiting for review")
+    for sub in waiting:
+        ok(call("PATCH", f"/v1/reviewSubmissions/{sub['id']}", json=body("reviewSubmissions", {"canceled": True}, id_=sub["id"])),
+           f"submission {sub['id']} ({sub['attributes'].get('state')}) withdrawn")
+    for _ in range(40):
+        states = [v["attributes"].get("appStoreState") for v in get(f"/v1/apps/{APP_ID}/appStoreVersions").get("data", [])]
+        print("version states:", states)
+        if not any(st in ("WAITING_FOR_REVIEW", "IN_REVIEW") for st in states):
+            return
+        time.sleep(15)
+    sys.exit("version still in review after withdrawing")
+
+
 mode = os.environ.get("MODE", "audit")
 if mode == "audit":
     audit()
@@ -417,6 +436,8 @@ elif mode == "prepare":
     prepare()
 elif mode == "submit":
     submit()
+elif mode == "withdraw":
+    withdraw()
 elif mode == "age":
     info = next(i for i in get(f"/v1/apps/{APP_ID}/appInfos").get("data", []) if (i["attributes"].get("appStoreState") or i["attributes"].get("state")) != "READY_FOR_SALE")
     answer_age_rating(info["id"])
