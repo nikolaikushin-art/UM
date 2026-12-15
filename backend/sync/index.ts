@@ -14,9 +14,9 @@
  * `apikey` header must match the app key from the pairing code (SYNC_APP_KEY),
  * which keeps random traffic away from the database.
  *
- * Last write wins by the device clock (client_ts); an older edit is ignored but
- * still bumps the revision so every device re-pulls the winner (trigger in
- * migrations/001_sync.sql).
+ * Order of writes: the server stamps every accepted row with its own clock, so
+ * the last write to arrive wins (a phone with a wrong clock cannot overwrite
+ * newer data). Orders are merged field by field instead (merge.ts).
  */
 import { createHash, timingSafeEqual } from "node:crypto";
 
@@ -27,6 +27,7 @@ import { BOOTSTRAP_ROWS, STUDIO_ID } from "./bootstrap.ts";
 import { MIGRATION_SQL } from "./migration.ts";
 import { assistant } from "./assistant.ts";
 import { checkIntegrity, touch } from "./integrity.ts";
+import { mergeJob } from "./merge.ts";
 import { deniedCollections, personOf, requireUser, signIn, writeRefusal, type Person } from "./access.ts";
 
 const databaseUrl = process.env.DATABASE_URL;
@@ -228,6 +229,25 @@ async function push(request: Request, studio: string, person: Person | null): Pr
     console.warn("sync rejected rows", JSON.stringify(verdict.rejected.map(({ collection, id, reason }) => ({ collection, id, reason }))));
     await touch(pool, studio, verdict.rejected.filter((row) => row.touch));
   }
+  // Two people on one order at once: combine the stored order with the
+  // incoming one instead of letting the newer save overwrite the other (merge.ts).
+  const jobIndexes = verdict.accepted.filter((index) => collections[index] === "jobs" && !deleteds[index] && datas[index] !== null);
+  if (jobIndexes.length) {
+    const { rows: storedJobs } = await pool.query(
+      `select id, data from sync_records where studio = $1 and collection = 'jobs' and deleted = false and id = any($2::text[])`,
+      [studio, jobIndexes.map((index) => ids[index])],
+    );
+    const storedById = new Map(storedJobs.map((row) => [String(row.id), row.data as Record<string, unknown>]));
+    for (const index of jobIndexes) {
+      const stored = storedById.get(ids[index]);
+      if (stored) datas[index] = JSON.stringify(mergeJob(stored, rows[index].data as Record<string, unknown>));
+    }
+  }
+  // Order of writes by the server's clock, not each phone's: a phone set to the
+  // wrong time can no longer overwrite newer data (or be ignored as "older").
+  const serverNow = String(Date.now());
+  for (const index of verdict.accepted) stamps[index] = serverNow;
+
   const keep = (list: unknown[]) => verdict.accepted.map((index) => list[index]);
   const headers = { ...CORS, "x-sync-rejected": String(verdict.rejected.length) };
   if (!verdict.accepted.length) return new Response(null, { status: 201, headers });

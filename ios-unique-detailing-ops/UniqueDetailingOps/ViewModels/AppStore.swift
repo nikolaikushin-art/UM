@@ -783,7 +783,7 @@ final class AppStore {
     func jobs(on date: Date) -> [Job] {
         let calendar = Calendar.current
         return jobs
-            .filter { calendar.isDate($0.start, inSameDayAs: date) }
+            .filter { $0.occurs(on: date, calendar: calendar) }
             .sorted { $0.start < $1.start }
     }
 
@@ -2042,6 +2042,42 @@ final class AppStore {
         store.save(notifications, key: "notifications")
     }
 
+    /// What colleagues did on other devices, as notifications here: a new
+    /// booking, a car checked in, a car ready for handover. Only changes that
+    /// arrived by sync are announced (this device's own edits are not), and a
+    /// first sync or a large catch-up is not turned into a flood.
+    func announceRemoteJobChanges(from previous: [Job], to next: [Job]) {
+        guard !previous.isEmpty else { return }
+        let before = Dictionary(previous.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var messages: [(title: String, body: String)] = []
+        for job in next {
+            let place = "\(job.vehicle) · \(job.customerName)"
+            guard let old = before[job.id] else {
+                if job.status == .scheduled, job.start > Date().addingTimeInterval(-3600) {
+                    messages.append((L10n.t("Nauja rezervacija", "New booking", "Новая запись"),
+                                     "\(place) · \(Formatters.historyDate(job.start)) \(job.timeRangeText)"))
+                }
+                continue
+            }
+            guard old.status != job.status else { continue }
+            switch job.status {
+            case .checkedIn:
+                messages.append((L10n.t("Automobilis priimtas", "Car checked in", "Машина принята"), place))
+            case .ready:
+                messages.append((L10n.t("Automobilis paruoštas", "Car is ready", "Машина готова"), place))
+            default:
+                break
+            }
+        }
+        guard !messages.isEmpty, messages.count <= 10 else { return }
+        for message in messages {
+            pushNotification(kind: .job, title: message.title, message: message.body)
+            guard !settings.isMuted(.job) else { continue }
+            let service = pushService
+            Task { await service.deliver(title: message.title, body: message.body, category: "job", after: 1) }
+        }
+    }
+
     func markNotificationsRead() {
         guard unreadNotificationCount > 0 else { return }
         for index in notifications.indices {
@@ -3040,8 +3076,10 @@ extension AppStore {
             }),
             listAdapter("movements", key: "movements", read: { $0.movements }, write: { $0.movements = $1 }),
             listAdapter("jobs", key: "jobs", read: { $0.jobs }, write: { store, next in
+                let previous = store.jobs
                 store.jobs = next
                 store.ensureStructure()
+                store.announceRemoteJobChanges(from: previous, to: next)
             }),
             listAdapter("payments", key: "payments", read: { $0.payments }, write: { $0.payments = $1 }),
             listAdapter("shifts", key: "shifts", read: { $0.shifts }, write: { $0.shifts = $1 }),

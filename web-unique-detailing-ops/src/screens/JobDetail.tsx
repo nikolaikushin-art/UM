@@ -18,6 +18,7 @@ import {
   X,
   Percent,
 } from "lucide-react";
+import { ContactActions } from "@/components/ContactActions";
 import { useState } from "react";
 import { canRefund, deleteJobBlock } from "@/lib/rules";
 import { RefundSheet } from "./StudioPages";
@@ -427,6 +428,13 @@ export function JobDetail({ jobID, onBack }: { jobID: string; onBack: () => void
               <SectionHeader title={L10n.t("Klientas", "Client", "Клиент")} />
               <div className="flex flex-col gap-1">
                 <InfoRow icon={Phone} title={job.customerName} value={job.customerPhone} />
+                <ContactActions
+                  name={job.customerName}
+                  phone={job.customerPhone}
+                  vehicle={job.vehicle}
+                  start={job.start}
+                  suggested={job.status === "ready" || job.status === "done" ? ["carReady", "blank", "reminder"] : ["bookingConfirmed", "blank"]}
+                />
                 {job.checkIn ? (
                   <>
                     <InfoRow

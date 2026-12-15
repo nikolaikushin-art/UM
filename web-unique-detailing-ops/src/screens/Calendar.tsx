@@ -43,8 +43,7 @@ import {
   toTimeInput,
   viewDays,
   type CalendarFilters,
-  type CalendarView,
-} from "@/lib/calendar";
+  type CalendarView, hoursOnDay } from "@/lib/calendar";
 import { L10n, jobStatusTitle, type Job, type JobStatus } from "@/lib/domain";
 import * as fmt from "@/lib/format";
 import { useStore } from "@/lib/store";
@@ -591,8 +590,8 @@ function DayView({
                         canEdit && "cursor-grab active:cursor-grabbing",
                       )}
                       style={{
-                        left: `${Math.max(((hourOf(job.start) - WORK_START) / HOURS) * 100, 0)}%`,
-                        width: `${Math.max((durationHours(job) / HOURS) * 100, 4)}%`,
+                        left: `${((hoursOnDay(job, day).from - WORK_START) / HOURS) * 100}%`,
+                        width: `${Math.max(((hoursOnDay(job, day).to - hoursOnDay(job, day).from) / HOURS) * 100, 4)}%`,
                       }}
                     >
                       <span className="truncate text-[11px] font-semibold">{job.vehicle}</span>
@@ -704,8 +703,9 @@ function WeekView({
                 >
                   {dayJobs.map((job) => {
                     const place = layout.get(job.id) ?? { lane: 0, of: 1 };
-                    const top = Math.max(hourOf(job.start) - WORK_START, 0) * HOUR_PX;
-                    const height = Math.max(durationHours(job) * HOUR_PX - 2, 22);
+                    const span = hoursOnDay(job, day);
+                    const top = (span.from - WORK_START) * HOUR_PX;
+                    const height = Math.max((span.to - span.from) * HOUR_PX - 2, 22);
                     return (
                       <button
                         key={job.id}

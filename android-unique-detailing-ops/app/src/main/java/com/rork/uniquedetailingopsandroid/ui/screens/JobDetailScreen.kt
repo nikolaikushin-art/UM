@@ -3,6 +3,8 @@ package com.rork.uniquedetailingopsandroid.ui.screens
 import com.rork.uniquedetailingopsandroid.data.Pricing
 import com.rork.uniquedetailingopsandroid.data.Zones
 import com.rork.uniquedetailingopsandroid.data.L10n
+import com.rork.uniquedetailingopsandroid.ui.components.ClientMessage
+import com.rork.uniquedetailingopsandroid.ui.components.ContactActions
 import com.rork.uniquedetailingopsandroid.data.Tr
 
 import androidx.compose.foundation.background
@@ -440,6 +442,16 @@ fun JobDetailScreen(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionHeader(L10n.t("Klientas", "Client", "Клиент"))
                 InfoRow(Icons.Filled.Phone, job.customerName, job.customerPhone)
+                ContactActions(
+                    name = job.customerName,
+                    phone = job.customerPhone,
+                    studio = state.studioProfile.name,
+                    vehicle = job.vehicle,
+                    start = job.start,
+                    suggested = if (job.status == JobStatus.READY || job.status == JobStatus.DONE)
+                        listOf(ClientMessage.CAR_READY, ClientMessage.BLANK, ClientMessage.REMINDER)
+                    else listOf(ClientMessage.BOOKING_CONFIRMED, ClientMessage.BLANK),
+                )
                 job.checkIn?.let { checkIn ->
                     InfoRow(Icons.Filled.Speed, L10n.t("Rida priėmimo metu", "Mileage at check-in", "Пробег при приёмке"), Fmt.mileage(checkIn.mileage))
                     if (checkIn.damageNotes.isNotEmpty()) {

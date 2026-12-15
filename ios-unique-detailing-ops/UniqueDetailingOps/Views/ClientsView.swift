@@ -546,13 +546,21 @@ struct ClientDetailView: View {
                 contactRow(symbol: "phone", title: L10n.t("Telefonas", "Phone", "Телефон"), value: customer.phone, tint: Theme.accent)
             }
             Divider().background(Theme.divider)
-            if !customer.email.isEmpty {
-                Link(destination: URL(string: "mailto:\(customer.email)")!) {
+            if !customer.email.isEmpty, let mail = URL(string: "mailto:\(customer.email.trimmingCharacters(in: .whitespaces))") {
+                Link(destination: mail) {
                     contactRow(symbol: "envelope", title: "E-mail", value: customer.email, tint: Theme.accent)
                 }
                 Divider().background(Theme.divider)
             }
             contactRow(symbol: "eurosign", title: L10n.t("Balansas", "Balance", "Баланс"), value: balance > 0 ? Formatters.money(balance) : L10n.t("Skolų nėra", "No debts", "Нет долгов"), tint: balance > 0 ? Theme.warning : Theme.success)
+            Divider().background(Theme.divider)
+            // Call or message the client from this phone: SMS, WhatsApp, Viber, Telegram.
+            ContactActions(
+                name: customer.fullName,
+                phone: customer.phone,
+                vehicle: store.vehicles(for: customer.id).first?.model ?? "",
+                suggested: [.blank, .reminder, .carReady]
+            )
         }
         .brandCard()
     }
@@ -593,6 +601,7 @@ struct ClientDetailView: View {
                         .contentShape(.rect)
                 }
                 .buttonStyle(.pressable)
+                .accessibilityLabel(L10n.t("Pridėti automobilį", "Add car", "Добавить автомобиль"))
             }
 
             if cars.isEmpty {
