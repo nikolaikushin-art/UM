@@ -12,6 +12,7 @@ struct OrdersView: View {
     @State private var displayMode: DisplayMode = .list
     @State private var isCreating: Bool = false
     @State private var pendingDelete: Job?
+    @State private var deleteRefused = false
     @State private var isShowingNotifications: Bool = false
 
     private enum DisplayMode: String, CaseIterable, Identifiable {
@@ -103,9 +104,14 @@ struct OrdersView: View {
                 titleVisibility: .visible
             ) {
                 Button(L10n.t("Pašalinti", "Delete", "Удалить"), role: .destructive) {
-                    if let job = pendingDelete { store.deleteJob(id: job.id) }
+                    if let job = pendingDelete, store.deleteJob(id: job.id) != nil { deleteRefused = true }
                     pendingDelete = nil
                 }
+            }
+            .alert(L10n.t("Ištrinti negalima", "Can't delete", "Удалить нельзя"), isPresented: $deleteRefused) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(L10n.t("Užsakymas turi mokėjimą arba sąskaitą — pagal apskaitos taisykles jo ištrinti negalima. Jei mokėjimas klaidingas, pirmiau jį grąžinkite; išrašytos sąskaitos lieka visada.", "This order has a payment or an invoice, so accounting rules don't allow deleting it. If the payment was a mistake, refund it first; issued invoices always stay.", "У заказа есть оплата или счёт — по правилам бухучёта его удалить нельзя. Если оплата ошибочная, сначала оформите возврат; выписанные счета остаются всегда."))
             }
             .sheet(isPresented: $isCreating) {
                 NewOrderSheet()

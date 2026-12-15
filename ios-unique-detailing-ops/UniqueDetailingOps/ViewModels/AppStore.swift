@@ -504,6 +504,48 @@ final class AppStore {
         }
         backgroundedAt = nil
         touchSession()
+        runAutomaticBackupIfDue()
+    }
+
+    // MARK: - Automatic backups
+
+    /// When the last automatic copy was made on this device.
+    var lastAutomaticBackupAt: Date? {
+        _ = backupTick
+        return UserDefaults.standard.object(forKey: "lastAutomaticBackupAt") as? Date
+    }
+    /// Bumped after a copy so the status panel re-reads the date.
+    private(set) var backupTick = 0
+
+    private static var automaticBackupFolder: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Backups", isDirectory: true)
+    }
+
+    /// Once a day, a full copy of the studio's data is written into the app's
+    /// protected storage (newest 7 kept). It travels with the iPhone's own
+    /// iCloud/computer backup; the studio server holds a second copy when sync
+    /// is on. Only people allowed to export data trigger it.
+    func runAutomaticBackupIfDue(force: Bool = false) {
+        guard account != nil, can(.dataExport) else { return }
+        if !force, let last = lastAutomaticBackupAt, Date().timeIntervalSince(last) < 86_400 { return }
+        do {
+            let source = try createBackup(logged: false)
+            let folder = Self.automaticBackupFolder
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let target = folder.appendingPathComponent(source.lastPathComponent)
+            try? FileManager.default.removeItem(at: target)
+            try FileManager.default.moveItem(at: source, to: target)
+            try (target as NSURL).setResourceValue(FileProtectionType.completeUntilFirstUserAuthentication, forKey: .fileProtectionKey)
+            let copies = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [])
+                .filter { $0.pathExtension == "json" }
+                .sorted { $0.lastPathComponent > $1.lastPathComponent }
+            for old in copies.dropFirst(7) { try? FileManager.default.removeItem(at: old) }
+            UserDefaults.standard.set(Date(), forKey: "lastAutomaticBackupAt")
+            backupTick &+= 1
+        } catch {
+            // A failed copy is retried at the next launch; nothing is lost.
+        }
     }
 
     func setPasscode(_ code: String, confirmation: String) throws {
@@ -2371,7 +2413,7 @@ final class AppStore {
     /// Passwords are deliberately excluded: they live in the Keychain and are
     /// re-issued by the manager after a restore. A backup that could unlock
     /// accounts would be a bigger risk than the loss it protects against.
-    func createBackup() throws -> URL {
+    func createBackup(logged: Bool = true) throws -> URL {
         guard can(.dataExport) else { throw BackupError.notAllowed }
 
         let backup = StudioBackup(
@@ -2407,11 +2449,13 @@ final class AppStore {
         let url = directory.appendingPathComponent("UNIQUE-backup-\(formatter.string(from: Date())).json")
         try data.write(to: url, options: .atomic)
 
-        logAudit(
-            .dataExported,
-            object: L10n.t("Atsarginė kopija", "Backup", "Резервная копия"),
-            details: backup.summary
-        )
+        if logged {
+            logAudit(
+                .dataExported,
+                object: L10n.t("Atsarginė kopija", "Backup", "Резервная копия"),
+                details: backup.summary
+            )
+        }
         return url
     }
 
@@ -2551,6 +2595,34 @@ final class AppStore {
 
     /// Erases a client's personal data while keeping the financial records the
     /// studio is obliged to retain — orders stay, the person becomes anonymous.
+    enum CustomerDeletion: Equatable { case deleted, hasOrders(Int), notAllowed }
+
+    /// Deletes a client completely when there is no order history behind them.
+    /// A client with orders is bookkeeping (kept 10 years): the caller offers
+    /// erasing the personal data instead, which removes them from the list too.
+    @discardableResult
+    func deleteCustomer(id: UUID) -> CustomerDeletion {
+        guard can(.dataPurge), let customer = customer(id: id) else { return .notAllowed }
+        let orders = jobs.filter { $0.clientID == id }.count
+        guard orders == 0 else { return .hasOrders(orders) }
+        customers.removeAll { $0.id == id }
+        vehicles.removeAll { $0.customerID == id }
+        persistClients()
+        logAudit(
+            .dataPurged,
+            object: customer.fullName,
+            details: L10n.t("Klientas pašalintas (užsakymų nebuvo)", "Client deleted (no orders)", "Клиент удалён (заказов не было)"),
+            objectID: id
+        )
+        return .deleted
+    }
+
+    /// Clients whose personal data was erased stay only as anonymous rows behind
+    /// old orders; they are not shown in the client list.
+    static func isErasedClient(_ customer: Customer) -> Bool {
+        customer.phone.isEmpty && ["Pašalintas klientas", "Deleted client", "Удалённый клиент"].contains(customer.fullName)
+    }
+
     func anonymizeCustomer(id: UUID) {
         guard can(.dataPurge), let customer = customer(id: id) else { return }
         let label = L10n.t("Pašalintas klientas", "Deleted client", "Удалённый клиент")

@@ -963,6 +963,7 @@ struct StateBadge: View {
 /// the parts the studio does not have.
 struct SystemHealthView: View {
     @Environment(AppStore.self) private var store
+    @Environment(\.openURL) private var openURL
 
     @State private var document: ShareableDocument?
     @State private var isImportingBackup: Bool = false
@@ -996,10 +997,15 @@ struct SystemHealthView: View {
                                 StateBadge(state: component.state)
                             }
                             Text(component.detail)
-                                .font(.app(size: 11))
+                                .font(.app(size: 12))
                                 .foregroundStyle(Theme.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .padding(.leading, 34)
+                            if let action = component.action {
+                                componentActionButton(action)
+                                    .padding(.leading, 34)
+                                    .padding(.top, 4)
+                            }
                         }
                         .padding(.vertical, 10)
 
@@ -1060,6 +1066,39 @@ struct SystemHealthView: View {
     /// A backup is only real if it can be restored, so the same card that makes
     /// one also takes one back — and states plainly what the file does and does
     /// not contain.
+    @ViewBuilder
+    private func componentActionButton(_ action: ComponentAction) -> some View {
+        let label = HStack(spacing: 6) {
+            Text(action.title)
+                .font(.app(size: 13, weight: .semibold))
+            Image(systemName: "chevron.right")
+                .font(.app(size: 11, weight: .semibold))
+        }
+        .foregroundStyle(Theme.accent)
+        .frame(minHeight: 44)
+        .contentShape(.rect)
+
+        switch action {
+        case .connectSync:
+            NavigationLink(value: StudioDestination.sync) { label }
+                .buttonStyle(.plain)
+        case .enableNotifications:
+            Button {
+                Task {
+                    let granted = await store.enableSystemPush()
+                    // Declined earlier at the OS level: only Settings can turn it on.
+                    if !granted, let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+            } label: { label }
+                .buttonStyle(.plain)
+        case .backupNow:
+            Button {
+                store.runAutomaticBackupIfDue(force: true)
+            } label: { label }
+                .buttonStyle(.plain)
+        }
+    }
+
     private var backupCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader(title: L10n.t("Atsarginės kopijos", "Backups", "Резервные копии"))
