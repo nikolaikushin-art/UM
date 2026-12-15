@@ -98,7 +98,7 @@ struct AddStaffSheet: View {
                     }
                     .padding(Theme.gutter)
                     .padding(.bottom, 16)
-                    .readablePageWidth(560)
+                    .scrollPageWidth(560)
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .safeAreaInset(edge: .bottom) {
@@ -232,7 +232,7 @@ struct ResetPasswordSheet: View {
                     }
                     .padding(Theme.gutter)
                     .padding(.bottom, 16)
-                    .readablePageWidth(560)
+                    .scrollPageWidth(560)
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .safeAreaInset(edge: .bottom) {
@@ -354,7 +354,7 @@ struct ChangePasswordSheet: View {
                     }
                     .padding(Theme.gutter)
                     .padding(.bottom, 16)
-                    .readablePageWidth(560)
+                    .scrollPageWidth(560)
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .safeAreaInset(edge: .bottom) {

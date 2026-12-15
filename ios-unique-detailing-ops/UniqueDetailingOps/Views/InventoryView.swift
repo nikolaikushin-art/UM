@@ -170,7 +170,7 @@ struct InventoryView: View {
                     .padding(.horizontal, Theme.gutter)
                     .padding(.top, 8)
                     .padding(.bottom, 16)
-                    .readablePageWidth(isCompact ? 720 : .infinity)
+                    .scrollPageWidth(isCompact ? 720 : .infinity)
                 }
                 .onChange(of: router.scrollSignal) { _, _ in
                     guard router.selection == .studio else { return }

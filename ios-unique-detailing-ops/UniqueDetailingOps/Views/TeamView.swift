@@ -47,7 +47,7 @@ struct TeamView: View {
                     .padding(.horizontal, Theme.gutter)
                     .padding(.top, 8)
                     .padding(.bottom, 28)
-                    .readablePageWidth(isWideLayout ? 1100 : 720)
+                    .scrollPageWidth(isWideLayout ? 1100 : 720)
                 }
                 .senisClearance()
             }
@@ -249,7 +249,7 @@ struct StaffDetailView: View {
                     .padding(.horizontal, Theme.gutter)
                     .padding(.top, 12)
                     .padding(.bottom, 28)
-                    .readablePageWidth(720)
+                    .scrollPageWidth(720)
                 }
             } else {
                 EmptyStateView(

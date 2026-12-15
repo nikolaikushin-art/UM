@@ -553,13 +553,22 @@ private fun PricesPage(store: AppStore, state: StudioState, onBack: () -> Unit) 
                 options = zones.map { PillOption(it.id, Zones.zoneTitle(it.name)) },
                 selection = zoneID,
             ) { zoneID = it }
-            if (service == null) {
-                BrandField(L10n.t("Pavadinimas", "Name", "Название"), name) { name = it }
+            BrandField(L10n.t("Pavadinimas", "Name", "Название"), name) { name = it.take(80) }
+            val nameTaken = name.isNotBlank() && store.serviceNameTaken(name, service?.id)
+            if (nameTaken) {
+                Text(
+                    text = L10n.t("Tokia paslauga jau yra", "A service with this name already exists", "Такая услуга уже есть"),
+                    fontSize = 12.sp,
+                    color = Brand.colors.accent,
+                )
             }
             BrandField(L10n.t("Kaina, €", "Price, €", "Цена, €"), price, keyboardType = KeyboardType.Decimal) {
                 price = it.filter { char -> char.isDigit() || char == ',' || char == '.' }
             }
-            BrandField(L10n.t("Trukmė, valandomis", "Duration, hours", "Длительность, часов"), hours, keyboardType = KeyboardType.Decimal) {
+            val range = Zones.durationRange(zoneID)
+            fun plain(value: Double) = if (value % 1.0 == 0.0) value.toInt().toString() else value.toString().replace(".", ",")
+            val rangeText = "${plain(range.start)}–${plain(range.endInclusive)}"
+            BrandField(L10n.t("Trukmė, valandomis ($rangeText)", "Duration, hours ($rangeText)", "Длительность, часов ($rangeText)"), hours, keyboardType = KeyboardType.Decimal) {
                 hours = it
             }
             if (service != null && service.steps.isNotEmpty()) {
@@ -579,13 +588,15 @@ private fun PricesPage(store: AppStore, state: StudioState, onBack: () -> Unit) 
             }
             PrimaryButton(
                 title = L10n.t("Išsaugoti", "Save", "Сохранить"),
-                enabled = zoneID.isNotEmpty() && (service != null || name.isNotBlank()),
+                enabled = zoneID.isNotEmpty() && name.isNotBlank() && !nameTaken &&
+                    hours.replace(",", ".").toDoubleOrNull()?.let { it in Zones.durationRange(zoneID) } == true,
             ) {
-                val parsedHours = hours.replace(",", ".").toDoubleOrNull()?.takeIf { it > 0 && it <= 12 }
+                val parsedHours = hours.replace(",", ".").toDoubleOrNull()?.takeIf { it in Zones.durationRange(zoneID) }
                 if (service != null) {
                     store.updateService(
                         service.copy(
-                            price = Fmt.parseMoney(price)?.coerceAtLeast(0) ?: service.price,
+                            name = name.trim(),
+                            price = if (price.isBlank()) 0 else Fmt.parseMoney(price)?.coerceAtLeast(0) ?: service.price,
                             hours = parsedHours ?: service.hours,
                             zoneId = zoneID,
                         ),
@@ -595,13 +606,22 @@ private fun PricesPage(store: AppStore, state: StudioState, onBack: () -> Unit) 
                         ServiceItem(
                             name = name.trim(),
                             price = Fmt.parseMoney(price)?.coerceAtLeast(0) ?: 0,
-                            hours = parsedHours ?: 2.0,
+                            hours = parsedHours ?: maxOf(2.0, Zones.durationRange(zoneID).start),
                             steps = emptyList(),
                             zoneId = zoneID,
                         ),
                     )
                 }
                 close()
+            }
+            if (service != null) {
+                var confirmDelete by remember(key) { mutableStateOf(false) }
+                SecondaryButton(
+                    if (confirmDelete) L10n.t("Patvirtinti pašalinimą — užsakymai nepasikeis", "Confirm delete — orders stay as they are", "Подтвердить удаление — заказы не изменятся")
+                    else L10n.t("Pašalinti paslaugą", "Delete service", "Удалить услугу"),
+                ) {
+                    if (!confirmDelete) confirmDelete = true else { store.deleteService(service.id); close() }
+                }
             }
         }
     }

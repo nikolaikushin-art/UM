@@ -105,8 +105,19 @@ struct BookingEditSheet: View {
                 }
                 Section(L10n.t("Laikas", "Time", "Время")) {
                     DatePicker(L10n.t("Pradžia", "Start", "Начало"), selection: $start, displayedComponents: [.date, .hourAndMinute])
-                    Stepper(value: $hours, in: 0.5...24, step: 0.5) {
+                    // Klijavimas runs 6–72 h; other zones keep up to 24 h here so
+                    // an existing long booking can still be moved.
+                    Stepper(
+                        value: $hours,
+                        in: bayOption?.zoneId == Zones.wrap ? Zones.durationRange(zoneID: Zones.wrap) : 0.5...24,
+                        step: bayOption?.zoneId == Zones.wrap ? 1 : 0.5
+                    ) {
                         Text(L10n.t("Trukmė: \(hoursText)", "Duration: \(hoursText)", "Длительность: \(hoursText)"))
+                    }
+                    .onChange(of: bay) { _, _ in
+                        if bayOption?.zoneId == Zones.wrap {
+                            hours = Zones.clampDuration(hours, zoneID: Zones.wrap)
+                        }
                     }
                 }
                 if cancelBlocked {

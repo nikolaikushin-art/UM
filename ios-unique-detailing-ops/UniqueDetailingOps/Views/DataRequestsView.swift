@@ -37,7 +37,7 @@ struct DataRequestsView: View {
                 .padding(.horizontal, Theme.gutter)
                 .padding(.top, 8)
                 .padding(.bottom, 16)
-                .readablePageWidth(720)
+                .scrollPageWidth(720)
             }
             .safeAreaInset(edge: .bottom) {
                 if store.can(.dataRequestsManage) {

@@ -35,7 +35,7 @@ struct StaffManagementView: View {
                 // already reserves its height. The old hand-added 100 stacked on top
                 // of that and left a dead band under the last card.
                 .padding(.bottom, 16)
-                .readablePageWidth(720)
+                .scrollPageWidth(720)
             }
             .safeAreaInset(edge: .bottom) {
                 PrimaryActionButton(title: L10n.t("Pridėti darbuotoją", "Add staff member", "Добавить сотрудника"), systemImage: "person.badge.plus") {

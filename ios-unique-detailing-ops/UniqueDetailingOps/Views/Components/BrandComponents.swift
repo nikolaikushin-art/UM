@@ -65,13 +65,17 @@ struct SectionHeader: View {
                 Text(title)
                     .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(Theme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
                 AccentRule()
             }
-            Spacer()
+            .layoutPriority(1)
+            Spacer(minLength: 8)
             if let trailing {
                 Text(trailing)
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(Theme.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
         }
     }
@@ -88,10 +92,13 @@ struct StatBlock: View {
             Text(caption)
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
             Text(value)
                 .font(.system(size: 19, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .foregroundStyle(tint)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -247,12 +254,16 @@ struct InfoRow: View {
             Text(title)
                 .font(.system(size: 13))
                 .foregroundStyle(Theme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .layoutPriority(1)
             Spacer(minLength: 8)
             if !value.isEmpty {
+                // Wraps under itself instead of widening the card.
                 Text(value)
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(tint)
                     .multilineTextAlignment(.trailing)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.vertical, 5)

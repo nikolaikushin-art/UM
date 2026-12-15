@@ -11,22 +11,21 @@ struct ComplianceView: View {
     private var summary: AppStore.ComplianceSummary { store.complianceSummary }
 
     var body: some View {
-        Group {
-            ScrollView {
-                VStack(spacing: 14) {
-                    headlineCard
-                    requestsCard
-                    consentCard
-                    retentionCard
-                    dependenciesCard
-                    checklistCard
-                }
-                .padding(.horizontal, Theme.gutter)
-                .padding(.top, 8)
-                .padding(.bottom, 32)
-                .readablePageWidth(720)
+        ScrollView {
+            VStack(spacing: 14) {
+                headlineCard
+                requestsCard
+                consentCard
+                retentionCard
+                dependenciesCard
+                checklistCard
             }
+            .padding(.horizontal, Theme.gutter)
+            .padding(.top, 8)
+            .padding(.bottom, 32)
+            .scrollPageWidth(720)
         }
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .background(Theme.canvas.ignoresSafeArea())
         .navigationTitle(L10n.t("Atitiktis", "Compliance", "Соответствие"))
         .navigationBarTitleDisplayMode(.inline)
@@ -75,6 +74,7 @@ struct ComplianceView: View {
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .brandCard(padding: 16)
     }
 
@@ -97,8 +97,9 @@ struct ComplianceView: View {
                     Text(requestsSubtitle)
                         .font(.system(size: 12))
                         .foregroundStyle(Theme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer()
+                Spacer(minLength: 8)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.textTertiary)
@@ -152,6 +153,7 @@ struct ComplianceView: View {
                 tint: summary.failedSignIns > 0 ? Theme.warning : Theme.textPrimary
             )
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .brandCard(padding: 16)
     }
 
@@ -186,6 +188,7 @@ struct ComplianceView: View {
                 L10n.t("visa istorija", "full history", "вся история")
             )
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .brandCard(padding: 16)
     }
 
@@ -194,11 +197,14 @@ struct ComplianceView: View {
             Text(title)
                 .font(.system(size: 13))
                 .foregroundStyle(Theme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .layoutPriority(1)
             Spacer(minLength: 8)
             Text(value)
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(Theme.textPrimary)
                 .multilineTextAlignment(.trailing)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 6)
     }
@@ -236,6 +242,7 @@ struct ComplianceView: View {
                 value: store.analyticsSink.displayName
             )
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .brandCard(padding: 16)
     }
 
@@ -279,6 +286,7 @@ struct ComplianceView: View {
                 }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .brandCard(padding: 16)
     }
 

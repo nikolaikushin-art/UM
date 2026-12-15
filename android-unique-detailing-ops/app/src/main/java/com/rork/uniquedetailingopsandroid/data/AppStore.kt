@@ -1293,17 +1293,66 @@ class AppStore(application: Application) : AndroidViewModel(application) {
     }
 
     fun updateService(service: ServiceItem) {
-        val previous = state.value.services.firstOrNull { it.id == service.id }
+        if (!state.value.can(Permission.PRICES_EDIT)) return
+        val previous = state.value.services.firstOrNull { it.id == service.id } ?: return
+        val from = previous.name
+        val to = service.name
         mutate { current ->
-            current.copy(services = current.services.map { if (it.id == service.id) service else it })
+            val renamed = from != to
+            current.copy(
+                services = current.services.map { if (it.id == service.id) service else it },
+                // Offers and open leads point at a service by name: carry a rename over.
+                // Orders keep the name they were made with — they are business records.
+                offers = if (!renamed) current.offers else current.offers.map { offer ->
+                    if (from in offer.services) offer.copy(services = offer.services.map { if (it == from) to else it }) else offer
+                },
+                leads = if (!renamed) current.leads else current.leads.map { lead ->
+                    if (lead.serviceName == from) lead.copy(serviceName = to) else lead
+                },
+            )
         }
-        if (previous != null && previous.price != service.price) {
+        if (from != to) {
+            logAudit(
+                AuditAction.PRICE_CHANGED,
+                objectName = to,
+                details = L10n.t("Pervadinta: $from → $to", "Renamed: $from → $to", "Переименована: $from → $to"),
+            )
+        }
+        if (previous.price != service.price || previous.hours != service.hours) {
             logAudit(
                 AuditAction.PRICE_CHANGED,
                 objectName = service.name,
                 details = "${Fmt.money(previous.price)} → ${Fmt.money(service.price)}",
             )
         }
+    }
+
+    /** True when another service already uses this name (offers and leads find services by name). */
+    fun serviceNameTaken(name: String, exceptId: String?): Boolean {
+        val clean = name.trim().lowercase()
+        return state.value.services.any { it.id != exceptId && it.name.trim().lowercase() == clean }
+    }
+
+    /**
+     * Removes a service from the price list. Orders keep their own copy. An offer
+     * limited to this service alone is switched off rather than left with an
+     * empty list — empty means "every service".
+     */
+    fun deleteService(id: String) {
+        if (!state.value.can(Permission.PRICES_EDIT)) return
+        val service = state.value.services.firstOrNull { it.id == id } ?: return
+        mutate { current ->
+            current.copy(
+                services = current.services.filterNot { it.id == id },
+                offers = current.offers.map { offer ->
+                    if (service.name !in offer.services) offer else {
+                        val rest = offer.services.filterNot { it == service.name }
+                        offer.copy(services = rest, active = if (rest.isEmpty()) false else offer.active)
+                    }
+                },
+            )
+        }
+        logAudit(AuditAction.PRICE_CHANGED, objectName = service.name, details = L10n.t("Paslauga pašalinta", "Service deleted", "Услуга удалена"))
     }
 
     /* ---------------------------------------------------------------------- */

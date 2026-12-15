@@ -49,7 +49,7 @@ import { L10n, jobStatusTitle, type Job, type JobStatus } from "@/lib/domain";
 import * as fmt from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { directStatuses } from "@/lib/rules";
-import { activeZones, jobBayID, placeLabel } from "@/lib/zones";
+import { activeZones, DEFAULT_ZONE_IDS, jobBayID, placeLabel } from "@/lib/zones";
 import { zoneTitle } from "@/lib/zoneTitles";
 import { ZoneBayPicker } from "@/components/ZoneBayPicker";
 import { cn } from "@/lib/utils";
@@ -883,6 +883,8 @@ function AgendaView({
 /* -------------------------------------------------------------------------- */
 
 const DURATIONS = [0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24];
+/** Klijavimas (wrapping) runs 6–72 h, so it gets its own, longer list. */
+const WRAP_DURATIONS = [6, 8, 10, 12, 16, 24, 36, 48, 60, 72];
 
 function BookingSheet({
   job,
@@ -982,7 +984,9 @@ function BookingSheet({
           </Field>
           <Field label={L10n.t("Trukmė", "Duration", "Длительность")}>
             <select className={inputClass} value={hours} onChange={(e) => setHours(Number(e.target.value))}>
-              {Array.from(new Set([...DURATIONS, hours])).sort((a, b) => a - b).map((value) => (
+              {Array.from(new Set([...(bayOption?.zoneId === DEFAULT_ZONE_IDS.wrap ? WRAP_DURATIONS : DURATIONS), hours]))
+                .sort((a, b) => a - b)
+                .map((value) => (
                 <option key={value} value={value}>
                   {L10n.t(`${value} val.`, `${value} h`, `${value} ч`)}
                 </option>

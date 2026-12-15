@@ -29,7 +29,7 @@ import {
 import { cashUp, closingFor, dayKey, type ClosingBlock } from "@/lib/pricing";
 import { useMemo, useState } from "react";
 
-import { activeZones, placeLabel, serviceZoneID, zoneStats } from "@/lib/zones";
+import { activeZones, durationRange, placeLabel, serviceZoneID, zoneStats } from "@/lib/zones";
 import { zoneTitle } from "@/lib/zoneTitles";
 import { canRefund } from "@/lib/rules";
 import { passkeysSupported } from "@/lib/passkeys";
@@ -717,8 +717,18 @@ function EditServiceSheet({
     (existing ? serviceZoneID(existing, store.zones) : null) ?? zones[0]?.id ?? "",
   );
 
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
   if (serviceID && !existing) return null;
-  const valid = name.trim().length > 0 && zoneID !== "";
+  const cleanName = name.trim();
+  // Offers and leads find a service by name, so names must be unique.
+  const nameTaken = store.services.some(
+    (entry) => entry.id !== existing?.id && entry.name.trim().toLowerCase() === cleanName.toLowerCase(),
+  );
+  const range = durationRange(zoneID);
+  const parsedHoursValue = Number.parseFloat(hours.replace(",", "."));
+  const hoursOk = parsedHoursValue >= range.min && parsedHoursValue <= range.max;
+  const valid = cleanName.length > 0 && cleanName.length <= 80 && !nameTaken && zoneID !== "" && hoursOk;
 
   return (
     <Sheet title={existing ? existing.name : L10n.t("Nauja paslauga", "New service", "Новая услуга")} onClose={onClose}>
@@ -732,11 +742,21 @@ function EditServiceSheet({
             label={L10n.t("Zona", "Zone", "Зона")}
           />
         </Field>
-        {existing ? null : (
-          <Field label={L10n.t("Pavadinimas", "Name", "Название")}>
-            <input className={inputClass} value={name} onChange={(event) => setName(event.target.value)} data-testid="service-name" />
-          </Field>
-        )}
+        <Field label={L10n.t("Pavadinimas", "Name", "Название")}>
+          <input className={inputClass} value={name} maxLength={80} onChange={(event) => setName(event.target.value)} data-testid="service-name" />
+        </Field>
+        {nameTaken ? (
+          <p className="-mt-2 text-[12px] text-accent">{L10n.t("Tokia paslauga jau yra", "A service with this name already exists", "Такая услуга уже есть")}</p>
+        ) : null}
+        {existing ? (
+          <p className="-mt-2 text-[11px] text-ink-tertiary">
+            {L10n.t(
+              "Pervadinus, pakeitimas pritaikomas akcijoms ir atviroms užklausoms. Jau sukurti užsakymai išlaiko seną pavadinimą.",
+              "A rename carries over to offers and open leads. Existing orders keep the old name.",
+              "Переименование применяется к акциям и открытым заявкам. Уже созданные заказы сохраняют старое название.",
+            )}
+          </p>
+        ) : null}
         <Field label={L10n.t("Kaina, €", "Price, €", "Цена, €")}>
           <input
             inputMode="decimal"
@@ -745,7 +765,13 @@ function EditServiceSheet({
             onChange={(event) => setPrice(event.target.value)}
           />
         </Field>
-        <Field label={L10n.t("Trukmė, valandomis", "Duration, hours", "Длительность, часов")}>
+        <Field
+          label={L10n.t(
+            `Trukmė, valandomis (${durationRange(zoneID).min}–${durationRange(zoneID).max})`,
+            `Duration, hours (${durationRange(zoneID).min}–${durationRange(zoneID).max})`,
+            `Длительность, часов (${durationRange(zoneID).min}–${durationRange(zoneID).max})`,
+          )}
+        >
           <input
             inputMode="decimal"
             className={inputClass}
@@ -775,17 +801,38 @@ function EditServiceSheet({
           onClick={() => {
             const parsedHours = Number.parseFloat(hours.replace(",", "."));
             const next = {
-              price: Math.max(fmt.parseMoney(price) ?? existing?.price ?? 0, 0),
-              hours: parsedHours > 0 && parsedHours <= 12 ? parsedHours : existing?.hours ?? 2,
+              name: cleanName,
+              price: price.trim() === "" ? 0 : Math.max(fmt.parseMoney(price) ?? existing?.price ?? 0, 0),
+              hours:
+                parsedHours >= durationRange(zoneID).min && parsedHours <= durationRange(zoneID).max
+                  ? parsedHours
+                  : existing?.hours ?? Math.max(2, durationRange(zoneID).min),
               zoneId: zoneID,
             };
             if (existing) store.updateService({ ...existing, ...next });
-            else store.addService({ id: uuid(), name: name.trim(), steps: [], assetName: "", repeatMonths: null, ...next });
+            else store.addService({ id: uuid(), steps: [], assetName: "", repeatMonths: null, ...next });
             onClose();
           }}
         >
           {L10n.t("Išsaugoti", "Save", "Сохранить")}
         </PrimaryButton>
+        {existing ? (
+          confirmDelete ? (
+            <SecondaryButton
+              data-testid="service-delete-confirm"
+              onClick={() => {
+                store.deleteService(existing.id);
+                onClose();
+              }}
+            >
+              {L10n.t("Patvirtinti pašalinimą — užsakymai nepasikeis", "Confirm delete — orders stay as they are", "Подтвердить удаление — заказы не изменятся")}
+            </SecondaryButton>
+          ) : (
+            <SecondaryButton data-testid="service-delete" onClick={() => setConfirmDelete(true)}>
+              {L10n.t("Pašalinti paslaugą", "Delete service", "Удалить услугу")}
+            </SecondaryButton>
+          )
+        ) : null}
       </div>
     </Sheet>
   );

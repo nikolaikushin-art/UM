@@ -470,7 +470,9 @@ private fun BookingEditSheet(store: AppStore, state: StudioState, job: Job, onDi
 
         Label(L10n.t("TRUKMĖ", "DURATION", "ДЛИТЕЛЬНОСТЬ"))
         FilterPills(
-            options = (listOf(0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 24.0) + hours).distinct().sorted()
+            // Klijavimas (wrapping) runs 6–72 h, so it gets its own, longer list.
+            options = ((if (bayOption?.zoneId == Zones.WRAP) listOf(6.0, 8.0, 10.0, 12.0, 16.0, 24.0, 36.0, 48.0, 60.0, 72.0)
+                else listOf(0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 24.0)) + hours).distinct().sorted()
                 .map { PillOption(it, L10n.t("$it val.", "$it h", "$it ч").replace(".0 ", " ")) },
             selection = hours,
         ) { hours = it }
