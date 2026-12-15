@@ -367,3 +367,27 @@ export const nextBooking = <J extends BoardJob & { start: string; end: string }>
   jobs
     .filter((job) => job.status === "scheduled" && jobBayID(job) === bayID && new Date(job.start).toDateString() === after.toDateString() && Date.parse(job.end) > after.getTime())
     .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))[0] ?? null;
+
+/**
+ * The zone a service belongs to: the one set in the price list if it still
+ * exists, otherwise inferred from the name (washing → Plovykla, film and colour
+ * change → Klijavimas, the rest → Detailingas). null = every zone.
+ */
+export const serviceZoneID = (service: { name: string; zoneId?: string | null }, zones: Zone[]): string | null => {
+  const active = new Set(activeZones(zones).map((zone) => zone.id));
+  if (service.zoneId && active.has(service.zoneId)) return service.zoneId;
+  const name = service.name.toLocaleLowerCase("lt");
+  const guess = /plovim|wash|мойк/.test(name)
+    ? "zone-plovykla"
+    : /klijav|ppf|plėvel|spalvos keitim|wrap|оклей|плёнк|пленк/.test(name)
+      ? "zone-klijavimas"
+      : "zone-detailingas";
+  return active.has(guess) ? guess : null;
+};
+
+/** Services offered in a zone, in price-list order (services without a zone are offered everywhere). */
+export const servicesInZone = <S extends { name: string; zoneId?: string | null }>(services: S[], zoneID: string, zones: Zone[]): S[] =>
+  services.filter((service) => {
+    const zone = serviceZoneID(service, zones);
+    return zone === null || zone === zoneID;
+  });

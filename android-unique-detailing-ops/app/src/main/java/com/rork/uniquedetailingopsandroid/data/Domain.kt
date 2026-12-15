@@ -490,6 +490,8 @@ data class ServiceItem(
     val steps: List<String>,
     val assetName: String = "",
     val repeatMonths: Int? = null,
+    /** The physical zone this service is done in (Studio → Price list); older records have none. */
+    val zoneId: String? = null,
 )
 
 /* -------------------------------------------------------------------------- */

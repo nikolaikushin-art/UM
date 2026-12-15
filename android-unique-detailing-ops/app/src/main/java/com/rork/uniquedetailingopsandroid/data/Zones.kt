@@ -251,4 +251,25 @@ data class BoardBay(val bay: Bay, val job: Job?, val more: Int)
 
 data class BoardZone(val zone: Zone, val bays: List<BoardBay>) {
     val occupied: Int get() = bays.count { it.job != null }
+
+    /**
+     * The zone a service belongs to: the one set in the price list if it still
+     * exists, otherwise inferred from the name (washing → Plovykla, film and
+     * colour change → Klijavimas, the rest → Detailingas). null = every zone.
+     */
+    fun serviceZoneID(service: ServiceItem, zones: List<Zone>): String? {
+        val active = activeZones(zones).map { it.id }.toSet()
+        service.zoneId?.let { if (it in active) return it }
+        val name = service.name.lowercase()
+        val guess = when {
+            Regex("plovim|wash|мойк").containsMatchIn(name) -> "zone-plovykla"
+            Regex("klijav|ppf|plėvel|spalvos keitim|wrap|оклей|плёнк|пленк").containsMatchIn(name) -> "zone-klijavimas"
+            else -> "zone-detailingas"
+        }
+        return guess.takeIf { it in active }
+    }
+
+    /** Services offered in a zone, in price-list order (services without a zone are offered everywhere). */
+    fun servicesInZone(services: List<ServiceItem>, zoneID: String, zones: List<Zone>): List<ServiceItem> =
+        services.filter { service -> serviceZoneID(service, zones).let { it == null || it == zoneID } }
 }

@@ -71,6 +71,8 @@ import com.rork.uniquedetailingopsandroid.ui.components.InlineErrorBanner
 import com.rork.uniquedetailingopsandroid.ui.components.PrimaryButton
 import com.rork.uniquedetailingopsandroid.ui.components.SecondaryButton
 import com.rork.uniquedetailingopsandroid.ui.components.pressable
+import com.rork.uniquedetailingopsandroid.ui.components.PillOption
+import com.rork.uniquedetailingopsandroid.ui.components.Segmented
 import com.rork.uniquedetailingopsandroid.ui.theme.Brand
 import com.rork.uniquedetailingopsandroid.ui.theme.Metrics
 import java.io.ByteArrayOutputStream
@@ -608,6 +610,11 @@ fun NewOrderSheet(
     var bay by remember { mutableStateOf(initialBay?.takeIf { id -> bayOptions.any { it.id == id } } ?: bayOptions.firstOrNull()?.id ?: "") }
     if (bayOptions.isNotEmpty() && bayOptions.none { it.id == bay }) bay = bayOptions.first().id
     val bayOption = bayOptions.firstOrNull { it.id == bay }
+    // The booking goes zone → service → bay: the zone is the chosen bay's zone.
+    val bookingZones = bayOptions.map { it.zoneId to it.zoneName }.distinct()
+    val bookingZoneID = bayOption?.zoneId ?: bookingZones.firstOrNull()?.first ?: ""
+    val zoneServices = Zones.servicesInZone(state.services, bookingZoneID, state.zones)
+    if (zoneServices.isNotEmpty() && zoneServices.none { it.id == serviceID }) serviceID = zoneServices.first().id
     var master by remember {
         mutableStateOf(
             state.staff.firstOrNull { it.isActive && it.role.name == "MASTER" }?.fullName
@@ -660,6 +667,20 @@ fun NewOrderSheet(
         BrandField(L10n.t("Automobilis", "Car", "Автомобиль"), vehicle, placeholder = "BMW X5") { vehicle = it }
         BrandField(L10n.t("Valst. numeris", "Plate", "Госномер"), plate, placeholder = L10n.t("ABC 123", "ABC 123", "А123ВС78")) { plate = it }
 
+        // 1. Zone, 2. a service of that zone, 3. the bay (below).
+        if (bookingZones.size > 1) {
+            Text(
+                text = L10n.t("ZONA", "ZONE", "ЗОНА"),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.5.sp,
+                color = Brand.colors.textSecondary,
+            )
+            Segmented(
+                options = bookingZones.map { (id, name) -> PillOption(id, name) },
+                selection = bookingZoneID,
+            ) { picked -> bayOptions.firstOrNull { it.zoneId == picked }?.let { bay = it.id } }
+        }
         Text(
             text = L10n.t("PASLAUGA", "SERVICE", "УСЛУГА"),
             fontSize = 12.sp,
@@ -667,7 +688,7 @@ fun NewOrderSheet(
             letterSpacing = 0.5.sp,
             color = Brand.colors.textSecondary,
         )
-        state.services.forEach { entry ->
+        zoneServices.forEach { entry ->
             val isActive = entry.id == serviceID
             Row(
                 Modifier
@@ -704,7 +725,7 @@ fun NewOrderSheet(
                 color = Brand.colors.accent,
             )
         } else {
-            ZoneBayPicker(options = bayOptions, selection = bay) { bay = it }
+            ZoneBayPicker(options = bayOptions, selection = bay, showZone = bookingZones.size <= 1) { bay = it }
         }
 
         Text(

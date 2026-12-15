@@ -76,6 +76,10 @@ import com.rork.uniquedetailingopsandroid.data.StaffRole
 import com.rork.uniquedetailingopsandroid.data.StudioState
 import com.rork.uniquedetailingopsandroid.data.SupplierOrder
 import com.rork.uniquedetailingopsandroid.data.newId
+import com.rork.uniquedetailingopsandroid.data.ServiceItem
+import com.rork.uniquedetailingopsandroid.data.Zones
+import com.rork.uniquedetailingopsandroid.ui.components.BrandIconButton
+import com.rork.uniquedetailingopsandroid.ui.components.Segmented
 import com.rork.uniquedetailingopsandroid.ui.components.BrandCard
 import com.rork.uniquedetailingopsandroid.ui.components.InlineErrorBanner
 import com.rork.uniquedetailingopsandroid.ui.components.pressable
@@ -438,60 +442,83 @@ private fun NewInventorySheet(store: AppStore, onDismiss: () -> Unit) {
 @Composable
 private fun PricesPage(store: AppStore, state: StudioState, onBack: () -> Unit) {
     var editing by remember { mutableStateOf<String?>(null) }
+    var adding by remember { mutableStateOf(false) }
     val canEdit = state.can(Permission.PRICES_EDIT)
+    // Price list grouped by physical zone (zone → its services); services of no zone last.
+    val groups = Zones.activeZones(state.zones).map { zone ->
+        Zones.zoneTitle(zone.name) to state.services.filter { Zones.serviceZoneID(it, state.zones) == zone.id }
+    } + listOf(L10n.t("Visos zonos", "All zones", "Все зоны") to state.services.filter { Zones.serviceZoneID(it, state.zones) == null })
 
-    DetailScreen(title = L10n.t("Paslaugų kainoraštis", "Service prices", "Прайс услуг"), subtitle = L10n.t("Paslaugų: ${state.services.size}", "${state.services.size} services", "${state.services.size} услуг"), onBack = onBack) {
-        state.services.forEach { service ->
-            BrandCard(onClick = if (canEdit) ({ editing = service.id }) else null) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(Metrics.controlRadius))
-                            .background(Brand.colors.surfaceElevated),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            Icons.Filled.Sell,
-                            contentDescription = null,
-                            tint = Brand.colors.textTertiary,
-                            modifier = Modifier.size(17.dp),
-                        )
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            text = service.name,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Brand.colors.textPrimary,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = L10n.t("Etapų: ${service.steps.size} · ", "${service.steps.size} steps · ", "${service.steps.size} этапов · ") +
-                                Fmt.duration((service.hours * 3600).toInt()) +
-                                (service.repeatMonths?.let { L10n.t(" · pakartoti po ${it} mėn.", " · repeat in ${it} mo", " · повтор через ${it} мес.") } ?: ""),
-                            fontSize = 12.sp,
-                            color = Brand.colors.textSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    Column(Modifier.widthIn(max = 110.dp), horizontalAlignment = Alignment.End) {
-                        Text(
-                            text = Fmt.servicePrice(service.price),
-                            fontSize = if (service.price > 0) 15.sp else 12.sp,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                            fontWeight = FontWeight.Bold,
-                            color = Brand.colors.textPrimary,
-                        )
-                        if (service.price > 0) {
-                            Text(
-                                text = Fmt.netPriceLabel(service.price),
-                                fontSize = 11.sp,
-                                color = Brand.colors.textTertiary,
+    DetailScreen(
+        title = L10n.t("Paslaugų kainoraštis", "Service prices", "Прайс услуг"),
+        subtitle = L10n.t("Paslaugų: ${state.services.size}", "${state.services.size} services", "${state.services.size} услуг"),
+        onBack = onBack,
+        toolbar = {
+            if (canEdit) {
+                BrandIconButton(icon = Icons.Filled.Add, contentDescription = L10n.t("Nauja paslauga", "New service", "Новая услуга")) { adding = true }
+            }
+        },
+    ) {
+        groups.filter { it.second.isNotEmpty() }.forEach { (title, services) ->
+            Text(
+                text = title.uppercase(),
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Brand.colors.textSecondary,
+                modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+            )
+            services.forEach { service ->
+                BrandCard(onClick = if (canEdit) ({ editing = service.id }) else null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(Metrics.controlRadius))
+                                .background(Brand.colors.surfaceElevated),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Filled.Sell,
+                                contentDescription = null,
+                                tint = Brand.colors.textTertiary,
+                                modifier = Modifier.size(17.dp),
                             )
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                text = service.name,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Brand.colors.textPrimary,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = L10n.t("Etapų: ${service.steps.size} · ", "${service.steps.size} steps · ", "${service.steps.size} этапов · ") +
+                                    Fmt.duration((service.hours * 3600).toInt()) +
+                                    (service.repeatMonths?.let { L10n.t(" · pakartoti po ${it} mėn.", " · repeat in ${it} mo", " · повтор через ${it} мес.") } ?: ""),
+                                fontSize = 12.sp,
+                                color = Brand.colors.textSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        Column(Modifier.widthIn(max = 110.dp), horizontalAlignment = Alignment.End) {
+                            Text(
+                                text = Fmt.servicePrice(service.price),
+                                fontSize = if (service.price > 0) 15.sp else 12.sp,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                                fontWeight = FontWeight.Bold,
+                                color = Brand.colors.textPrimary,
+                            )
+                            if (service.price > 0) {
+                                Text(
+                                    text = Fmt.netPriceLabel(service.price),
+                                    fontSize = 11.sp,
+                                    color = Brand.colors.textTertiary,
+                                )
+                            }
                         }
                     }
                 }
@@ -499,19 +526,43 @@ private fun PricesPage(store: AppStore, state: StudioState, onBack: () -> Unit) 
         }
     }
 
-    editing?.let { id ->
-        val service = state.services.firstOrNull { it.id == id }
-        if (service != null) {
-            var price by remember(id) { mutableStateOf(Fmt.moneyInput(service.price)) }
-            var hours by remember(id) { mutableStateOf(service.hours.toString()) }
+    if (adding || editing != null) {
+        val service = editing?.let { id -> state.services.firstOrNull { it.id == id } }
+        val key = editing ?: "new"
+        val zones = Zones.activeZones(state.zones)
+        var name by remember(key) { mutableStateOf(service?.name ?: "") }
+        var price by remember(key) { mutableStateOf(Fmt.moneyInput(service?.price ?: 0)) }
+        var hours by remember(key) { mutableStateOf((service?.hours ?: 2.0).toString()) }
+        var zoneID by remember(key) {
+            mutableStateOf(service?.let { Zones.serviceZoneID(it, state.zones) } ?: zones.firstOrNull()?.id ?: "")
+        }
+        val close: () -> Unit = {
+            editing = null
+            adding = false
+        }
 
-            BrandSheet(title = service.name, onDismiss = { editing = null }) {
-                BrandField(L10n.t("Kaina, €", "Price, €", "Цена, €"), price, keyboardType = KeyboardType.Decimal) {
-                    price = it.filter { char -> char.isDigit() || char == ',' || char == '.' }
-                }
-                BrandField(L10n.t("Trukmė, valandomis", "Duration, hours", "Длительность, часов"), hours, keyboardType = KeyboardType.Decimal) {
-                    hours = it
-                }
+        BrandSheet(title = service?.name ?: L10n.t("Nauja paslauga", "New service", "Новая услуга"), onDismiss = close) {
+            // 1. The physical zone where the service is done.
+            Text(
+                text = L10n.t("ZONA", "ZONE", "ЗОНА"),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Brand.colors.textSecondary,
+            )
+            Segmented(
+                options = zones.map { PillOption(it.id, Zones.zoneTitle(it.name)) },
+                selection = zoneID,
+            ) { zoneID = it }
+            if (service == null) {
+                BrandField(L10n.t("Pavadinimas", "Name", "Название"), name) { name = it }
+            }
+            BrandField(L10n.t("Kaina, €", "Price, €", "Цена, €"), price, keyboardType = KeyboardType.Decimal) {
+                price = it.filter { char -> char.isDigit() || char == ',' || char == '.' }
+            }
+            BrandField(L10n.t("Trukmė, valandomis", "Duration, hours", "Длительность, часов"), hours, keyboardType = KeyboardType.Decimal) {
+                hours = it
+            }
+            if (service != null && service.steps.isNotEmpty()) {
                 Text(
                     text = L10n.t("DARBŲ ETAPAI", "WORK STEPS", "ЭТАПЫ РАБОТ"),
                     fontSize = 12.sp,
@@ -525,15 +576,32 @@ private fun PricesPage(store: AppStore, state: StudioState, onBack: () -> Unit) 
                         color = Brand.colors.textSecondary,
                     )
                 }
-                PrimaryButton(title = L10n.t("Išsaugoti", "Save", "Сохранить")) {
+            }
+            PrimaryButton(
+                title = L10n.t("Išsaugoti", "Save", "Сохранить"),
+                enabled = zoneID.isNotEmpty() && (service != null || name.isNotBlank()),
+            ) {
+                val parsedHours = hours.replace(",", ".").toDoubleOrNull()?.takeIf { it > 0 && it <= 12 }
+                if (service != null) {
                     store.updateService(
                         service.copy(
                             price = Fmt.parseMoney(price)?.coerceAtLeast(0) ?: service.price,
-                            hours = hours.replace(",", ".").toDoubleOrNull() ?: service.hours,
+                            hours = parsedHours ?: service.hours,
+                            zoneId = zoneID,
                         ),
                     )
-                    editing = null
+                } else {
+                    store.addService(
+                        ServiceItem(
+                            name = name.trim(),
+                            price = Fmt.parseMoney(price)?.coerceAtLeast(0) ?: 0,
+                            hours = parsedHours ?: 2.0,
+                            steps = emptyList(),
+                            zoneId = zoneID,
+                        ),
+                    )
                 }
+                close()
             }
         }
     }

@@ -24,6 +24,7 @@ import { useStore } from "@/lib/store";
 
 import { L10n, canSeeMoney } from "@/lib/domain";
 import { bayConflicts, calendarBays, fromDateInput, staffConflicts, toDateInput, toTimeInput } from "@/lib/calendar";
+import { servicesInZone } from "@/lib/zones";
 import { ZoneBayPicker } from "@/components/ZoneBayPicker";
 /* -------------------------------------------------------------------------- */
 /* Check-in                                                                   */
@@ -558,6 +559,22 @@ export function NewOrderSheet({
     if (bayOptions.length && !bayOptions.some((option) => option.id === bay)) setBay(bayOptions[0].id);
   }, [bayOptions, bay]);
   const bayOption = bayOptions.find((option) => option.id === bay);
+  // The booking goes zone → service → bay: the zone is the chosen bay's zone.
+  const bookingZoneID = bayOption?.zoneId ?? bayOptions[0]?.zoneId ?? "";
+  const bookingZones = useMemo(() => {
+    const seen: { id: string; name: string }[] = [];
+    for (const option of bayOptions) if (!seen.some((zone) => zone.id === option.zoneId)) seen.push({ id: option.zoneId, name: option.zoneName });
+    return seen;
+  }, [bayOptions]);
+  const zoneServices = useMemo(() => servicesInZone(store.services, bookingZoneID, store.zones), [store.services, store.zones, bookingZoneID]);
+  const chooseZone = (zoneID: string) => {
+    const first = bayOptions.find((option) => option.zoneId === zoneID);
+    if (first) setBay(first.id);
+  };
+  // A bay of another zone keeps the service within that zone.
+  useEffect(() => {
+    if (zoneServices.length && !zoneServices.some((entry) => entry.id === serviceID)) setServiceID(zoneServices[0].id);
+  }, [zoneServices, serviceID]);
   const [date, setDate] = useState(toDateInput(initialStart ?? new Date()));
   const [master, setMaster] = useState(
     store.staff.find((member) => member.role === "master" && member.isActive)?.fullName ??
@@ -696,13 +713,26 @@ export function NewOrderSheet({
           </Field>
         </div>
 
+        {/* 1. Zone, 2. a service of that zone, 3. the bay (in the schedule below). */}
+        {bookingZones.length > 1 ? (
+          <Field label={L10n.t("Zona", "Zone", "Зона")}>
+            <Segmented
+              options={bookingZones.map((zone) => ({ id: zone.id, label: zone.name }))}
+              value={bookingZoneID}
+              onChange={chooseZone}
+              label={L10n.t("Zona", "Zone", "Зона")}
+            />
+          </Field>
+        ) : null}
+
         <Field label={L10n.t("Paslauga", "Service", "Услуга")}>
           <select
             className={inputClass}
             value={serviceID}
             onChange={(event) => setServiceID(event.target.value)}
+            data-testid="booking-service"
           >
-            {store.services.map((entry) => (
+            {zoneServices.map((entry) => (
               <option key={entry.id} value={entry.id}>
                 {entry.name} — {fmt.servicePrice(entry.price)}
               </option>
@@ -791,7 +821,7 @@ export function NewOrderSheet({
 
         <div className="grid grid-cols-2 gap-3">
           {bayOptions.length ? (
-            <ZoneBayPicker options={bayOptions} value={bay} onChange={setBay} selectClass={inputClass} />
+            <ZoneBayPicker options={bayOptions} value={bay} onChange={setBay} selectClass={inputClass} showZone={bookingZones.length <= 1} />
           ) : (
             <p className="col-span-2 text-[13px] text-accent">
               {L10n.t(

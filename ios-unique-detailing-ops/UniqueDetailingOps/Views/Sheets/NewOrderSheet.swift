@@ -141,6 +141,8 @@ struct NewOrderSheet: View {
         .brandAppearance()
         .presentationContentInteraction(.scrolls)
         .onAppear(perform: setup)
+        // A bay of another zone (here or in the schedule) keeps the service in that zone.
+        .onChange(of: bay) { _, _ in keepServiceInZone() }
     }
 
     // MARK: - Cards
@@ -213,9 +215,61 @@ struct NewOrderSheet: View {
         .brandCard()
     }
 
+    /// The zone of the chosen bay: the booking goes zone → service → bay.
+    private var bookingZoneID: String {
+        store.bookableBays.first { $0.id == bay }?.zoneId ?? store.bookableBays.first?.zoneId ?? ""
+    }
+
+    private var bookingZones: [(id: String, name: String)] {
+        var seen: [(id: String, name: String)] = []
+        for option in store.bookableBays where !seen.contains(where: { $0.id == option.zoneId }) {
+            seen.append((option.zoneId, option.zoneName))
+        }
+        return seen
+    }
+
+    private var zoneServices: [ServiceItem] {
+        Zones.services(store.services, inZone: bookingZoneID, zones: store.zones)
+    }
+
+    /// Choosing a zone picks its first bay and, if needed, a service of that zone.
+    private func chooseZone(_ zoneID: String) {
+        guard zoneID != bookingZoneID, let first = store.bookableBays.first(where: { $0.zoneId == zoneID }) else { return }
+        bay = first.id
+        UISelectionFeedbackGenerator().selectionChanged()
+    }
+
+    private func keepServiceInZone() {
+        let offered = zoneServices
+        if let current = selectedService, offered.contains(where: { $0.id == current.id }) { return }
+        if let first = offered.first { selectService(first) }
+    }
+
     private var serviceCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader(title: L10n.t("Paslauga", "Service", "Услуга"))
+
+            // 1. Zone, 2. service of that zone (3. bay below, in the schedule).
+            if bookingZones.count > 1 {
+                if bookingZones.count <= 4 {
+                    Picker(L10n.t("Zona", "Zone", "Зона"), selection: Binding(get: { bookingZoneID }, set: { chooseZone($0) })) {
+                        ForEach(bookingZones, id: \.id) { zone in
+                            Text(zone.name).tag(zone.id)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("booking.zone")
+                } else {
+                    Picker(L10n.t("Zona", "Zone", "Зона"), selection: Binding(get: { bookingZoneID }, set: { chooseZone($0) })) {
+                        ForEach(bookingZones, id: \.id) { zone in
+                            Text(zone.name).tag(zone.id)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .tint(Theme.accent)
+                    .accessibilityIdentifier("booking.zone")
+                }
+            }
 
             // One row; tapping opens the whole price list to scroll up and down.
             Button {
@@ -248,7 +302,7 @@ struct NewOrderSheet: View {
             .buttonStyle(.pressable)
             .accessibilityIdentifier("booking.service")
             .sheet(isPresented: $isPickingService) {
-                ServicePickerSheet(selected: selectedService?.id) { service in
+                ServicePickerSheet(selected: selectedService?.id, services: zoneServices) { service in
                     selectService(service)
                     isPickingService = false
                 }
@@ -338,7 +392,7 @@ struct NewOrderSheet: View {
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.accent)
             } else {
-                ZoneBayPicker(options: store.bookableBays, selection: $bay, labelledRows: true)
+                ZoneBayPicker(options: store.bookableBays, selection: $bay, labelledRows: true, showZone: false)
             }
 
             if let clash = bayClash.first, let bayOption {
@@ -432,7 +486,7 @@ struct NewOrderSheet: View {
             selectedCustomerID = customerChoices.first?.id
             selectedVehicleID = customerChoices.first.map { store.vehicles(for: $0.id).first?.id } ?? nil
         }
-        if let firstService = store.services.first {
+        if let firstService = zoneServices.first ?? store.services.first {
             selectService(firstService)
         }
     }
@@ -808,17 +862,20 @@ struct ServicePickerSheet: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let selected: UUID?
+    /// The services offered in the chosen zone (all when nil).
+    var services: [ServiceItem]? = nil
     let onPick: (ServiceItem) -> Void
     @State private var query: String = ""
 
-    private var services: [ServiceItem] {
+    private var offered: [ServiceItem] {
+        let all = services ?? store.services
         let q = query.trimmingCharacters(in: .whitespaces).lowercased()
-        return q.isEmpty ? store.services : store.services.filter { $0.name.lowercased().contains(q) }
+        return q.isEmpty ? all : all.filter { $0.name.lowercased().contains(q) }
     }
 
     var body: some View {
         NavigationStack {
-            List(services) { service in
+            List(offered) { service in
                 Button {
                     onPick(service)
                 } label: {

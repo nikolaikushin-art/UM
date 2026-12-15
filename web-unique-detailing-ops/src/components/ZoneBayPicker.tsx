@@ -13,6 +13,7 @@ export function ZoneBayPicker({
   value,
   onChange,
   selectClass,
+  showZone = true,
 }: {
   /** Bookable bays (plus the record's current bay, even if deactivated). */
   options: BayOption[];
@@ -20,6 +21,8 @@ export function ZoneBayPicker({
   value: string;
   onChange: (bayID: string) => void;
   selectClass: string;
+  /** false when the form already asked for the zone (New booking: zone → service → bay). */
+  showZone?: boolean;
 }) {
   const zones = useMemo(() => {
     const seen = new Map<string, string>();
@@ -32,7 +35,7 @@ export function ZoneBayPicker({
 
   return (
     <>
-      <Field label={L10n.t("Zona", "Zone", "Зона")}>
+      {showZone ? <Field label={L10n.t("Zona", "Zone", "Зона")}>
         <select
           className={selectClass}
           value={zoneID}
@@ -50,7 +53,7 @@ export function ZoneBayPicker({
             </option>
           ))}
         </select>
-      </Field>
+      </Field> : null}
       <Field label={L10n.t("Boksas", "Bay", "Бокс")}>
         <select
           className={selectClass}

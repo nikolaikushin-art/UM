@@ -207,7 +207,7 @@ check("a day is closed only once", (await rejectedHeader(r)) === 1);
   await new Promise((resolve) => setTimeout(resolve, 61_000));
   const gone = await fetch(`${endpoint}?select=collection,id&studio=eq.${hash(S)}&rev=gt.0&limit=5`, { headers: as(tom.body!.token) });
   check("a deactivated person's token stops working", gone.headers.get("x-user-session") === "invalid");
-  const forged = await fetch(`${endpoint}?select=collection,id&studio=eq.${hash(S)}&rev=gt.0&limit=5`, { headers: as(desk.body!.token.replace(/.$/, "x")) });
+  const forged = await fetch(`${endpoint}?select=collection,id&studio=eq.${hash(S)}&rev=gt.0&limit=5`, { headers: as(desk.body!.token.replace(/.$/, (last) => (last === "x" ? "y" : "x"))) });
   check("a forged token is not accepted", forged.headers.get("x-user-session") === "invalid");
   const otherStudio = newKey();
   const cross = await fetch(`${endpoint}?select=collection,id&studio=eq.${hash(otherStudio)}&rev=gt.0&limit=5`, { headers: { ...headers(otherStudio), "x-user-token": desk.body!.token } });

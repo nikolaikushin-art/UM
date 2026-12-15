@@ -29,7 +29,7 @@ import {
 import { cashUp, closingFor, dayKey, type ClosingBlock } from "@/lib/pricing";
 import { useMemo, useState } from "react";
 
-import { placeLabel, zoneStats } from "@/lib/zones";
+import { activeZones, placeLabel, serviceZoneID, zoneStats } from "@/lib/zones";
 import { zoneTitle } from "@/lib/zoneTitles";
 import { canRefund } from "@/lib/rules";
 import { passkeysSupported } from "@/lib/passkeys";
@@ -54,6 +54,8 @@ import {
   SectionHeader,
   StatBlock,
   inputClass,
+  IconButton,
+  Segmented,
   SuccessBanner,
 } from "@/components/brand";
 import { DetailScreen, Sheet } from "@/components/Shell";
@@ -96,7 +98,7 @@ import {
 import * as fmt from "@/lib/format";
 import { useStore } from "@/lib/store";
 
-import { APP_LANGUAGES, L10n, live } from "@/lib/domain";
+import { APP_LANGUAGES, L10n, live, uuid } from "@/lib/domain";
 const titles: Record<StudioRoute, string> = live(() => ({
   inventory: L10n.t("Sandėlis", "Stock", "Склад"),
   zones: L10n.t("Zonos ir boksai", "Zones and bays", "Зоны и боксы"),
@@ -631,7 +633,14 @@ function NewInventorySheet({ onClose }: { onClose: () => void }) {
 function Prices({ onBack }: { onBack: () => void }) {
   const store = useStore();
   const [editing, setEditing] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const canEdit = store.can("prices.edit");
+  // Price list grouped by physical zone (zone → its services); services of no
+  // zone (or of a removed zone) last.
+  const groups = activeZones(store.zones)
+    .map((zone) => ({ id: zone.id, title: zoneTitle(zone.name), services: store.services.filter((service) => serviceZoneID(service, store.zones) === zone.id) }))
+    .concat([{ id: "_all", title: L10n.t("Visos zonos", "All zones", "Все зоны"), services: store.services.filter((service) => serviceZoneID(service, store.zones) === null) }])
+    .filter((group) => group.services.length > 0);
 
   return (
     <>
@@ -639,44 +648,53 @@ function Prices({ onBack }: { onBack: () => void }) {
         title={L10n.t("Paslaugų kainoraštis", "Service prices", "Прайс услуг")}
         subtitle={L10n.t(`Paslaugų: ${store.services.length}`, `${store.services.length} services`, `${store.services.length} услуг`)}
         onBack={onBack}
+        toolbar={
+          canEdit ? (
+            <IconButton icon={Plus} label={L10n.t("Nauja paslauga", "New service", "Новая услуга")} onClick={() => setAdding(true)} />
+          ) : undefined
+        }
       >
         <div className="flex flex-col gap-2">
-          {store.services.map((service) => (
-            <BrandCard key={service.id}>
-              <button
-                type="button"
-                onClick={canEdit ? () => setEditing(service.id) : undefined}
-                className={`flex w-full flex-col gap-2 text-left ${canEdit ? "brand-pressable" : ""}`}
-              >
-                <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-elevated text-ink-tertiary">
-                    <Tags size={17} />
-                  </span>
-                  <div className="flex min-w-0 flex-1 flex-col">
-                    <span className="line-clamp-2 text-[15px] font-semibold leading-snug">{service.name}</span>
-                    <span className="text-[12px] text-ink-secondary">
-                      {service.steps.length} {L10n.t("etapų ·", "steps ·", "этапов ·")}{" "}{fmt.duration(service.hours * 3600)}
-                      {service.repeatMonths
-                        ? L10n.t(` · pakartoti po ${service.repeatMonths} mėn.`, ` · repeat in ${service.repeatMonths} mo`, ` · повтор через ${service.repeatMonths} мес.`)
-                        : ""}
-                    </span>
-                  </div>
-                  <span className="flex shrink-0 flex-col items-end">
-                    <span className="tnum text-[15px] font-bold">{fmt.servicePrice(service.price)}</span>
-                    {service.price > 0 ? (
-                      <span className="tnum text-[11px] text-ink-tertiary">{fmt.netPriceLabel(service.price)}</span>
-                    ) : null}
-                  </span>
-                </div>
-              </button>
-            </BrandCard>
+          {groups.map((group) => (
+            <div key={group.id} className="flex flex-col gap-2" data-testid={`services-zone-${group.id}`}>
+              <h3 className="mt-2 px-1 text-[13px] font-semibold uppercase tracking-wide text-ink-secondary">{group.title}</h3>
+              {group.services.map((service) => (
+                <BrandCard key={service.id}>
+                  <button
+                    type="button"
+                    onClick={canEdit ? () => setEditing(service.id) : undefined}
+                    className={`flex w-full flex-col gap-2 text-left ${canEdit ? "brand-pressable" : ""}`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-elevated text-ink-tertiary">
+                        <Tags size={17} />
+                      </span>
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <span className="line-clamp-2 text-[15px] font-semibold leading-snug">{service.name}</span>
+                        <span className="text-[12px] text-ink-secondary">
+                          {service.steps.length} {L10n.t("etapų ·", "steps ·", "этапов ·")}{" "}{fmt.duration(service.hours * 3600)}
+                          {service.repeatMonths
+                            ? L10n.t(` · pakartoti po ${service.repeatMonths} mėn.`, ` · repeat in ${service.repeatMonths} mo`, ` · повтор через ${service.repeatMonths} мес.`)
+                            : ""}
+                        </span>
+                      </div>
+                      <span className="flex shrink-0 flex-col items-end">
+                        <span className="tnum text-[15px] font-bold">{fmt.servicePrice(service.price)}</span>
+                        {service.price > 0 ? (
+                          <span className="tnum text-[11px] text-ink-tertiary">{fmt.netPriceLabel(service.price)}</span>
+                        ) : null}
+                      </span>
+                    </div>
+                  </button>
+                </BrandCard>
+              ))}
+            </div>
           ))}
         </div>
       </DetailScreen>
 
-      {editing ? (
-        <EditServiceSheet serviceID={editing} onClose={() => setEditing(null)} />
-      ) : null}
+      {editing ? <EditServiceSheet serviceID={editing} onClose={() => setEditing(null)} /> : null}
+      {adding ? <EditServiceSheet serviceID={null} onClose={() => setAdding(false)} /> : null}
     </>
   );
 }
@@ -685,19 +703,40 @@ function EditServiceSheet({
   serviceID,
   onClose,
 }: {
-  serviceID: string;
+  /** null = a new service. */
+  serviceID: string | null;
   onClose: () => void;
 }) {
   const store = useStore();
-  const service = store.services.find((entry) => entry.id === serviceID);
-  const [price, setPrice] = useState(fmt.moneyInput(service?.price ?? 0));
-  const [hours, setHours] = useState(`${service?.hours ?? 1}`);
+  const existing = serviceID ? store.services.find((entry) => entry.id === serviceID) : undefined;
+  const zones = activeZones(store.zones);
+  const [name, setName] = useState(existing?.name ?? "");
+  const [price, setPrice] = useState(fmt.moneyInput(existing?.price ?? 0));
+  const [hours, setHours] = useState(`${existing?.hours ?? 2}`);
+  const [zoneID, setZoneID] = useState(
+    (existing ? serviceZoneID(existing, store.zones) : null) ?? zones[0]?.id ?? "",
+  );
 
-  if (!service) return null;
+  if (serviceID && !existing) return null;
+  const valid = name.trim().length > 0 && zoneID !== "";
 
   return (
-    <Sheet title={service.name} onClose={onClose}>
+    <Sheet title={existing ? existing.name : L10n.t("Nauja paslauga", "New service", "Новая услуга")} onClose={onClose}>
       <div className="flex flex-col gap-4">
+        {/* 1. The physical zone where the service is done. */}
+        <Field label={L10n.t("Zona", "Zone", "Зона")}>
+          <Segmented
+            options={zones.map((zone) => ({ id: zone.id, label: zoneTitle(zone.name) }))}
+            value={zoneID}
+            onChange={setZoneID}
+            label={L10n.t("Zona", "Zone", "Зона")}
+          />
+        </Field>
+        {existing ? null : (
+          <Field label={L10n.t("Pavadinimas", "Name", "Название")}>
+            <input className={inputClass} value={name} onChange={(event) => setName(event.target.value)} data-testid="service-name" />
+          </Field>
+        )}
         <Field label={L10n.t("Kaina, €", "Price, €", "Цена, €")}>
           <input
             inputMode="decimal"
@@ -715,27 +754,33 @@ function EditServiceSheet({
           />
         </Field>
 
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[12px] font-semibold uppercase tracking-wide text-ink-secondary">
-            {L10n.t("Darbų etapai", "Work steps", "Этапы работ")}
-          </span>
-          <div className="flex flex-col gap-1">
-            {service.steps.map((step, index) => (
-              <div key={step} className="flex items-center gap-2 text-[13px] text-ink-secondary">
-                <span className="tnum w-4 shrink-0 text-ink-tertiary">{index + 1}</span>
-                {step}
-              </div>
-            ))}
+        {existing && existing.steps.length ? (
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[12px] font-semibold uppercase tracking-wide text-ink-secondary">
+              {L10n.t("Darbų etapai", "Work steps", "Этапы работ")}
+            </span>
+            <div className="flex flex-col gap-1">
+              {existing.steps.map((step, index) => (
+                <div key={step} className="flex items-center gap-2 text-[13px] text-ink-secondary">
+                  <span className="tnum w-4 shrink-0 text-ink-tertiary">{index + 1}</span>
+                  {step}
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        ) : null}
 
         <PrimaryButton
+          disabled={!valid}
           onClick={() => {
-            store.updateService({
-              ...service,
-              price: Math.max(fmt.parseMoney(price) ?? service.price, 0),
-              hours: Number.parseFloat(hours.replace(",", ".")) || service.hours,
-            });
+            const parsedHours = Number.parseFloat(hours.replace(",", "."));
+            const next = {
+              price: Math.max(fmt.parseMoney(price) ?? existing?.price ?? 0, 0),
+              hours: parsedHours > 0 && parsedHours <= 12 ? parsedHours : existing?.hours ?? 2,
+              zoneId: zoneID,
+            };
+            if (existing) store.updateService({ ...existing, ...next });
+            else store.addService({ id: uuid(), name: name.trim(), steps: [], assetName: "", repeatMonths: null, ...next });
             onClose();
           }}
         >
