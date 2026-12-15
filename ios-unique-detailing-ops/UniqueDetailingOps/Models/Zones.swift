@@ -310,3 +310,32 @@ extension Zones {
             .min { $0.start < $1.start }
     }
 }
+
+
+// MARK: - Services by zone
+
+extension Zones {
+    /// The zone a service belongs to: the one set in the price list if it still
+    /// exists, otherwise inferred from the name (washing → Plovykla, film and
+    /// colour change → Klijavimas, the rest → Detailingas). nil = every zone.
+    static func serviceZoneID(_ service: ServiceItem, zones: [Zone]) -> String? {
+        let active = Set(activeZones(zones).map(\.id))
+        if let id = service.zoneId, active.contains(id) { return id }
+        let name = service.name.lowercased()
+        let guess: String
+        if name.contains("plovim") || name.contains("wash") || name.contains("мойк") {
+            guess = "zone-plovykla"
+        } else if ["klijav", "ppf", "plėvel", "spalvos keitim", "wrap", "оклей", "плёнк", "пленк"].contains(where: name.contains) {
+            guess = "zone-klijavimas"
+        } else {
+            guess = "zone-detailingas"
+        }
+        return active.contains(guess) ? guess : nil
+    }
+
+    /// Services offered in a zone, in price-list order (services without a zone
+    /// are offered everywhere).
+    static func services(_ services: [ServiceItem], inZone zoneID: String, zones: [Zone]) -> [ServiceItem] {
+        services.filter { serviceZoneID($0, zones: zones).map { $0 == zoneID } ?? true }
+    }
+}

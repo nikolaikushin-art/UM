@@ -490,6 +490,8 @@ export interface ServiceItem {
   steps: string[];
   assetName: string;
   repeatMonths: number | null;
+  /** The physical zone this service is done in (Studio → Price list); older records have none. */
+  zoneId?: string | null;
 }
 
 /* -------------------------------------------------------------------------- */

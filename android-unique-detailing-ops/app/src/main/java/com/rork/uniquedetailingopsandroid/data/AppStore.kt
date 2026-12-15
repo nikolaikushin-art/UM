@@ -1282,6 +1282,16 @@ class AppStore(application: Application) : AndroidViewModel(application) {
         )
     }
 
+    fun addService(service: ServiceItem) {
+        if (!state.value.can(Permission.PRICES_EDIT)) return
+        mutate { current -> current.copy(services = current.services + service) }
+        logAudit(
+            AuditAction.PRICE_CHANGED,
+            objectName = service.name,
+            details = L10n.t("Pridėta paslauga · ${Fmt.money(service.price)}", "Service added · ${Fmt.money(service.price)}", "Добавлена услуга · ${Fmt.money(service.price)}"),
+        )
+    }
+
     fun updateService(service: ServiceItem) {
         val previous = state.value.services.firstOrNull { it.id == service.id }
         mutate { current ->

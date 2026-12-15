@@ -8,6 +8,8 @@ struct ZoneBayPicker: View {
     @Binding var selection: String
     /// Card forms (outside `Form`) show each picker as a labelled row.
     var labelledRows = false
+    /// false when the form already asked for the zone (New booking: zone → service → bay).
+    var showZone = true
 
     private var zones: [(id: String, name: String)] {
         var seen: [(id: String, name: String)] = []
@@ -23,10 +25,10 @@ struct ZoneBayPicker: View {
 
     var body: some View {
         if labelledRows {
-            row(L10n.t("Zona", "Zone", "Зона")) { zonePicker }
+            if showZone { row(L10n.t("Zona", "Zone", "Зона")) { zonePicker } }
             row(L10n.t("Boksas", "Bay", "Бокс")) { bayPicker }
         } else {
-            zonePicker
+            if showZone { zonePicker }
             bayPicker
         }
     }

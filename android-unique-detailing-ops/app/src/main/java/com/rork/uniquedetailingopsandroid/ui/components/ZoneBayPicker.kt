@@ -17,16 +17,18 @@ import com.rork.uniquedetailingopsandroid.ui.theme.Brand
  * Options come from Studio → Zones and bays.
  */
 @Composable
-fun ZoneBayPicker(options: List<BayOption>, selection: String, onSelect: (String) -> Unit) {
+fun ZoneBayPicker(options: List<BayOption>, selection: String, showZone: Boolean = true, onSelect: (String) -> Unit) {
     val zones = options.map { it.zoneId to it.zoneName }.distinct()
     val current = options.firstOrNull { it.id == selection }
     val zoneID = current?.zoneId ?: zones.firstOrNull()?.first ?: ""
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        PickerLabel(L10n.t("Zona", "Zone", "Зона"))
-        FilterPills(
-            options = zones.map { (id, name) -> PillOption(id, name.ifEmpty { L10n.t("Be zonos", "No zone", "Без зоны") }) },
-            selection = zoneID,
-        ) { picked -> options.firstOrNull { it.zoneId == picked }?.let { onSelect(it.id) } }
+        if (showZone) {
+            PickerLabel(L10n.t("Zona", "Zone", "Зона"))
+            FilterPills(
+                options = zones.map { (id, name) -> PillOption(id, name.ifEmpty { L10n.t("Be zonos", "No zone", "Без зоны") }) },
+                selection = zoneID,
+            ) { picked -> options.firstOrNull { it.zoneId == picked }?.let { onSelect(it.id) } }
+        }
         PickerLabel(L10n.t("Boksas", "Bay", "Бокс"))
         FilterPills(
             options = options.filter { it.zoneId == zoneID }.map {

@@ -8,22 +8,41 @@ struct ServiceCatalogView: View {
     @Environment(AppStore.self) private var store
 
     @State private var editingService: ServiceItem?
+    @State private var isAdding = false
+
+    /// Price list grouped by physical zone (zone → its services); services of
+    /// no zone (or of a removed zone) are listed last.
+    private var groups: [(title: String, services: [ServiceItem])] {
+        var result: [(String, [ServiceItem])] = Zones.activeZones(store.zones).map { zone in
+            (Zones.zoneTitle(zone.name), store.services.filter { Zones.serviceZoneID($0, zones: store.zones) == zone.id })
+        }
+        let rest = store.services.filter { Zones.serviceZoneID($0, zones: store.zones) == nil }
+        if !rest.isEmpty { result.append((L10n.t("Visos zonos", "All zones", "Все зоны"), rest)) }
+        return result.filter { !$0.1.isEmpty }
+    }
 
     var body: some View {
         ZStack {
             Theme.canvas.ignoresSafeArea()
 
             ScrollView {
-                VStack(spacing: 12) {
-                    ForEach(store.services) { service in
-                        Button {
-                            if store.can(.pricesEdit) {
-                                editingService = service
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(groups, id: \.title) { group in
+                        Text(group.title.uppercased())
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Theme.textSecondary)
+                            .padding(.top, 8)
+                            .padding(.leading, 4)
+                        ForEach(group.services) { service in
+                            Button {
+                                if store.can(.pricesEdit) {
+                                    editingService = service
+                                }
+                            } label: {
+                                ServiceRow(service: service, canEdit: store.can(.pricesEdit))
                             }
-                        } label: {
-                            ServiceRow(service: service, canEdit: store.can(.pricesEdit))
+                            .buttonStyle(.pressable)
                         }
-                        .buttonStyle(.pressable)
                     }
                 }
                 .padding(.horizontal, Theme.gutter)
@@ -36,8 +55,23 @@ struct ServiceCatalogView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Theme.canvas, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
+        .toolbar {
+            if store.can(.pricesEdit) {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        isAdding = true
+                    } label: {
+                        Label(L10n.t("Nauja paslauga", "New service", "Новая услуга"), systemImage: "plus")
+                    }
+                    .accessibilityIdentifier("services.add")
+                }
+            }
+        }
         .sheet(item: $editingService) { service in
             EditServiceSheet(service: service)
+        }
+        .sheet(isPresented: $isAdding) {
+            EditServiceSheet(service: ServiceItem(name: "", price: 0, hours: 2, steps: []), isNew: true)
         }
     }
 }
@@ -102,8 +136,10 @@ struct EditServiceSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     @State var service: ServiceItem
+    var isNew: Bool = false
     @State private var priceText: String = ""
     @State private var hoursText: String = ""
+    @State private var zoneID: String = ""
 
     var body: some View {
         NavigationStack {
@@ -112,11 +148,33 @@ struct EditServiceSheet: View {
 
                 ScrollView {
                     VStack(spacing: 14) {
+                        // 1. The physical zone where the service is done.
+                        VStack(alignment: .leading, spacing: 12) {
+                            SectionHeader(title: L10n.t("Zona", "Zone", "Зона"))
+                            Picker(L10n.t("Zona", "Zone", "Зона"), selection: $zoneID) {
+                                ForEach(Zones.activeZones(store.zones)) { zone in
+                                    Text(Zones.zoneTitle(zone.name)).tag(zone.id)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+                            .accessibilityIdentifier("service.zone")
+                        }
+                        .brandCard()
+
                         VStack(alignment: .leading, spacing: 12) {
                             SectionHeader(title: L10n.t("Paslauga", "Service", "Услуга"))
-                            Text(service.name)
-                                .font(.system(size: 16, weight: .semibold))
-                                .foregroundStyle(Theme.textPrimary)
+                            if isNew {
+                                TextField(L10n.t("Pavadinimas", "Name", "Название"), text: $service.name)
+                                    .font(.system(size: 16, weight: .semibold))
+                                    .padding(.horizontal, 14)
+                                    .frame(height: 50)
+                                    .background(Theme.surfaceElevated, in: .rect(cornerRadius: Theme.controlRadius))
+                                    .accessibilityIdentifier("service.name")
+                            } else {
+                                Text(service.name)
+                                    .font(.system(size: 16, weight: .semibold))
+                                    .foregroundStyle(Theme.textPrimary)
+                            }
                             Text(L10n.t("Kontroliniame sąraše etapų: \(service.steps.count)", "\(service.steps.count) steps in the checklist", "\(service.steps.count) этапов в чек-листе"))
                                 .font(.system(size: 12))
                                 .foregroundStyle(Theme.textTertiary)
@@ -170,6 +228,7 @@ struct EditServiceSheet: View {
                     Button(L10n.t("Išsaugoti", "Save", "Сохранить")) { save() }
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.accent)
+                        .disabled(zoneID.isEmpty || service.name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
             .toolbarBackground(Theme.canvas, for: .navigationBar)
@@ -180,6 +239,7 @@ struct EditServiceSheet: View {
         .onAppear {
             priceText = Formatters.moneyInput(service.price)
             hoursText = formatHours(service.hours)
+            zoneID = Zones.serviceZoneID(service, zones: store.zones) ?? Zones.activeZones(store.zones).first?.id ?? ""
         }
     }
 
@@ -196,7 +256,13 @@ struct EditServiceSheet: View {
         if let hours = Double(normalized), hours > 0, hours <= 12 {
             updated.hours = hours
         }
-        store.updateService(updated)
+        updated.zoneId = zoneID.isEmpty ? nil : zoneID
+        updated.name = updated.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if isNew {
+            store.addService(updated)
+        } else {
+            store.updateService(updated)
+        }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         dismiss()
     }

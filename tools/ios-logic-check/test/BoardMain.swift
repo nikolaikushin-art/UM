@@ -27,5 +27,16 @@ import Foundation
     let queue = Zones.zoneQueue(zoneID: "zone-klijavimas", bays: Zones.defaultBays(), jobs: today)
     check(queue.map(\.vehicle) == ["Sooner", "Later"], "zone queue: only this zone, earliest first")
     check(Zones.nextBooking(bayID: "bay-klijavimas-1", jobs: today)?.vehicle == "Later", "next booking in a bay")
+    // Services are linked to a physical zone.
+    func svc(_ name: String, _ zoneId: String? = nil) -> ServiceItem { ServiceItem(name: name, price: 0, hours: 1, steps: [], zoneId: zoneId) }
+    let dz = Zones.defaultZones()
+    check(Zones.serviceZoneID(svc("Išorės plovimas"), zones: dz) == "zone-plovykla", "wash → Plovykla")
+    check(Zones.serviceZoneID(svc("PPF apsauginė plėvelė"), zones: dz) == "zone-klijavimas", "PPF → Klijavimas")
+    check(Zones.serviceZoneID(svc("Keraminė danga"), zones: dz) == "zone-detailingas", "rest → Detailingas")
+    check(Zones.serviceZoneID(svc("Išorės plovimas", "zone-detailingas"), zones: dz) == "zone-detailingas", "chosen zone wins")
+    check(Zones.serviceZoneID(svc("Keraminė danga", "zone-gone"), zones: dz) == "zone-detailingas", "removed zone → name")
+    let list = [svc("Plovimas"), svc("Poliravimas"), svc("Spalvos keitimas plėvele")]
+    check(Zones.services(list, inZone: "zone-plovykla", zones: dz).map(\.name) == ["Plovimas"], "Plovykla services")
+    check(Zones.services(list, inZone: "zone-klijavimas", zones: dz).map(\.name) == ["Spalvos keitimas plėvele"], "Klijavimas services")
     print(failures == 0 ? "SWIFT BOARD: ALL PASS" : "SWIFT BOARD: \(failures) FAILED")
 } }

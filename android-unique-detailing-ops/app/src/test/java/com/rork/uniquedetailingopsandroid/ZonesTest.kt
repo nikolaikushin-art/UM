@@ -4,6 +4,7 @@ import com.rork.uniquedetailingopsandroid.data.DeleteCheck
 import com.rork.uniquedetailingopsandroid.data.Job
 import com.rork.uniquedetailingopsandroid.data.JobStatus
 import com.rork.uniquedetailingopsandroid.data.StructureError
+import com.rork.uniquedetailingopsandroid.data.ServiceItem
 import com.rork.uniquedetailingopsandroid.data.Zones
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -76,5 +77,19 @@ class ZonesTest {
         val jobs = listOf(job(0, bayId = "bay-plovykla-1"))
         assertTrue(Zones.bayConflicts(jobs, "bay-1", 10, 20).isEmpty())
         assertEquals(1, Zones.bayConflicts(jobs, "bay-plovykla-1", 15, 25).size)
+    }
+
+    @Test
+    fun servicesBelongToAZone() {
+        val zones = Zones.defaultZones()
+        fun svc(name: String, zoneId: String? = null) = ServiceItem(name = name, price = 0, hours = 1.0, steps = emptyList(), zoneId = zoneId)
+        assertEquals("zone-plovykla", Zones.serviceZoneID(svc("Išorės plovimas"), zones))
+        assertEquals("zone-klijavimas", Zones.serviceZoneID(svc("PPF apsauginė plėvelė"), zones))
+        assertEquals("zone-detailingas", Zones.serviceZoneID(svc("Keraminė danga"), zones))
+        assertEquals("zone-detailingas", Zones.serviceZoneID(svc("Išorės plovimas", "zone-detailingas"), zones))
+        assertEquals("zone-detailingas", Zones.serviceZoneID(svc("Keraminė danga", "zone-gone"), zones))
+        val list = listOf(svc("Plovimas"), svc("Poliravimas"), svc("Spalvos keitimas plėvele"))
+        assertEquals(listOf("Plovimas"), Zones.servicesInZone(list, "zone-plovykla", zones).map { it.name })
+        assertEquals(listOf("Spalvos keitimas plėvele"), Zones.servicesInZone(list, "zone-klijavimas", zones).map { it.name })
     }
 }

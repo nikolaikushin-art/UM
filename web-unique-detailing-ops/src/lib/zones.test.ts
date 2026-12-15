@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   activeZones, bayNameError, bookableBays, checkDeleteBay, checkDeleteZone, defaultBays, defaultZones, jobBayID,
-  legacyNumber, missingStructure, nextBayNames, placeLabel, reorder, workshopBoard, zoneBays, zoneDay, zoneNameError, type Bay,
+  legacyNumber, missingStructure, nextBayNames, placeLabel, reorder, serviceZoneID, servicesInZone, workshopBoard, zoneBays, zoneDay, zoneNameError, type Bay,
 } from "./zones";
 
 const job = (bay: number, status = "booked", bayId?: string) => ({ bay, status, end: "2026-12-13T12:00:00Z", bayId }) as never;
@@ -147,5 +147,23 @@ describe("zone day", () => {
     expect(result.done).toBe(1);
     expect(result.revenue).toBe(45000 + 10000 + 10000 + 10000);
     expect(result.queue.map((x: { start: string }) => new Date(x.start).getHours())).toEqual([13, 15]);
+  });
+
+  it("links each service to a physical zone: set in the price list, else inferred from the name", () => {
+    const zones = defaultZones();
+    const svc = (name: string, zoneId?: string | null) => ({ name, zoneId });
+    expect(serviceZoneID(svc("Išorės plovimas"), zones)).toBe("zone-plovykla");
+    expect(serviceZoneID(svc("PPF apsauginė plėvelė"), zones)).toBe("zone-klijavimas");
+    expect(serviceZoneID(svc("Keraminė danga"), zones)).toBe("zone-detailingas");
+    // A zone chosen in the price list wins over the name.
+    expect(serviceZoneID(svc("Išorės plovimas", "zone-detailingas"), zones)).toBe("zone-detailingas");
+    // A removed zone falls back to the name.
+    expect(serviceZoneID(svc("Keraminė danga", "zone-gone"), zones)).toBe("zone-detailingas");
+    const list = [svc("Plovimas"), svc("Poliravimas"), svc("Spalvos keitimas plėvele")];
+    expect(servicesInZone(list, "zone-plovykla", zones).map((entry) => entry.name)).toEqual(["Plovimas"]);
+    expect(servicesInZone(list, "zone-klijavimas", zones).map((entry) => entry.name)).toEqual(["Spalvos keitimas plėvele"]);
+    // Without the Detailingas zone, its services are offered in every zone.
+    const noDetailing = zones.filter((zone) => zone.id !== "zone-detailingas");
+    expect(servicesInZone(list, "zone-plovykla", noDetailing).map((entry) => entry.name)).toEqual(["Plovimas", "Poliravimas"]);
   });
 });

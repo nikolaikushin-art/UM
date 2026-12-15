@@ -1595,9 +1595,10 @@ final class AppStore {
         services.append(service)
         store.save(services, key: "services")
         logAudit(
-            .serviceAdded,
+            // priceChanged, as on web and Android: every device decodes it.
+            .priceChanged,
             object: service.name,
-            details: Formatters.money(service.price),
+            details: L10n.t("Pridėta paslauga · \(Formatters.money(service.price))", "Service added · \(Formatters.money(service.price))", "Добавлена услуга · \(Formatters.money(service.price))"),
             objectID: service.id
         )
     }
