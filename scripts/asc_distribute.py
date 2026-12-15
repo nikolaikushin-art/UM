@@ -58,14 +58,31 @@ if notes:
              "relationships": {"build": {"data": {"type": "builds", "id": bid}}}}})
 
 groups = call("GET", f"/apps/{APP_ID}/betaGroups").json().get("data", [])
+failed_groups = []
 for g in groups:
     a = g["attributes"]
     if a.get("isInternalGroup") and a.get("hasAccessToAllBuilds"):
         print("internal group", a["name"], "already gets every build")
         continue
-    r = call("POST", f"/betaGroups/{g['id']}/relationships/builds",
-             json={"data": [{"type": "builds", "id": bid}]})
-    print("added to", a["name"], "->", r.status_code)
+    # Right after processing Apple's API can answer 404 for a build it has just
+    # listed as VALID. Retry (both directions of the relationship) instead of
+    # reporting success while the group never received the build.
+    added = False
+    for attempt in range(12):
+        r = call("POST", f"/betaGroups/{g['id']}/relationships/builds",
+                 json={"data": [{"type": "builds", "id": bid}]})
+        if r.status_code < 300:
+            added = True
+            break
+        r = call("POST", f"/builds/{bid}/relationships/betaGroups",
+                 json={"data": [{"type": "betaGroups", "id": g["id"]}]})
+        if r.status_code < 300:
+            added = True
+            break
+        time.sleep(30)
+    print("added to", a["name"], "->", "OK" if added else "FAILED")
+    if not added:
+        failed_groups.append(a["name"])
 
 r = call("POST", "/betaAppReviewSubmissions", json={"data": {"type": "betaAppReviewSubmissions",
          "relationships": {"build": {"data": {"type": "builds", "id": bid}}}}})
@@ -73,3 +90,6 @@ print("beta review submission ->", r.status_code)
 
 detail = call("GET", f"/builds/{bid}/buildBetaDetail").json().get("data", {})
 print("external state:", detail.get("attributes", {}).get("externalBuildState"))
+
+if failed_groups:
+    sys.exit("build not added to: " + ", ".join(failed_groups))
