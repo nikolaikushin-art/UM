@@ -1,0 +1,764 @@
+Application, 0x109185180, pid: 5142, label: 'Unique Motorworks' <App element pid: 5142>
+  Window (Main), 0x109185040, {{0.0, 0.0}, {1032.0, 1376.0}} <AX element pid: 5142, elementOrHash.elementID: 4403037184.3>
+    Other, 0x109184f00, {{0.0, 0.0}, {1032.0, 1376.0}} <AX element pid: 5142, elementOrHash.elementID: 4408383488.4>
+      Other, 0x109184dc0, {{0.0, 0.0}, {1032.0, 1376.0}} <AX element pid: 5142, elementOrHash.elementID: 4410478976.5>
+        Other, 0x1091848c0, {{0.0, 0.0}, {1032.0, 1376.0}} <AX element pid: 5142, elementOrHash.elementID: 4403036160.6>
+          Other, 0x109184a00, {{0.0, 0.0}, {1032.0, 1376.0}} <AX element pid: 5142, elementOrHash.elementID: 4639301440.7>
+            Other, 0x109184b40, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4408286208.8>
+              Other, 0x109184c80, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4408260608.22>
+                Other, 0x109184780, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4642163776.48>
+                  Other, 0x109184640, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4411622272.62>
+                    Other, 0x109184500, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4657170144.67>
+                      Button, 0x1091843c0, {{897.0, 38.0}, {38.0, 40.0}}, identifier: 'assistant.open', label: 'Senis' <AX element pid: 5142, elementOrHash.elementID: 4657169344.72>
+                      Button, 0x109184280, {{936.0, 38.0}, {38.0, 40.0}}, identifier: 'header.notifications', label: 'Pranešimai' <AX element pid: 5142, elementOrHash.elementID: 4657169824.73>
+                        Image, 0x109184140, {{947.5, 49.5}, {15.5, 17.0}}, identifier: 'bell', label: 'Pranešimai' <AX element pid: 5142, elementOrHash.elementID: 4657169504.99>
+                        StaticText, 0x109184000, {{960.8, 42.0}, {6.5, 12.0}}, label: '7' <AX element pid: 5142, elementOrHash.elementID: 4657169664.100>
+                      Button, 0x10805f980, {{975.0, 38.0}, {38.0, 40.0}}, identifier: 'header.add', label: 'Pridėti' <AX element pid: 5142, elementOrHash.elementID: 4657169984.74>
+                      Image, 0x10805ebc0, {{29.5, 52.5}, {12.5, 11.5}}, identifier: 'calendar', label: 'Kalendorius' <AX element pid: 5142, elementOrHash.elementID: 4657169024.75>
+                      StaticText, 0x10805ed00, {{49.5, 50.0}, {114.5, 16.0}}, label: 'An, gruodžio 15 d.' <AX element pid: 5142, elementOrHash.elementID: 4657169184.76>
+                      ScrollView, 0x10805f0c0, {{0.0, 0.0}, {351.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4642029568.77>
+                        Other, 0x10805ef80, {{0.0, -272.5}, {351.0, 1584.0}} <AX element pid: 5142, elementOrHash.elementID: 4409297408.103>
+                          Other, 0x10805f5c0, {{16.0, -248.5}, {319.0, 1543.5}} <AX element pid: 5142, elementOrHash.elementID: 4648173728.172>
+                            StaticText, 0x10805fd40, {{16.0, -242.8}, {89.0, 15.0}}, label: 'gruodžio 15 d.' <AX element pid: 5142, elementOrHash.elementID: 4639301760.303>
+                            StaticText, 0x10805c780, {{130.7, -248.5}, {23.5, 14.5}}, label: 'Liko' <AX element pid: 5142, elementOrHash.elementID: 4639302080.304>
+                            StaticText, 0x10805cb40, {{245.3, -248.5}, {40.0, 14.5}}, label: 'Priimta' <AX element pid: 5142, elementOrHash.elementID: 4639302400.305>
+                            StaticText, 0x10805fe80, {{16.0, -224.8}, {85.5, 11.0}}, label: 'Šiandien · Antradienis' <AX element pid: 5142, elementOrHash.elementID: 4639301920.306>
+                            StaticText, 0x10805ee40, {{130.7, -231.0}, {49.0, 23.0}}, label: '5 iš 7' <AX element pid: 5142, elementOrHash.elementID: 4639302560.307>
+                            StaticText, 0x10805e1c0, {{245.3, -231.0}, {55.0, 23.0}}, label: '200 €' <AX element pid: 5142, elementOrHash.elementID: 4639302240.308>
+                            ScrollView, 0x10805f840, {{16.0, -190.0}, {319.0, 36.0}} <AX element pid: 5142, elementOrHash.elementID: 4411076608.309>
+                              Other, 0x10805fc00, {{16.0, -190.0}, {453.5, 36.0}} <AX element pid: 5142, elementOrHash.elementID: 4409294848.386>
+                                Button, 0x10805fac0, {{16.0, -190.0}, {55.5, 36.0}}, label: 'Visi' <AX element pid: 5142, elementOrHash.elementID: 4639302720.568>
+                                Button, 0x10805f480, {{79.5, -190.0}, {112.0, 36.0}}, label: 'Rezervacijos' <AX element pid: 5142, elementOrHash.elementID: 4639303040.569>
+                                Button, 0x10805f340, {{199.5, -190.0}, {87.5, 36.0}}, label: 'Studijoje' <AX element pid: 5142, elementOrHash.elementID: 4639303680.570>
+                                Button, 0x10805db80, {{295.0, -190.0}, {84.5, 36.0}}, label: 'Paruošti' <AX element pid: 5142, elementOrHash.elementID: 4639304480.571>
+                                Button, 0x10805e080, {{387.5, -190.0}, {82.0, 36.0}}, label: 'Atiduoti' <AX element pid: 5142, elementOrHash.elementID: 4639303840.572>
+                            Button, 0x10805df40, {{16.0, -142.0}, {319.0, 195.0}}, label: 'Porsche Macan, Greta Urbonaitė · HEV 808, Atiduotas, Detailingas · Boksas 1, 09:00–10:30, Detalus automobilio plovimas, 100%, Baigta etapų: 4/4, 70 €', Selected <AX element pid: 5142, elementOrHash.elementID: 4643673408.310>
+                              StaticText, 0x10805dcc0, {{134.0, -128.0}, {82.5, 20.5}}, label: 'Porsche Macan' <AX element pid: 5142, elementOrHash.elementID: 4639304160.387>
+                              StaticText, 0x10805e440, {{260.0, -124.0}, {53.0, 13.5}}, label: 'Atiduotas' <AX element pid: 5142, elementOrHash.elementID: 4639304800.388>
+                              StaticText, 0x10805e6c0, {{134.0, -104.5}, {93.0, 14.5}}, label: 'Greta Urbonaitė · HEV 808' <AX element pid: 5142, elementOrHash.elementID: 4639304960.389>
+                              Image, 0x10805d180, {{62.0, -80.0}, {28.0, 22.0}}, identifier: 'car.fill', label: 'Automobilis' <AX element pid: 5142, elementOrHash.elementID: 4639304000.390>
+                              Image, 0x10805f700, {{135.0, -79.5}, {12.0, 11.5}}, identifier: 'building.columns', label: 'Pastatas Su Kolonomis' <AX element pid: 5142, elementOrHash.elementID: 4639303200.391>
+                              StaticText, 0x10805d040, {{155.0, -82.0}, {131.0, 16.0}}, label: 'Detailingas · Boksas 1' <AX element pid: 5142, elementOrHash.elementID: 4639305120.392>
+                              Image, 0x10805d400, {{135.5, -58.5}, {11.0, 11.0}}, identifier: 'clock', label: 'Laikrodis' <AX element pid: 5142, elementOrHash.elementID: 4643668128.393>
+                              StaticText, 0x10805ea80, {{155.0, -61.0}, {78.0, 16.0}}, label: '09:00–10:30' <AX element pid: 5142, elementOrHash.elementID: 4643668448.394>
+                              Image, 0x10805e800, {{134.5, -38.5}, {13.5, 13.5}}, identifier: 'wrench.and.screwdriver', label: 'Sukryžiuoti Veržliaraktis Ir Atsuktuvas' <AX element pid: 5142, elementOrHash.elementID: 4643668288.395>
+                              StaticText, 0x10805e940, {{155.0, -40.0}, {163.0, 16.0}}, label: 'Detalus automobilio plovimas' <AX element pid: 5142, elementOrHash.elementID: 4643667968.396>
+                              StaticText, 0x10805d680, {{285.0, -14.0}, {36.0, 14.5}}, label: '100%' <AX element pid: 5142, elementOrHash.elementID: 4643680928.397>
+                              Image, 0x10805d540, {{31.5, 22.5}, {15.0, 15.0}}, identifier: 'checkmark.circle.fill', label: 'Pasirinkta', Selected <AX element pid: 5142, elementOrHash.elementID: 4643668768.398>
+                              StaticText, 0x105263980, {{56.0, 22.0}, {107.0, 16.0}}, label: 'Baigta etapų: 4/4' <AX element pid: 5142, elementOrHash.elementID: 4643669568.399>
+                              StaticText, 0x105263840, {{274.5, 22.0}, {29.0, 16.0}}, label: '70 €' <AX element pid: 5142, elementOrHash.elementID: 4643669248.400>
+                              Image, 0x105263200, {{314.0, 24.5}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Pirmyn' <AX element pid: 5142, elementOrHash.elementID: 4643669728.401>
+                            Button, 0x105263d40, {{16.0, 65.0}, {319.0, 195.0}}, label: 'BMW X5, Jonas Petraitis · KLM 123, Vykdoma, Detailingas · Boksas 2, 09:30–12:00, Detalus automobilio valymas, 40%, Baigta etapų: 2/5, 90 €' <AX element pid: 5142, elementOrHash.elementID: 4643676128.311>
+                              StaticText, 0x105263ac0, {{134.0, 79.0}, {70.0, 20.5}}, label: 'BMW X5' <AX element pid: 5142, elementOrHash.elementID: 4643673568.402>
+                              StaticText, 0x105261540, {{262.0, 83.0}, {51.0, 13.5}}, label: 'Vykdoma' <AX element pid: 5142, elementOrHash.elementID: 4643674048.403>
+                              StaticText, 0x105261400, {{134.0, 102.5}, {100.0, 14.5}}, label: 'Jonas Petraitis · KLM 123' <AX element pid: 5142, elementOrHash.elementID: 4643673888.404>
+                              Image, 0x105263c00, {{62.0, 127.0}, {28.0, 22.0}}, identifier: 'car.fill', label: 'Automobilis' <AX element pid: 5142, elementOrHash.elementID: 4643671008.405>
+                              Image, 0x109236f80, {{135.0, 127.5}, {12.0, 11.5}}, identifier: 'building.columns', label: 'Pastatas Su Kolonomis' <AX element pid: 5142, elementOrHash.elementID: 4643673728.406>
+                              StaticText, 0x109235540, {{155.0, 125.0}, {133.0, 16.0}}, label: 'Detailingas · Boksas 2' <AX element pid: 5142, elementOrHash.elementID: 4643674208.407>
+                              Image, 0x109234000, {{135.5, 148.5}, {11.0, 11.0}}, identifier: 'clock', label: 'Laikrodis' <AX element pid: 5142, elementOrHash.elementID: 4643674368.408>
+                              StaticText, 0x109237340, {{155.0, 146.0}, {77.5, 16.0}}, label: '09:30–12:00' <AX element pid: 5142, elementOrHash.elementID: 4643674528.409>
+                              Image, 0x1092370c0, {{134.5, 168.5}, {13.5, 13.5}}, identifier: 'wrench.and.screwdriver', label: 'Sukryžiuoti Veržliaraktis Ir Atsuktuvas' <AX element pid: 5142, elementOrHash.elementID: 4643674688.410>
+                              StaticText, 0x1092375c0, {{155.0, 167.0}, {158.5, 16.0}}, label: 'Detalus automobilio valymas' <AX element pid: 5142, elementOrHash.elementID: 4643674848.411>
+                              StaticText, 0x109237e80, {{293.0, 193.0}, {28.0, 14.5}}, label: '40%' <AX element pid: 5142, elementOrHash.elementID: 4643675008.412>
+                              Image, 0x109236d00, {{31.5, 229.5}, {15.0, 15.0}}, identifier: 'circle', label: 'Apskritimas' <AX element pid: 5142, elementOrHash.elementID: 4643675328.413>
+                              StaticText, 0x109236e40, {{56.0, 229.0}, {106.0, 16.0}}, label: 'Baigta etapų: 2/5' <AX element pid: 5142, elementOrHash.elementID: 4643675488.414>
+                              StaticText, 0x109237840, {{274.5, 229.0}, {29.0, 16.0}}, label: '90 €' <AX element pid: 5142, elementOrHash.elementID: 4643675168.415>
+                              Image, 0x109237ac0, {{314.0, 231.5}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Pirmyn' <AX element pid: 5142, elementOrHash.elementID: 4643675808.416>
+                            Button, 0x109237c00, {{16.0, 272.0}, {319.0, 195.0}}, label: 'Mercedes C-Class, Agnė Kazlauskienė · EVA 777, Priimtas, Detailingas · Boksas 1, 11:00–12:30, Automobilių kėbulo poliravimas, 0%, Baigta etapų: 0/4, 340 €' <AX element pid: 5142, elementOrHash.elementID: 4643679168.312>
+                              StaticText, 0x109237d40, {{134.0, 286.0}, {96.5, 20.5}}, label: 'Mercedes C-Class' <AX element pid: 5142, elementOrHash.elementID: 4643675648.417>
+                              StaticText, 0x109237700, {{267.5, 290.0}, {45.5, 13.5}}, label: 'Priimtas' <AX element pid: 5142, elementOrHash.elementID: 4643676608.418>
+                              StaticText, 0x109237200, {{134.0, 309.5}, {102.5, 14.5}}, label: 'Agnė Kazlauskienė · EVA 777' <AX element pid: 5142, elementOrHash.elementID: 4643676448.419>
+                              Image, 0x109237980, {{62.0, 334.0}, {28.0, 22.0}}, identifier: 'car.fill', label: 'Automobilis' <AX element pid: 5142, elementOrHash.elementID: 4643675968.420>
+                              Image, 0x109236940, {{135.0, 334.5}, {12.0, 11.5}}, identifier: 'building.columns', label: 'Pastatas Su Kolonomis' <AX element pid: 5142, elementOrHash.elementID: 4643676288.421>
+                              StaticText, 0x109236a80, {{155.0, 332.0}, {131.0, 16.0}}, label: 'Detailingas · Boksas 1' <AX element pid: 5142, elementOrHash.elementID: 4643677728.422>
+                              Image, 0x109236bc0, {{135.5, 355.5}, {11.0, 11.0}}, identifier: 'clock', label: 'Laikrodis' <AX element pid: 5142, elementOrHash.elementID: 4643677248.423>
+                              StaticText, 0x10918c000, {{155.0, 353.0}, {73.5, 16.0}}, label: '11:00–12:30' <AX element pid: 5142, elementOrHash.elementID: 4643676768.424>
+                              Image, 0x10918c140, {{134.5, 375.5}, {13.5, 13.5}}, identifier: 'wrench.and.screwdriver', label: 'Sukryžiuoti Veržliaraktis Ir Atsuktuvas' <AX element pid: 5142, elementOrHash.elementID: 4643678208.425>
+                              StaticText, 0x10918c280, {{155.0, 374.0}, {163.5, 16.0}}, label: 'Automobilių kėbulo poliravimas' <AX element pid: 5142, elementOrHash.elementID: 4643677888.426>
+                              StaticText, 0x10918c3c0, {{301.0, 400.0}, {20.0, 14.5}}, label: '0%' <AX element pid: 5142, elementOrHash.elementID: 4643678368.427>
+                              Image, 0x10918c500, {{31.5, 436.5}, {15.0, 15.0}}, identifier: 'circle', label: 'Apskritimas' <AX element pid: 5142, elementOrHash.elementID: 4643678048.428>
+                              StaticText, 0x10918c640, {{56.0, 436.0}, {106.5, 16.0}}, label: 'Baigta etapų: 0/4' <AX element pid: 5142, elementOrHash.elementID: 4643678528.429>
+                              StaticText, 0x10918c780, {{266.0, 436.0}, {37.5, 16.0}}, label: '340 €' <AX element pid: 5142, elementOrHash.elementID: 4643678688.430>
+                              Image, 0x10918c8c0, {{314.0, 438.5}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Pirmyn' <AX element pid: 5142, elementOrHash.elementID: 4643679008.431>
+                            Button, 0x10918ca00, {{16.0, 479.0}, {319.0, 195.0}}, label: 'Mercedes-Benz GLE, Mindaugas Butkus · KRP 440, Atiduotas, Detailingas · Boksas 2, 13:00–14:15, Žibintų priežiūra, 100%, Baigta etapų: 4/4, 150 €', Selected <AX element pid: 5142, elementOrHash.elementID: 4643682368.313>
+                              StaticText, 0x10918cb40, {{134.0, 493.0}, {96.5, 20.5}}, label: 'Mercedes-Benz GLE' <AX element pid: 5142, elementOrHash.elementID: 4643679328.432>
+                              StaticText, 0x10918cc80, {{260.0, 497.0}, {53.0, 13.5}}, label: 'Atiduotas' <AX element pid: 5142, elementOrHash.elementID: 4643679808.433>
+                              StaticText, 0x10918cdc0, {{134.0, 516.5}, {94.0, 14.5}}, label: 'Mindaugas Butkus · KRP 440' <AX element pid: 5142, elementOrHash.elementID: 4643679648.434>
+                              Image, 0x10918cf00, {{62.0, 541.0}, {28.0, 22.0}}, identifier: 'car.fill', label: 'Automobilis' <AX element pid: 5142, elementOrHash.elementID: 4643678848.435>
+                              Image, 0x10918d040, {{135.0, 541.5}, {12.0, 11.5}}, identifier: 'building.columns', label: 'Pastatas Su Kolonomis' <AX element pid: 5142, elementOrHash.elementID: 4643679968.436>
+                              StaticText, 0x10918d180, {{155.0, 539.0}, {133.0, 16.0}}, label: 'Detailingas · Boksas 2' <AX element pid: 5142, elementOrHash.elementID: 4643680128.437>
+                              Image, 0x10918d2c0, {{135.5, 562.5}, {11.0, 11.0}}, identifier: 'clock', label: 'Laikrodis' <AX element pid: 5142, elementOrHash.elementID: 4643679488.438>
+                              StaticText, 0x10918d400, {{155.0, 560.0}, {73.5, 16.0}}, label: '13:00–14:15' <AX element pid: 5142, elementOrHash.elementID: 4643680288.439>
+                              Image, 0x10918d540, {{134.5, 582.5}, {13.5, 13.5}}, identifier: 'wrench.and.screwdriver', label: 'Sukryžiuoti Veržliaraktis Ir Atsuktuvas' <AX element pid: 5142, elementOrHash.elementID: 4643680448.440>
+                              StaticText, 0x10918d680, {{155.0, 581.0}, {99.0, 16.0}}, label: 'Žibintų priežiūra' <AX element pid: 5142, elementOrHash.elementID: 4643680768.441>
+                              StaticText, 0x10918d7c0, {{285.0, 607.0}, {36.0, 14.5}}, label: '100%' <AX element pid: 5142, elementOrHash.elementID: 4643681408.442>
+                              Image, 0x10918d900, {{31.5, 643.5}, {15.0, 15.0}}, identifier: 'checkmark.circle.fill', label: 'Pasirinkta', Selected <AX element pid: 5142, elementOrHash.elementID: 4643681568.443>
+                              StaticText, 0x10918da40, {{56.0, 643.0}, {107.0, 16.0}}, label: 'Baigta etapų: 4/4' <AX element pid: 5142, elementOrHash.elementID: 4643681728.444>
+                              StaticText, 0x10918db80, {{266.0, 643.0}, {37.5, 16.0}}, label: '150 €' <AX element pid: 5142, elementOrHash.elementID: 4643682048.445>
+                              Image, 0x10918dcc0, {{314.0, 645.5}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Pirmyn' <AX element pid: 5142, elementOrHash.elementID: 4643682208.446>
+                            Button, 0x10918de00, {{16.0, 686.0}, {319.0, 195.0}}, label: 'Audi Q7, Lukas Jankauskas · JNK 500, Užregistruotas, Detailingas · Boksas 3, 13:15–15:00, Cheminis salono valymas, 0%, Baigta etapų: 0/6, 180 €' <AX element pid: 5142, elementOrHash.elementID: 4411957056.314>
+                              StaticText, 0x10918df40, {{134.0, 700.0}, {63.5, 20.5}}, label: 'Audi Q7' <AX element pid: 5142, elementOrHash.elementID: 4643682688.447>
+                              StaticText, 0x10918e080, {{248.5, 704.0}, {64.5, 26.5}}, label: 'Užregistruotas' <AX element pid: 5142, elementOrHash.elementID: 4411952096.448>
+                              StaticText, 0x10918e1c0, {{134.0, 723.5}, {86.5, 14.5}}, label: 'Lukas Jankauskas · JNK 500' <AX element pid: 5142, elementOrHash.elementID: 4643682848.449>
+                              Image, 0x10918e300, {{62.0, 748.0}, {28.0, 22.0}}, identifier: 'car.fill', label: 'Automobilis' <AX element pid: 5142, elementOrHash.elementID: 4643682528.450>
+                              Image, 0x10918e440, {{135.0, 748.5}, {12.0, 11.5}}, identifier: 'building.columns', label: 'Pastatas Su Kolonomis' <AX element pid: 5142, elementOrHash.elementID: 4411950176.451>
+                              StaticText, 0x10918e580, {{155.0, 746.0}, {133.5, 16.0}}, label: 'Detailingas · Boksas 3' <AX element pid: 5142, elementOrHash.elementID: 4411952576.452>
+                              Image, 0x10918e6c0, {{135.5, 769.5}, {11.0, 11.0}}, identifier: 'clock', label: 'Laikrodis' <AX element pid: 5142, elementOrHash.elementID: 4411952896.453>
+                              StaticText, 0x10918e800, {{155.0, 767.0}, {73.5, 16.0}}, label: '13:15–15:00' <AX element pid: 5142, elementOrHash.elementID: 4411953216.454>
+                              Image, 0x10918e940, {{134.5, 789.5}, {13.5, 13.5}}, identifier: 'wrench.and.screwdriver', label: 'Sukryžiuoti Veržliaraktis Ir Atsuktuvas' <AX element pid: 5142, elementOrHash.elementID: 4411953376.455>
+                              StaticText, 0x10918ea80, {{155.0, 788.0}, {152.0, 16.0}}, label: 'Cheminis salono valymas' <AX element pid: 5142, elementOrHash.elementID: 4411956096.456>
+                              StaticText, 0x10918ebc0, {{301.0, 814.0}, {20.0, 14.5}}, label: '0%' <AX element pid: 5142, elementOrHash.elementID: 4411956416.457>
+                              Image, 0x10918ed00, {{31.5, 850.5}, {15.0, 15.0}}, identifier: 'circle', label: 'Apskritimas' <AX element pid: 5142, elementOrHash.elementID: 4411956256.458>
+                              StaticText, 0x10918ee40, {{56.0, 850.0}, {107.0, 16.0}}, label: 'Baigta etapų: 0/6' <AX element pid: 5142, elementOrHash.elementID: 4411956736.459>
+                              StaticText, 0x10918ef80, {{266.0, 850.0}, {37.5, 16.0}}, label: '180 €' <AX element pid: 5142, elementOrHash.elementID: 4411956576.460>
+                              Image, 0x10918f0c0, {{314.0, 852.5}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Pirmyn' <AX element pid: 5142, elementOrHash.elementID: 4411956896.461>
+                            Button, 0x10918f200, {{16.0, 893.0}, {319.0, 195.0}}, label: 'Toyota Camry, Ieva Paulauskienė · MTR 789, Užregistruotas, Detailingas · Boksas 1, 15:30–17:00, Automobilių salono ozonavimas, 0%, Baigta etapų: 0/5, 45 €' <AX element pid: 5142, elementOrHash.elementID: 4411960896.315>
+                              StaticText, 0x10918f340, {{134.0, 907.0}, {86.5, 20.5}}, label: 'Toyota Camry' <AX element pid: 5142, elementOrHash.elementID: 4411955776.462>
+                              StaticText, 0x10918f480, {{248.5, 911.0}, {64.5, 26.5}}, label: 'Užregistruotas' <AX element pid: 5142, elementOrHash.elementID: 4411957696.463>
+                              StaticText, 0x10918f5c0, {{134.0, 930.5}, {86.5, 14.5}}, label: 'Ieva Paulauskienė · MTR 789' <AX element pid: 5142, elementOrHash.elementID: 4411957376.464>
+                              Image, 0x10918f700, {{62.0, 955.0}, {28.0, 22.0}}, identifier: 'car.fill', label: 'Automobilis' <AX element pid: 5142, elementOrHash.elementID: 4411957216.465>
+                              Image, 0x10918f840, {{135.0, 955.5}, {12.0, 11.5}}, identifier: 'building.columns', label: 'Pastatas Su Kolonomis' <AX element pid: 5142, elementOrHash.elementID: 4411957536.466>
+                              StaticText, 0x10918f980, {{155.0, 953.0}, {131.0, 16.0}}, label: 'Detailingas · Boksas 1' <AX element pid: 5142, elementOrHash.elementID: 4411957856.467>
+                              Image, 0x10918fac0, {{135.5, 976.5}, {11.0, 11.0}}, identifier: 'clock', label: 'Laikrodis' <AX element pid: 5142, elementOrHash.elementID: 4411958336.468>
+                              StaticText, 0x10918fc00, {{155.0, 974.0}, {74.5, 16.0}}, label: '15:30–17:00' <AX element pid: 5142, elementOrHash.elementID: 4411958496.469>
+                              Image, 0x10918fd40, {{134.5, 996.5}, {13.5, 13.5}}, identifier: 'wrench.and.screwdriver', label: 'Sukryžiuoti Veržliaraktis Ir Atsuktuvas' <AX element pid: 5142, elementOrHash.elementID: 4411958176.470>
+                              StaticText, 0x10918fe80, {{155.0, 995.0}, {165.5, 16.0}}, label: 'Automobilių salono ozonavimas' <AX element pid: 5142, elementOrHash.elementID: 4411958016.471>
+                              StaticText, 0x1091a8000, {{301.0, 1021.0}, {20.0, 14.5}}, label: '0%' <AX element pid: 5142, elementOrHash.elementID: 4411958976.472>
+                              Image, 0x1091a8140, {{31.5, 1057.5}, {15.0, 15.0}}, identifier: 'circle', label: 'Apskritimas' <AX element pid: 5142, elementOrHash.elementID: 4411958656.473>
+                              StaticText, 0x1091a8280, {{56.0, 1057.0}, {106.5, 16.0}}, label: 'Baigta etapų: 0/5' <AX element pid: 5142, elementOrHash.elementID: 4411959456.474>
+                              StaticText, 0x1091a83c0, {{274.5, 1057.0}, {29.0, 16.0}}, label: '45 €' <AX element pid: 5142, elementOrHash.elementID: 4411959136.475>
+                              Image, 0x1091a8500, {{314.0, 1059.5}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Pirmyn' <AX element pid: 5142, elementOrHash.elementID: 4411958816.476>
+                            Button, 0x1091a8640, {{16.0, 1100.0}, {319.0, 195.0}}, label: 'Porsche Cayenne, Paulius Žukauskas · UMW 300, Užregistruotas, Detailingas · Boksas 3, 16:00–18:30, Keramikinių NANO dangų dengimas, 0%, Baigta etapų: 0/5, 550 €' <AX element pid: 5142, elementOrHash.elementID: 4402200576.316>
+                              StaticText, 0x1091a8780, {{134.0, 1114.0}, {82.5, 20.5}}, label: 'Porsche Cayenne' <AX element pid: 5142, elementOrHash.elementID: 4411961376.477>
+                              StaticText, 0x1091a88c0, {{248.5, 1118.0}, {64.5, 26.5}}, label: 'Užregistruotas' <AX element pid: 5142, elementOrHash.elementID: 4411962176.478>
+                              StaticText, 0x1091a8a00, {{134.0, 1137.5}, {81.5, 14.5}}, label: 'Paulius Žukauskas · UMW 300' <AX element pid: 5142, elementOrHash.elementID: 4411961216.479>
+                              Image, 0x1091a8b40, {{62.0, 1162.0}, {28.0, 22.0}}, identifier: 'car.fill', label: 'Automobilis' <AX element pid: 5142, elementOrHash.elementID: 4411959296.480>
+                              Image, 0x1091a8c80, {{135.0, 1162.5}, {12.0, 11.5}}, identifier: 'building.columns', label: 'Pastatas Su Kolonomis' <AX element pid: 5142, elementOrHash.elementID: 4411961536.481>
+                              StaticText, 0x1091a8dc0, {{155.0, 1160.0}, {133.5, 16.0}}, label: 'Detailingas · Boksas 3' <AX element pid: 5142, elementOrHash.elementID: 4411962016.482>
+                              Image, 0x1091a8f00, {{135.5, 1183.5}, {11.0, 11.0}}, identifier: 'clock', label: 'Laikrodis' <AX element pid: 5142, elementOrHash.elementID: 4411963776.483>
+                              StaticText, 0x1091a9040, {{155.0, 1181.0}, {76.0, 16.0}}, label: '16:00–18:30' <AX element pid: 5142, elementOrHash.elementID: 4411962496.484>
+                              Image, 0x1091a9180, {{134.5, 1203.5}, {13.5, 13.5}}, identifier: 'wrench.and.screwdriver', label: 'Sukryžiuoti Veržliaraktis Ir Atsuktuvas' <AX element pid: 5142, elementOrHash.elementID: 4411963936.485>
+                              StaticText, 0x1091a92c0, {{155.0, 1202.0}, {163.5, 16.0}}, label: 'Keramikinių NANO dangų dengimas' <AX element pid: 5142, elementOrHash.elementID: 4659445536.486>
+                              StaticText, 0x1091a9400, {{301.0, 1228.0}, {20.0, 14.5}}, label: '0%' <AX element pid: 5142, elementOrHash.elementID: 4659444896.487>
+                              Image, 0x1091a9540, {{31.5, 1264.5}, {15.0, 15.0}}, identifier: 'circle', label: 'Apskritimas' <AX element pid: 5142, elementOrHash.elementID: 4659445376.488>
+                              StaticText, 0x1091a9680, {{56.0, 1264.0}, {106.5, 16.0}}, label: 'Baigta etapų: 0/5' <AX element pid: 5142, elementOrHash.elementID: 4659441696.489>
+                              StaticText, 0x1091a97c0, {{266.0, 1264.0}, {37.5, 16.0}}, label: '550 €' <AX element pid: 5142, elementOrHash.elementID: 4659437216.490>
+                              Image, 0x1091a9900, {{314.0, 1266.5}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Pirmyn' <AX element pid: 5142, elementOrHash.elementID: 4402214496.491>
+                        Other, 0x1091a9a40, {{0.0, 0.0}, {351.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4632291840.101>
+                          Other, 0x1091a9b80, {{0.0, 0.0}, {351.0, 72.0}} <AX element pid: 5142, elementOrHash.elementID: 4659671744.170>
+                        Other, 0x1091a9cc0, {{0.0, 0.0}, {351.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4632291392.102>
+                          Other, 0x1091a9e00, {{0.0, 0.0}, {351.0, 72.0}} <AX element pid: 5142, elementOrHash.elementID: 4642666880.171>
+                        Other, 0x1091a9f40, {{318.0, 88.0}, {30.0, 1050.0}}, label: 'Vertical scroll bar, 2 pages', value: 68% <AX element pid: 5142, elementOrHash.elementID: 4408976896.104>
+                        Other, 0x1091aa080, {{318.0, 88.0}, {30.0, 1050.0}}, label: 'Vertical scroll bar, 2 pages', value: 68% <AX element pid: 5142, elementOrHash.elementID: 4408976896.104>
+                      ScrollView, 0x1091aa1c0, {{352.0, 0.0}, {680.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4642038784.78>
+                        Other, 0x1091aa300, {{352.0, 0.0}, {680.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4642172736.105>
+                          Other, 0x1091aa440, {{352.0, 0.0}, {680.0, 72.0}} <AX element pid: 5142, elementOrHash.elementID: 4659673088.173>
+                        Other, 0x1091aa580, {{352.0, 0.0}, {680.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4642172288.106>
+                          Other, 0x1091aa6c0, {{352.0, 0.0}, {680.0, 72.0}} <AX element pid: 5142, elementOrHash.elementID: 4662903424.174>
+                        Other, 0x1091aa800, {{352.0, 88.0}, {680.0, 2011.0}} <AX element pid: 5142, elementOrHash.elementID: 4409183232.107>
+                          StaticText, 0x1091aa940, {{382.0, 220.0}, {336.5, 26.5}}, label: 'Porsche Macan · Greta Urbonaitė' <AX element pid: 5142, elementOrHash.elementID: 4648175488.175>
+                          StaticText, 0x1091aaa80, {{382.0, 257.2}, {134.5, 16.0}}, label: 'Detailingas · Boksas 1' <AX element pid: 5142, elementOrHash.elementID: 4648175968.176>
+                          StaticText, 0x1091aabc0, {{524.5, 255.0}, {5.0, 20.5}}, label: '·' <AX element pid: 5142, elementOrHash.elementID: 4648176128.177>
+                          StaticText, 0x1091aad00, {{537.5, 257.2}, {56.5, 16.0}}, label: 'HEV 808' <AX element pid: 5142, elementOrHash.elementID: 4648176288.178>
+                          StaticText, 0x1091aae40, {{610.0, 258.5}, {53.0, 13.5}}, label: 'Atiduotas' <AX element pid: 5142, elementOrHash.elementID: 4648176448.179>
+                          StaticText, 0x1091aaf80, {{378.0, 304.0}, {47.5, 13.5}}, label: 'Paslauga' <AX element pid: 5142, elementOrHash.elementID: 4648183008.180>
+                          StaticText, 0x1091ab0c0, {{594.3, 304.0}, {33.5, 13.5}}, label: 'Laikas' <AX element pid: 5142, elementOrHash.elementID: 4648183488.181>
+                          StaticText, 0x1091ab200, {{810.7, 304.0}, {33.5, 13.5}}, label: 'Iš viso' <AX element pid: 5142, elementOrHash.elementID: 4648183648.182>
+                          StaticText, 0x1091ab340, {{378.0, 320.5}, {185.5, 16.0}}, label: 'Detalus automobilio plovimas' <AX element pid: 5142, elementOrHash.elementID: 4648183168.183>
+                          StaticText, 0x1091ab480, {{594.3, 320.5}, {82.5, 16.0}}, label: '09:00–10:30' <AX element pid: 5142, elementOrHash.elementID: 4648183328.184>
+                          StaticText, 0x1091ab5c0, {{810.7, 320.5}, {28.5, 16.0}}, label: '70 €' <AX element pid: 5142, elementOrHash.elementID: 4648183808.185>
+                          StaticText, 0x1091ab700, {{382.0, 364.5}, {104.5, 20.5}}, label: 'Darbų etapai' <AX element pid: 5142, elementOrHash.elementID: 4648184128.186>
+                          StaticText, 0x1091ab840, {{924.5, 368.0}, {77.5, 16.0}}, label: 'Baigta 4 iš 4' <AX element pid: 5142, elementOrHash.elementID: 4648184288.187>
+                          StaticText, 0x1091ab980, {{962.5, 405.0}, {39.5, 16.0}}, label: '100%' <AX element pid: 5142, elementOrHash.elementID: 4648183968.188>
+                          Button, 0x1091abac0, {{382.0, 443.0}, {24.0, 24.0}}, identifier: 'checkmark', label: 'Atšaukti etapą Kėbulo plovimas', Selected <AX element pid: 5142, elementOrHash.elementID: 4648184448.189>
+                          StaticText, 0x1091abc00, {{418.0, 446.0}, {115.0, 18.0}}, label: 'Kėbulo plovimas' <AX element pid: 5142, elementOrHash.elementID: 4648184768.190>
+                          StaticText, 0x1091abd40, {{955.0, 447.0}, {47.0, 16.0}}, label: '14 min.' <AX element pid: 5142, elementOrHash.elementID: 4648184608.191>
+                          Button, 0x1091abe80, {{382.0, 487.5}, {24.0, 24.0}}, identifier: 'checkmark', label: 'Atšaukti etapą Džiovinimas', Selected <AX element pid: 5142, elementOrHash.elementID: 4648185248.192>
+                          StaticText, 0x1091b4000, {{418.0, 490.5}, {84.5, 18.0}}, label: 'Džiovinimas' <AX element pid: 5142, elementOrHash.elementID: 4648185568.193>
+                          StaticText, 0x1091b4140, {{963.5, 491.5}, {38.5, 16.0}}, label: '9 min.' <AX element pid: 5142, elementOrHash.elementID: 4648185728.194>
+                          Button, 0x1091b4280, {{382.0, 532.0}, {24.0, 24.0}}, identifier: 'checkmark', label: 'Atšaukti etapą Ratlankių valymas', Selected <AX element pid: 5142, elementOrHash.elementID: 4648185408.195>
+                          StaticText, 0x1091b43c0, {{418.0, 535.0}, {126.5, 18.0}}, label: 'Ratlankių valymas' <AX element pid: 5142, elementOrHash.elementID: 4648185888.196>
+                          StaticText, 0x1091b4500, {{955.0, 536.0}, {47.0, 16.0}}, label: '16 min.' <AX element pid: 5142, elementOrHash.elementID: 4648186208.197>
+                          Button, 0x1091b4640, {{382.0, 576.5}, {24.0, 24.0}}, identifier: 'checkmark', label: 'Atšaukti etapą Galutinė apžiūra', Selected <AX element pid: 5142, elementOrHash.elementID: 4648186048.198>
+                          StaticText, 0x1091b4780, {{418.0, 579.5}, {114.0, 18.0}}, label: 'Galutinė apžiūra' <AX element pid: 5142, elementOrHash.elementID: 4648186368.199>
+                          StaticText, 0x1091b48c0, {{963.5, 580.5}, {38.5, 16.0}}, label: '6 min.' <AX element pid: 5142, elementOrHash.elementID: 4648186528.200>
+                          Image, 0x1091b4a00, {{383.0, 624.0}, {12.0, 12.0}}, identifier: 'timer', label: 'Laikmatis' <AX element pid: 5142, elementOrHash.elementID: 4648186848.201>
+                          StaticText, 0x1091b4b40, {{402.0, 622.5}, {124.5, 14.5}}, label: 'Iš viso darbe: 45 min.' <AX element pid: 5142, elementOrHash.elementID: 4648187008.202>
+                          StaticText, 0x1091b4c80, {{382.0, 679.8}, {190.0, 20.5}}, label: 'Panaudotos medžiagos' <AX element pid: 5142, elementOrHash.elementID: 4648186688.203>
+                          Button, 0x1091b4dc0, {{939.0, 679.0}, {63.0, 30.0}}, label: 'Pridėti' <AX element pid: 5142, elementOrHash.elementID: 4648187168.204>
+                          StaticText, 0x1091b4f00, {{382.0, 727.0}, {393.5, 16.0}}, label: 'Medžiagos dar nenurašytos. Nurašymas sumažina sandėlio likutį.' <AX element pid: 5142, elementOrHash.elementID: 4648187488.205>
+                          StaticText, 0x1091b5040, {{382.0, 791.0}, {173.5, 20.5}}, label: 'Nuotraukos prieš / po' <AX element pid: 5142, elementOrHash.elementID: 4648187648.206>
+                          StaticText, 0x1091b5180, {{953.5, 794.5}, {48.5, 16.0}}, label: '0 nuotr.' <AX element pid: 5142, elementOrHash.elementID: 4648187808.207>
+                          StaticText, 0x1091b52c0, {{382.0, 831.5}, {30.0, 14.5}}, label: 'Prieš' <AX element pid: 5142, elementOrHash.elementID: 4648187968.208>
+                          ScrollView, 0x1091b5400, {{382.0, 854.0}, {620.0, 84.0}} <AX element pid: 5142, elementOrHash.elementID: 4642032640.209>
+                            Other, 0x1091b5540, {{382.0, 854.0}, {218.0, 84.0}} <AX element pid: 5142, elementOrHash.elementID: 4408866304.317>
+                              Button, 0x1091b5680, {{382.0, 854.0}, {104.0, 84.0}}, label: 'Pridėti' <AX element pid: 5142, elementOrHash.elementID: 4648188608.492>
+                                Button, 0x1091b57c0, {{382.0, 854.0}, {104.0, 84.0}} <AX element pid: 5142, elementOrHash.elementID: 4411625856.573>
+                                  Image, 0x1091b5900, {{427.5, 880.0}, {13.5, 13.5}}, identifier: 'plus', label: 'Įtraukti' <AX element pid: 5142, elementOrHash.elementID: 4648187328.678>
+                                  StaticText, 0x1091b5a40, {{416.8, 900.0}, {34.5, 13.5}}, label: 'Pridėti' <AX element pid: 5142, elementOrHash.elementID: 4648188128.679>
+                              Button, 0x1091b5b80, {{496.0, 854.0}, {104.0, 84.0}}, label: 'Galerija' <AX element pid: 5142, elementOrHash.elementID: 4648189248.493>
+                                Image, 0x1091b5cc0, {{538.5, 879.0}, {19.0, 15.5}}, identifier: 'photo.on.rectangle', label: 'Nuotrauka Stačiakampyje' <AX element pid: 5142, elementOrHash.elementID: 4648188928.574>
+                                StaticText, 0x1091b5e00, {{528.0, 901.0}, {40.0, 13.5}}, label: 'Galerija' <AX element pid: 5142, elementOrHash.elementID: 4648189088.575>
+                          StaticText, 0x1091b5f40, {{382.0, 950.0}, {15.5, 14.5}}, label: 'Po' <AX element pid: 5142, elementOrHash.elementID: 4648189568.210>
+                          ScrollView, 0x1091b6080, {{382.0, 972.5}, {620.0, 84.0}} <AX element pid: 5142, elementOrHash.elementID: 4642035712.211>
+                            Other, 0x1091b61c0, {{382.0, 972.5}, {218.0, 84.0}} <AX element pid: 5142, elementOrHash.elementID: 4408867840.318>
+                              Button, 0x1091b6300, {{382.0, 972.5}, {104.0, 84.0}}, label: 'Pridėti' <AX element pid: 5142, elementOrHash.elementID: 4631791488.494>
+                                Button, 0x1091b6440, {{382.0, 972.5}, {104.0, 84.0}} <AX element pid: 5142, elementOrHash.elementID: 4411626752.576>
+                                  Image, 0x1091b6580, {{427.5, 998.5}, {13.5, 13.5}}, identifier: 'plus', label: 'Įtraukti' <AX element pid: 5142, elementOrHash.elementID: 4648189728.681>
+                                  StaticText, 0x1091b66c0, {{416.8, 1018.5}, {34.5, 13.5}}, label: 'Pridėti' <AX element pid: 5142, elementOrHash.elementID: 4631789568.682>
+                              Button, 0x1091b6800, {{496.0, 972.5}, {104.0, 84.0}}, label: 'Galerija' <AX element pid: 5142, elementOrHash.elementID: 4631789728.495>
+                                Image, 0x1091b6940, {{538.5, 997.5}, {19.0, 15.5}}, identifier: 'photo.on.rectangle', label: 'Nuotrauka Stačiakampyje' <AX element pid: 5142, elementOrHash.elementID: 4631791648.577>
+                                StaticText, 0x1091b6a80, {{528.0, 1019.5}, {40.0, 13.5}}, label: 'Galerija' <AX element pid: 5142, elementOrHash.elementID: 4631791808.578>
+                          StaticText, 0x1091b6bc0, {{382.0, 1098.5}, {87.5, 20.5}}, label: 'Mokėjimas' <AX element pid: 5142, elementOrHash.elementID: 4631792288.212>
+                          StaticText, 0x1091b6d00, {{382.0, 1139.0}, {33.5, 13.5}}, label: 'Iš viso' <AX element pid: 5142, elementOrHash.elementID: 4631792448.213>
+                          StaticText, 0x1091b6e40, {{597.0, 1139.0}, {53.0, 13.5}}, label: 'Apmokėta' <AX element pid: 5142, elementOrHash.elementID: 4631792768.214>
+                          StaticText, 0x1091b6f80, {{812.0, 1139.0}, {34.5, 13.5}}, label: 'Likutis' <AX element pid: 5142, elementOrHash.elementID: 4631792928.215>
+                          StaticText, 0x1091b70c0, {{382.0, 1155.5}, {36.0, 19.5}}, label: '70 €' <AX element pid: 5142, elementOrHash.elementID: 4631792128.216>
+                          StaticText, 0x1091b7200, {{597.0, 1155.5}, {25.5, 19.5}}, label: '0 €' <AX element pid: 5142, elementOrHash.elementID: 4631792608.217>
+                          StaticText, 0x1091b7340, {{812.0, 1155.5}, {36.0, 19.5}}, label: '70 €' <AX element pid: 5142, elementOrHash.elementID: 4631793088.218>
+                          Button, 0x1091b7480, {{382.0, 1187.0}, {620.0, 54.0}}, label: 'Priimti mokėjimą' <AX element pid: 5142, elementOrHash.elementID: 4631793568.219>
+                            Image, 0x1091b75c0, {{611.5, 1206.0}, {16.5, 16.5}}, identifier: 'eurosign.circle.fill', label: 'Euro Simbolis Užpildytame Apskritime' <AX element pid: 5142, elementOrHash.elementID: 4631793248.319>
+                            StaticText, 0x1091b7700, {{638.2, 1203.8}, {136.0, 20.5}}, label: 'Priimti mokėjimą' <AX element pid: 5142, elementOrHash.elementID: 4631793408.320>
+                          Button, 0x1091b7840, {{382.0, 1253.0}, {620.0, 46.0}}, label: 'Taikyti nuolaidą' <AX element pid: 5142, elementOrHash.elementID: 4631794208.220>
+                            Image, 0x1091b7980, {{629.0, 1270.0}, {13.0, 12.5}}, identifier: 'percent', label: 'Procentų Simbolis' <AX element pid: 5142, elementOrHash.elementID: 4631793728.321>
+                            StaticText, 0x1091b7ac0, {{651.5, 1267.5}, {105.0, 17.0}}, label: 'Taikyti nuolaidą' <AX element pid: 5142, elementOrHash.elementID: 4631794048.322>
+                          Button, 0x1091b7c00, {{382.0, 1311.0}, {620.0, 46.0}}, label: 'Sugeneruoti ir išsiųsti sąskaitą' <AX element pid: 5142, elementOrHash.elementID: 4631794368.221>
+                            Image, 0x1091b7d40, {{578.0, 1327.0}, {14.0, 14.0}}, identifier: 'paperplane.fill', label: 'Siųsti' <AX element pid: 5142, elementOrHash.elementID: 4631793888.323>
+                            StaticText, 0x1091b7e80, {{601.5, 1325.5}, {205.5, 17.0}}, label: 'Sugeneruoti ir išsiųsti sąskaitą' <AX element pid: 5142, elementOrHash.elementID: 4631794528.324>
+                          Button, 0x1091bc000, {{368.0, 1385.0}, {648.0, 83.5}}, label: 'Pastabos, Įrašykite kliento pageidavimus ar pastabas apie kėbulą.' <AX element pid: 5142, elementOrHash.elementID: 4631795008.222>
+                            StaticText, 0x1091bc140, {{382.0, 1399.0}, {76.0, 20.5}}, label: 'Pastabos' <AX element pid: 5142, elementOrHash.elementID: 4631794848.325>
+                            Image, 0x1091bc280, {{987.0, 1406.0}, {15.0, 15.0}}, identifier: 'square.and.pencil', label: 'Kurti' <AX element pid: 5142, elementOrHash.elementID: 4631794688.326>
+                            StaticText, 0x1091bc3c0, {{382.0, 1437.5}, {354.5, 17.0}}, label: 'Įrašykite kliento pageidavimus ar pastabas apie kėbulą.' <AX element pid: 5142, elementOrHash.elementID: 4631795168.327>
+                          StaticText, 0x1091bc500, {{382.0, 1496.5}, {156.5, 20.5}}, label: 'Klientas ir meistras' <AX element pid: 5142, elementOrHash.elementID: 4631795328.223>
+                          Image, 0x1091bc640, {{387.5, 1543.5}, {11.5, 12.0}}, identifier: 'person', label: 'Žmogaus Siluetas' <AX element pid: 5142, elementOrHash.elementID: 4631798208.224>
+                          StaticText, 0x1091bc780, {{416.0, 1541.5}, {48.5, 16.0}}, label: 'Klientas' <AX element pid: 5142, elementOrHash.elementID: 4631800128.225>
+                          StaticText, 0x1091bc8c0, {{894.5, 1541.0}, {107.5, 17.0}}, label: 'Greta Urbonaitė' <AX element pid: 5142, elementOrHash.elementID: 4631800448.226>
+                          Link, 0x1091bca00, {{382.0, 1586.5}, {620.0, 25.0}}, label: 'Telefonas, +370 621 44119' <AX element pid: 5142, elementOrHash.elementID: 4631801248.227>
+                            Image, 0x1091bcb40, {{387.0, 1593.0}, {12.0, 12.0}}, identifier: 'phone.fill', label: 'Skambinti' <AX element pid: 5142, elementOrHash.elementID: 4631800288.328>
+                            StaticText, 0x1091bcc80, {{416.0, 1591.0}, {58.5, 16.0}}, label: 'Telefonas' <AX element pid: 5142, elementOrHash.elementID: 4631800928.329>
+                            StaticText, 0x1091bcdc0, {{894.0, 1590.5}, {108.0, 17.0}}, label: '+370 621 44119' <AX element pid: 5142, elementOrHash.elementID: 4631801088.330>
+                          Image, 0x1091bcf00, {{385.0, 1641.0}, {15.5, 16.0}}, identifier: 'wrench.adjustable', label: 'Reguliuojamas Veržliaraktis' <AX element pid: 5142, elementOrHash.elementID: 4631801568.228>
+                          StaticText, 0x1091bd040, {{416.0, 1641.0}, {52.0, 16.0}}, label: 'Meistras' <AX element pid: 5142, elementOrHash.elementID: 4631801728.229>
+                          StaticText, 0x1091bd180, {{878.5, 1640.5}, {123.5, 17.0}}, label: 'Tomas Kazlauskas' <AX element pid: 5142, elementOrHash.elementID: 4631801888.230>
+                          Image, 0x1091bd2c0, {{386.5, 1692.5}, {13.0, 13.0}}, identifier: 'gauge', label: 'Dashboard' <AX element pid: 5142, elementOrHash.elementID: 4631802048.231>
+                          StaticText, 0x1091bd400, {{416.0, 1691.0}, {121.0, 16.0}}, label: 'Rida priėmimo metu' <AX element pid: 5142, elementOrHash.elementID: 4631802208.232>
+                          StaticText, 0x1091bd540, {{932.0, 1690.5}, {70.0, 17.0}}, label: '31 700 km' <AX element pid: 5142, elementOrHash.elementID: 4631802528.233>
+                          Image, 0x1091bd680, {{386.5, 1742.5}, {13.5, 12.5}}, identifier: 'exclamationmark.triangle', label: 'Įspėjimas' <AX element pid: 5142, elementOrHash.elementID: 4631802688.234>
+                          StaticText, 0x1091bd7c0, {{416.0, 1740.5}, {65.0, 16.0}}, label: 'Pažeidimai' <AX element pid: 5142, elementOrHash.elementID: 4631802368.235>
+                          StaticText, 0x1091bd900, {{799.0, 1740.0}, {203.0, 17.0}}, label: 'Skilimas ant vairuotojo durelių' <AX element pid: 5142, elementOrHash.elementID: 4631802848.236>
+                          Image, 0x1091bda40, {{383.5, 1790.5}, {19.5, 14.0}}, identifier: 'signature', label: 'Parašas' <AX element pid: 5142, elementOrHash.elementID: 4631803168.237>
+                          StaticText, 0x1091bdb80, {{416.0, 1789.5}, {93.0, 16.0}}, label: 'Kliento parašas' <AX element pid: 5142, elementOrHash.elementID: 4631803328.238>
+                          StaticText, 0x1091bdcc0, {{886.5, 1789.5}, {115.5, 16.0}}, label: 'Rūta Petrauskienė' <AX element pid: 5142, elementOrHash.elementID: 4631803488.239>
+                          StaticText, 0x1091bde00, {{382.0, 1851.5}, {145.5, 20.5}}, label: 'Užsakymo istorija' <AX element pid: 5142, elementOrHash.elementID: 4631803648.240>
+                          StaticText, 0x1091bdf40, {{402.0, 1897.0}, {147.0, 17.0}}, label: 'Automobilis atiduotas' <AX element pid: 5142, elementOrHash.elementID: 4631804768.241>
+                          StaticText, 0x1091be080, {{934.0, 1900.0}, {68.0, 13.5}}, label: '12-15 10:25' <AX element pid: 5142, elementOrHash.elementID: 4631804608.242>
+                          StaticText, 0x1091be1c0, {{402.0, 1916.0}, {144.5, 14.5}}, label: 'Likutis 70 € neapmokėtas' <AX element pid: 5142, elementOrHash.elementID: 4631804448.243>
+                          StaticText, 0x1091be300, {{402.0, 1932.5}, {95.5, 13.5}}, label: 'Rūta Petrauskienė' <AX element pid: 5142, elementOrHash.elementID: 4631804288.244>
+                          StaticText, 0x1091be440, {{402.0, 1956.0}, {139.0, 17.0}}, label: 'Automobilis priimtas' <AX element pid: 5142, elementOrHash.elementID: 4631803808.245>
+                          StaticText, 0x1091be580, {{934.0, 1959.0}, {68.0, 13.5}}, label: '12-15 08:55' <AX element pid: 5142, elementOrHash.elementID: 4631805248.246>
+                          StaticText, 0x1091be6c0, {{402.0, 1975.0}, {206.0, 14.5}}, label: 'Rida 31 700 km · skilimas ant durelių' <AX element pid: 5142, elementOrHash.elementID: 4631805088.247>
+                          StaticText, 0x1091be800, {{402.0, 1991.5}, {95.5, 13.5}}, label: 'Rūta Petrauskienė' <AX element pid: 5142, elementOrHash.elementID: 4631805408.248>
+                          StaticText, 0x1091be940, {{402.0, 2015.0}, {140.5, 17.0}}, label: 'Užsakymas sukurtas' <AX element pid: 5142, elementOrHash.elementID: 4631804928.249>
+                          StaticText, 0x1091bea80, {{934.0, 2018.0}, {68.0, 13.5}}, label: '12-15 08:40' <AX element pid: 5142, elementOrHash.elementID: 4631805728.250>
+                          StaticText, 0x1091bebc0, {{402.0, 2034.0}, {221.5, 14.5}}, label: 'Detalus automobilio plovimas, boksas 1' <AX element pid: 5142, elementOrHash.elementID: 4631805568.251>
+                          StaticText, 0x1091bed00, {{402.0, 2050.5}, {95.5, 13.5}}, label: 'Rūta Petrauskienė' <AX element pid: 5142, elementOrHash.elementID: 4631803008.252>
+                        Other, 0x1091bee40, {{999.0, 88.0}, {30.0, 1070.0}}, label: 'Vertical scroll bar, 2 pages', value: 0% <AX element pid: 5142, elementOrHash.elementID: 4409020928.108>
+                        Other, 0x1091bef80, {{999.0, 88.0}, {30.0, 1070.0}}, label: 'Vertical scroll bar, 2 pages', value: 0% <AX element pid: 5142, elementOrHash.elementID: 4409020928.108>
+                      Button, 0x1091bf0c0, {{20.0, 1154.0}, {311.0, 54.0}}, label: 'Nauja rezervacija' <AX element pid: 5142, elementOrHash.elementID: 4648175648.79>
+                        Image, 0x1091bf200, {{94.5, 1174.5}, {13.5, 13.5}}, identifier: 'plus', label: 'Įtraukti' <AX element pid: 5142, elementOrHash.elementID: 4648175168.109>
+                        StaticText, 0x1091bf340, {{118.8, 1170.8}, {140.0, 20.5}}, label: 'Nauja rezervacija' <AX element pid: 5142, elementOrHash.elementID: 4648175328.110>
+                      Button, 0x1091bf480, {{352.0, 1166.0}, {680.0, 54.0}}, label: 'Grąžinti į darbą' <AX element pid: 5142, elementOrHash.elementID: 4657168864.80>
+                        Image, 0x1091bf5c0, {{618.0, 1185.5}, {15.5, 15.5}}, identifier: 'arrow.uturn.backward', label: 'Anuliuoti' <AX element pid: 5142, elementOrHash.elementID: 4657168544.111>
+                        StaticText, 0x1091bf700, {{644.2, 1182.8}, {124.0, 20.5}}, label: 'Grąžinti į darbą' <AX element pid: 5142, elementOrHash.elementID: 4657168704.112>
+              Toolbar, 0x1091bf840, {{0.0, 0.0}, {1032.0, 1220.0}}, identifier: 'Toolbar', label: 'Toolbar' <AX element pid: 5142, elementOrHash.elementID: 4408287232.23>
+                Other, 0x1091bf980, {{0.0, 0.0}, {0.0, 0.0}} <AX element pid: 5142, elementOrHash.elementID: 4408261952.49>
+                Other, 0x1091bfac0, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4408288256.50>
+            Other, 0x1091bfc00, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4409494528.9>
+              Other, 0x1091bfd40, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4424371712.24>
+                Other, 0x1091bfe80, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4642163328.51>
+                  Other, 0x1091c8000, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4411623168.63>
+                    Other, 0x1091c8140, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4667254624.68>
+                      Button, 0x1091c8280, {{16.0, 40.0}, {81.0, 36.0}}, label: 'Klientai, 9' <AX element pid: 5142, elementOrHash.elementID: 4667253184.81>
+                        StaticText, 0x1091c83c0, {{26.0, 50.0}, {47.5, 16.0}}, label: 'Klientai' <AX element pid: 5142, elementOrHash.elementID: 4667252864.113>
+                        StaticText, 0x1091c8500, {{78.5, 50.8}, {8.5, 14.5}}, label: '9' <AX element pid: 5142, elementOrHash.elementID: 4667253024.114>
+                      Button, 0x1091c8640, {{103.0, 40.0}, {99.0, 36.0}}, label: 'Užklausos, 3' <AX element pid: 5142, elementOrHash.elementID: 4667253664.82>
+                        StaticText, 0x1091c8780, {{113.0, 50.0}, {65.5, 16.0}}, label: 'Užklausos' <AX element pid: 5142, elementOrHash.elementID: 4667253344.115>
+                        StaticText, 0x1091c88c0, {{183.5, 50.8}, {8.5, 14.5}}, label: '3' <AX element pid: 5142, elementOrHash.elementID: 4667253504.116>
+                      Button, 0x1091c8a00, {{897.0, 38.0}, {38.0, 40.0}}, identifier: 'assistant.open', label: 'Senis' <AX element pid: 5142, elementOrHash.elementID: 4667253824.83>
+                      Button, 0x1091c8b40, {{936.0, 38.0}, {38.0, 40.0}}, identifier: 'header.notifications', label: 'Pranešimai' <AX element pid: 5142, elementOrHash.elementID: 4667254304.84>
+                        Image, 0x1091c8c80, {{947.5, 49.5}, {15.5, 17.0}}, identifier: 'bell', label: 'Pranešimai' <AX element pid: 5142, elementOrHash.elementID: 4667253984.117>
+                        StaticText, 0x1091c8dc0, {{960.8, 42.0}, {6.5, 12.0}}, label: '7' <AX element pid: 5142, elementOrHash.elementID: 4667254144.118>
+                      Button, 0x1091c8f00, {{975.0, 38.0}, {38.0, 40.0}}, identifier: 'header.add', label: 'Pridėti' <AX element pid: 5142, elementOrHash.elementID: 4667254464.85>
+                      ScrollView, 0x1091c9040, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4411070464.86>
+                        Other, 0x1091c9180, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4632286464.119>
+                          Other, 0x1091c92c0, {{0.0, 0.0}, {1032.0, 72.0}} <AX element pid: 5142, elementOrHash.elementID: 4659672640.253>
+                        Other, 0x1091c9400, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4632286016.120>
+                          Other, 0x1091c9540, {{0.0, 0.0}, {1032.0, 72.0}} <AX element pid: 5142, elementOrHash.elementID: 4662902784.254>
+                        Other, 0x1091c9680, {{0.0, 88.0}, {1032.0, 484.0}} <AX element pid: 5142, elementOrHash.elementID: 4409432064.121>
+                          Other, 0x1091c97c0, {{16.0, 108.0}, {1000.0, 448.0}} <AX element pid: 5142, elementOrHash.elementID: 4667252064.255>
+                            Other, 0x1091c9900, {{16.0, 108.0}, {1000.0, 448.0}} <AX element pid: 5142, elementOrHash.elementID: 4667251904.331>
+                              Button, 0x1091c9a40, {{16.0, 108.0}, {494.0, 80.0}}, label: 'AK, Agnė Kazlauskienė, +370 621 11842, EVA 777' <AX element pid: 5142, elementOrHash.elementID: 4657183104.496>
+                                StaticText, 0x1091c9b80, {{86.0, 122.0}, {135.0, 18.0}}, label: 'Agnė Kazlauskienė' <AX element pid: 5142, elementOrHash.elementID: 4657174624.579>
+                                StaticText, 0x1091c9cc0, {{42.0, 139.5}, {20.0, 17.0}}, label: 'AK' <AX element pid: 5142, elementOrHash.elementID: 4657170304.580>
+                                StaticText, 0x1091c9e00, {{86.0, 143.0}, {97.5, 14.5}}, label: '+370 621 11842' <AX element pid: 5142, elementOrHash.elementID: 4657183424.581>
+                                Image, 0x1091c9f40, {{489.0, 142.5}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Pirmyn' <AX element pid: 5142, elementOrHash.elementID: 4657182944.582>
+                                StaticText, 0x1091ca080, {{86.0, 160.5}, {43.5, 13.5}}, label: 'EVA 777' <AX element pid: 5142, elementOrHash.elementID: 4657183584.583>
+                              Button, 0x1091ca1c0, {{522.0, 108.0}, {494.0, 80.0}}, label: 'GU, Greta Urbonaitė, +370 621 44119, HEV 808, 70 €, skola' <AX element pid: 5142, elementOrHash.elementID: 4667245024.497>
+                                StaticText, 0x1091ca300, {{592.0, 122.0}, {114.5, 18.0}}, label: 'Greta Urbonaitė' <AX element pid: 5142, elementOrHash.elementID: 4657182624.584>
+                                StaticText, 0x1091ca440, {{547.5, 139.5}, {21.0, 17.0}}, label: 'GU' <AX element pid: 5142, elementOrHash.elementID: 4657182464.585>
+                                StaticText, 0x1091ca580, {{592.0, 143.0}, {97.5, 14.5}}, label: '+370 621 44119' <AX element pid: 5142, elementOrHash.elementID: 4657181984.586>
+                                StaticText, 0x1091ca6c0, {{950.5, 133.0}, {30.0, 16.0}}, label: '70 €' <AX element pid: 5142, elementOrHash.elementID: 4667244544.587>
+                                StaticText, 0x1091ca800, {{592.0, 160.5}, {47.0, 13.5}}, label: 'HEV 808' <AX element pid: 5142, elementOrHash.elementID: 4657182144.588>
+                                StaticText, 0x1091ca940, {{955.5, 151.0}, {25.0, 12.0}}, label: 'skola' <AX element pid: 5142, elementOrHash.elementID: 4667244704.589>
+                                Image, 0x1091caa80, {{995.0, 142.5}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Pirmyn' <AX element pid: 5142, elementOrHash.elementID: 4667244864.590>
+                              Button, 0x1091cabc0, {{16.0, 200.0}, {494.0, 80.0}}, label: 'IP, Ieva Paulauskienė, +370 611 30477, MTR 789' <AX element pid: 5142, elementOrHash.elementID: 4667245984.498>
+                                StaticText, 0x1091cad00, {{86.0, 214.0}, {127.5, 18.0}}, label: 'Ieva Paulauskienė' <AX element pid: 5142, elementOrHash.elementID: 4667245344.591>
+                                StaticText, 0x1091cae40, {{45.0, 231.5}, {14.0, 17.0}}, label: 'IP' <AX element pid: 5142, elementOrHash.elementID: 4667245184.592>
+                                StaticText, 0x1091caf80, {{86.0, 235.0}, {97.5, 14.5}}, label: '+370 611 30477' <AX element pid: 5142, elementOrHash.elementID: 4667245504.593>
+                                Image, 0x1091cb0c0, {{489.0, 234.5}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Pirmyn' <AX element pid: 5142, elementOrHash.elementID: 4667245824.594>
+                                StaticText, 0x1091cb200, {{86.0, 252.5}, {47.5, 13.5}}, label: 'MTR 789' <AX element pid: 5142, elementOrHash.elementID: 4667245664.595>
+                              Button, 0x1091cb340, {{522.0, 200.0}, {494.0, 80.0}}, label: 'JP, Jonas Petraitis, +370 621 24011, KLM 123' <AX element pid: 5142, elementOrHash.elementID: 4667246944.499>
+                                StaticText, 0x1091cb480, {{592.0, 214.0}, {106.0, 18.0}}, label: 'Jonas Petraitis' <AX element pid: 5142, elementOrHash.elementID: 4667246304.596>
+                                StaticText, 0x1091cb5c0, {{549.0, 231.5}, {18.0, 17.0}}, label: 'JP' <AX element pid: 5142, elementOrHash.elementID: 4667246144.597>
+                                StaticText, 0x1091cb700, {{592.0, 235.0}, {97.5, 14.5}}, label: '+370 621 24011' <AX element pid: 5142, elementOrHash.elementID: 4667246464.598>
+                                Image, 0x1091cb840, {{995.0, 234.5}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Pirmyn' <AX element pid: 5142, elementOrHash.elementID: 4667246784.599>
+                                StaticText, 0x1091cb980, {{592.0, 252.5}, {45.5, 13.5}}, label: 'KLM 123' <AX element pid: 5142, elementOrHash.elementID: 4667246624.600>
+                              Button, 0x1091cbac0, {{16.0, 292.0}, {494.0, 80.0}}, label: 'KN, Karolis Navickas, +370 600 81223, ROT 202' <AX element pid: 5142, elementOrHash.elementID: 4667247904.500>
+                                StaticText, 0x1091cbc00, {{86.0, 306.0}, {117.5, 18.0}}, label: 'Karolis Navickas' <AX element pid: 5142, elementOrHash.elementID: 4667247264.601>
+                                StaticText, 0x1091cbd40, {{41.8, 323.5}, {20.5, 17.0}}, label: 'KN' <AX element pid: 5142, elementOrHash.elementID: 4667247104.602>
+                                StaticText, 0x1091cbe80, {{86.0, 327.0}, {97.5, 14.5}}, label: '+370 600 81223' <AX element pid: 5142, elementOrHash.elementID: 4667247424.603>
+                                Image, 0x1091d4000, {{489.0, 326.5}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Pirmyn' <AX element pid: 5142, elementOrHash.elementID: 4667247744.604>
+                                StaticText, 0x1091d4140, {{86.0, 344.5}, {46.5, 13.5}}, label: 'ROT 202' <AX element pid: 5142, elementOrHash.elementID: 4667247584.605>
+                              Button, 0x1091d4280, {{522.0, 292.0}, {494.0, 80.0}}, label: 'LV, Laura Vasiliauskaitė, +370 696 70031, LAS 119' <AX element pid: 5142, elementOrHash.elementID: 4667248864.501>
+                                StaticText, 0x1091d43c0, {{592.0, 306.0}, {142.0, 18.0}}, label: 'Laura Vasiliauskaitė' <AX element pid: 5142, elementOrHash.elementID: 4667248224.606>
+                                StaticText, 0x1091d4500, {{549.2, 323.5}, {17.5, 17.0}}, label: 'LV' <AX element pid: 5142, elementOrHash.elementID: 4667248064.607>
+                                StaticText, 0x1091d4640, {{592.0, 327.0}, {97.5, 14.5}}, label: '+370 696 70031' <AX element pid: 5142, elementOrHash.elementID: 4667248384.608>
+                                Image, 0x1091d4780, {{995.0, 326.5}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Pirmyn' <AX element pid: 5142, elementOrHash.elementID: 4667248704.609>
+                                StaticText, 0x1091d48c0, {{592.0, 344.5}, {41.5, 13.5}}, label: 'LAS 119' <AX element pid: 5142, elementOrHash.elementID: 4667248544.610>
+                              Button, 0x1091d4a00, {{16.0, 384.0}, {494.0, 80.0}}, label: 'LJ, Lukas Jankauskas, +370 681 77163, JNK 500' <AX element pid: 5142, elementOrHash.elementID: 4667249824.502>
+                                StaticText, 0x1091d4b40, {{86.0, 398.0}, {130.0, 18.0}}, label: 'Lukas Jankauskas' <AX element pid: 5142, elementOrHash.elementID: 4667249184.611>
+                                StaticText, 0x1091d4c80, {{43.8, 415.5}, {16.5, 17.0}}, label: 'LJ' <AX element pid: 5142, elementOrHash.elementID: 4667249024.612>
+                                StaticText, 0x1091d4dc0, {{86.0, 419.0}, {97.5, 14.5}}, label: '+370 681 77163' <AX element pid: 5142, elementOrHash.elementID: 4667249344.613>
+                                Image, 0x1091d4f00, {{489.0, 418.5}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Pirmyn' <AX element pid: 5142, elementOrHash.elementID: 4667249664.614>
+                                StaticText, 0x1091d5040, {{86.0, 436.5}, {46.0, 13.5}}, label: 'JNK 500' <AX element pid: 5142, elementOrHash.elementID: 4667249504.615>
+                              Button, 0x1091d5180, {{522.0, 384.0}, {494.0, 80.0}}, label: 'MB, Mindaugas Butkus, +370 603 55508, KRP 440' <AX element pid: 5142, elementOrHash.elementID: 4667250784.503>
+                                StaticText, 0x1091d52c0, {{592.0, 398.0}, {132.5, 18.0}}, label: 'Mindaugas Butkus' <AX element pid: 5142, elementOrHash.elementID: 4667250144.616>
+                                StaticText, 0x1091d5400, {{546.8, 415.5}, {22.5, 17.0}}, label: 'MB' <AX element pid: 5142, elementOrHash.elementID: 4667249984.617>
+                                StaticText, 0x1091d5540, {{592.0, 419.0}, {97.5, 14.5}}, label: '+370 603 55508' <AX element pid: 5142, elementOrHash.elementID: 4667250304.618>
+                                Image, 0x1091d5680, {{995.0, 418.5}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Pirmyn' <AX element pid: 5142, elementOrHash.elementID: 4667250624.619>
+                                StaticText, 0x1091d57c0, {{592.0, 436.5}, {46.5, 13.5}}, label: 'KRP 440' <AX element pid: 5142, elementOrHash.elementID: 4667250464.620>
+                              Button, 0x1091d5900, {{16.0, 476.0}, {494.0, 80.0}}, label: 'PŽ, Paulius Žukauskas, +370 621 22090, UMW 300' <AX element pid: 5142, elementOrHash.elementID: 4667251744.504>
+                                StaticText, 0x1091d5a40, {{86.0, 490.0}, {132.5, 18.0}}, label: 'Paulius Žukauskas' <AX element pid: 5142, elementOrHash.elementID: 4667251104.621>
+                                StaticText, 0x1091d5b80, {{42.8, 507.5}, {18.5, 17.0}}, label: 'PŽ' <AX element pid: 5142, elementOrHash.elementID: 4667250944.622>
+                                StaticText, 0x1091d5cc0, {{86.0, 511.0}, {97.5, 14.5}}, label: '+370 621 22090' <AX element pid: 5142, elementOrHash.elementID: 4667251264.623>
+                                Image, 0x1091d5e00, {{489.0, 510.5}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Pirmyn' <AX element pid: 5142, elementOrHash.elementID: 4667251584.624>
+                                StaticText, 0x1091d5f40, {{86.0, 528.5}, {53.0, 13.5}}, label: 'UMW 300' <AX element pid: 5142, elementOrHash.elementID: 4667251424.625>
+                        Other, 0x1091d6080, {{999.0, 88.0}, {30.0, 1050.0}}, label: 'Vertical scroll bar, 1 page', value: 0% <AX element pid: 5142, elementOrHash.elementID: 4408829952.122>
+                        Other, 0x1091d61c0, {{999.0, 88.0}, {30.0, 1050.0}}, label: 'Vertical scroll bar, 1 page', value: 0% <AX element pid: 5142, elementOrHash.elementID: 4408829952.122>
+                      Button, 0x1091d6300, {{16.0, 1154.0}, {1000.0, 54.0}}, label: 'Naujas klientas' <AX element pid: 5142, elementOrHash.elementID: 4667252704.87>
+                        Image, 0x1091d6440, {{443.0, 1174.5}, {13.5, 13.5}}, identifier: 'plus', label: 'Įtraukti' <AX element pid: 5142, elementOrHash.elementID: 4667252384.123>
+                        StaticText, 0x1091d6580, {{467.2, 1170.8}, {124.0, 20.5}}, label: 'Naujas klientas' <AX element pid: 5142, elementOrHash.elementID: 4667252544.124>
+              Toolbar, 0x1091d66c0, {{0.0, 0.0}, {1032.0, 1220.0}}, identifier: 'Toolbar', label: 'Toolbar' <AX element pid: 5142, elementOrHash.elementID: 4409495040.25>
+                Other, 0x1091d6800, {{0.0, 0.0}, {0.0, 0.0}} <AX element pid: 5142, elementOrHash.elementID: 4424373056.52>
+                Other, 0x1091d6940, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4409495552.53>
+            Other, 0x1091d6a80, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4409504768.10>
+              Other, 0x1091d6bc0, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4424377088.26>
+                Other, 0x1091d6d00, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4642161536.54>
+                  Other, 0x1091d6e40, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4411624064.64>
+                    Other, 0x1091d6f80, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4667294656.69>
+                      Image, 0x1091d70c0, {{29.0, 52.0}, {12.5, 12.5}}, identifier: 'circle.fill', label: 'Apskritimas' <AX element pid: 5142, elementOrHash.elementID: 4667293696.88>
+                      StaticText, 0x1091d7200, {{48.5, 50.0}, {102.5, 16.0}}, label: '5 iš 5 pamainoje' <AX element pid: 5142, elementOrHash.elementID: 4667293856.89>
+                      Button, 0x1091d7340, {{936.0, 38.0}, {38.0, 40.0}}, identifier: 'assistant.open', label: 'Senis' <AX element pid: 5142, elementOrHash.elementID: 4667294016.90>
+                      Button, 0x1091d7480, {{975.0, 38.0}, {38.0, 40.0}}, identifier: 'header.notifications', label: 'Pranešimai' <AX element pid: 5142, elementOrHash.elementID: 4667294496.91>
+                        Image, 0x1091d75c0, {{986.5, 49.5}, {15.5, 17.0}}, identifier: 'bell', label: 'Pranešimai' <AX element pid: 5142, elementOrHash.elementID: 4667294176.125>
+                        StaticText, 0x1091d7700, {{999.8, 42.0}, {6.5, 12.0}}, label: '7' <AX element pid: 5142, elementOrHash.elementID: 4667294336.126>
+                      ScrollView, 0x1091d7840, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4411073536.92>
+                        Other, 0x1091d7980, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4632287360.127>
+                          Other, 0x1091d7ac0, {{0.0, 0.0}, {1032.0, 72.0}} <AX element pid: 5142, elementOrHash.elementID: 4659672192.256>
+                        Other, 0x1091d7c00, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4632286912.128>
+                          Other, 0x1091d7d40, {{0.0, 0.0}, {1032.0, 72.0}} <AX element pid: 5142, elementOrHash.elementID: 4642667520.257>
+                        Other, 0x1091d7e80, {{0.0, 88.0}, {1032.0, 382.0}} <AX element pid: 5142, elementOrHash.elementID: 4409438720.129>
+                          Other, 0x1091e0000, {{16.0, 110.0}, {1000.0, 250.0}} <AX element pid: 5142, elementOrHash.elementID: 4667259744.258>
+                            Button, 0x1091e0140, {{16.0, 110.0}, {493.0, 74.0}}, label: 'MJ, Mantas Jonaitis, jūs, Vadovas, 1 val. 36 min., pamainoje' <AX element pid: 5142, elementOrHash.elementID: 4667255744.332>
+                              StaticText, 0x1091e0280, {{41.8, 138.0}, {22.5, 18.0}}, label: 'MJ' <AX element pid: 5142, elementOrHash.elementID: 4667254784.505>
+                              StaticText, 0x1091e03c0, {{88.0, 129.2}, {112.5, 18.0}}, label: 'Mantas Jonaitis' <AX element pid: 5142, elementOrHash.elementID: 4667254944.506>
+                              StaticText, 0x1091e0500, {{212.5, 132.2}, {15.5, 12.0}}, label: 'jūs' <AX element pid: 5142, elementOrHash.elementID: 4667255104.507>
+                              StaticText, 0x1091e0640, {{409.5, 131.5}, {85.5, 16.0}}, label: '1 val. 36 min.' <AX element pid: 5142, elementOrHash.elementID: 4667255424.508>
+                              StaticText, 0x1091e0780, {{88.0, 150.2}, {48.0, 14.5}}, label: 'Vadovas' <AX element pid: 5142, elementOrHash.elementID: 4667255264.509>
+                              StaticText, 0x1091e08c0, {{445.5, 150.5}, {49.5, 12.0}}, label: 'pamainoje' <AX element pid: 5142, elementOrHash.elementID: 4667255584.510>
+                            Button, 0x1091e0a00, {{523.0, 110.0}, {493.0, 74.0}}, label: 'RP, Rūta Petrauskienė, Administratorius, 2 val. 6 min., pamainoje' <AX element pid: 5142, elementOrHash.elementID: 4667256704.333>
+                              StaticText, 0x1091e0b40, {{549.8, 138.0}, {20.5, 18.0}}, label: 'RP' <AX element pid: 5142, elementOrHash.elementID: 4667255904.511>
+                              StaticText, 0x1091e0c80, {{595.0, 129.2}, {130.5, 18.0}}, label: 'Rūta Petrauskienė' <AX element pid: 5142, elementOrHash.elementID: 4667256064.512>
+                              StaticText, 0x1091e0dc0, {{925.0, 131.5}, {77.0, 16.0}}, label: '2 val. 6 min.' <AX element pid: 5142, elementOrHash.elementID: 4667256384.513>
+                              StaticText, 0x1091e0f00, {{595.0, 150.2}, {92.5, 14.5}}, label: 'Administratorius' <AX element pid: 5142, elementOrHash.elementID: 4667256224.514>
+                              StaticText, 0x1091e1040, {{952.5, 150.5}, {49.5, 12.0}}, label: 'pamainoje' <AX element pid: 5142, elementOrHash.elementID: 4667256544.515>
+                            Button, 0x1091e1180, {{16.0, 198.0}, {493.0, 74.0}}, label: 'DS, Darius Stankevičius, Meistras, 2 val. 6 min., pamainoje' <AX element pid: 5142, elementOrHash.elementID: 4667257664.334>
+                              StaticText, 0x1091e12c0, {{42.5, 226.0}, {21.0, 18.0}}, label: 'DS' <AX element pid: 5142, elementOrHash.elementID: 4667256864.516>
+                              StaticText, 0x1091e1400, {{88.0, 217.2}, {140.5, 18.0}}, label: 'Darius Stankevičius' <AX element pid: 5142, elementOrHash.elementID: 4667257024.517>
+                              StaticText, 0x1091e1540, {{418.0, 219.5}, {77.0, 16.0}}, label: '2 val. 6 min.' <AX element pid: 5142, elementOrHash.elementID: 4667257344.518>
+                              StaticText, 0x1091e1680, {{88.0, 238.2}, {48.5, 14.5}}, label: 'Meistras' <AX element pid: 5142, elementOrHash.elementID: 4667257184.519>
+                              StaticText, 0x1091e17c0, {{445.5, 238.5}, {49.5, 12.0}}, label: 'pamainoje' <AX element pid: 5142, elementOrHash.elementID: 4667257504.520>
+                            Button, 0x1091e1900, {{523.0, 198.0}, {493.0, 74.0}}, label: 'EV, Eglė Vaitkutė, Meistras, 2 val. 6 min., pamainoje' <AX element pid: 5142, elementOrHash.elementID: 4667258624.335>
+                              StaticText, 0x1091e1a40, {{550.0, 226.0}, {20.0, 18.0}}, label: 'EV' <AX element pid: 5142, elementOrHash.elementID: 4667257824.521>
+                              StaticText, 0x1091e1b80, {{595.0, 217.2}, {94.0, 18.0}}, label: 'Eglė Vaitkutė' <AX element pid: 5142, elementOrHash.elementID: 4667257984.522>
+                              StaticText, 0x1091e1cc0, {{925.0, 219.5}, {77.0, 16.0}}, label: '2 val. 6 min.' <AX element pid: 5142, elementOrHash.elementID: 4667258304.523>
+                              StaticText, 0x1091e1e00, {{595.0, 238.2}, {48.5, 14.5}}, label: 'Meistras' <AX element pid: 5142, elementOrHash.elementID: 4667258144.524>
+                              StaticText, 0x1091e1f40, {{952.5, 238.5}, {49.5, 12.0}}, label: 'pamainoje' <AX element pid: 5142, elementOrHash.elementID: 4667258464.525>
+                            Button, 0x1091e2080, {{16.0, 286.0}, {493.0, 74.0}}, label: 'TK, Tomas Kazlauskas, Meistras, 2 val. 6 min., pamainoje' <AX element pid: 5142, elementOrHash.elementID: 4667259584.336>
+                              StaticText, 0x1091e21c0, {{42.8, 314.0}, {20.5, 18.0}}, label: 'TK' <AX element pid: 5142, elementOrHash.elementID: 4667258784.526>
+                              StaticText, 0x1091e2300, {{88.0, 305.2}, {131.0, 18.0}}, label: 'Tomas Kazlauskas' <AX element pid: 5142, elementOrHash.elementID: 4667258944.527>
+                              StaticText, 0x1091e2440, {{418.0, 307.5}, {77.0, 16.0}}, label: '2 val. 6 min.' <AX element pid: 5142, elementOrHash.elementID: 4667259264.528>
+                              StaticText, 0x1091e2580, {{88.0, 326.2}, {48.5, 14.5}}, label: 'Meistras' <AX element pid: 5142, elementOrHash.elementID: 4667259104.529>
+                              StaticText, 0x1091e26c0, {{445.5, 326.5}, {49.5, 12.0}}, label: 'pamainoje' <AX element pid: 5142, elementOrHash.elementID: 4667259424.530>
+                          Button, 0x1091e2800, {{16.0, 374.0}, {1000.0, 68.0}}, label: 'Darbuotojai ir prieiga, Pridėti, keisti rolę, uždaryti prieigą' <AX element pid: 5142, elementOrHash.elementID: 4667260544.259>
+                            Image, 0x1091e2940, {{39.5, 399.0}, {27.0, 18.5}}, identifier: 'person.2.badge.gearshape', label: 'Du Žmonės Su Krumpliaračio Ženkleliu' <AX element pid: 5142, elementOrHash.elementID: 4667259904.337>
+                            StaticText, 0x1091e2a80, {{84.0, 390.2}, {150.0, 18.0}}, label: 'Darbuotojai ir prieiga' <AX element pid: 5142, elementOrHash.elementID: 4667260064.338>
+                            StaticText, 0x1091e2bc0, {{84.0, 411.2}, {193.0, 14.5}}, label: 'Pridėti, keisti rolę, uždaryti prieigą' <AX element pid: 5142, elementOrHash.elementID: 4667260224.339>
+                            Image, 0x1091e2d00, {{997.0, 402.5}, {6.5, 11.0}}, identifier: 'chevron.right', label: 'Pirmyn' <AX element pid: 5142, elementOrHash.elementID: 4667260384.340>
+                        Other, 0x1091e2e40, {{999.0, 88.0}, {30.0, 1120.0}}, label: 'Vertical scroll bar, 1 page', value: 0% <AX element pid: 5142, elementOrHash.elementID: 4408826880.130>
+                        Other, 0x1091e2f80, {{999.0, 88.0}, {30.0, 1120.0}}, label: 'Vertical scroll bar, 1 page', value: 0% <AX element pid: 5142, elementOrHash.elementID: 4408826880.130>
+              Toolbar, 0x1091e30c0, {{0.0, 0.0}, {1032.0, 1220.0}}, identifier: 'Toolbar', label: 'Toolbar' <AX element pid: 5142, elementOrHash.elementID: 4409505280.27>
+                Other, 0x1091e3200, {{0.0, 0.0}, {0.0, 0.0}} <AX element pid: 5142, elementOrHash.elementID: 4424378432.55>
+                Other, 0x1091e3340, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4409505792.56>
+            Other, 0x1091e3480, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4409460736.11>
+              Other, 0x1091e35c0, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4424382464.28>
+                Other, 0x1091e3700, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4642162880.57>
+                  Other, 0x1091e3840, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4411624960.65>
+                    Other, 0x1091e3980, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4667296256.70>
+                      Image, 0x1091e3ac0, {{137.5, 50.5}, {14.5, 15.0}}, identifier: 'magnifyingglass', label: 'Ieškoti' <AX element pid: 5142, elementOrHash.elementID: 4667295136.93>
+                      TextField, 0x1091e3c00, {{161.5, 47.0}, {641.5, 22.0}}, identifier: 'studio.search', placeholderValue: 'Paieška studijoje' <AX element pid: 5142, elementOrHash.elementID: 4403095552.94>
+                      Button, 0x1091e3d40, {{830.0, 38.0}, {38.0, 40.0}}, identifier: 'assistant.open', label: 'Senis' <AX element pid: 5142, elementOrHash.elementID: 4667295616.95>
+                      Button, 0x1091e3e80, {{869.0, 38.0}, {38.0, 40.0}}, identifier: 'header.notifications', label: 'Pranešimai' <AX element pid: 5142, elementOrHash.elementID: 4667296096.96>
+                        Image, 0x1091f0000, {{880.5, 49.5}, {15.5, 17.0}}, identifier: 'bell', label: 'Pranešimai' <AX element pid: 5142, elementOrHash.elementID: 4667295776.131>
+                        StaticText, 0x1091f0140, {{893.8, 42.0}, {6.5, 12.0}}, label: '7' <AX element pid: 5142, elementOrHash.elementID: 4667295936.132>
+                      CollectionView, 0x1091f0280, {{106.0, 0.0}, {820.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4408655872.97>
+                        Other, 0x1091f03c0, {{86.0, -2352.0}, {860.0, 2603.5}} <AX element pid: 5142, elementOrHash.elementID: 4408731136.133>
+                        Other, 0x1091f0500, {{106.0, 0.0}, {820.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4632282432.134>
+                          Other, 0x1091f0640, {{106.0, 0.0}, {820.0, 72.0}} <AX element pid: 5142, elementOrHash.elementID: 4642161088.260>
+                        Other, 0x1091f0780, {{106.0, 0.0}, {820.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4632281984.135>
+                          Other, 0x1091f08c0, {{106.0, 0.0}, {820.0, 72.0}} <AX element pid: 5142, elementOrHash.elementID: 4642658560.261>
+                        Cell, 0x1091f0a00, {{126.0, 123.0}, {780.0, 111.0}} <AX element pid: 5142, elementOrHash.elementID: 4403096832.136>
+                          Other, 0x1091f0b40, {{126.0, 123.0}, {780.0, 111.0}} <AX element pid: 5142, elementOrHash.elementID: 4408792576.262>
+                            Other, 0x1091f0c80, {{126.0, 123.0}, {780.0, 111.0}} <AX element pid: 5142, elementOrHash.elementID: 4659658752.341>
+                              Other, 0x1091f0dc0, {{126.0, 123.0}, {780.0, 111.0}} <AX element pid: 5142, elementOrHash.elementID: 4411627648.531>
+                                Other, 0x1091f0f00, {{126.0, 123.0}, {780.0, 111.0}} <AX element pid: 5142, elementOrHash.elementID: 4746216224.919>
+                          Other, 0x1091f1040, {{126.0, 123.0}, {780.0, 111.0}} <AX element pid: 5142, elementOrHash.elementID: 4657970048.263>
+                            Other, 0x1091f1180, {{126.0, 123.0}, {780.0, 111.0}} <AX element pid: 5142, elementOrHash.elementID: 4402833920.342>
+                              Other, 0x1091f12c0, {{126.0, 123.0}, {780.0, 111.0}} <AX element pid: 5142, elementOrHash.elementID: 4746221504.902>
+                                Button, 0x1091f1400, {{126.0, 123.0}, {780.0, 111.0}}, label: 'MJ, Mantas Jonaitis, mantas@uniquemotorworks.lt, Vadovas, Kūrimas' <AX element pid: 5142, elementOrHash.elementID: 4746221984.920>
+                                  StaticText, 0x1091f1540, {{218.0, 144.0}, {132.0, 21.5}}, label: 'Mantas Jonaitis' <AX element pid: 5142, elementOrHash.elementID: 4667306656.951>
+                                  StaticText, 0x1091f1680, {{159.8, 165.8}, {30.5, 25.5}}, label: 'MJ' <AX element pid: 5142, elementOrHash.elementID: 4667305216.952>
+                                  StaticText, 0x1091f17c0, {{218.0, 169.5}, {180.5, 16.0}}, label: 'mantas@uniquemotorworks.lt' <AX element pid: 5142, elementOrHash.elementID: 4667306816.953>
+                                  Image, 0x1091f1900, {{876.5, 172.5}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 5142, elementOrHash.elementID: 4746224384.954>
+                                  StaticText, 0x1091f1a40, {{227.0, 195.5}, {47.0, 13.5}}, label: 'Vadovas' <AX element pid: 5142, elementOrHash.elementID: 4746216384.955>
+                                  StaticText, 0x1091f1b80, {{298.0, 195.5}, {46.0, 13.5}}, label: 'Kūrimas' <AX element pid: 5142, elementOrHash.elementID: 4746224704.956>
+                        Other, 0x1091f1cc0, {{86.0, 251.5}, {860.0, 106.0}} <AX element pid: 5142, elementOrHash.elementID: 4408731648.137>
+                        Cell, 0x1091f1e00, {{126.0, 269.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4403098112.138>
+                          Other, 0x1091f1f40, {{126.0, 269.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4408795648.264>
+                            Other, 0x1091f2080, {{126.0, 269.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4659660096.343>
+                              Other, 0x1091f21c0, {{126.0, 269.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4411628544.533>
+                                Other, 0x1091f2300, {{126.0, 269.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4667305056.921>
+                          Other, 0x1091f2440, {{126.0, 269.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4659659200.265>
+                            Other, 0x1091f2580, {{126.0, 269.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4402835456.344>
+                              Other, 0x1091f26c0, {{126.0, 269.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4667304576.903>
+                                Button, 0x1091f2800, {{126.0, 269.0}, {780.0, 71.0}}, label: 'Sistemos būklė, Veikia vietoje · neprijungta: 4' <AX element pid: 5142, elementOrHash.elementID: 4667304896.922>
+                                  Image, 0x1091f2940, {{146.0, 290.0}, {29.0, 29.0}}, identifier: 'waveform.path.ecg', label: 'Ekg Bangos Forma' <AX element pid: 5142, elementOrHash.elementID: 4667306336.957>
+                                  StaticText, 0x1091f2a80, {{187.0, 286.0}, {110.5, 19.5}}, label: 'Sistemos būklė' <AX element pid: 5142, elementOrHash.elementID: 4667305376.958>
+                                  StaticText, 0x1091f2bc0, {{187.0, 308.5}, {163.5, 14.5}}, label: 'Veikia vietoje · neprijungta: 4' <AX element pid: 5142, elementOrHash.elementID: 4667304736.959>
+                                  Image, 0x1091f2d00, {{876.5, 298.5}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 5142, elementOrHash.elementID: 4667304416.960>
+                        Other, 0x1091f2e40, {{86.0, 357.5}, {860.0, 407.0}} <AX element pid: 5142, elementOrHash.elementID: 4408732160.139>
+                        Cell, 0x1091f2f80, {{126.0, 357.5}, {780.0, 34.5}} <AX element pid: 5142, elementOrHash.elementID: 4660197120.140>
+                          Other, 0x1091f30c0, {{126.0, 357.5}, {780.0, 34.5}} <AX element pid: 5142, elementOrHash.elementID: 4408728576.266>
+                          Other, 0x1091f3200, {{126.0, 357.5}, {780.0, 34.5}} <AX element pid: 5142, elementOrHash.elementID: 4659670400.267>
+                            Other, 0x1091f3340, {{126.0, 357.5}, {780.0, 34.5}} <AX element pid: 5142, elementOrHash.elementID: 4662134272.345>
+                              Other, 0x1091f3480, {{126.0, 357.5}, {780.0, 34.5}} <AX element pid: 5142, elementOrHash.elementID: 4706148640.904>
+                                StaticText, 0x1091f35c0, {{126.0, 357.5}, {780.0, 34.5}}, label: 'REIKIA DĖMESIO' <AX element pid: 5142, elementOrHash.elementID: 4706148480.923>
+                        Cell, 0x1091f3700, {{126.0, 392.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4403099392.141>
+                          Other, 0x1091f3840, {{126.0, 392.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4408797184.268>
+                            Other, 0x1091f3980, {{126.0, 392.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4659660992.346>
+                              Other, 0x1091f3ac0, {{126.0, 392.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4411629440.536>
+                                Other, 0x1091f3c00, {{126.0, 392.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4667306176.924>
+                          Other, 0x1091f3d40, {{126.0, 392.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4659659648.269>
+                            Other, 0x1091f3e80, {{126.0, 392.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4402836992.347>
+                              Other, 0x1091fc000, {{126.0, 392.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4667306016.905>
+                                Button, 0x1091fc140, {{126.0, 392.0}, {780.0, 71.0}}, label: 'Programėlės užraktas išjungtas, Kiekvienas, paėmęs įrenginį, matys klientų duomenis.' <AX element pid: 5142, elementOrHash.elementID: 4667305696.925>
+                                  Image, 0x1091fc280, {{146.0, 413.0}, {29.0, 29.0}}, identifier: 'lock.open', label: 'Atrakinti' <AX element pid: 5142, elementOrHash.elementID: 4667307776.961>
+                                  StaticText, 0x1091fc3c0, {{187.0, 409.0}, {227.0, 19.5}}, label: 'Programėlės užraktas išjungtas' <AX element pid: 5142, elementOrHash.elementID: 4667306496.962>
+                                  StaticText, 0x1091fc500, {{187.0, 431.5}, {301.0, 14.5}}, label: 'Kiekvienas, paėmęs įrenginį, matys klientų duomenis.' <AX element pid: 5142, elementOrHash.elementID: 4667305536.963>
+                                  Image, 0x1091fc640, {{876.5, 421.5}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 5142, elementOrHash.elementID: 4667305856.964>
+                        Cell, 0x1091fc780, {{126.0, 463.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4660183040.142>
+                          Other, 0x1091fc8c0, {{126.0, 463.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4408798208.270>
+                            Other, 0x1091fca00, {{126.0, 463.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4659661888.348>
+                              Other, 0x1091fcb40, {{126.0, 463.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4411630336.538>
+                                Other, 0x1091fcc80, {{126.0, 463.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4667307616.926>
+                          Other, 0x1091fcdc0, {{126.0, 463.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4659660544.271>
+                            Other, 0x1091fcf00, {{126.0, 463.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4660199424.349>
+                              Other, 0x1091fd040, {{126.0, 463.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4667307456.906>
+                                Button, 0x1091fd180, {{126.0, 463.0}, {780.0, 71.0}}, label: 'Paslaugų be kainos: 10, Tokios paslaugos negalima įtraukti į užsakymą.' <AX element pid: 5142, elementOrHash.elementID: 4667307296.927>
+                                  Image, 0x1091fd2c0, {{146.0, 484.0}, {29.0, 29.0}}, identifier: 'eurosign.circle', label: 'Euro Simbolis Apskritime' <AX element pid: 5142, elementOrHash.elementID: 4667308416.965>
+                                  StaticText, 0x1091fd400, {{187.0, 480.0}, {165.0, 19.5}}, label: 'Paslaugų be kainos: 10' <AX element pid: 5142, elementOrHash.elementID: 4667308576.966>
+                                  StaticText, 0x1091fd540, {{187.0, 502.5}, {264.5, 14.5}}, label: 'Tokios paslaugos negalima įtraukti į užsakymą.' <AX element pid: 5142, elementOrHash.elementID: 4667308736.967>
+                                  Image, 0x1091fd680, {{876.5, 492.5}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 5142, elementOrHash.elementID: 4667306976.968>
+                        Other, 0x1091fd7c0, {{187.0, 462.0}, {699.0, 1.0}} <AX element pid: 5142, elementOrHash.elementID: 4408732672.143>
+                        Cell, 0x1091fd900, {{126.0, 534.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4660184320.144>
+                          Other, 0x1091fda40, {{126.0, 534.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4408799232.272>
+                            Other, 0x1091fdb80, {{126.0, 534.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4659662784.350>
+                              Other, 0x1091fdcc0, {{126.0, 534.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4411631232.540>
+                                Other, 0x1091fde00, {{126.0, 534.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4667308256.928>
+                          Other, 0x1091fdf40, {{126.0, 534.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4659661440.273>
+                            Other, 0x1091fe080, {{126.0, 534.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4660200960.351>
+                              Other, 0x1091fe1c0, {{126.0, 534.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4667307136.907>
+                                Button, 0x1091fe300, {{126.0, 534.0}, {780.0, 71.0}}, label: 'Nėra automatinių kopijų, Duomenys saugomi tik šiame įrenginyje. Reguliariai eksportuokite.' <AX element pid: 5142, elementOrHash.elementID: 4667309536.929>
+                                  Image, 0x1091fe440, {{146.0, 555.0}, {29.0, 29.0}}, identifier: 'externaldrive.badge.exclamationmark', label: 'Išorinis Diskas Su Šauktuko Ženkleliu' <AX element pid: 5142, elementOrHash.elementID: 4667309696.969>
+                                  StaticText, 0x1091fe580, {{187.0, 551.0}, {171.0, 19.5}}, label: 'Nėra automatinių kopijų' <AX element pid: 5142, elementOrHash.elementID: 4667308896.970>
+                                  StaticText, 0x1091fe6c0, {{187.0, 573.5}, {372.5, 14.5}}, label: 'Duomenys saugomi tik šiame įrenginyje. Reguliariai eksportuokite.' <AX element pid: 5142, elementOrHash.elementID: 4667309216.971>
+                                  Image, 0x1091fe800, {{876.5, 563.5}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 5142, elementOrHash.elementID: 4667309376.972>
+                        Other, 0x1091fe940, {{187.0, 533.0}, {699.0, 1.0}} <AX element pid: 5142, elementOrHash.elementID: 4408733184.145>
+                        Cell, 0x1091fea80, {{126.0, 605.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4660185600.146>
+                          Other, 0x1091febc0, {{126.0, 605.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4408800256.274>
+                            Other, 0x1091fed00, {{126.0, 605.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4659663680.352>
+                              Other, 0x1091fee40, {{126.0, 605.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4411632128.542>
+                                Other, 0x1091fef80, {{126.0, 605.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4667309056.930>
+                          Other, 0x1091ff0c0, {{126.0, 605.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4659662336.275>
+                            Other, 0x1091ff200, {{126.0, 605.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4660202496.353>
+                              Other, 0x1091ff340, {{126.0, 605.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4667308096.908>
+                                Button, 0x1091ff480, {{126.0, 605.0}, {780.0, 71.0}}, label: 'Baigiasi medžiagų: 4, Poliravimo pasta 3M, Poliravimo padai, Keramika Ceramic Pro' <AX element pid: 5142, elementOrHash.elementID: 4659444096.931>
+                                  Image, 0x1091ff5c0, {{146.0, 626.0}, {29.0, 29.0}}, identifier: 'shippingbox', label: 'Dėžė' <AX element pid: 5142, elementOrHash.elementID: 4706155520.973>
+                                  StaticText, 0x1091ff700, {{187.0, 622.0}, {149.5, 19.5}}, label: 'Baigiasi medžiagų: 4' <AX element pid: 5142, elementOrHash.elementID: 4706156160.974>
+                                  StaticText, 0x1091ff840, {{187.0, 644.5}, {346.0, 14.5}}, label: 'Poliravimo pasta 3M, Poliravimo padai, Keramika Ceramic Pro' <AX element pid: 5142, elementOrHash.elementID: 4659437536.975>
+                                  Image, 0x1091ff980, {{876.5, 634.5}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 5142, elementOrHash.elementID: 4659432256.976>
+                        Other, 0x1091ffac0, {{187.0, 604.0}, {699.0, 1.0}} <AX element pid: 5142, elementOrHash.elementID: 4408733696.147>
+                        Cell, 0x1091ffc00, {{126.0, 676.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4660186880.148>
+                          Other, 0x1091ffd40, {{126.0, 676.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4408801280.276>
+                            Other, 0x1091ffe80, {{126.0, 676.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4659664576.354>
+                              Other, 0x109208000, {{126.0, 676.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4411633024.544>
+                                Other, 0x109208140, {{126.0, 676.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4706154880.932>
+                          Other, 0x109208280, {{126.0, 676.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4659663232.277>
+                            Other, 0x1092083c0, {{126.0, 676.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4660204032.355>
+                              Other, 0x109208500, {{126.0, 676.0}, {780.0, 71.0}} <AX element pid: 5142, elementOrHash.elementID: 4706153440.909>
+                                Button, 0x109208640, {{126.0, 676.0}, {780.0, 71.0}}, label: 'Neapmokėtų užsakymų: 1, Bendra skola 70 €' <AX element pid: 5142, elementOrHash.elementID: 4706152000.933>
+                                  Image, 0x109208780, {{146.0, 697.0}, {29.0, 29.0}}, identifier: 'banknote', label: 'Popierinis Banknotas' <AX element pid: 5142, elementOrHash.elementID: 4706155680.977>
+                                  StaticText, 0x1092088c0, {{187.0, 693.0}, {186.0, 19.5}}, label: 'Neapmokėtų užsakymų: 1' <AX element pid: 5142, elementOrHash.elementID: 4706155840.978>
+                                  StaticText, 0x109208a00, {{187.0, 715.5}, {101.5, 14.5}}, label: 'Bendra skola 70 €' <AX element pid: 5142, elementOrHash.elementID: 4706156000.979>
+                                  Image, 0x109208b40, {{876.5, 705.5}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 5142, elementOrHash.elementID: 4706151840.980>
+                        Other, 0x109208c80, {{187.0, 675.0}, {699.0, 1.0}} <AX element pid: 5142, elementOrHash.elementID: 4408734208.149>
+                        Other, 0x109208dc0, {{86.0, 764.5}, {860.0, 542.0}} <AX element pid: 5142, elementOrHash.elementID: 4408734720.150>
+                        Cell, 0x109208f00, {{126.0, 764.5}, {780.0, 34.5}} <AX element pid: 5142, elementOrHash.elementID: 4662591488.151>
+                          Other, 0x109209040, {{126.0, 764.5}, {780.0, 34.5}} <AX element pid: 5142, elementOrHash.elementID: 4408730112.278>
+                          Other, 0x109209180, {{126.0, 764.5}, {780.0, 34.5}} <AX element pid: 5142, elementOrHash.elementID: 4659671296.279>
+                            Other, 0x1092092c0, {{126.0, 764.5}, {780.0, 34.5}} <AX element pid: 5142, elementOrHash.elementID: 4662135808.356>
+                              Other, 0x109209400, {{126.0, 764.5}, {780.0, 34.5}} <AX element pid: 5142, elementOrHash.elementID: 4706141120.910>
+                                StaticText, 0x109209540, {{126.0, 764.5}, {780.0, 34.5}}, label: 'STUDIJA' <AX element pid: 5142, elementOrHash.elementID: 4706141440.934>
+                        Cell, 0x109209680, {{126.0, 799.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4660188160.152>
+                          Other, 0x1092097c0, {{126.0, 799.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4408802304.280>
+                            Other, 0x109209900, {{126.0, 799.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4659665472.357>
+                              Other, 0x109209a40, {{126.0, 799.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4411633920.547>
+                                Other, 0x109209b80, {{126.0, 799.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4706153280.935>
+                          Other, 0x109209cc0, {{126.0, 799.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4659664128.281>
+                            Other, 0x109209e00, {{126.0, 799.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4660205568.358>
+                              Other, 0x109209f40, {{126.0, 799.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4706149120.911>
+                                Button, 0x10920a080, {{126.0, 799.0}, {780.0, 70.0}}, label: 'Sandėlis. Medžiagos, nurašymai, judėjimas' <AX element pid: 5142, elementOrHash.elementID: 4706149280.936>
+                                  Image, 0x10920a1c0, {{146.0, 819.5}, {29.0, 29.0}}, label: 'UMInventory' <AX element pid: 5142, elementOrHash.elementID: 4706149920.981>
+                                  StaticText, 0x10920a300, {{187.0, 816.0}, {61.5, 19.5}}, label: 'Sandėlis' <AX element pid: 5142, elementOrHash.elementID: 4706149760.982>
+                                  StaticText, 0x10920a440, {{187.0, 837.5}, {187.0, 14.5}}, label: 'Medžiagos, nurašymai, judėjimas' <AX element pid: 5142, elementOrHash.elementID: 4706149600.983>
+                                  Image, 0x10920a580, {{876.5, 828.0}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 5142, elementOrHash.elementID: 4706149440.984>
+                        Cell, 0x10920a6c0, {{126.0, 869.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4660189440.153>
+                          Other, 0x10920a800, {{126.0, 869.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4408856064.282>
+                            Other, 0x10920a940, {{126.0, 869.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4659666368.359>
+                              Other, 0x10920aa80, {{126.0, 869.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4411634816.549>
+                                Other, 0x10920abc0, {{126.0, 869.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4706140160.937>
+                          Other, 0x10920ad00, {{126.0, 869.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4659665024.283>
+                            Other, 0x10920ae40, {{126.0, 869.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4660207104.360>
+                              Other, 0x10920af80, {{126.0, 869.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4706140320.912>
+                                Button, 0x10920b0c0, {{126.0, 869.0}, {780.0, 70.0}}, label: 'Zonos ir boksai. Plovykla, Detailingas, Klijavimas ir jų boksai' <AX element pid: 5142, elementOrHash.elementID: 4706140480.938>
+                                  Image, 0x10920b200, {{146.0, 889.5}, {29.0, 29.0}}, label: 'UMRequisites' <AX element pid: 5142, elementOrHash.elementID: 4706144000.985>
+                                  StaticText, 0x10920b340, {{187.0, 886.0}, {110.5, 19.5}}, label: 'Zonos ir boksai' <AX element pid: 5142, elementOrHash.elementID: 4706144160.986>
+                                  StaticText, 0x10920b480, {{187.0, 907.5}, {244.0, 14.5}}, label: 'Plovykla, Detailingas, Klijavimas ir jų boksai' <AX element pid: 5142, elementOrHash.elementID: 4706150560.987>
+                                  Image, 0x10920b5c0, {{876.5, 898.0}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 5142, elementOrHash.elementID: 4706140640.988>
+                        Other, 0x10920b700, {{187.0, 868.0}, {699.0, 1.0}} <AX element pid: 5142, elementOrHash.elementID: 4408735232.154>
+                        Cell, 0x10920b840, {{126.0, 939.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4660190720.155>
+                          Other, 0x10920b980, {{126.0, 939.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4408722432.284>
+                            Other, 0x10920bac0, {{126.0, 939.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4659667264.361>
+                              Other, 0x10920bc00, {{126.0, 939.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4411635712.551>
+                                Other, 0x10920bd40, {{126.0, 939.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4706143840.939>
+                          Other, 0x10920be80, {{126.0, 939.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4659665920.285>
+                            Other, 0x109214000, {{126.0, 939.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4660208640.362>
+                              Other, 0x109214140, {{126.0, 939.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4706150720.913>
+                                Button, 0x109214280, {{126.0, 939.0}, {780.0, 70.0}}, label: 'Akcijos ir nuolaidos. Akcijos, kodai, nuolaidos nuolatiniams klientams' <AX element pid: 5142, elementOrHash.elementID: 4706144960.940>
+                                  Image, 0x1092143c0, {{146.0, 959.5}, {29.0, 29.0}}, label: 'UMPayments' <AX element pid: 5142, elementOrHash.elementID: 4706145120.989>
+                                  StaticText, 0x109214500, {{187.0, 956.0}, {139.5, 19.5}}, label: 'Akcijos ir nuolaidos' <AX element pid: 5142, elementOrHash.elementID: 4706144320.990>
+                                  StaticText, 0x109214640, {{187.0, 977.5}, {271.5, 14.5}}, label: 'Akcijos, kodai, nuolaidos nuolatiniams klientams' <AX element pid: 5142, elementOrHash.elementID: 4706144640.991>
+                                  Image, 0x109214780, {{876.5, 968.0}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 5142, elementOrHash.elementID: 4706144800.992>
+                        Other, 0x1092148c0, {{187.0, 938.0}, {699.0, 1.0}} <AX element pid: 5142, elementOrHash.elementID: 4408735744.156>
+                        Cell, 0x109214a00, {{126.0, 1009.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4660192000.157>
+                          Other, 0x109214b40, {{126.0, 1009.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4408723456.286>
+                            Other, 0x109214c80, {{126.0, 1009.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4659668160.363>
+                              Other, 0x109214dc0, {{126.0, 1009.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4411636608.553>
+                                Other, 0x109214f00, {{126.0, 1009.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4706141920.941>
+                          Other, 0x109215040, {{126.0, 1009.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4659666816.287>
+                            Other, 0x109215180, {{126.0, 1009.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4660210176.364>
+                              Other, 0x1092152c0, {{126.0, 1009.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4706150880.914>
+                                Button, 0x109215400, {{126.0, 1009.0}, {780.0, 70.0}}, label: 'Paslaugų kainoraštis. Kainos, trukmė, kontroliniai sąrašai' <AX element pid: 5142, elementOrHash.elementID: 4706145920.942>
+                                  Image, 0x109215540, {{146.0, 1029.5}, {29.0, 29.0}}, label: 'UMPrices' <AX element pid: 5142, elementOrHash.elementID: 4706146080.993>
+                                  StaticText, 0x109215680, {{187.0, 1026.0}, {148.0, 19.5}}, label: 'Paslaugų kainoraštis' <AX element pid: 5142, elementOrHash.elementID: 4706145280.994>
+                                  StaticText, 0x1092157c0, {{187.0, 1047.5}, {196.5, 14.5}}, label: 'Kainos, trukmė, kontroliniai sąrašai' <AX element pid: 5142, elementOrHash.elementID: 4706145600.995>
+                                  Image, 0x109215900, {{876.5, 1038.0}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 5142, elementOrHash.elementID: 4706145760.996>
+                        Other, 0x109215a40, {{187.0, 1008.0}, {699.0, 1.0}} <AX element pid: 5142, elementOrHash.elementID: 4408736256.158>
+                        Cell, 0x109215b80, {{126.0, 1079.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4660193280.159>
+                          Other, 0x109215cc0, {{126.0, 1079.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4408724480.288>
+                            Other, 0x109215e00, {{126.0, 1079.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4659669056.365>
+                              Other, 0x109215f40, {{126.0, 1079.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4661739520.555>
+                                Other, 0x109216080, {{126.0, 1079.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4706145440.943>
+                          Other, 0x1092161c0, {{126.0, 1079.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4659667712.289>
+                            Other, 0x109216300, {{126.0, 1079.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4660211712.366>
+                              Other, 0x109216440, {{126.0, 1079.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4706151040.915>
+                                Button, 0x109216580, {{126.0, 1079.0}, {780.0, 70.0}}, label: 'Studijos rekvizitai. Pavadinimas, juridinis asmuo, kontaktai dokumentuose' <AX element pid: 5142, elementOrHash.elementID: 4706146880.944>
+                                  Image, 0x1092166c0, {{146.0, 1099.5}, {29.0, 29.0}}, label: 'UMRequisites' <AX element pid: 5142, elementOrHash.elementID: 4706147040.997>
+                                  StaticText, 0x109216800, {{187.0, 1096.0}, {127.0, 19.5}}, label: 'Studijos rekvizitai' <AX element pid: 5142, elementOrHash.elementID: 4706146240.998>
+                                  StaticText, 0x109216940, {{187.0, 1117.5}, {308.0, 14.5}}, label: 'Pavadinimas, juridinis asmuo, kontaktai dokumentuose' <AX element pid: 5142, elementOrHash.elementID: 4706146560.999>
+                                  Image, 0x109216a80, {{876.5, 1108.0}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 5142, elementOrHash.elementID: 4706146720.1000>
+                        Other, 0x109216bc0, {{187.0, 1078.0}, {699.0, 1.0}} <AX element pid: 5142, elementOrHash.elementID: 4408736768.160>
+                        Cell, 0x109216d00, {{126.0, 1149.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4660194560.161>
+                          Other, 0x109216e40, {{126.0, 1149.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4408725504.290>
+                            Other, 0x109216f80, {{126.0, 1149.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4659669952.367>
+                              Other, 0x1092170c0, {{126.0, 1149.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4661740416.557>
+                                Other, 0x109217200, {{126.0, 1149.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4706146400.945>
+                          Other, 0x109217340, {{126.0, 1149.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4659668608.291>
+                            Other, 0x109217480, {{126.0, 1149.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4660213248.368>
+                              Other, 0x1092175c0, {{126.0, 1149.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4706151200.916>
+                                Button, 0x109217700, {{126.0, 1149.0}, {780.0, 70.0}}, label: 'Sinchronizavimas. iPhone, Android ir kompiuteriai kartu' <AX element pid: 5142, elementOrHash.elementID: 4706147840.946>
+                                  Image, 0x109217840, {{146.0, 1169.5}, {29.0, 29.0}}, label: 'UMSync' <AX element pid: 5142, elementOrHash.elementID: 4706148000.1001>
+                                  StaticText, 0x109217980, {{187.0, 1166.0}, {126.5, 19.5}}, label: 'Sinchronizavimas' <AX element pid: 5142, elementOrHash.elementID: 4706147200.1002>
+                                  StaticText, 0x109217ac0, {{187.0, 1187.5}, {206.0, 14.5}}, label: 'iPhone, Android ir kompiuteriai kartu' <AX element pid: 5142, elementOrHash.elementID: 4706147520.1003>
+                                  Image, 0x109217c00, {{876.5, 1178.0}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 5142, elementOrHash.elementID: 4706147680.1004>
+                        Other, 0x109217d40, {{187.0, 1148.0}, {699.0, 1.0}} <AX element pid: 5142, elementOrHash.elementID: 4408737280.162>
+                        Cell, 0x109217e80, {{126.0, 1219.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4660195840.163>
+                          Other, 0x109224000, {{126.0, 1219.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4408727040.292>
+                            Other, 0x109224140, {{126.0, 1219.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4659670848.369>
+                              Other, 0x109224280, {{126.0, 1219.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4661741312.559>
+                                Other, 0x1092243c0, {{126.0, 1219.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4706147360.947>
+                          Other, 0x109224500, {{126.0, 1219.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4659669504.293>
+                            Other, 0x109224640, {{126.0, 1219.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4662132736.370>
+                              Other, 0x109224780, {{126.0, 1219.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4706140800.917>
+                                Button, 0x1092248c0, {{126.0, 1219.0}, {780.0, 70.0}}, label: 'Išvaizda. Tema, kalba, prieinamumas' <AX element pid: 5142, elementOrHash.elementID: 4706140960.948>
+                                  Image, 0x109224a00, {{146.0, 1239.5}, {29.0, 29.0}}, label: 'UMAppearance' <AX element pid: 5142, elementOrHash.elementID: 4706148800.1005>
+                                  StaticText, 0x109224b40, {{187.0, 1236.0}, {58.5, 19.5}}, label: 'Išvaizda' <AX element pid: 5142, elementOrHash.elementID: 4706148960.1006>
+                                  StaticText, 0x109224c80, {{187.0, 1257.5}, {153.5, 14.5}}, label: 'Tema, kalba, prieinamumas' <AX element pid: 5142, elementOrHash.elementID: 4706141280.1007>
+                                  Image, 0x109224dc0, {{876.5, 1248.0}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 5142, elementOrHash.elementID: 4706150080.1008>
+                        Other, 0x109224f00, {{187.0, 1218.0}, {699.0, 1.0}} <AX element pid: 5142, elementOrHash.elementID: 4408705024.164>
+                        Other, 0x109225040, {{86.0, 1306.5}, {860.0, 226.0}} <AX element pid: 5142, elementOrHash.elementID: 4408861696.762>
+                        Cell, 0x109225180, {{126.0, 1306.5}, {780.0, 34.5}} <AX element pid: 5142, elementOrHash.elementID: 4662600448.763>
+                          Other, 0x1092252c0, {{126.0, 1306.5}, {780.0, 34.5}} <AX element pid: 5142, elementOrHash.elementID: 4408862208.774>
+                          Other, 0x109225400, {{126.0, 1306.5}, {780.0, 34.5}} <AX element pid: 5142, elementOrHash.elementID: 4744944640.775>
+                            Other, 0x109225540, {{126.0, 1306.5}, {780.0, 34.5}} <AX element pid: 5142, elementOrHash.elementID: 4662140416.797>
+                              Other, 0x109225680, {{126.0, 1306.5}, {780.0, 34.5}} <AX element pid: 5142, elementOrHash.elementID: 4746216064.1022>
+                                StaticText, 0x1092257c0, {{126.0, 1306.5}, {780.0, 34.5}}, label: 'KOMANDA IR PRIEIGA' <AX element pid: 5142, elementOrHash.elementID: 4746228224.1023>
+                        Cell, 0x109225900, {{126.0, 1341.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4662599168.764>
+                          Other, 0x109225a40, {{126.0, 1341.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4408863232.776>
+                            Other, 0x109225b80, {{126.0, 1341.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4744945088.798>
+                              Other, 0x109225cc0, {{126.0, 1341.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4661744896.818>
+                                Other, 0x109225e00, {{126.0, 1341.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4746223264.949>
+                          Other, 0x109225f40, {{126.0, 1341.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4744944192.777>
+                            Other, 0x109226080, {{126.0, 1341.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4662138880.799>
+                              Other, 0x1092261c0, {{126.0, 1341.0}, {780.0, 70.0}} <AX element pid: 5142, elementOrHash.elementID: 4746215584.918>
+                                Button, 0x109226300, {{126.0, 1341.0}, {780.0, 70.0}}, label: 'Darbuotojai ir prieiga. Paskyros, rolės, slaptažodžiai' <AX element pid: 5142, elementOrHash.elementID: 4746215424.950>
+                                  Image, 0x109226440, {{146.0, 1361.5}, {29.0, 29.0}}, label: 'UMStaff' <AX element pid: 5142, elementOrHash.elementID: 4746215904.1009>
+                                  StaticText, 0x109226580, {{187.0, 1358.0}, {151.0, 19.5}}, label: 'Darbuotojai ir prieiga' <AX element pid: 5142, elementOrHash.elementID: 4746220864.1010>
+                                  StaticText, 0x1092266c0, {{187.0, 1379.5}, {167.0, 14.5}}, label: 'Paskyros, rolės, slaptažodžiai' <AX element pid: 5142, elementOrHash.elementID: 4746216864.1011>
+                                  Image, 0x109226800, {{876.5, 1370.0}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 5142, elementOrHash.elementID: 4746215744.1012>
+                        Other, 0x109226940, {{893.0, 88.0}, {30.0, 1120.0}}, label: 'Vertical scroll bar, 3 pages', value: 0% <AX element pid: 5142, elementOrHash.elementID: 4408820736.165>
+                        Other, 0x109226a80, {{893.0, 88.0}, {30.0, 1120.0}}, label: 'Vertical scroll bar, 3 pages', value: 0% <AX element pid: 5142, elementOrHash.elementID: 4408820736.165>
+              Toolbar, 0x109226bc0, {{0.0, 0.0}, {1032.0, 1220.0}}, identifier: 'Toolbar', label: 'Toolbar' <AX element pid: 5142, elementOrHash.elementID: 4409461248.29>
+                Other, 0x109226d00, {{0.0, 0.0}, {0.0, 0.0}} <AX element pid: 5142, elementOrHash.elementID: 4424383808.58>
+                Other, 0x109226e40, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4409461760.59>
+            Other, 0x109226f80, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4408387584.12>
+              Other, 0x1092270c0, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4408252992.30>
+                Other, 0x109227200, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4642161984.60>
+                  Other, 0x109227340, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4411621376.66>
+                    Other, 0x109227480, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4667304256.71>
+                      ScrollView, 0x1092275c0, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4411064320.98>
+                        Other, 0x109227700, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4632284672.166>
+                          Other, 0x109227840, {{0.0, 0.0}, {1032.0, 72.0}} <AX element pid: 5142, elementOrHash.elementID: 4659673984.294>
+                        Other, 0x109227980, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4632284224.167>
+                        Other, 0x109227ac0, {{0.0, 32.0}, {1032.0, 349.0}} <AX element pid: 5142, elementOrHash.elementID: 4409471488.168>
+                          SegmentedControl, 0x109227c00, {{16.0, 42.5}, {240.0, 31.0}}, identifier: 'home.view' <AX element pid: 5142, elementOrHash.elementID: 4409335296.295>
+                            Button, 0x109227d40, {{16.0, 42.5}, {120.0, 32.0}}, label: 'Apžvalga', Selected <AX element pid: 5142, elementOrHash.elementID: 4409336064.371>
+                            Button, 0x109227e80, {{136.0, 42.5}, {120.0, 32.0}}, label: 'Pajamos' <AX element pid: 5142, elementOrHash.elementID: 4409336832.372>
+                          Button, 0x108a18000, {{268.0, 40.0}, {160.0, 36.0}}, label: 'An, gruodžio 15 d.' <AX element pid: 5142, elementOrHash.elementID: 4667296896.296>
+                            Image, 0x108a18140, {{281.5, 52.5}, {12.5, 11.5}}, identifier: 'calendar', label: 'Kalendorius' <AX element pid: 5142, elementOrHash.elementID: 4667296576.373>
+                            StaticText, 0x108a18280, {{301.5, 50.0}, {114.5, 16.0}}, label: 'An, gruodžio 15 d.' <AX element pid: 5142, elementOrHash.elementID: 4667296736.374>
+                          Button, 0x108a183c0, {{897.0, 38.0}, {38.0, 40.0}}, identifier: 'assistant.open', label: 'Senis' <AX element pid: 5142, elementOrHash.elementID: 4667297056.297>
+                          Button, 0x108a18500, {{936.0, 38.0}, {38.0, 40.0}}, identifier: 'header.notifications', label: 'Pranešimai' <AX element pid: 5142, elementOrHash.elementID: 4667297536.298>
+                            Image, 0x108a18640, {{947.5, 49.5}, {15.5, 17.0}}, identifier: 'bell', label: 'Pranešimai' <AX element pid: 5142, elementOrHash.elementID: 4667297216.375>
+                            StaticText, 0x108a18780, {{960.8, 42.0}, {6.5, 12.0}}, label: '7' <AX element pid: 5142, elementOrHash.elementID: 4667297376.376>
+                          Button, 0x108a188c0, {{975.0, 38.0}, {38.0, 40.0}}, identifier: 'header.add', label: 'Pridėti' <AX element pid: 5142, elementOrHash.elementID: 4667297696.299>
+                          StaticText, 0x108a18a00, {{16.0, 94.0}, {118.0, 16.0}}, identifier: 'board', label: '2 iš 7 boksų užimta' <AX element pid: 5142, elementOrHash.elementID: 4667297856.300>
+                          Other, 0x108a18b40, {{30.0, 136.0}, {972.0, 202.5}}, identifier: 'board' <AX element pid: 5142, elementOrHash.elementID: 4667303936.301>
+                            StaticText, 0x108a18c80, {{30.0, 136.0}, {68.5, 20.5}}, identifier: 'board.zone.zone-plovykla', label: 'Plovykla' <AX element pid: 5142, elementOrHash.elementID: 4667298016.377>
+                            StaticText, 0x108a18dc0, {{306.8, 139.5}, {20.5, 16.0}}, identifier: 'board.zone.zone-plovykla', label: '0/2' <AX element pid: 5142, elementOrHash.elementID: 4667298176.378>
+                            StaticText, 0x108a18f00, {{367.3, 136.0}, {91.5, 20.5}}, identifier: 'board.zone.zone-detailingas', label: 'Detailingas' <AX element pid: 5142, elementOrHash.elementID: 4667299776.379>
+                            StaticText, 0x108a19040, {{644.2, 139.5}, {20.5, 16.0}}, identifier: 'board.zone.zone-detailingas', label: '2/3' <AX element pid: 5142, elementOrHash.elementID: 4667299936.380>
+                            StaticText, 0x108a19180, {{704.7, 136.0}, {83.0, 20.5}}, identifier: 'board.zone.zone-klijavimas', label: 'Klijavimas' <AX element pid: 5142, elementOrHash.elementID: 4667302176.381>
+                            StaticText, 0x108a192c0, {{981.5, 139.5}, {20.5, 16.0}}, identifier: 'board.zone.zone-klijavimas', label: '0/2' <AX element pid: 5142, elementOrHash.elementID: 4667302336.382>
+                            Other, 0x108a19400, {{30.0, 176.5}, {297.5, 77.0}}, identifier: 'board.zone.zone-plovykla' <AX element pid: 5142, elementOrHash.elementID: 4667299616.383>
+                              Button, 0x108a19540, {{30.0, 176.5}, {144.5, 77.0}}, identifier: 'board.bay.bay-plovykla-1', label: 'Boksas 1, laisvas, nauja rezervacija' <AX element pid: 5142, elementOrHash.elementID: 4667298816.561>
+                                StaticText, 0x108a19680, {{55.0, 186.5}, {51.5, 14.5}}, label: 'Boksas 1' <AX element pid: 5142, elementOrHash.elementID: 4667298336.656>
+                                StaticText, 0x108a197c0, {{42.0, 206.0}, {55.0, 18.0}}, label: 'Laisvas' <AX element pid: 5142, elementOrHash.elementID: 4667298496.657>
+                                StaticText, 0x108a19900, {{42.0, 229.0}, {78.0, 14.5}}, label: 'Galima priimti' <AX element pid: 5142, elementOrHash.elementID: 4667298656.658>
+                              Button, 0x108a19a40, {{182.5, 176.5}, {145.0, 77.0}}, identifier: 'board.bay.bay-plovykla-2', label: 'Boksas 2, laisvas, nauja rezervacija' <AX element pid: 5142, elementOrHash.elementID: 4667299456.562>
+                                StaticText, 0x108a19b80, {{207.5, 186.5}, {53.5, 14.5}}, label: 'Boksas 2' <AX element pid: 5142, elementOrHash.elementID: 4667298976.659>
+                                StaticText, 0x108a19cc0, {{194.5, 206.0}, {55.0, 18.0}}, label: 'Laisvas' <AX element pid: 5142, elementOrHash.elementID: 4667299136.660>
+                                StaticText, 0x108a19e00, {{194.5, 229.0}, {78.0, 14.5}}, label: 'Galima priimti' <AX element pid: 5142, elementOrHash.elementID: 4667299296.661>
+                            Other, 0x108a19f40, {{367.5, 176.5}, {297.0, 162.0}}, identifier: 'board.zone.zone-detailingas' <AX element pid: 5142, elementOrHash.elementID: 4667302016.384>
+                              Button, 0x108a1a080, {{367.5, 177.5}, {144.5, 75.0}}, identifier: 'board.bay.bay-1', label: 'Boksas 1, Mercedes C-Class, užimtas' <AX element pid: 5142, elementOrHash.elementID: 4667300576.563>
+                                StaticText, 0x108a1a1c0, {{392.5, 187.5}, {51.5, 14.5}}, label: 'Boksas 1' <AX element pid: 5142, elementOrHash.elementID: 4667300096.662>
+                                StaticText, 0x108a1a300, {{379.5, 207.0}, {120.5, 16.0}}, label: 'Mercedes C-Class' <AX element pid: 5142, elementOrHash.elementID: 4667300256.663>
+                                StaticText, 0x108a1a440, {{379.5, 228.0}, {46.0, 14.5}}, label: 'Užimtas' <AX element pid: 5142, elementOrHash.elementID: 4667300416.664>
+                              Button, 0x108a1a580, {{520.0, 176.5}, {144.5, 77.0}}, identifier: 'board.bay.bay-2', label: 'Boksas 2, BMW X5, užimtas' <AX element pid: 5142, elementOrHash.elementID: 4667301216.564>
+                                StaticText, 0x108a1a6c0, {{545.0, 186.5}, {53.5, 14.5}}, label: 'Boksas 2' <AX element pid: 5142, elementOrHash.elementID: 4667300736.665>
+                                StaticText, 0x108a1a800, {{532.0, 206.0}, {62.5, 18.0}}, label: 'BMW X5' <AX element pid: 5142, elementOrHash.elementID: 4667300896.666>
+                                StaticText, 0x108a1a940, {{532.0, 229.0}, {46.0, 14.5}}, label: 'Užimtas' <AX element pid: 5142, elementOrHash.elementID: 4667301056.667>
+                              Button, 0x108a1aa80, {{367.5, 261.5}, {144.5, 77.0}}, identifier: 'board.bay.bay-3', label: 'Boksas 3, laisvas, nauja rezervacija' <AX element pid: 5142, elementOrHash.elementID: 4667301856.565>
+                                StaticText, 0x108a1abc0, {{392.5, 271.5}, {53.5, 14.5}}, label: 'Boksas 3' <AX element pid: 5142, elementOrHash.elementID: 4667301376.668>
+                                StaticText, 0x108a1ad00, {{379.5, 291.0}, {55.0, 18.0}}, label: 'Laisvas' <AX element pid: 5142, elementOrHash.elementID: 4667301536.669>
+                                StaticText, 0x108a1ae40, {{379.5, 314.0}, {78.0, 14.5}}, label: 'Galima priimti' <AX element pid: 5142, elementOrHash.elementID: 4667301696.670>
+                            Other, 0x108a1af80, {{704.5, 176.5}, {297.5, 77.0}}, identifier: 'board.zone.zone-klijavimas' <AX element pid: 5142, elementOrHash.elementID: 4667303776.385>
+                              Button, 0x108a1b0c0, {{704.5, 176.5}, {145.0, 77.0}}, identifier: 'board.bay.bay-klijavimas-1', label: 'Boksas 1, laisvas, nauja rezervacija' <AX element pid: 5142, elementOrHash.elementID: 4667302976.566>
+                                StaticText, 0x108a1b200, {{729.5, 186.5}, {51.5, 14.5}}, label: 'Boksas 1' <AX element pid: 5142, elementOrHash.elementID: 4667302496.671>
+                                StaticText, 0x108a1b340, {{716.5, 206.0}, {55.0, 18.0}}, label: 'Laisvas' <AX element pid: 5142, elementOrHash.elementID: 4667302656.672>
+                                StaticText, 0x108a1b480, {{716.5, 229.0}, {78.0, 14.5}}, label: 'Galima priimti' <AX element pid: 5142, elementOrHash.elementID: 4667302816.673>
+                              Button, 0x108a1b5c0, {{857.5, 176.5}, {144.5, 77.0}}, identifier: 'board.bay.bay-klijavimas-2', label: 'Boksas 2, laisvas, nauja rezervacija' <AX element pid: 5142, elementOrHash.elementID: 4667303616.567>
+                                StaticText, 0x108a1b700, {{882.5, 186.5}, {53.5, 14.5}}, label: 'Boksas 2' <AX element pid: 5142, elementOrHash.elementID: 4667303136.674>
+                                StaticText, 0x108a1b840, {{869.5, 206.0}, {55.0, 18.0}}, label: 'Laisvas' <AX element pid: 5142, elementOrHash.elementID: 4667303296.675>
+                                StaticText, 0x108a1b980, {{869.5, 229.0}, {78.0, 14.5}}, label: 'Galima priimti' <AX element pid: 5142, elementOrHash.elementID: 4667303456.676>
+                        Other, 0x108a1bac0, {{999.0, 32.0}, {30.0, 1176.0}}, label: 'Vertical scroll bar, 1 page', value: 0% <AX element pid: 5142, elementOrHash.elementID: 4409309184.169>
+                          Other, 0x108a1bc00, {{1026.0, 1015.5}, {3.0, 325.5}} <AX element pid: 5142, elementOrHash.elementID: 4642174528.302>
+                        Other, 0x108a1bd40, {{999.0, 32.0}, {30.0, 1176.0}}, label: 'Vertical scroll bar, 1 page', value: 0% <AX element pid: 5142, elementOrHash.elementID: 4409309184.169>
+                          Other, 0x108a1be80, {{1026.0, 1015.5}, {3.0, 325.5}} <AX element pid: 5142, elementOrHash.elementID: 4642174528.302>
+              Toolbar, 0x108a24000, {{0.0, 0.0}, {1032.0, 1220.0}}, identifier: 'Toolbar', label: 'Toolbar' <AX element pid: 5142, elementOrHash.elementID: 4408388096.31>
+                Other, 0x108a24140, {{0.0, 0.0}, {1032.0, 1220.0}} <AX element pid: 5142, elementOrHash.elementID: 4408388608.61>
+            Other, 0x108a24280, {{516.0, 626.0}, {0.0, 0.0}} <AX element pid: 5142, elementOrHash.elementID: 4639297600.13>
+            Button, 0x108a243c0, {{155.0, 1231.0}, {238.5, 48.0}}, identifier: 'zoneSwitch.zone-plovykla', label: 'Plovykla, 0/2' <AX element pid: 5142, elementOrHash.elementID: 4639295040.1013>
+              StaticText, 0x108a24500, {{245.1, 1238.8}, {58.5, 18.0}}, label: 'Plovykla' <AX element pid: 5142, elementOrHash.elementID: 4639294080.1016>
+              StaticText, 0x108a24640, {{265.3, 1257.8}, {18.0, 13.5}}, label: '0/2' <AX element pid: 5142, elementOrHash.elementID: 4639295200.1017>
+            Button, 0x108a24780, {{396.5, 1231.0}, {239.0, 48.0}}, identifier: 'zoneSwitch.zone-detailingas', label: 'Detailingas, 2/3' <AX element pid: 5142, elementOrHash.elementID: 4639298240.1014>
+              StaticText, 0x108a248c0, {{476.8, 1238.8}, {78.5, 18.0}}, label: 'Detailingas' <AX element pid: 5142, elementOrHash.elementID: 4639297280.1018>
+              StaticText, 0x108a24a00, {{507.0, 1257.8}, {18.0, 13.5}}, label: '2/3' <AX element pid: 5142, elementOrHash.elementID: 4639296640.1019>
+            Button, 0x108a24b40, {{638.5, 1231.0}, {238.5, 48.0}}, identifier: 'zoneSwitch.zone-klijavimas', label: 'Klijavimas, 0/2' <AX element pid: 5142, elementOrHash.elementID: 4639298400.1015>
+              StaticText, 0x108a24c80, {{722.4, 1238.8}, {70.5, 18.0}}, label: 'Klijavimas' <AX element pid: 5142, elementOrHash.elementID: 4639297120.1020>
+              StaticText, 0x108a24dc0, {{748.7, 1257.8}, {18.0, 13.5}}, label: '0/2' <AX element pid: 5142, elementOrHash.elementID: 4639297760.1021>
+            Button, 0x108a24f00, {{152.0, 1298.0}, {139.0, 54.0}}, identifier: 'tab.today', label: 'Šiandien', Selected <AX element pid: 5142, elementOrHash.elementID: 4746218784.887>
+              Image, 0x108a25040, {{208.8, 1303.3}, {25.4, 25.4}}, label: 'UMToday' <AX element pid: 5142, elementOrHash.elementID: 4746217664.892>
+              StaticText, 0x108a25180, {{196.1, 1331.8}, {51.0, 14.5}}, label: 'Šiandien' <AX element pid: 5142, elementOrHash.elementID: 4746217984.893>
+            Button, 0x108a252c0, {{299.0, 1298.0}, {139.5, 54.0}}, identifier: 'tab.orders', label: 'Užsakymai' <AX element pid: 5142, elementOrHash.elementID: 4746218944.888>
+              Image, 0x108a25400, {{357.0, 1304.0}, {24.0, 24.0}}, label: 'UMOrders' <AX element pid: 5142, elementOrHash.elementID: 4746219104.894>
+              StaticText, 0x108a25540, {{337.3, 1331.8}, {63.0, 14.5}}, label: 'Užsakymai' <AX element pid: 5142, elementOrHash.elementID: 4746219264.895>
+            Button, 0x108a25680, {{446.5, 1298.0}, {139.0, 54.0}}, identifier: 'tab.clients', label: 'Klientai' <AX element pid: 5142, elementOrHash.elementID: 4746231424.889>
+              Image, 0x108a257c0, {{504.0, 1304.0}, {24.0, 24.0}}, label: 'UMClients' <AX element pid: 5142, elementOrHash.elementID: 4746219424.896>
+              StaticText, 0x108a25900, {{494.2, 1331.8}, {43.5, 14.5}}, label: 'Klientai' <AX element pid: 5142, elementOrHash.elementID: 4746218144.897>
+            Button, 0x108a25a40, {{593.5, 1298.0}, {139.5, 54.0}}, identifier: 'tab.team', label: 'Komanda' <AX element pid: 5142, elementOrHash.elementID: 4706144480.890>
+              Image, 0x108a25b80, {{651.0, 1304.0}, {24.0, 24.0}}, label: 'UMTeam' <AX element pid: 5142, elementOrHash.elementID: 4746231584.898>
+              StaticText, 0x108a25cc0, {{636.2, 1331.8}, {54.0, 14.5}}, label: 'Komanda' <AX element pid: 5142, elementOrHash.elementID: 4667307936.899>
+            Button, 0x108a25e00, {{741.0, 1298.0}, {139.0, 54.0}}, identifier: 'tab.studio', label: 'Studija' <AX element pid: 5142, elementOrHash.elementID: 4639295840.891>
+              Image, 0x108a25f40, {{798.5, 1304.0}, {24.0, 24.0}}, label: 'UMStudio' <AX element pid: 5142, elementOrHash.elementID: 4639299360.900>
+              StaticText, 0x108a26080, {{790.1, 1331.8}, {40.5, 14.5}}, label: 'Studija' <AX element pid: 5142, elementOrHash.elementID: 4639296960.901>

@@ -1,0 +1,322 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "EB1F6737-14F7-4D4D-A5DD-D1E5757DF7D9",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 11.12.36 AM",
+        "timestamp" : 1797333156.938
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "16685CD0-88A8-4C4A-8A13-AA927A71DA0B",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 11.12.37 AM",
+        "timestamp" : 1797333157.241
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "A2AEFCDD-7A5D-4486-9797-505A9FE963A8",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 11.12.31 AM",
+        "timestamp" : 1797333151.757
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "038C394F-2418-4B30-A0A8-73182D8393AB",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 11.12.32 AM",
+        "timestamp" : 1797333152.184
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "33FC717A-D02B-495B-A13B-9E788711C6B8.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "en-10b-zones_0_F251AEFD-3474-447C-A6C2-B7FB210B5722.png",
+        "timestamp" : 1797333148.056
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "BE75D642-3AC3-4FC1-883F-08439A581334",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 11.12.24 AM",
+        "timestamp" : 1797333144.587
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "E31A39C4-97C4-4DEB-8641-63FDBC23BF81",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 11.12.25 AM",
+        "timestamp" : 1797333145.83
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "98FE7883-E24F-442A-8A63-4542AF81C5A2",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 11.12.20 AM",
+        "timestamp" : 1797333140.752
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "0DEC39A5-9D5F-4319-8C14-B35D79836FB6.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "en-10-studio_0_C470BDCF-058B-499C-85B6-90BEB9B257FB.png",
+        "timestamp" : 1797333137.574
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "A2D41748-164C-453B-B522-307264396952",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 11.12.04 AM",
+        "timestamp" : 1797333124.871
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "1AEF2E1C-F8E1-4256-A9F0-F9E1943C93FA",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 11.12.05 AM",
+        "timestamp" : 1797333125.203
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "5F7DDF7A-EC0D-4D88-8602-95FDFA36FA5F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "en-09-team_0_61DEB421-CDF8-418E-9DCD-238C1FE3AD5C.png",
+        "timestamp" : 1797333120.528
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "2388F965-0876-41EA-8456-F387DE68284B",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 11.11.47 AM",
+        "timestamp" : 1797333107.303
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "19FD4DE1-F30C-4380-8F0C-CABDD7F6A576",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 11.11.47 AM",
+        "timestamp" : 1797333107.608
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "F43B2A5E-1567-4807-8BF0-FF38B4EE6E01",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 11.11.42 AM",
+        "timestamp" : 1797333102.138
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "E7FF8511-F676-423E-A860-CE130861FE6B",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 11.11.42 AM",
+        "timestamp" : 1797333102.465
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "6DEF85EA-3263-4812-BA80-615CC3A8113F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "en-08-client-profile_0_BF1FF458-4131-4FA5-94FF-ABDB08179FB4.png",
+        "timestamp" : 1797333100.303
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "0BBCA5E1-24DD-415D-B21A-2B2A255C27B3",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 11.11.36 AM",
+        "timestamp" : 1797333096.699
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "941BCD17-2BF3-4B7C-A9C5-F786ACABEEC4",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 11.11.37 AM",
+        "timestamp" : 1797333097.114
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "F8E56DDF-AE33-483D-81F1-28D88CD329EF.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `Button (First Match)`_0_1450E6F8-9C02-4A56-91EA-5F143D999869.txt",
+        "timestamp" : 1797333052.965
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "79A18EBB-48CD-4930-A6E7-EB336008D8D1.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "en-07-clients_0_F6F5E936-5541-49B4-AB6E-7E66E970B709.png",
+        "timestamp" : 1797333050.697
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "DEF330EC-5F80-4C8B-9B3E-08538EF97945",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 11.10.26 AM",
+        "timestamp" : 1797333026.298
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "54AD4022-E820-40B2-A19E-2E62B5FE7B82",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 11.10.26 AM",
+        "timestamp" : 1797333026.824
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "D78699E4-CE8C-402A-AD46-6D29EC36999A.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "App UI hierarchy for lt.uniquemotorworks_0_4E4AFB10-2A85-4F28-B48D-0D3B50A1BB77.ops",
+        "timestamp" : 1797333020.938
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "DDBC9D24-E809-4908-B88F-2F3D907387AC",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 11.10.20 AM",
+        "timestamp" : 1797333020.939
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "8B403A20-6812-4E48-B157-0A9DE6F7BDA3.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `\"orders.mode\" SegmentedControl`_0_63B48E3D-166C-40F3-BCD8-8B0593ED57C2.txt",
+        "timestamp" : 1797333015.299
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "BB7C31A8-A3CF-417F-AA60-F73E1A58D0A8.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `\"orders.mode\" SegmentedControl`_0_FE4D0592-78CE-42A5-BF49-B55772677A02.txt",
+        "timestamp" : 1797333014.506
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "0B9F88FD-C425-4EB0-9686-30C09D3F056A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "en-02-orders-list_0_8D6401F1-7566-4D9F-9548-5AA3576284A0.png",
+        "timestamp" : 1797333012.007
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "34DE8F1B-684B-4ADD-A655-062B3D16952C",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 11.09.58 AM",
+        "timestamp" : 1797332998.191
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "32DE8DE0-9C26-469B-AA0F-3C406C2F8B04",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 11.09.58 AM",
+        "timestamp" : 1797332998.571
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "85E8FA89-24BA-4B20-A539-78BDF0BA19BC.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "en-01-today_0_5C223B9C-93AF-49BE-A726-3EF2421B2E44.png",
+        "timestamp" : 1797332994.225
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "D145A1EC-0EA8-4659-9C62-A433B6BAF224.mp4",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Screen Recording 2026-12-15 at 11.09.23 AM.mp4",
+        "timestamp" : 1797332963.818
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "EE3A52AD-5EC7-44AD-894B-175CB7747DCF.txt",
+        "isAssociatedWithFailure" : true,
+        "suggestedHumanReadableName" : "Complete Issue Description.txt"
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "1B46231D-FC32-4E42-ADD4-AFE32C77502C.txt",
+        "isAssociatedWithFailure" : true,
+        "suggestedHumanReadableName" : "App UI hierarchy for lt.uniquemotorworks_0_0DCB67F6-F723-4CCB-873D-5008B5B6E1E9.ops",
+        "timestamp" : 1797333174.436
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "760CA44B-81E9-469B-A521-59C04A04030A",
+        "deviceName" : "iPad Pro 13-inch (M5)",
+        "exportedFileName" : "4AF98B4F-EC5D-4151-804E-27C64D643CA7",
+        "isAssociatedWithFailure" : true,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 11.12.54 AM",
+        "timestamp" : 1797333174.436
+      }
+    ],
+    "testIdentifier" : "ScreenshotTests/testCaptureScreens()",
+    "testIdentifierURL" : "test://com.apple.xcode/UniqueDetailingOps/UniqueDetailingOpsUITests/ScreenshotTests/testCaptureScreens"
+  }
+]

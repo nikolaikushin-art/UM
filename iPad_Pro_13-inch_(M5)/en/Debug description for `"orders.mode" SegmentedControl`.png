@@ -1,0 +1,4 @@
+Query chain:
+ →Find: Target Application 'lt.uniquemotorworks.ops'
+  ↪︎Find: Descendants matching type SegmentedControl
+    ↪︎Find: Elements matching predicate '"orders.mode" IN identifiers'

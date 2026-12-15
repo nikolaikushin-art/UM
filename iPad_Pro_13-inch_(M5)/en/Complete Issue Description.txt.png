@@ -1,0 +1,48 @@
+Failed to tap "assistant.open" Button: Find single matching element. Multiple matching elements found for <XCUIElementQuery: 0x109d7fc50>.
+Sparse tree of matches:
+→Application, pid: 13463, label: 'Unique Motorworks'
+  ↳Window (Main)
+    ↳Other
+      ↳Other
+        ↳Other
+          ↳Other
+            ↳Other
+            ⋅ ↳Other
+            ⋅   ↳Other
+            ⋅     ↳Other
+            ⋅       ↳Other
+            ⋅         ↳Button, identifier: 'assistant.open', label: 'Senis'
+            ↳Other
+            ⋅ ↳Other
+            ⋅   ↳Other
+            ⋅     ↳Other
+            ⋅       ↳Other
+            ⋅         ↳Button, identifier: 'assistant.open', label: 'Senis'
+            ↳Other
+            ⋅ ↳Other
+            ⋅   ↳Other
+            ⋅     ↳Other
+            ⋅       ↳Other
+            ⋅         ↳Button, identifier: 'assistant.open', label: 'Senis'
+            ↳Other
+            ⋅ ↳Other
+            ⋅   ↳Other
+            ⋅     ↳Other
+            ⋅       ↳Other
+            ⋅         ↳Button, identifier: 'assistant.open', label: 'Senis'
+            ↳Other
+              ↳Other
+                ↳Other
+                  ↳Other
+                    ↳Other
+                      ↳ScrollView
+                        ↳Other
+                          ↳Button, identifier: 'assistant.open', label: 'Senis'
+Possibly caused by runtime issues:
+Automation type mismatch: computed Button from legacy attributes vs PopUpButton from modern attribute. Input attributes and values: {
+    "XC_kAXXCAttributeAutomationType" = 14;
+    "XC_kAXXCAttributeElementBaseType" = NSObject;
+    "XC_kAXXCAttributeElementType" = "SwiftUI.AccessibilityNode";
+    "XC_kAXXCAttributeTraits" = 1108101562369;
+}
+See test report attachments for more detail.
