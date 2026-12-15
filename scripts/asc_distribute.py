@@ -68,7 +68,7 @@ for g in groups:
     # listed as VALID. Retry (both directions of the relationship) instead of
     # reporting success while the group never received the build.
     added = False
-    for attempt in range(12):
+    for attempt in range(40):  # up to ~20 min: Apple can take that long to link a new build
         r = call("POST", f"/betaGroups/{g['id']}/relationships/builds",
                  json={"data": [{"type": "builds", "id": bid}]})
         if r.status_code < 300:
