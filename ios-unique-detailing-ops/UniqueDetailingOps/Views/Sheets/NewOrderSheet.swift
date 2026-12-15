@@ -422,10 +422,17 @@ struct NewOrderSheet: View {
                         .monospacedDigit()
                         .foregroundStyle(Theme.textPrimary)
                 }
+                // No `step:` — on current iOS a stepped slider draws a tick for
+                // every step (66 dots for 6–72 h). The value is rounded instead.
                 Slider(
-                    value: $durationHours,
-                    in: Zones.durationRange(zoneID: bookingZoneID),
-                    step: Zones.durationStep(zoneID: bookingZoneID)
+                    value: Binding(
+                        get: { durationHours },
+                        set: { value in
+                            let step = Zones.durationStep(zoneID: bookingZoneID)
+                            durationHours = Zones.clampDuration((value / step).rounded() * step, zoneID: bookingZoneID)
+                        }
+                    ),
+                    in: Zones.durationRange(zoneID: bookingZoneID)
                 ) {
                     Text(L10n.t("Trukmė", "Duration", "Длительность"))
                 } minimumValueLabel: {
@@ -455,9 +462,9 @@ struct NewOrderSheet: View {
                     }
                 }
                 .pickerStyle(.menu)
-                // A name stays on one line ("Administratorius" wrapped on small
-                // iPhones); a very long name truncates instead of widening the card.
-                .lineLimit(1)
+                // A name stays on one line ("Administratorius" wrapped). A menu
+                // picker's label ignores lineLimit, so it keeps its natural width.
+                .fixedSize()
                 .tint(Theme.accent)
             }
         }
@@ -701,8 +708,8 @@ struct ConvertLeadSheet: View {
                                     }
                                 }
                                 .pickerStyle(.menu)
-                                // One line; a very long name truncates instead of widening the card.
-                                .lineLimit(1)
+                                // One line: a menu picker's label ignores lineLimit.
+                                .fixedSize()
                                 .tint(Theme.accent)
                             }
                         }
