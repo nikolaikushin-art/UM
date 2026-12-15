@@ -56,7 +56,7 @@ struct InventoryDetailContent: View {
                         }
                     }
                     .padding(Theme.gutter)
-                    .readablePageWidth()
+                    .scrollPageWidth()
                 }
                 .scrollDismissesKeyboard(.interactively)
             } else {

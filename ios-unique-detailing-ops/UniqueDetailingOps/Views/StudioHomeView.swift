@@ -70,6 +70,13 @@ struct StudioView: View {
             .sheet(isPresented: $isShowingNotifications) {
                 NotificationsSheet()
             }
+            .onChange(of: router.selection) { _, tab in
+                if tab != .studio { isSearchFocused = false }
+            }
+            .onChange(of: router.studioPath.count) { _, _ in
+                // Opening a result or a section also closes the keyboard.
+                isSearchFocused = false
+            }
         }
     }
 
@@ -85,6 +92,7 @@ struct StudioView: View {
                 .foregroundStyle(Theme.textPrimary)
                 .focused($isSearchFocused)
                 .submitLabel(.search)
+                .onSubmit { isSearchFocused = false }
                 .autocorrectionDisabled()
                 .accessibilityIdentifier("studio.search")
             if !query.isEmpty {

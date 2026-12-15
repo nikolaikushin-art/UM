@@ -71,7 +71,7 @@ struct JobDetailView: View {
                     // The action bar below is a safe-area inset and reserves its
                     // own height; the old 110 stacked on top and left a dead band.
                     .padding(.bottom, 16)
-                    .readablePageWidth()
+                    .scrollPageWidth()
                 }
                 .safeAreaInset(edge: .bottom) {
                     if let action = bottomAction(job) {

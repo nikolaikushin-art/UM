@@ -37,6 +37,14 @@ export const DEFAULT_ZONE_IDS = { wash: "zone-plovykla", detailing: "zone-detail
 const SEEDED_AT = "2026-12-13T00:00:00.000Z";
 
 /** The three starting zones; the administrator may rename, add or remove them. */
+/**
+ * How long one booking or service may take, by zone: wrapping (PPF, colour
+ * change) runs 6–72 h, every other zone 0.5–12 h. Same rule as iOS
+ * `Zones.durationRange` and Android `Zones.durationRange`.
+ */
+export const durationRange = (zoneId: string | null | undefined): { min: number; max: number } =>
+  zoneId === DEFAULT_ZONE_IDS.wrap ? { min: 6, max: 72 } : { min: 0.5, max: 12 };
+
 export const defaultZones = (): Zone[] => [
   { id: DEFAULT_ZONE_IDS.wash, name: "Plovykla", order: 1, active: true, createdAt: SEEDED_AT },
   { id: DEFAULT_ZONE_IDS.detailing, name: "Detailingas", order: 2, active: true, createdAt: SEEDED_AT },

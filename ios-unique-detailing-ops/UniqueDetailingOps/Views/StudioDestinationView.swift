@@ -86,7 +86,7 @@ private struct StudioPage<Content: View>: View {
             .padding(.horizontal, Theme.gutter)
             .padding(.top, 10)
             .padding(.bottom, 32)
-            .readablePageWidth(720)
+            .scrollPageWidth(720)
         }
         .background(Theme.canvas.ignoresSafeArea())
         .navigationTitle(title)
@@ -597,6 +597,8 @@ struct PermissionMatrixView: View {
                         Text(role.title)
                             .font(.system(size: 10, weight: .bold))
                             .foregroundStyle(Theme.textTertiary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
                             .frame(width: 62)
                     }
                 }

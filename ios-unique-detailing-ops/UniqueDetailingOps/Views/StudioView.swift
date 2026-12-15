@@ -48,7 +48,7 @@ struct ServiceCatalogView: View {
                 .padding(.horizontal, Theme.gutter)
                 .padding(.top, 8)
                 .padding(.bottom, 28)
-                .readablePageWidth(720)
+                .scrollPageWidth(720)
             }
         }
         .navigationTitle(L10n.t("Paslaugų kainoraštis", "Service prices", "Прайс услуг"))
@@ -130,7 +130,8 @@ struct ServiceRow: View {
     }
 }
 
-/// Price and duration editor for one catalog service (manager only).
+/// Name, zone, price and duration editor for one catalog service (manager
+/// only). Existing services can be renamed and deleted here too.
 struct EditServiceSheet: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -140,6 +141,26 @@ struct EditServiceSheet: View {
     @State private var priceText: String = ""
     @State private var hoursText: String = ""
     @State private var zoneID: String = ""
+    @State private var errorMessage: String?
+    @State private var isConfirmingDelete = false
+
+    private var activeZones: [Zone] { Zones.activeZones(store.zones) }
+
+    private var nameError: String? {
+        store.serviceNameError(service.name, except: isNew ? nil : service.id)
+    }
+
+    /// Hours typed with a comma or a dot, inside the zone's range (Klijavimas
+    /// 6–72 h, others 0.5–12 h); nil otherwise.
+    private var parsedHours: Double? {
+        guard let hours = Double(hoursText.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)),
+              Zones.durationRange(zoneID: zoneID).contains(hours) else { return nil }
+        return hours
+    }
+
+    private var canSave: Bool {
+        !zoneID.isEmpty && nameError == nil && parsedHours != nil
+    }
 
     var body: some View {
         NavigationStack {
@@ -151,29 +172,56 @@ struct EditServiceSheet: View {
                         // 1. The physical zone where the service is done.
                         VStack(alignment: .leading, spacing: 12) {
                             SectionHeader(title: L10n.t("Zona", "Zone", "Зона"))
-                            Picker(L10n.t("Zona", "Zone", "Зона"), selection: $zoneID) {
-                                ForEach(Zones.activeZones(store.zones)) { zone in
-                                    Text(Zones.zoneTitle(zone.name)).tag(zone.id)
+                            if activeZones.isEmpty {
+                                Text(L10n.t("Nėra aktyvių zonų. Įjunkite zoną skiltyje „Zonos ir boksai“.", "No active zones. Turn one on in Zones and bays.", "Нет активных зон. Включите зону в разделе «Зоны и боксы»."))
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(Theme.warning)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            } else if activeZones.count <= 3 {
+                                Picker(L10n.t("Zona", "Zone", "Зона"), selection: $zoneID) {
+                                    ForEach(activeZones) { zone in
+                                        Text(Zones.zoneTitle(zone.name)).tag(zone.id)
+                                    }
                                 }
+                                .pickerStyle(.segmented)
+                                .accessibilityIdentifier("service.zone")
+                            } else {
+                                // Four or more zones do not fit a segmented control on a phone.
+                                Picker(L10n.t("Zona", "Zone", "Зона"), selection: $zoneID) {
+                                    ForEach(activeZones) { zone in
+                                        Text(Zones.zoneTitle(zone.name)).tag(zone.id)
+                                    }
+                                }
+                                .pickerStyle(.menu)
+                                .tint(Theme.accent)
+                                .lineLimit(1)
+                                .accessibilityIdentifier("service.zone")
                             }
-                            .pickerStyle(.segmented)
-                            .accessibilityIdentifier("service.zone")
                         }
                         .brandCard()
 
                         VStack(alignment: .leading, spacing: 12) {
                             SectionHeader(title: L10n.t("Paslauga", "Service", "Услуга"))
-                            if isNew {
-                                TextField(L10n.t("Pavadinimas", "Name", "Название"), text: $service.name)
-                                    .font(.system(size: 16, weight: .semibold))
-                                    .padding(.horizontal, 14)
-                                    .frame(height: 50)
-                                    .background(Theme.surfaceElevated, in: .rect(cornerRadius: Theme.controlRadius))
-                                    .accessibilityIdentifier("service.name")
-                            } else {
-                                Text(service.name)
-                                    .font(.system(size: 16, weight: .semibold))
-                                    .foregroundStyle(Theme.textPrimary)
+                            TextField(L10n.t("Pavadinimas", "Name", "Название"), text: $service.name)
+                                .font(.system(size: 16, weight: .semibold))
+                                .textInputAutocapitalization(.sentences)
+                                .submitLabel(.done)
+                                .padding(.horizontal, 14)
+                                .frame(height: 50)
+                                .background(Theme.surfaceElevated, in: .rect(cornerRadius: Theme.controlRadius))
+                                .accessibilityIdentifier("service.name")
+                            // Only a clash is worth saying while typing; an empty
+                            // name simply keeps Save disabled.
+                            if let nameError, !service.name.trimmingCharacters(in: .whitespaces).isEmpty {
+                                Text(nameError)
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(Theme.accent)
+                            }
+                            if !isNew {
+                                Text(L10n.t("Pervadinus, pakeitimas pritaikomas akcijoms ir atviroms užklausoms. Jau sukurti užsakymai išlaiko seną pavadinimą.", "A rename carries over to offers and open leads. Existing orders keep the old name.", "Переименование применяется к акциям и открытым заявкам. Уже созданные заказы сохраняют старое название."))
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(Theme.textTertiary)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
                             Text(L10n.t("Kontroliniame sąraše etapų: \(service.steps.count)", "\(service.steps.count) steps in the checklist", "\(service.steps.count) этапов в чек-листе"))
                                 .font(.system(size: 12))
@@ -210,12 +258,39 @@ struct EditServiceSheet: View {
                             .padding(.horizontal, 14)
                             .frame(height: 52)
                             .background(Theme.surfaceElevated, in: .rect(cornerRadius: Theme.controlRadius))
+
+                            if parsedHours == nil, !hoursText.isEmpty {
+                                Text(L10n.t("Šios zonos trukmė: \(Zones.durationRangeText(zoneID: zoneID))", "Duration for this zone: \(Zones.durationRangeText(zoneID: zoneID))", "Длительность для этой зоны: \(Zones.durationRangeText(zoneID: zoneID))"))
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(Theme.accent)
+                            }
                         }
                         .brandCard()
+
+                        if let errorMessage {
+                            InlineErrorBanner(message: errorMessage)
+                        }
+
+                        if !isNew {
+                            Button(role: .destructive) {
+                                isConfirmingDelete = true
+                            } label: {
+                                Label(L10n.t("Pašalinti paslaugą", "Delete service", "Удалить услугу"), systemImage: "trash")
+                                    .font(.system(size: 15, weight: .semibold))
+                                    .foregroundStyle(Theme.accent)
+                                    .frame(maxWidth: .infinity)
+                                    .frame(height: 50)
+                                    .background(Theme.accent.opacity(0.08), in: .rect(cornerRadius: Theme.controlRadius))
+                            }
+                            .buttonStyle(.pressable)
+                            .accessibilityIdentifier("service.delete")
+                        }
                     }
                     .padding(Theme.gutter)
                     .padding(.bottom, 40)
+                    .scrollPageWidth(560)
                 }
+                .scrollDismissesKeyboard(.interactively)
             }
             .navigationTitle(L10n.t("Redagavimas", "Editing", "Редактирование"))
             .navigationBarTitleDisplayMode(.inline)
@@ -228,40 +303,67 @@ struct EditServiceSheet: View {
                     Button(L10n.t("Išsaugoti", "Save", "Сохранить")) { save() }
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.accent)
-                        .disabled(zoneID.isEmpty || service.name.trimmingCharacters(in: .whitespaces).isEmpty)
+                        .disabled(!canSave)
                 }
             }
             .toolbarBackground(Theme.canvas, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
+            .confirmationDialog(
+                L10n.t("Pašalinti „\(service.name)“?", "Delete “\(service.name)”?", "Удалить «\(service.name)»?"),
+                isPresented: $isConfirmingDelete,
+                titleVisibility: .visible
+            ) {
+                Button(L10n.t("Pašalinti", "Delete", "Удалить"), role: .destructive) {
+                    store.deleteService(id: service.id)
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    dismiss()
+                }
+                Button(L10n.t("Atšaukti", "Cancel", "Отмена"), role: .cancel) {}
+            } message: {
+                Text(L10n.t("Paslauga dings iš kainoraščio. Jau sukurti užsakymai nepasikeis.", "The service leaves the price list. Existing orders stay as they are.", "Услуга исчезнет из прайса. Уже созданные заказы не изменятся."))
+            }
         }
         .brandAppearance()
         .presentationContentInteraction(.scrolls)
         .onAppear {
             priceText = Formatters.moneyInput(service.price)
             hoursText = formatHours(service.hours)
-            zoneID = Zones.serviceZoneID(service, zones: store.zones) ?? Zones.activeZones(store.zones).first?.id ?? ""
+            zoneID = Zones.serviceZoneID(service, zones: store.zones) ?? activeZones.first?.id ?? ""
         }
     }
 
     private func formatHours(_ hours: Double) -> String {
         hours.truncatingRemainder(dividingBy: 1) == 0
             ? "\(Int(hours))"
-            : String(format: "%.1f", hours).replacingOccurrences(of: ".", with: ",")
+            // Up to two decimals, so 0.25 h is not shown (and saved back) as 0,3.
+            : String(format: "%.2f", hours)
+                .replacingOccurrences(of: "0+$", with: "", options: .regularExpression)
+                .replacingOccurrences(of: ".", with: ",")
     }
 
     private func save() {
+        guard canSave, let hours = parsedHours else { return }
         var updated = service
-        updated.price = Formatters.parseMoney(priceText).map { max($0, 0) } ?? service.price
-        let normalized = hoursText.replacingOccurrences(of: ",", with: ".")
-        if let hours = Double(normalized), hours > 0, hours <= 12 {
-            updated.hours = hours
+        // An emptied price field means 0 (free / price on request), not "keep the old one".
+        let trimmedPrice = priceText.trimmingCharacters(in: .whitespaces)
+        if trimmedPrice.isEmpty {
+            updated.price = 0
+        } else if let price = Formatters.parseMoney(trimmedPrice) {
+            updated.price = max(price, 0)
+        } else {
+            errorMessage = L10n.t("Neteisinga kaina", "Invalid price", "Неверная цена")
+            UINotificationFeedbackGenerator().notificationOccurred(.error)
+            return
         }
+        updated.hours = hours
         updated.zoneId = zoneID.isEmpty ? nil : zoneID
         updated.name = updated.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        if isNew {
-            store.addService(updated)
-        } else {
-            store.updateService(updated)
+
+        let error = isNew ? store.addService(updated) : store.updateService(updated)
+        if let error {
+            errorMessage = error
+            UINotificationFeedbackGenerator().notificationOccurred(.error)
+            return
         }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         dismiss()
@@ -304,7 +406,7 @@ struct ReportsView: View {
                 .padding(.horizontal, Theme.gutter)
                 .padding(.top, 8)
                 .padding(.bottom, 28)
-                .readablePageWidth(720)
+                .scrollPageWidth(720)
             }
         }
         .background(Theme.canvas.ignoresSafeArea())

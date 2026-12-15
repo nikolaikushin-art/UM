@@ -1575,11 +1575,46 @@ final class AppStore {
 
     // MARK: - Service catalog
 
-    func updateService(_ service: ServiceItem) {
-        guard can(.pricesEdit), let index = services.firstIndex(where: { $0.id == service.id }) else { return }
+    /// Why a service name cannot be used, or nil. Offers and leads point at a
+    /// service by its name, so two services with one name would be ambiguous.
+    func serviceNameError(_ name: String, except id: UUID? = nil) -> String? {
+        let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if clean.isEmpty {
+            return L10n.t("Įveskite pavadinimą", "Enter a name", "Введите название")
+        }
+        if clean.count > 80 {
+            return L10n.t("Pavadinimas per ilgas (iki 80 simbolių)", "Name is too long (80 characters max)", "Слишком длинное название (до 80 символов)")
+        }
+        let taken = services.contains {
+            $0.id != id && $0.name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == clean.lowercased()
+        }
+        return taken
+            ? L10n.t("Tokia paslauga jau yra", "A service with this name already exists", "Такая услуга уже есть")
+            : nil
+    }
+
+    /// Saves an edited service. A rename is carried over to everything that
+    /// points at the service by name and is still open (offers, open leads).
+    /// Orders keep the name they were made with: they are business records.
+    @discardableResult
+    func updateService(_ service: ServiceItem) -> String? {
+        guard can(.pricesEdit), let index = services.firstIndex(where: { $0.id == service.id }) else { return nil }
+        var service = service
+        service.name = service.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let error = serviceNameError(service.name, except: service.id) { return error }
         let previous = services[index]
         services[index] = service
         store.save(services, key: "services")
+
+        if previous.name != service.name {
+            renameServiceReferences(from: previous.name, to: service.name)
+            logAudit(
+                .priceChanged,
+                object: service.name,
+                details: L10n.t("Pervadinta: \(previous.name) → \(service.name)", "Renamed: \(previous.name) → \(service.name)", "Переименована: \(previous.name) → \(service.name)"),
+                objectID: service.id
+            )
+        }
         if previous.price != service.price || previous.hours != service.hours {
             logAudit(
                 .priceChanged,
@@ -1588,10 +1623,15 @@ final class AppStore {
                 objectID: service.id
             )
         }
+        return nil
     }
 
-    func addService(_ service: ServiceItem) {
-        guard can(.pricesEdit) else { return }
+    @discardableResult
+    func addService(_ service: ServiceItem) -> String? {
+        guard can(.pricesEdit) else { return nil }
+        var service = service
+        service.name = service.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let error = serviceNameError(service.name) { return error }
         services.append(service)
         store.save(services, key: "services")
         logAudit(
@@ -1601,6 +1641,56 @@ final class AppStore {
             details: L10n.t("Pridėta paslauga · \(Formatters.money(service.price))", "Service added · \(Formatters.money(service.price))", "Добавлена услуга · \(Formatters.money(service.price))"),
             objectID: service.id
         )
+        return nil
+    }
+
+    /// Removes a service from the price list. Orders already made keep their
+    /// own copy of the name, price and checklist, so nothing is repriced.
+    /// An offer limited to this service alone is switched off rather than
+    /// left with an empty list — empty means "every service".
+    func deleteService(id: UUID) {
+        guard can(.pricesEdit), let service = services.first(where: { $0.id == id }) else { return }
+        services.removeAll { $0.id == id }
+        store.save(services, key: "services")
+
+        var offersChanged = false
+        for index in offers.indices where offers[index].services.contains(service.name) {
+            offers[index].services.removeAll { $0 == service.name }
+            if offers[index].services.isEmpty {
+                offers[index].active = false
+            }
+            offersChanged = true
+        }
+        if offersChanged {
+            store.save(offers, key: "offers")
+        }
+
+        logAudit(
+            .priceChanged,
+            object: service.name,
+            details: L10n.t("Paslauga pašalinta", "Service deleted", "Услуга удалена"),
+            objectID: service.id
+        )
+    }
+
+    private func renameServiceReferences(from old: String, to new: String) {
+        var offersChanged = false
+        for index in offers.indices where offers[index].services.contains(old) {
+            offers[index].services = offers[index].services.map { $0 == old ? new : $0 }
+            offersChanged = true
+        }
+        if offersChanged {
+            store.save(offers, key: "offers")
+        }
+
+        var leadsChanged = false
+        for index in leads.indices where leads[index].serviceName == old {
+            leads[index].serviceName = new
+            leadsChanged = true
+        }
+        if leadsChanged {
+            store.save(leads, key: "leads")
+        }
     }
 
     // MARK: - Materials, linked to warehouse stock

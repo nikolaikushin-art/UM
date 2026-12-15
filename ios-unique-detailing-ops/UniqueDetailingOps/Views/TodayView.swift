@@ -79,7 +79,7 @@ struct TodayView: View {
                     .padding(.horizontal, Theme.gutter)
                     .padding(.top, 4)
                     .padding(.bottom, 28)
-                    .readablePageWidth(isWideLayout ? 1100 : 720)
+                    .scrollPageWidth(isWideLayout ? 1100 : 720)
                 }
                 .senisClearance()
                 .scrollDismissesKeyboard(.interactively)

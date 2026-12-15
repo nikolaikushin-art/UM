@@ -50,7 +50,7 @@ struct SecurityView: View {
                 .padding(.horizontal, Theme.gutter)
                 .padding(.top, 8)
                 .padding(.bottom, 32)
-                .readablePageWidth(720)
+                .scrollPageWidth(720)
             }
         }
         .background(Theme.canvas.ignoresSafeArea())

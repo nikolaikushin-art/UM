@@ -37,7 +37,7 @@ struct ConfirmCodeSheet: View {
                     }
                     .padding(Theme.gutter)
                     .padding(.bottom, 16)
-                    .readablePageWidth(480)
+                    .scrollPageWidth(480)
                 }
                 .safeAreaInset(edge: .bottom) {
                     if hasRequested {

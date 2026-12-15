@@ -53,7 +53,7 @@ struct ProfileView: View {
                     .padding(.horizontal, Theme.gutter)
                     .padding(.top, 8)
                     .padding(.bottom, 28)
-                    .readablePageWidth(isWideLayout ? 1000 : 720)
+                    .scrollPageWidth(isWideLayout ? 1000 : 720)
                 }
                 .onChange(of: router.scrollSignal) { _, _ in
                     guard router.selection == .studio else { return }

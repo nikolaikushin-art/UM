@@ -20,4 +20,16 @@ extension View {
         frame(maxWidth: maxWidth)
             .frame(maxWidth: .infinity)
     }
+
+    /// `readablePageWidth` for the root of a vertical `ScrollView`'s content.
+    ///
+    /// Also pins the content to exactly the scroll view's width. Without this,
+    /// one row that is even a point too wide (a long Lithuanian word, a menu
+    /// picker, a fixed-width column) makes the page wider than the screen, and
+    /// iOS then lets it slide and rubber-band sideways — the "shaking" page.
+    /// With the width pinned, the page can only ever scroll vertically.
+    func scrollPageWidth(_ maxWidth: CGFloat = 720) -> some View {
+        readablePageWidth(maxWidth)
+            .containerRelativeFrame(.horizontal)
+    }
 }

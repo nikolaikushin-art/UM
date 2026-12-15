@@ -66,6 +66,32 @@ nonisolated enum Zones {
     static let detailing = "zone-detailingas"
     static let wrap = "zone-klijavimas"
 
+    /// How long one booking or service may take, by zone. Wrapping (PPF,
+    /// colour change) runs 6–72 h; every other zone 0.5–12 h. The same rule
+    /// lives in web `zones.ts` and Android `Zones.kt`.
+    static func durationRange(zoneID: String?) -> ClosedRange<Double> {
+        zoneID == wrap ? 6...72 : 0.5...12
+    }
+
+    /// Slider step: whole hours for multi-day wrapping, half hours elsewhere.
+    static func durationStep(zoneID: String?) -> Double {
+        zoneID == wrap ? 1 : 0.5
+    }
+
+    static func clampDuration(_ hours: Double, zoneID: String?) -> Double {
+        let range = durationRange(zoneID: zoneID)
+        return min(max(hours, range.lowerBound), range.upperBound)
+    }
+
+    /// "6–72 val." for hints and errors.
+    static func durationRangeText(zoneID: String?) -> String {
+        let range = durationRange(zoneID: zoneID)
+        func number(_ value: Double) -> String {
+            value.truncatingRemainder(dividingBy: 1) == 0 ? "\(Int(value))" : String(format: "%.1f", value).replacingOccurrences(of: ".", with: ",")
+        }
+        return "\(number(range.lowerBound))–\(number(range.upperBound)) " + L10n.t("val.", "h", "ч")
+    }
+
     private static let seededAt = Date(timeIntervalSince1970: 1_797_120_000) // 2026-12-13T00:00:00Z
 
     static func defaultZones() -> [Zone] {

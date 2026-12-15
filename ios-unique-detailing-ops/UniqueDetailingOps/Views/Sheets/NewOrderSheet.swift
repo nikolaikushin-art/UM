@@ -422,8 +422,26 @@ struct NewOrderSheet: View {
                         .monospacedDigit()
                         .foregroundStyle(Theme.textPrimary)
                 }
-                Slider(value: $durationHours, in: 0.5...6, step: 0.5)
-                    .tint(Theme.accent)
+                Slider(
+                    value: $durationHours,
+                    in: Zones.durationRange(zoneID: bookingZoneID),
+                    step: Zones.durationStep(zoneID: bookingZoneID)
+                ) {
+                    Text(L10n.t("Trukmė", "Duration", "Длительность"))
+                } minimumValueLabel: {
+                    Text("\(Int(Zones.durationRange(zoneID: bookingZoneID).lowerBound.rounded(.down)))")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.textTertiary)
+                } maximumValueLabel: {
+                    Text("\(Int(Zones.durationRange(zoneID: bookingZoneID).upperBound))")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Theme.textTertiary)
+                }
+                .tint(Theme.accent)
+                // Switching zone (e.g. to Klijavimas) pulls the length into that zone's range.
+                .onChange(of: bookingZoneID) { _, zone in
+                    durationHours = Zones.clampDuration(durationHours, zoneID: zone)
+                }
             }
 
             HStack {
@@ -437,8 +455,9 @@ struct NewOrderSheet: View {
                     }
                 }
                 .pickerStyle(.menu)
-                // A name stays on one line ("Administratorius" wrapped on small iPhones).
-                .fixedSize()
+                // A name stays on one line ("Administratorius" wrapped on small
+                // iPhones); a very long name truncates instead of widening the card.
+                .lineLimit(1)
                 .tint(Theme.accent)
             }
         }
@@ -494,7 +513,10 @@ struct NewOrderSheet: View {
     private func selectService(_ service: ServiceItem) {
         selectedService = service
         priceText = Formatters.moneyInput(service.price)
-        durationHours = service.hours
+        durationHours = Zones.clampDuration(
+            service.hours,
+            zoneID: Zones.serviceZoneID(service, zones: store.zones) ?? bookingZoneID
+        )
         UISelectionFeedbackGenerator().selectionChanged()
     }
 
@@ -679,8 +701,8 @@ struct ConvertLeadSheet: View {
                                     }
                                 }
                                 .pickerStyle(.menu)
-                                // A name stays on one line ("Administratorius" wrapped on small iPhones).
-                                .fixedSize()
+                                // One line; a very long name truncates instead of widening the card.
+                                .lineLimit(1)
                                 .tint(Theme.accent)
                             }
                         }

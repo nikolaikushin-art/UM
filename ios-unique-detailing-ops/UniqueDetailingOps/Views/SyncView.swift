@@ -98,7 +98,7 @@ struct SyncView: View {
             .padding(.horizontal, Theme.gutter)
             .padding(.top, 10)
             .padding(.bottom, 32)
-            .readablePageWidth(720)
+            .scrollPageWidth(720)
         }
         .background(Theme.canvas.ignoresSafeArea())
         .navigationTitle(L10n.t("Sinchronizavimas", "Sync between devices", "Синхронизация"))

@@ -82,8 +82,19 @@ enum AppTab: String, CaseIterable, Identifiable {
 /// already-active section is tapped again.
 @Observable
 final class TabRouter {
-    var selection: AppTab = .today
+    var selection: AppTab = .today {
+        // Every tab stays alive (only hidden), so a search field focused on one
+        // tab kept the keyboard up on the next — with no visible field to close
+        // it. Leaving a tab always puts the keyboard away.
+        didSet {
+            if oldValue != selection { Self.dismissKeyboard() }
+        }
+    }
     private(set) var scrollSignal: Int = 0
+
+    static func dismissKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
 
     // Heterogeneous on purpose. A typed `[NavRoute]` path can only ever carry
     // NavRoute values: a link offering any other type (a Studio section, a staff

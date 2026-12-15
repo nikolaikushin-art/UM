@@ -86,7 +86,7 @@ struct ClientsView: View {
                         .padding(.horizontal, Theme.gutter)
                         .padding(.top, 8)
                         .padding(.bottom, 16)
-                        .readablePageWidth(isWideLayout ? 1100 : 720)
+                        .scrollPageWidth(isWideLayout ? 1100 : 720)
                     }
                     .onChange(of: router.scrollSignal) { _, _ in
                         guard router.selection == .clients else { return }
@@ -404,7 +404,7 @@ struct ClientDetailView: View {
                     .padding(.horizontal, Theme.gutter)
                     .padding(.top, 12)
                     .padding(.bottom, 40)
-                    .readablePageWidth(720)
+                    .scrollPageWidth(720)
                 }
                 .safeAreaInset(edge: .bottom) {
                     PrimaryActionButton(title: L10n.t("Nauja rezervacija", "New booking", "Новая запись"), systemImage: "plus", isEnabled: !store.vehicles(for: customerID).isEmpty) {

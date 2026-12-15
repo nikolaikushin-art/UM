@@ -58,6 +58,13 @@ object Zones {
     const val DETAILING = "zone-detailingas"
     const val WRAP = "zone-klijavimas"
 
+    /**
+     * How long one booking or service may take, by zone: wrapping (PPF, colour
+     * change) runs 6–72 h, every other zone 0.5–12 h. Same rule as iOS and web.
+     */
+    fun durationRange(zoneId: String?): ClosedFloatingPointRange<Double> =
+        if (zoneId == WRAP) 6.0..72.0 else 0.5..12.0
+
     private const val SEEDED_AT = 1_797_120_000_000L // 2026-12-13T00:00:00Z
 
     fun defaultZones(): List<Zone> = listOf(

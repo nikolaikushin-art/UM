@@ -247,6 +247,8 @@ interface StoreValue {
   // Price list
   addService: (service: ServiceItem) => void;
   updateService: (service: ServiceItem) => void;
+  /** Removes a service from the price list; orders keep their own copy. */
+  deleteService: (id: string) => void;
 
   // Zones and bays (permission structure.manage)
   addZone: (name: string) => StructureError | null;
@@ -1970,20 +1972,53 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const updateService = useCallback(
     (service: ServiceItem) => {
-      setServices((current) => {
-        const previous = current.find((entry) => entry.id === service.id);
-        if (previous && previous.price !== service.price) {
-          queueMicrotask(() =>
-            logAudit("priceChanged", {
-              object: service.name,
-              details: `${fmt.money(previous.price)} → ${fmt.money(service.price)}`,
-            }),
-          );
-        }
-        return current.map((entry) => (entry.id === service.id ? service : entry));
-      });
+      const previous = latest.current.services.find((entry) => entry.id === service.id);
+      setServices((current) => current.map((entry) => (entry.id === service.id ? service : entry)));
+      if (!previous) return;
+      if (previous.name !== service.name) {
+        // Offers and open leads point at a service by name: carry the rename over.
+        // Orders keep the name they were made with — they are business records.
+        const from = previous.name;
+        const to = service.name;
+        setOffers((current) =>
+          current.map((offer) =>
+            offer.services.includes(from) ? { ...offer, services: offer.services.map((name) => (name === from ? to : name)) } : offer,
+          ),
+        );
+        setLeads((current) => current.map((lead) => (lead.serviceName === from ? { ...lead, serviceName: to } : lead)));
+        logAudit("priceChanged", {
+          object: to,
+          details: L10n.t(`Pervadinta: ${from} → ${to}`, `Renamed: ${from} → ${to}`, `Переименована: ${from} → ${to}`),
+        });
+      }
+      if (previous.price !== service.price || previous.hours !== service.hours) {
+        logAudit("priceChanged", {
+          object: service.name,
+          details: `${fmt.money(previous.price)} → ${fmt.money(service.price)}`,
+        });
+      }
     },
     [logAudit],
+  );
+
+  const deleteService = useCallback(
+    (id: string) => {
+      if (!account || !roleCan(account.role, "prices.edit")) return;
+      const service = latest.current.services.find((entry) => entry.id === id);
+      if (!service) return;
+      setServices((current) => current.filter((entry) => entry.id !== id));
+      // An offer limited to this service alone is switched off, not left with an
+      // empty list — empty would mean "every service".
+      setOffers((current) =>
+        current.map((offer) => {
+          if (!offer.services.includes(service.name)) return offer;
+          const services = offer.services.filter((name) => name !== service.name);
+          return { ...offer, services, active: services.length ? offer.active : false };
+        }),
+      );
+      logAudit("priceChanged", { object: service.name, details: L10n.t("Paslauga pašalinta", "Service deleted", "Услуга удалена") });
+    },
+    [account, logAudit],
   );
 
   /* ---------------------------------------------------------------------- */
@@ -2572,6 +2607,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
       addService,
       updateService,
+      deleteService,
       addZone, renameZone, setZoneActive, moveZone, deleteZone,
       addBays, renameBay, setBayActive, moveBay, moveBayToZone, deleteBay,
       passkeys, addPasskey, removePasskey, signInWithPasskey,
@@ -2643,7 +2679,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       refundPayment, issueInvoice, addPhoto, removePhoto, addMaterial,
       removeMaterial, addCustomer, updateCustomer, addVehicle,
       findOrCreateCustomer, addLead, deleteLead, convertLead, addService,
-      updateService, addInventoryItem, updateInventoryItem, deleteInventoryItem,
+      updateService, deleteService, addInventoryItem, updateInventoryItem, deleteInventoryItem,
       consumeStock, restock, reorderLowStock, startShift, endShift, addStaff,
       updateStaffRole, deactivateStaff, reissuePassword, markNotificationsRead,
       clearNotifications, logAudit, auditEventsIn, hasConsent, needsConsent,

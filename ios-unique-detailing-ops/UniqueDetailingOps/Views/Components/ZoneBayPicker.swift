@@ -38,11 +38,14 @@ struct ZoneBayPicker: View {
             Text(title)
                 .font(.system(size: 14))
                 .foregroundStyle(Theme.textSecondary)
-            Spacer()
+                .lineLimit(1)
+                .fixedSize()
+            Spacer(minLength: 8)
             content()
                 .pickerStyle(.menu)
                 .tint(Theme.accent)
-                .fixedSize()
+                .lineLimit(1)
+                .truncationMode(.middle)
         }
     }
 
