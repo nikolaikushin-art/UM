@@ -308,9 +308,8 @@ struct ZoneSwitcherBar: View {
                     }
                 }
             }
-            .padding(3)
-            .background(Theme.surfaceElevated.opacity(0.7), in: .rect(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.divider, lineWidth: 1))
+            .padding(2)
+            .background(Theme.surfaceElevated, in: .rect(cornerRadius: 10, style: .continuous))
             .padding(.horizontal, isWide ? 16 : 12)
             .frame(maxWidth: isWide ? 760 : .infinity)
             .frame(maxWidth: .infinity)
@@ -329,23 +328,17 @@ struct ZoneSwitcherBar: View {
                 router.zoneFocus = isOn ? nil : row.zone.id
                 UISelectionFeedbackGenerator().selectionChanged()
             } label: {
-                VStack(spacing: 1) {
-                    Text(Zones.zoneTitle(row.zone.name))
-                        .font(.system(size: isWide ? 15 : 14, weight: isOn ? .semibold : .medium))
-                        .foregroundStyle(isOn ? Theme.textPrimary : Theme.textSecondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                    Text("\(row.occupied)/\(row.bays.count)")
-                        .font(.system(size: 11, weight: .medium))
-                        .monospacedDigit()
-                        .foregroundStyle(isOn ? Theme.accent : Theme.textTertiary)
-                }
+                Text(Zones.zoneTitle(row.zone.name))
+                    .font(.system(size: 15, weight: isOn ? .semibold : .regular))
+                    .foregroundStyle(isOn ? Theme.textPrimary : Theme.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                 .frame(minWidth: minWidth)
-                .frame(maxWidth: .infinity, minHeight: isWide ? 48 : 44)
+                .frame(maxWidth: .infinity, minHeight: 36)
                 .padding(.horizontal, 4)
                 .background {
                     if isOn {
-                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
                             // Same lift as the system segmented control: grey on dark, white on light.
                             .fill(Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.36, alpha: 1) : .white }))
                             .shadow(color: .black.opacity(0.12), radius: 2, y: 1)

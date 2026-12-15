@@ -739,21 +739,20 @@ fun ZoneSwitcherBar(state: StudioState, selected: String?, onSelect: (String?) -
         Row(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .background(Brand.colors.surfaceElevated.copy(alpha = 0.7f))
-                .border(1.dp, Brand.colors.divider, RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(10.dp))
+                .background(Brand.colors.surfaceElevated)
                 .then(if (board.size > 3) Modifier.horizontalScroll(scroll) else Modifier)
-                .padding(3.dp)
+                .padding(2.dp)
                 .testTag("zone.switches"),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             board.forEach { row ->
                 val on = selected == row.zone.id
                 val m = if (board.size > 3) Modifier.widthIn(min = 112.dp) else Modifier.weight(1f)
                 Column(
                     m
-                        .heightIn(min = 44.dp)
-                        .clip(RoundedCornerShape(9.dp))
+                        .heightIn(min = 36.dp)
+                        .clip(RoundedCornerShape(8.dp))
                         .background(if (on) Brand.colors.textTertiary.copy(alpha = 0.5f) else Color.Transparent)
                         .pressable { onSelect(if (on) null else row.zone.id) }
                         .padding(horizontal = 4.dp, vertical = 4.dp)
@@ -762,14 +761,10 @@ fun ZoneSwitcherBar(state: StudioState, selected: String?, onSelect: (String?) -
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Text(
-                        Zones.zoneTitle(row.zone.name), fontSize = 14.sp,
-                        fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium,
+                        Zones.zoneTitle(row.zone.name), fontSize = 15.sp,
+                        fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (on) Brand.colors.textPrimary else Brand.colors.textSecondary,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        "${row.occupied}/${row.bays.size}", fontSize = 11.sp, fontWeight = FontWeight.Medium,
-                        color = if (on) Brand.colors.accent else Brand.colors.textTertiary,
                     )
                 }
             }

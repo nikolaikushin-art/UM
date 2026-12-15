@@ -100,7 +100,7 @@ export function Today({
       actionBar={
         zoneRows.length ? (
           <div
-            className="flex gap-[3px] overflow-x-auto rounded-[12px] border border-divider bg-elevated/70 p-[3px]"
+            className="flex gap-[2px] overflow-x-auto rounded-[10px] bg-elevated p-[2px]"
             role="tablist"
             aria-label={L10n.t("Zonos", "Zones", "Зоны")}
             data-testid="zone-switches"
@@ -118,15 +118,12 @@ export function Today({
                     setZoneFocus(on ? null : zone.id);
                     setView("overview");
                   }}
-                  className={`flex min-h-[44px] flex-1 flex-col items-center justify-center rounded-[9px] px-1 transition-colors duration-200 ${
+                  className={`flex min-h-[36px] flex-1 items-center justify-center rounded-[8px] px-1 transition-colors duration-200 ${
                     zoneRows.length > 3 ? "min-w-[112px]" : "min-w-0"
                   } ${on ? "bg-ink-tertiary/50 text-ink shadow-sm" : "text-ink-secondary hover:text-ink"}`}
                 >
-                  <span className={`max-w-full truncate text-[clamp(11px,3vw,14px)] tracking-tight ${on ? "font-semibold" : "font-medium"}`}>
+                  <span className={`max-w-full truncate text-[clamp(12px,3.4vw,15px)] tracking-tight ${on ? "font-semibold" : "font-normal"}`}>
                     {zoneTitle(zone.name)}
-                  </span>
-                  <span className={`tnum text-[11px] font-medium ${on ? "text-accent" : "text-ink-tertiary"}`}>
-                    {occupied}/{bays.length}
                   </span>
                 </button>
               );
