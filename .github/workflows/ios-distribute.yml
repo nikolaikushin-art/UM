@@ -10,7 +10,7 @@ on:
         required: false
         default: ""
       mode:
-        description: "testflight (default) or appstore-audit / appstore-prepare / appstore-submit"
+        description: "testflight (default) or appstore-audit / appstore-withdraw / appstore-age / appstore-prepare / appstore-submit"
         required: false
         default: "testflight"
       whats_new:
