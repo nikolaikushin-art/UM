@@ -39,6 +39,23 @@ nonisolated struct SystemComponent: Identifiable, Sendable, Hashable {
     /// Plain-language explanation of *why* it is in this state.
     let detail: String
     let symbol: String
+    /// What the person can do right here to make it work, if anything.
+    var action: ComponentAction? = nil
+}
+
+/// One-tap fixes offered on the status panel.
+nonisolated enum ComponentAction: String, Sendable, Hashable {
+    case enableNotifications
+    case connectSync
+    case backupNow
+
+    var title: String {
+        switch self {
+        case .enableNotifications: return L10n.t("Įjungti pranešimus", "Turn on notifications", "Включить уведомления")
+        case .connectSync: return L10n.t("Susieti su studijos serveriu", "Connect to the studio server", "Подключить к серверу студии")
+        case .backupNow: return L10n.t("Sukurti kopiją dabar", "Back up now", "Создать копию сейчас")
+        }
+    }
 }
 
 /// Severity of something the control centre wants a human to look at.

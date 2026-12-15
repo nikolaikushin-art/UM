@@ -29,8 +29,9 @@ struct ClientsView: View {
 
     private var filteredClients: [Customer] {
         let query = search.trimmingCharacters(in: .whitespaces)
-        guard !query.isEmpty else { return store.customers.sorted { $0.fullName < $1.fullName } }
-        return store.customers.filter { customer in
+        let visible = store.customers.filter { !AppStore.isErasedClient($0) }
+        guard !query.isEmpty else { return visible.sorted { $0.fullName < $1.fullName } }
+        return visible.filter { customer in
             customer.fullName.localizedStandardContains(query)
                 || customer.phone.localizedStandardContains(query)
                 || store.vehicles(for: customer.id).contains { $0.plate.localizedStandardContains(query) || $0.model.localizedStandardContains(query) }
@@ -163,7 +164,7 @@ struct ClientsView: View {
     private var segmentToggle: some View {
         HStack(spacing: 6) {
             ForEach(Segment.allCases) { option in
-                let count = option == .clients ? store.customers.count : store.openLeads.count
+                let count = option == .clients ? store.customers.filter { !AppStore.isErasedClient($0) }.count : store.openLeads.count
                 Button {
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
                         segment = option
@@ -384,7 +385,10 @@ struct ClientDetailView: View {
     @State private var isCreatingOrder: Bool = false
     @State private var exportPayload: ExportPayload?
     @State private var isConfirmingAnonymize: Bool = false
+    @State private var isConfirmingDelete: Bool = false
+    @State private var ordersBlockingDelete: Int = 0
     @State private var isEditing: Bool = false
+    @Environment(\.dismiss) private var dismiss
 
     private var customer: Customer? { store.customer(id: customerID) }
 
@@ -461,17 +465,33 @@ struct ClientDetailView: View {
             ExportPreviewSheet(payload: payload)
         }
         .confirmationDialog(
-            L10n.t("Ištrinti kliento asmens duomenis?", "Delete the client's personal data?", "Удалить персональные данные клиента?"),
-            isPresented: $isConfirmingAnonymize,
+            L10n.t("Pašalinti klientą?", "Delete the client?", "Удалить клиента?"),
+            isPresented: $isConfirmingDelete,
             titleVisibility: .visible
         ) {
-            Button(L10n.t("Ištrinti duomenis", "Delete data", "Удалить данные"), role: .destructive) {
-                store.anonymizeCustomer(id: customerID)
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
+            Button(L10n.t("Pašalinti", "Delete", "Удалить"), role: .destructive) {
+                if store.deleteCustomer(id: customerID) == .deleted {
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    dismiss()
+                }
             }
             Button(L10n.t("Atšaukti", "Cancel", "Отмена"), role: .cancel) {}
         } message: {
-            Text(L10n.t("Vardas, telefonas, el. paštas, automobilių numeriai ir parašas bus negrįžtamai ištrinti. Užsakymai ir mokėjimai išliks — jie reikalingi apskaitai.", "Name, phone, e-mail, plate numbers and signature will be erased permanently. Orders and payments are kept for accounting.", "Имя, телефон, почта, номера машин и подпись будут стёрты безвозвратно. Заказы и платежи сохранятся — они нужны для отчётности."))
+            Text(L10n.t("Klientas ir jo automobiliai bus pašalinti visam laikui.", "The client and their cars will be removed permanently.", "Клиент и его автомобили будут удалены навсегда."))
+        }
+        .confirmationDialog(
+            L10n.t("Klientas turi užsakymų: \(ordersBlockingDelete)", "The client has \(ordersBlockingDelete) orders", "У клиента заказов: \(ordersBlockingDelete)"),
+            isPresented: $isConfirmingAnonymize,
+            titleVisibility: .visible
+        ) {
+            Button(L10n.t("Ištrinti asmens duomenis", "Erase personal data", "Стереть персональные данные"), role: .destructive) {
+                store.anonymizeCustomer(id: customerID)
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                dismiss()
+            }
+            Button(L10n.t("Atšaukti", "Cancel", "Отмена"), role: .cancel) {}
+        } message: {
+            Text(L10n.t("Užsakymai ir mokėjimai pagal apskaitos taisykles saugomi 10 metų, todėl jų ištrinti negalima. Vardas, telefonas, el. paštas, numeriai ir parašas bus ištrinti visam laikui, o klientas dings iš sąrašo.", "Orders and payments must be kept for 10 years for accounting, so they can't be deleted. The name, phone, e-mail, plates and signature will be erased permanently and the client leaves the list.", "Заказы и платежи по правилам бухучёта хранятся 10 лет, поэтому их удалить нельзя. Имя, телефон, почта, номера и подпись будут стёрты навсегда, а клиент исчезнет из списка."))
         }
     }
 
@@ -493,9 +513,16 @@ struct ClientDetailView: View {
             }
             if store.can(.dataPurge) {
                 Button(role: .destructive) {
-                    isConfirmingAnonymize = true
+                    let orders = store.jobs.filter { $0.clientID == customerID }.count
+                    if orders == 0 {
+                        isConfirmingDelete = true
+                    } else {
+                        // Orders are bookkeeping: the personal data goes, the orders stay.
+                        ordersBlockingDelete = orders
+                        isConfirmingAnonymize = true
+                    }
                 } label: {
-                    Label(L10n.t("Ištrinti asmens duomenis", "Delete personal data", "Удалить персональные данные"), systemImage: "person.crop.circle.badge.xmark")
+                    Label(L10n.t("Pašalinti klientą", "Delete client", "Удалить клиента"), systemImage: "trash")
                 }
             }
         } label: {

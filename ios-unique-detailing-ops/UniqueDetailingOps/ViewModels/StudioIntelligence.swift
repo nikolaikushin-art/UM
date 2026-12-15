@@ -57,20 +57,20 @@ extension AppStore {
     /// State of every component the app depends on, judged honestly.
     var systemComponents: [SystemComponent] {
         let biometric = BiometricAuth.available()
-        let smsProvider = smsService.activeProvider
-        // The last-resort provider only shows the code on screen: that is a
-        // degraded channel, not a working SMS gateway, and is labelled as such.
-        let smsIsLocalOnly = smsProvider.map { $0 is LocalDeliveryProvider } ?? false
-        let smsState: ComponentState = smsProvider == nil
-            ? .unavailable
-            : (smsIsLocalOnly ? .degraded : .operational)
+        let syncConnected = sync.config != nil
+        let syncState: ComponentState
+        switch sync.phase {
+        case .idle, .syncing: syncState = .operational
+        case .offline: syncState = .degraded
+        case .error: syncState = .unavailable
+        case .off: syncState = .notConfigured
+        }
+        let lastSync = sync.lastSyncAt.map { "\(Formatters.historyDate($0)), \(Formatters.time($0))" }
 
         return [
             SystemComponent(
                 id: "storage",
                 title: L10n.t("Duomenų saugykla", "Data storage", "Хранилище данных"),
-                // The local store is the one thing that genuinely works: the
-                // data is on this device, under iOS file protection.
                 state: .operational,
                 detail: backend.dataResidency,
                 symbol: "internaldrive"
@@ -78,14 +78,16 @@ extension AppStore {
             SystemComponent(
                 id: "database",
                 title: L10n.t("Studijos duomenų bazė", "Studio database", "База данных студии"),
-                // There is no server. Saying "operational" here would be a lie.
-                state: backend.isRemote ? .operational : .notConfigured,
-                detail: backend.isRemote
-                    ? backend.displayName
+                // Real state: connected when this device is paired with the
+                // studio server, not a fixed label.
+                state: syncConnected ? syncState : .notConfigured,
+                detail: syncConnected
+                    ? L10n.t("Studijos serveris (Neon, ES).", "Studio server (Neon, EU).", "Сервер студии (Neon, ЕС).")
                     : L10n.t(
-                        "Serverio duomenų bazė neprijungta. Duomenys saugomi tik šiame įrenginyje.", "No server database. Data lives on this device only.", "Серверная база не подключена. Данные живут только на этом устройстве."
+                        "Šis įrenginys dar nesusietas su studijos serveriu — duomenys tik jame.", "This device is not connected to the studio server yet — data is on it only.", "Это устройство ещё не подключено к серверу студии — данные только на нём."
                     ),
-                symbol: "cylinder.split.1x2"
+                symbol: "cylinder.split.1x2",
+                action: syncConnected ? nil : .connectSync
             ),
             SystemComponent(
                 id: "auth",
@@ -108,33 +110,29 @@ extension AppStore {
             SystemComponent(
                 id: "payments",
                 title: L10n.t("Mokėjimų priėmimas", "Take payments", "Приём оплат"),
-                // The cash desk works — it records money taken at the counter.
-                // An online acquirer is a separate, absent capability.
-                state: .degraded,
+                // The studio takes cash and cards at its own terminal; the app
+                // records each payment. That is the intended setup, not a fault.
+                state: .operational,
                 detail: L10n.t(
-                    "\(paymentProvider.displayName): mokėjimai registruojami rankiniu būdu. Internetinis atsiskaitymas neprijungtas.", "\(paymentProvider.displayName): payments are recorded by hand. No online acquiring.", "\(paymentProvider.displayName): оплаты фиксируются вручную. Онлайн-эквайринг не подключён."
+                    "\(paymentProvider.displayName): grynieji ir kortelės per studijos terminalą, kiekvienas mokėjimas registruojamas programėlėje.", "\(paymentProvider.displayName): cash and cards on the studio's terminal; every payment is recorded in the app.", "\(paymentProvider.displayName): наличные и карты через терминал студии, каждая оплата фиксируется в приложении."
                 ),
                 symbol: "creditcard"
             ),
             SystemComponent(
                 id: "sms",
-                title: "SMS",
-                state: smsState,
-                detail: smsProvider.map { provider in
-                    provider is LocalDeliveryProvider
-                        ? L10n.t(
-                            "Šliuzas neprijungtas — patvirtinimo kodas rodomas ekrane.", "No gateway configured — the code is shown on screen.", "Шлюз не подключён — код подтверждения показывается на экране."
-                        )
-                        : "\(provider.displayName) · \(provider.jurisdiction)"
-                } ?? L10n.t("Nė vienas šliuzas nepasiekiamas.", "No gateway is reachable.", "Ни один шлюз недоступен."),
+                title: L10n.t("Žinutės klientams", "Messages to clients", "Сообщения клиентам"),
+                state: .operational,
+                detail: L10n.t(
+                    "SMS, WhatsApp, Viber ir Telegram — iš darbuotojo telefono su paruoštais tekstais. Patvirtinimo kodai rodomi ekrane.", "SMS, WhatsApp, Viber and Telegram from the staff phone with ready-made texts. Confirmation codes are shown on screen.", "SMS, WhatsApp, Viber и Telegram с телефона сотрудника, с готовыми текстами. Коды подтверждения показываются на экране."
+                ),
                 symbol: "message"
             ),
             SystemComponent(
                 id: "email",
                 title: L10n.t("El. paštas", "Email", "Почта"),
-                state: .degraded,
+                state: .operational,
                 detail: L10n.t(
-                    "Laiškai siunčiami per įrenginio pašto programą. Nuosavo pašto serverio nėra.", "Letters go through the device mail client. No mail server of our own.", "Письма уходят через почтовый клиент устройства. Своего почтового сервера нет."
+                    "Sąskaitos ir laiškai siunčiami per įrenginio pašto programą.", "Invoices and letters go through the device's mail app.", "Счета и письма отправляются через почтовое приложение устройства."
                 ),
                 symbol: "envelope"
             ),
@@ -143,27 +141,36 @@ extension AppStore {
                 title: L10n.t("Pranešimai", "Notifications", "Уведомления"),
                 state: settings.isSystemPushEnabled ? .operational : .notConfigured,
                 detail: settings.isSystemPushEnabled
-                    ? L10n.t("Vietiniai iOS pranešimai įjungti.", "Local iOS notifications are on.", "Локальные уведомления iOS включены.")
-                    : L10n.t("Sistemos pranešimai išjungti.", "System notifications are off.", "Системные уведомления выключены."),
-                symbol: "bell"
+                    ? L10n.t("Pranešimai įjungti: naujos rezervacijos, priimti ir paruošti automobiliai.", "On: new bookings, cars checked in and cars ready.", "Включены: новые записи, принятые и готовые машины.")
+                    : L10n.t("Išjungti — šis telefonas nepraneš apie naujas rezervacijas ir paruoštus automobilius.", "Off — this phone won't announce new bookings or cars ready.", "Выключены — этот телефон не сообщит о новых записях и готовых машинах."),
+                symbol: "bell",
+                action: settings.isSystemPushEnabled ? nil : .enableNotifications
             ),
             SystemComponent(
                 id: "sync",
                 title: L10n.t("Sinchronizavimas", "Synchronisation", "Синхронизация"),
-                state: .notConfigured,
-                detail: L10n.t(
-                    "Duomenys tarp įrenginių nesinchronizuojami: serverio nėra.", "No sync between devices: there is no server.", "Между устройствами данные не синхронизируются: сервера нет."
-                ),
-                symbol: "arrow.triangle.2.circlepath"
+                state: syncState,
+                detail: syncConnected
+                    ? sync.phase.title + (lastSync.map { L10n.t(" · paskutinė \($0)", " · last \($0)", " · последняя \($0)") } ?? "")
+                    : L10n.t(
+                        "Susiekite įrenginį, kad visi studijos telefonai, planšetės ir kompiuteriai matytų tuos pačius duomenis.", "Connect this device so every studio phone, tablet and computer sees the same data.", "Подключите устройство, чтобы все телефоны, планшеты и компьютеры студии видели одни данные."
+                    ),
+                symbol: "arrow.triangle.2.circlepath",
+                action: syncConnected ? nil : .connectSync
             ),
             SystemComponent(
                 id: "backup",
                 title: L10n.t("Atsarginės kopijos", "Backups", "Резервные копии"),
-                state: .notConfigured,
-                detail: L10n.t(
-                    "Automatinių kopijų nėra. Duomenys išlieka iPhone atsarginėje kopijoje arba eksportuojami rankiniu būdu.", "No automatic backups. Data survives in the iPhone backup or a manual export.", "Автоматических копий нет. Данные сохраняются в резервной копии iPhone или выгружаются вручную."
-                ),
-                symbol: "externaldrive.badge.timemachine"
+                state: lastAutomaticBackupAt.map { Date().timeIntervalSince($0) < 3 * 86_400 } == true ? .operational : (can(.dataExport) ? .degraded : .notConfigured),
+                detail: lastAutomaticBackupAt.map {
+                    L10n.t(
+                        "Automatinė kopija kasdien įrenginyje (7 paskutinės)\(syncConnected ? " ir studijos serveryje" : ""). Paskutinė: \(Formatters.historyDate($0)), \(Formatters.time($0)).",
+                        "Automatic daily copy on this device (last 7)\(syncConnected ? " and on the studio server" : ""). Last: \(Formatters.historyDate($0)), \(Formatters.time($0)).",
+                        "Автоматическая копия каждый день на устройстве (последние 7)\(syncConnected ? " и на сервере студии" : ""). Последняя: \(Formatters.historyDate($0)), \(Formatters.time($0))."
+                    )
+                } ?? L10n.t("Pirmoji automatinė kopija bus sukurta dabar.", "The first automatic copy will be made now.", "Первая автоматическая копия будет создана сейчас."),
+                symbol: "externaldrive.badge.timemachine",
+                action: lastAutomaticBackupAt == nil && can(.dataExport) ? .backupNow : nil
             ),
             SystemComponent(
                 id: "audit",

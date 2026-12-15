@@ -17,6 +17,7 @@ struct JobDetailView: View {
     @State private var isAddingMaterial: Bool = false
     @State private var isEditingNotes: Bool = false
     @State private var confirmDelete = false
+    @State private var deleteRefused = false
     @State private var photoStage: PhotoStage = .before
     @State private var photoItem: PhotosPickerItem?
     @State private var isShowingCamera: Bool = false
@@ -96,8 +97,17 @@ struct JobDetailView: View {
             titleVisibility: .visible
         ) {
             Button(L10n.t("Pašalinti", "Delete", "Удалить"), role: .destructive) {
-                if store.deleteJob(id: jobID) == nil, !isEmbedded { dismiss() }
+                if store.deleteJob(id: jobID) == nil {
+                    if !isEmbedded { dismiss() }
+                } else {
+                    deleteRefused = true
+                }
             }
+        }
+        .alert(L10n.t("Ištrinti negalima", "Can't delete", "Удалить нельзя"), isPresented: $deleteRefused) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(L10n.t("Užsakymas turi mokėjimą arba sąskaitą — pagal apskaitos taisykles jo ištrinti negalima. Jei mokėjimas klaidingas, pirmiau jį grąžinkite; išrašytos sąskaitos lieka visada.", "This order has a payment or an invoice, so accounting rules don't allow deleting it. If the payment was a mistake, refund it first; issued invoices always stay.", "У заказа есть оплата или счёт — по правилам бухучёта его удалить нельзя. Если оплата ошибочная, сначала оформите возврат; выписанные счета остаются всегда."))
         }
         .toolbar {
             if !isEmbedded {
