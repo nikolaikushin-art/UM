@@ -44,8 +44,8 @@ struct ZoneBayPicker: View {
             content()
                 .pickerStyle(.menu)
                 .tint(Theme.accent)
-                .lineLimit(1)
-                .truncationMode(.middle)
+                // A menu picker's label ignores lineLimit: natural width keeps it on one line.
+                .fixedSize()
         }
     }
 

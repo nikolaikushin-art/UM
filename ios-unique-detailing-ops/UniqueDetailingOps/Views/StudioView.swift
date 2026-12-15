@@ -194,7 +194,7 @@ struct EditServiceSheet: View {
                                 }
                                 .pickerStyle(.menu)
                                 .tint(Theme.accent)
-                                .lineLimit(1)
+                                .fixedSize()
                                 .accessibilityIdentifier("service.zone")
                             }
                         }
