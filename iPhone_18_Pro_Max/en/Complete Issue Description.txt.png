@@ -1,0 +1,40 @@
+Failed to tap "assistant.open" Button: Find single matching element. Multiple matching elements found for <XCUIElementQuery: 0x10a1a7f20>.
+Sparse tree of matches:
+→Application, pid: 13618, label: 'Unique Motorworks'
+  ↳Window (Main)
+    ↳Other
+      ↳Other
+        ↳Other
+          ↳Other
+            ↳Other
+            ⋅ ↳Other
+            ⋅   ↳Other
+            ⋅     ↳Other
+            ⋅       ↳Other
+            ⋅         ↳Button, identifier: 'assistant.open', label: 'Senis'
+            ↳Other
+            ⋅ ↳Other
+            ⋅   ↳Other
+            ⋅     ↳Other
+            ⋅       ↳Other
+            ⋅         ↳Button, identifier: 'assistant.open', label: 'Senis'
+            ↳Other
+            ⋅ ↳Other
+            ⋅   ↳Other
+            ⋅     ↳Other
+            ⋅       ↳Other
+            ⋅         ↳Button, identifier: 'assistant.open', label: 'Senis'
+            ↳Other
+            ⋅ ↳Other
+            ⋅   ↳Other
+            ⋅     ↳Other
+            ⋅       ↳Other
+            ⋅         ↳Button, identifier: 'assistant.open', label: 'Senis'
+            ↳Other
+              ↳Other
+                ↳Other
+                  ↳Other
+                    ↳Other
+                      ↳ScrollView
+                        ↳Other
+                          ↳Button, identifier: 'assistant.open', label: 'Senis'

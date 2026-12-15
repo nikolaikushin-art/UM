@@ -1,0 +1,421 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "9395BB23-B32F-42BD-ADEA-2ADE33ACD60A",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 10.58.10 AM",
+        "timestamp" : 1797332290.29
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "BE63CFC7-6261-4BF6-BE6F-8F64EA01F183",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 10.58.10 AM",
+        "timestamp" : 1797332290.675
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "EB11F2BD-8967-4D48-89D6-048A5F31CD55",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 10.58.05 AM",
+        "timestamp" : 1797332285.564
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "1CC50CA6-7EE0-4E86-B0F6-5D340BC1092A",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 10.58.05 AM",
+        "timestamp" : 1797332285.936
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "41253985-16D7-4F46-9BD2-963F29CBF1F1.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `\"BackButton\" Button`_0_F59446F7-1117-4B63-A864-B3B203EDA8C5.txt",
+        "timestamp" : 1797332281.763
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "312BCA6B-1B14-4663-961D-57F9D718EBCC.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "lt-10b-zones_0_C520FA32-999F-4130-B019-F9A07E22BF3B.png",
+        "timestamp" : 1797332279.471
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "48C037B0-4B8C-46CA-8AE3-E27FC4DAA243",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 10.57.55 AM",
+        "timestamp" : 1797332275.498
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "EAFBF603-9E3F-43A5-9C49-15FDA2F202F3",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 10.57.56 AM",
+        "timestamp" : 1797332276.507
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "B173AEBE-DC87-496B-8952-D6CAAACC4E2C",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 10.57.52 AM",
+        "timestamp" : 1797332272.136
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "2FED16FC-58D6-487A-85D1-51312D3596F8.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "lt-10-studio_0_07F9E724-F57C-4C45-9EA4-F3D5199103D9.png",
+        "timestamp" : 1797332268.869
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "E16AC543-E12B-4261-855E-9F27CB5AD221",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 10.57.35 AM",
+        "timestamp" : 1797332255.715
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "5E5F6F62-4654-434A-B3E9-CBB1EFF21EBB",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 10.57.36 AM",
+        "timestamp" : 1797332256.065
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "BFB3379C-0AEB-44F9-8C31-0BBD0BE27873.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "lt-09-team_0_F370BE3A-C6BE-47EA-8493-44F5317C7011.png",
+        "timestamp" : 1797332251.302
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "E4955DB4-732B-4FCB-9514-3CA96D696743",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 10.57.18 AM",
+        "timestamp" : 1797332238.344
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "9C921B68-CFED-4DAE-9CB5-A6FA57EE5B8F",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 10.57.18 AM",
+        "timestamp" : 1797332238.675
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "E4200241-8A0F-4C14-B172-66461FA9991A",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 10.57.13 AM",
+        "timestamp" : 1797332233.379
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "1EB38650-A80E-4B4C-8D60-6B20461F711A",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 10.57.13 AM",
+        "timestamp" : 1797332233.726
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "55F0AD0F-BA84-47D9-8EEC-15B7FA42148B.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "lt-08-client-profile_0_3EBE0528-A071-4CFB-80F2-7B772E78D9AF.png",
+        "timestamp" : 1797332231.918
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "447A0228-7941-4612-964D-C65B4AE893BB",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 10.57.08 AM",
+        "timestamp" : 1797332228.378
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "8E09116A-F123-496C-89D3-9E6D87A0C345",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 10.57.08 AM",
+        "timestamp" : 1797332228.733
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "7EA7E9C0-15D4-4F55-ADA6-7811E51B5BDE.txt",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Debug description for `Button (First Match)`_0_480EA9D7-F27E-425A-AE69-DD291E6337AD.txt",
+        "timestamp" : 1797332224.061
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "594DDAD4-F48B-4CDE-8304-B015148B85B4.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "lt-07-clients_0_7D7D5D41-B19A-480D-8647-129410DFFFAB.png",
+        "timestamp" : 1797332221.701
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "5023A7BD-E75F-41EF-9CCC-E5E2A71BB66C",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 10.56.50 AM",
+        "timestamp" : 1797332210.797
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "0940858B-3360-4D1A-8E1F-87BCEFECBE5B",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 10.56.51 AM",
+        "timestamp" : 1797332211.13
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "71FC10A5-1BD9-4E6B-8B5B-5913E18FCA97",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 10.56.46 AM",
+        "timestamp" : 1797332206.332
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "92CBBDF0-41A3-40A1-BBC2-810818967850",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 10.56.46 AM",
+        "timestamp" : 1797332206.682
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "E9D0A1BA-0174-4A32-822C-61C22FD8AA08.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "lt-06-calendar-agenda_0_691D50E9-D007-48CC-BF4C-96FB10D27E23.png",
+        "timestamp" : 1797332202.282
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "1D09E355-CC20-4930-9B85-3A634197DE8B",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 10.56.38 AM",
+        "timestamp" : 1797332198.356
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "038C823D-F2DD-43B7-9EF2-C12F46DB385B",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 10.56.38 AM",
+        "timestamp" : 1797332198.736
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "748CD162-B18D-4C09-8FC1-952A764EB8B0.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "lt-05-calendar-month_0_F319B96C-5305-48B1-B30B-149DB78221DD.png",
+        "timestamp" : 1797332195.676
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "7BEF880D-6DAF-4502-86C6-194E1B720448",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 10.56.31 AM",
+        "timestamp" : 1797332191.48
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "31DB28E7-644C-4F47-AD75-1A4D9733DC08",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 10.56.31 AM",
+        "timestamp" : 1797332191.864
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "E8DCEC92-2CD0-4899-8467-C7F9AC934780.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "lt-04-calendar-week_0_0B3CEF96-5922-4148-8D27-4EE91AB10813.png",
+        "timestamp" : 1797332189.156
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "CD868B3B-9020-4F7E-98E0-D08F9E63E836",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 10.56.25 AM",
+        "timestamp" : 1797332185.507
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "5FA34E9A-DB1C-49C4-81A6-4CF99764B1FB",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 10.56.25 AM",
+        "timestamp" : 1797332185.859
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "CD6A8CDB-343C-416F-9241-5C7CB5BB25DD.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "lt-03-calendar-day_0_502EFB30-4A83-4038-8887-6FE80CF02B53.png",
+        "timestamp" : 1797332180.964
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "01612B4C-A49B-4676-BDA4-59D14B393F17",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 10.56.17 AM",
+        "timestamp" : 1797332177.71
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "9E245D95-5C30-44B4-898C-46A8A1CCED4F",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 10.56.18 AM",
+        "timestamp" : 1797332178.118
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "A1C31E04-D502-4388-B658-67700968E20E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "lt-02-orders-list_0_4C166264-9966-43AC-8D45-B763173BCCB0.png",
+        "timestamp" : 1797332173.488
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "8FEF1807-1734-424E-96ED-10F2E8F017FF",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 10.56.02 AM",
+        "timestamp" : 1797332162.403
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "3FCF07A3-E55F-40A2-A5B9-7C372202CEC4",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Synthesized Event 2026-12-15 at 10.56.02 AM",
+        "timestamp" : 1797332162.932
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "68F95670-B777-46BE-B59B-62EA77327A79.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "lt-01-today_0_E150C128-3C07-4964-BE52-342FCD676362.png",
+        "timestamp" : 1797332158.697
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "16B9BAF6-F286-47C1-8CB9-A56E5EE3F006.mp4",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "Screen Recording 2026-12-15 at 10.55.22 AM.mp4",
+        "timestamp" : 1797332122.85
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "1A70CE3B-9A68-402E-B92B-9A53323A132F.txt",
+        "isAssociatedWithFailure" : true,
+        "suggestedHumanReadableName" : "Complete Issue Description.txt"
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "BE5C9144-D583-4D83-97DC-348FE8B1B576.txt",
+        "isAssociatedWithFailure" : true,
+        "suggestedHumanReadableName" : "App UI hierarchy for lt.uniquemotorworks_0_0B38A9C9-BA9C-4794-B7C1-A432F6766AE3.ops",
+        "timestamp" : 1797332306.106
+      },
+      {
+        "configurationName" : "Configuration 1",
+        "deviceId" : "F15936EC-B17F-458F-A12E-785620DBE181",
+        "deviceName" : "iPhone 18 Pro Max",
+        "exportedFileName" : "C6887903-FA43-47E4-B74E-4D3ECCEA20D4",
+        "isAssociatedWithFailure" : true,
+        "suggestedHumanReadableName" : "UI Snapshot 2026-12-15 at 10.58.26 AM",
+        "timestamp" : 1797332306.106
+      }
+    ],
+    "testIdentifier" : "ScreenshotTests/testCaptureScreens()",
+    "testIdentifierURL" : "test://com.apple.xcode/UniqueDetailingOps/UniqueDetailingOpsUITests/ScreenshotTests/testCaptureScreens"
+  }
+]

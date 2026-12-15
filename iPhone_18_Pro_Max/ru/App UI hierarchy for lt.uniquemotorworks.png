@@ -1,0 +1,549 @@
+Application, 0x109329540, pid: 22040, label: 'Unique Motorworks' <App element pid: 22040>
+  Window (Main), 0x109329400, {{0.0, 0.0}, {440.0, 956.0}} <AX element pid: 22040, elementOrHash.elementID: 4331815936.3>
+    Other, 0x1093292c0, {{0.0, 0.0}, {440.0, 956.0}} <AX element pid: 22040, elementOrHash.elementID: 4337063424.4>
+      Other, 0x109329680, {{0.0, 0.0}, {440.0, 956.0}} <AX element pid: 22040, elementOrHash.elementID: 4338882176.5>
+        Other, 0x1093297c0, {{0.0, 0.0}, {440.0, 956.0}} <AX element pid: 22040, elementOrHash.elementID: 4331814912.6>
+          Other, 0x109329900, {{0.0, 0.0}, {440.0, 956.0}} <AX element pid: 22040, elementOrHash.elementID: 4340952960.7>
+            Other, 0x109329a40, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4332219392.8>
+              Other, 0x109329b80, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4332681216.22>
+                Other, 0x109328b40, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4570956224.48>
+                  Other, 0x109328c80, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4340368256.62>
+                    Other, 0x109328dc0, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4568150848.67>
+                      SegmentedControl, 0x109328f00, {{16.0, 72.7}, {240.0, 31.0}}, identifier: 'orders.mode' <AX element pid: 22040, elementOrHash.elementID: 4348526592.908>
+                        Button, 0x109329040, {{16.0, 72.7}, {120.0, 32.0}}, label: 'Список', Selected <AX element pid: 22040, elementOrHash.elementID: 4337907968.914>
+                        Button, 0x109329180, {{136.0, 72.7}, {120.0, 32.0}}, label: 'График' <AX element pid: 22040, elementOrHash.elementID: 4337908736.915>
+                      Button, 0x1093283c0, {{305.0, 68.0}, {38.0, 40.0}}, identifier: 'assistant.open', label: 'Senis' <AX element pid: 22040, elementOrHash.elementID: 4340953760.909>
+                      Button, 0x109328500, {{344.0, 68.0}, {38.0, 40.0}}, identifier: 'header.notifications', label: 'Уведомления' <AX element pid: 22040, elementOrHash.elementID: 4340955520.910>
+                        Image, 0x109328640, {{355.3, 79.7}, {15.7, 16.7}}, identifier: 'bell', label: 'Уведомления' <AX element pid: 22040, elementOrHash.elementID: 4340953120.916>
+                        StaticText, 0x109328780, {{368.8, 72.0}, {6.3, 12.0}}, label: '7' <AX element pid: 22040, elementOrHash.elementID: 4340954080.917>
+                      Button, 0x1093288c0, {{383.0, 68.0}, {38.0, 40.0}}, identifier: 'header.add', label: 'Добавить' <AX element pid: 22040, elementOrHash.elementID: 4340955360.911>
+                      ScrollView, 0x109328a00, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4638411776.912>
+                        Other, 0x109328000, {{0.0, -688.3}, {440.0, 1570.0}} <AX element pid: 22040, elementOrHash.elementID: 4336925184.920>
+                          Other, 0x109328140, {{16.0, -606.0}, {408.0, 1471.0}} <AX element pid: 22040, elementOrHash.elementID: 4638554176.925>
+                            ScrollView, 0x109328280, {{16.0, -606.0}, {408.0, 36.0}} <AX element pid: 22040, elementOrHash.elementID: 4638408704.933>
+                              Other, 0x1093921c0, {{16.0, -606.0}, {422.7, 36.0}} <AX element pid: 22040, elementOrHash.elementID: 4337785344.941>
+                                Button, 0x109392080, {{16.0, -606.0}, {56.3, 36.0}}, label: 'Все' <AX element pid: 22040, elementOrHash.elementID: 4560546912.1047>
+                                Button, 0x109391f40, {{80.3, -606.0}, {80.0, 36.0}}, label: 'Записи' <AX element pid: 22040, elementOrHash.elementID: 4560547552.1048>
+                                Button, 0x109391e00, {{168.3, -606.0}, {90.3, 36.0}}, label: 'В студии' <AX element pid: 22040, elementOrHash.elementID: 4560547712.1049>
+                                Button, 0x109391cc0, {{266.7, -606.0}, {78.3, 36.0}}, label: 'Готовы' <AX element pid: 22040, elementOrHash.elementID: 4560547872.1050>
+                                Button, 0x109391b80, {{353.0, -606.0}, {85.7, 36.0}}, label: 'Выданы' <AX element pid: 22040, elementOrHash.elementID: 4560548192.1051>
+                            Button, 0x1093912c0, {{16.0, -558.0}, {408.0, 193.0}}, label: 'Porsche Macan, Greta Urbonaitė · HEV 808, Выдан, Детейлинг · Бокс 1, 09:00–10:30, Detalus automobilio plovimas, 100%, 4/4 этапов завершено, 70 €', Selected <AX element pid: 22040, elementOrHash.elementID: 4560550432.934>
+                              StaticText, 0x109391180, {{134.0, -544.0}, {124.7, 20.3}}, label: 'Porsche Macan' <AX element pid: 22040, elementOrHash.elementID: 4560548832.942>
+                              StaticText, 0x109391040, {{364.7, -540.0}, {37.3, 13.3}}, label: 'Выдан' <AX element pid: 22040, elementOrHash.elementID: 4560548992.943>
+                              StaticText, 0x109390f00, {{134.0, -520.7}, {151.0, 14.3}}, label: 'Greta Urbonaitė · HEV 808' <AX element pid: 22040, elementOrHash.elementID: 4560549152.944>
+                              Image, 0x109390dc0, {{62.0, -496.0}, {28.0, 22.0}}, identifier: 'car.fill', label: 'Автомобиль' <AX element pid: 22040, elementOrHash.elementID: 4560548512.945>
+                              Image, 0x109390c80, {{135.0, -496.3}, {12.0, 11.7}}, identifier: 'building.columns', label: 'Здание С Колоннами' <AX element pid: 22040, elementOrHash.elementID: 4560549472.946>
+                              StaticText, 0x109392300, {{155.0, -498.3}, {117.3, 15.7}}, label: 'Детейлинг · Бокс 1' <AX element pid: 22040, elementOrHash.elementID: 4560549312.947>
+                              Image, 0x109392440, {{135.7, -475.3}, {11.0, 11.0}}, identifier: 'clock', label: 'Часы' <AX element pid: 22040, elementOrHash.elementID: 4560549792.948>
+                              StaticText, 0x109392580, {{155.0, -477.7}, {78.0, 15.7}}, label: '09:00–10:30' <AX element pid: 22040, elementOrHash.elementID: 4560550112.949>
+                              Image, 0x1093926c0, {{134.7, -455.7}, {13.3, 13.3}}, identifier: 'wrench.and.screwdriver', label: 'Скрещенные Гаечный Ключ И Отвертка' <AX element pid: 22040, elementOrHash.elementID: 4560549952.950>
+                              StaticText, 0x109392800, {{155.0, -457.0}, {177.3, 15.7}}, label: 'Detalus automobilio plovimas' <AX element pid: 22040, elementOrHash.elementID: 4560550272.951>
+                              StaticText, 0x109392940, {{374.3, -431.3}, {35.7, 14.3}}, label: '100%' <AX element pid: 22040, elementOrHash.elementID: 4560550912.952>
+                              Image, 0x109392a80, {{31.3, -395.3}, {15.0, 15.0}}, identifier: 'checkmark.circle.fill', label: 'Выбрано', Selected <AX element pid: 22040, elementOrHash.elementID: 4560550752.953>
+                              StaticText, 0x109392bc0, {{55.7, -395.7}, {143.7, 15.7}}, label: '4/4 этапов завершено' <AX element pid: 22040, elementOrHash.elementID: 4560551072.954>
+                              StaticText, 0x109392d00, {{363.7, -395.7}, {29.0, 15.7}}, label: '70 €' <AX element pid: 22040, elementOrHash.elementID: 4560551232.955>
+                              Image, 0x109392e40, {{403.0, -393.0}, {6.3, 10.7}}, identifier: 'chevron.right', label: 'Вперед' <AX element pid: 22040, elementOrHash.elementID: 4560551552.956>
+                            Button, 0x109392f80, {{16.0, -353.0}, {408.0, 193.0}}, label: 'BMW X5, Jonas Petraitis · KLM 123, В работе, Детейлинг · Бокс 2, 09:30–12:00, Detalus automobilio valymas, 40%, 2/5 этапов завершено, 90 €' <AX element pid: 22040, elementOrHash.elementID: 4638541216.935>
+                              StaticText, 0x1093930c0, {{134.0, -339.0}, {70.0, 20.3}}, label: 'BMW X5' <AX element pid: 22040, elementOrHash.elementID: 4599133312.957>
+                              StaticText, 0x109393ac0, {{351.7, -335.0}, {50.3, 13.3}}, label: 'В работе' <AX element pid: 22040, elementOrHash.elementID: 4638550336.958>
+                              StaticText, 0x109393980, {{134.0, -315.7}, {142.7, 14.3}}, label: 'Jonas Petraitis · KLM 123' <AX element pid: 22040, elementOrHash.elementID: 4330938976.959>
+                              Image, 0x109393200, {{62.0, -291.0}, {28.0, 22.0}}, identifier: 'car.fill', label: 'Автомобиль' <AX element pid: 22040, elementOrHash.elementID: 4560536832.960>
+                              Image, 0x109393340, {{135.0, -291.3}, {12.0, 11.7}}, identifier: 'building.columns', label: 'Здание С Колоннами' <AX element pid: 22040, elementOrHash.elementID: 4638550176.961>
+                              StaticText, 0x109393480, {{155.0, -293.3}, {119.3, 15.7}}, label: 'Детейлинг · Бокс 2' <AX element pid: 22040, elementOrHash.elementID: 4638551456.962>
+                              Image, 0x1093935c0, {{135.7, -270.3}, {11.0, 11.0}}, identifier: 'clock', label: 'Часы' <AX element pid: 22040, elementOrHash.elementID: 4638539776.963>
+                              StaticText, 0x109393700, {{155.0, -272.7}, {77.7, 15.7}}, label: '09:30–12:00' <AX element pid: 22040, elementOrHash.elementID: 4638539936.964>
+                              Image, 0x109393840, {{134.7, -250.7}, {13.3, 13.3}}, identifier: 'wrench.and.screwdriver', label: 'Скрещенные Гаечный Ключ И Отвертка' <AX element pid: 22040, elementOrHash.elementID: 4638540096.965>
+                              StaticText, 0x109391a40, {{155.0, -252.0}, {173.0, 15.7}}, label: 'Detalus automobilio valymas' <AX element pid: 22040, elementOrHash.elementID: 4638540256.966>
+                              StaticText, 0x109391900, {{382.0, -226.3}, {28.0, 14.3}}, label: '40%' <AX element pid: 22040, elementOrHash.elementID: 4638540416.967>
+                              Image, 0x1093917c0, {{31.3, -190.3}, {15.0, 15.0}}, identifier: 'circle', label: 'Кружок' <AX element pid: 22040, elementOrHash.elementID: 4638540576.968>
+                              StaticText, 0x109391680, {{55.7, -190.7}, {143.0, 15.7}}, label: '2/5 этапов завершено' <AX element pid: 22040, elementOrHash.elementID: 4638540736.969>
+                              StaticText, 0x109391540, {{363.7, -190.7}, {29.0, 15.7}}, label: '90 €' <AX element pid: 22040, elementOrHash.elementID: 4638540896.970>
+                              Image, 0x109391400, {{403.0, -188.0}, {6.3, 10.7}}, identifier: 'chevron.right', label: 'Вперед' <AX element pid: 22040, elementOrHash.elementID: 4638541056.971>
+                            Button, 0x109393e80, {{16.0, -148.0}, {408.0, 193.0}}, label: 'Mercedes C-Class, Agnė Kazlauskienė · EVA 777, Принят, Детейлинг · Бокс 1, 11:00–12:30, Automobilių kėbulo poliravimas, 0%, 0/4 этапов завершено, 340 €' <AX element pid: 22040, elementOrHash.elementID: 4638542496.936>
+                              StaticText, 0x109393d40, {{134.0, -134.0}, {149.0, 20.3}}, label: 'Mercedes C-Class' <AX element pid: 22040, elementOrHash.elementID: 4638541696.972>
+                              StaticText, 0x109393c00, {{360.0, -130.0}, {42.0, 13.3}}, label: 'Принят' <AX element pid: 22040, elementOrHash.elementID: 4638542176.973>
+                              StaticText, 0x104ea7c00, {{134.0, -110.7}, {163.7, 14.3}}, label: 'Agnė Kazlauskienė · EVA 777' <AX element pid: 22040, elementOrHash.elementID: 4638541856.974>
+                              Image, 0x104ea5400, {{62.0, -86.0}, {28.0, 22.0}}, identifier: 'car.fill', label: 'Автомобиль' <AX element pid: 22040, elementOrHash.elementID: 4638541376.975>
+                              Image, 0x104ea6f80, {{135.0, -86.3}, {12.0, 11.7}}, identifier: 'building.columns', label: 'Здание С Колоннами' <AX element pid: 22040, elementOrHash.elementID: 4638542336.976>
+                              StaticText, 0x104ea6e40, {{155.0, -88.3}, {117.3, 15.7}}, label: 'Детейлинг · Бокс 1' <AX element pid: 22040, elementOrHash.elementID: 4638545056.977>
+                              Image, 0x104ea7340, {{135.7, -65.3}, {11.0, 11.0}}, identifier: 'clock', label: 'Часы' <AX element pid: 22040, elementOrHash.elementID: 4638545216.978>
+                              StaticText, 0x104ea75c0, {{155.0, -67.7}, {73.3, 15.7}}, label: '11:00–12:30' <AX element pid: 22040, elementOrHash.elementID: 4638547136.979>
+                              Image, 0x104ea7700, {{134.7, -45.7}, {13.3, 13.3}}, identifier: 'wrench.and.screwdriver', label: 'Скрещенные Гаечный Ключ И Отвертка' <AX element pid: 22040, elementOrHash.elementID: 4638547296.980>
+                              StaticText, 0x104ea7ac0, {{155.0, -47.0}, {188.0, 15.7}}, label: 'Automobilių kėbulo poliravimas' <AX element pid: 22040, elementOrHash.elementID: 4638549216.981>
+                              StaticText, 0x104ea7840, {{390.0, -21.3}, {20.0, 14.3}}, label: '0%' <AX element pid: 22040, elementOrHash.elementID: 4638549376.982>
+                              Image, 0x108079b80, {{31.3, 14.7}, {15.0, 15.0}}, identifier: 'circle', label: 'Кружок' <AX element pid: 22040, elementOrHash.elementID: 4638549696.983>
+                              StaticText, 0x10807be80, {{55.7, 14.3}, {143.3, 15.7}}, label: '0/4 этапов завершено' <AX element pid: 22040, elementOrHash.elementID: 4638549856.984>
+                              StaticText, 0x108078500, {{355.0, 14.3}, {37.7, 15.7}}, label: '340 €' <AX element pid: 22040, elementOrHash.elementID: 4638541536.985>
+                              Image, 0x108078780, {{403.0, 17.0}, {6.3, 10.7}}, identifier: 'chevron.right', label: 'Вперед' <AX element pid: 22040, elementOrHash.elementID: 4638542016.986>
+                            Button, 0x10807a580, {{16.0, 57.0}, {408.0, 193.0}}, label: 'Mercedes-Benz GLE, Mindaugas Butkus · KRP 440, Выдан, Детейлинг · Бокс 2, 13:00–14:15, Žibintų priežiūra, 100%, 4/4 этапов завершено, 150 €', Selected <AX element pid: 22040, elementOrHash.elementID: 4638545696.937>
+                              StaticText, 0x10807bc00, {{134.0, 71.0}, {165.3, 20.3}}, label: 'Mercedes-Benz GLE' <AX element pid: 22040, elementOrHash.elementID: 4638547456.987>
+                              StaticText, 0x10939c000, {{364.7, 75.0}, {37.3, 13.3}}, label: 'Выдан' <AX element pid: 22040, elementOrHash.elementID: 4638550016.988>
+                              StaticText, 0x10939c140, {{134.0, 94.3}, {164.3, 14.3}}, label: 'Mindaugas Butkus · KRP 440' <AX element pid: 22040, elementOrHash.elementID: 4638549536.989>
+                              Image, 0x10939c280, {{62.0, 119.0}, {28.0, 22.0}}, identifier: 'car.fill', label: 'Автомобиль' <AX element pid: 22040, elementOrHash.elementID: 4638545376.990>
+                              Image, 0x10939c3c0, {{135.0, 118.7}, {12.0, 11.7}}, identifier: 'building.columns', label: 'Здание С Колоннами' <AX element pid: 22040, elementOrHash.elementID: 4638542656.991>
+                              StaticText, 0x10939c500, {{155.0, 116.7}, {119.3, 15.7}}, label: 'Детейлинг · Бокс 2' <AX element pid: 22040, elementOrHash.elementID: 4638542816.992>
+                              Image, 0x10939c640, {{135.7, 139.7}, {11.0, 11.0}}, identifier: 'clock', label: 'Часы' <AX element pid: 22040, elementOrHash.elementID: 4638542976.993>
+                              StaticText, 0x10939c780, {{155.0, 137.3}, {73.7, 15.7}}, label: '13:00–14:15' <AX element pid: 22040, elementOrHash.elementID: 4638543136.994>
+                              Image, 0x10939c8c0, {{134.7, 159.3}, {13.3, 13.3}}, identifier: 'wrench.and.screwdriver', label: 'Скрещенные Гаечный Ключ И Отвертка' <AX element pid: 22040, elementOrHash.elementID: 4638543296.995>
+                              StaticText, 0x10939ca00, {{155.0, 158.0}, {99.0, 15.7}}, label: 'Žibintų priežiūra' <AX element pid: 22040, elementOrHash.elementID: 4638543456.996>
+                              StaticText, 0x10939cb40, {{374.3, 183.7}, {35.7, 14.3}}, label: '100%' <AX element pid: 22040, elementOrHash.elementID: 4638543616.997>
+                              Image, 0x10939cc80, {{31.3, 219.7}, {15.0, 15.0}}, identifier: 'checkmark.circle.fill', label: 'Выбрано', Selected <AX element pid: 22040, elementOrHash.elementID: 4638543776.998>
+                              StaticText, 0x10939cdc0, {{55.7, 219.3}, {143.7, 15.7}}, label: '4/4 этапов завершено' <AX element pid: 22040, elementOrHash.elementID: 4638543936.999>
+                              StaticText, 0x10939cf00, {{355.0, 219.3}, {37.7, 15.7}}, label: '150 €' <AX element pid: 22040, elementOrHash.elementID: 4638544096.1000>
+                              Image, 0x10939d040, {{403.0, 222.0}, {6.3, 10.7}}, identifier: 'chevron.right', label: 'Вперед' <AX element pid: 22040, elementOrHash.elementID: 4638545536.1001>
+                            Button, 0x10939d180, {{16.0, 262.0}, {408.0, 193.0}}, label: 'Audi Q7, Lukas Jankauskas · JNK 500, Записан, Детейлинг · Бокс 3, 13:15–15:00, Cheminis salono valymas, 0%, 0/6 этапов завершено, 180 €' <AX element pid: 22040, elementOrHash.elementID: 4638544576.938>
+                              StaticText, 0x10939d2c0, {{134.0, 276.0}, {63.7, 20.3}}, label: 'Audi Q7' <AX element pid: 22040, elementOrHash.elementID: 4638546016.1002>
+                              StaticText, 0x10939d400, {{354.3, 280.0}, {47.7, 13.3}}, label: 'Записан' <AX element pid: 22040, elementOrHash.elementID: 4638546336.1003>
+                              StaticText, 0x10939d540, {{134.0, 299.3}, {161.7, 14.3}}, label: 'Lukas Jankauskas · JNK 500' <AX element pid: 22040, elementOrHash.elementID: 4638546176.1004>
+                              Image, 0x10939d680, {{62.0, 324.0}, {28.0, 22.0}}, identifier: 'car.fill', label: 'Автомобиль' <AX element pid: 22040, elementOrHash.elementID: 4638545856.1005>
+                              Image, 0x10939d7c0, {{135.0, 323.7}, {12.0, 11.7}}, identifier: 'building.columns', label: 'Здание С Колоннами' <AX element pid: 22040, elementOrHash.elementID: 4638546496.1006>
+                              StaticText, 0x10939d900, {{155.0, 321.7}, {119.7, 15.7}}, label: 'Детейлинг · Бокс 3' <AX element pid: 22040, elementOrHash.elementID: 4638546656.1007>
+                              Image, 0x10939da40, {{135.7, 344.7}, {11.0, 11.0}}, identifier: 'clock', label: 'Часы' <AX element pid: 22040, elementOrHash.elementID: 4638546816.1008>
+                              StaticText, 0x10939db80, {{155.0, 342.3}, {73.3, 15.7}}, label: '13:15–15:00' <AX element pid: 22040, elementOrHash.elementID: 4638546976.1009>
+                              Image, 0x10939dcc0, {{134.7, 364.3}, {13.3, 13.3}}, identifier: 'wrench.and.screwdriver', label: 'Скрещенные Гаечный Ключ И Отвертка' <AX element pid: 22040, elementOrHash.elementID: 4638547616.1010>
+                              StaticText, 0x10939de00, {{155.0, 363.0}, {152.0, 15.7}}, label: 'Cheminis salono valymas' <AX element pid: 22040, elementOrHash.elementID: 4638547776.1011>
+                              StaticText, 0x10939df40, {{390.0, 388.7}, {20.0, 14.3}}, label: '0%' <AX element pid: 22040, elementOrHash.elementID: 4638547936.1012>
+                              Image, 0x10939e080, {{31.3, 424.7}, {15.0, 15.0}}, identifier: 'circle', label: 'Кружок' <AX element pid: 22040, elementOrHash.elementID: 4638548096.1013>
+                              StaticText, 0x10939e1c0, {{55.7, 424.3}, {143.7, 15.7}}, label: '0/6 этапов завершено' <AX element pid: 22040, elementOrHash.elementID: 4638548256.1014>
+                              StaticText, 0x10939e300, {{355.0, 424.3}, {37.7, 15.7}}, label: '180 €' <AX element pid: 22040, elementOrHash.elementID: 4638544256.1015>
+                              Image, 0x10939e440, {{403.0, 427.0}, {6.3, 10.7}}, identifier: 'chevron.right', label: 'Вперед' <AX element pid: 22040, elementOrHash.elementID: 4638544416.1016>
+                            Button, 0x10939e580, {{16.0, 467.0}, {408.0, 193.0}}, label: 'Toyota Camry, Ieva Paulauskienė · MTR 789, Записан, Детейлинг · Бокс 1, 15:30–17:00, Automobilių salono ozonavimas, 0%, 0/5 этапов завершено, 45 €' <AX element pid: 22040, elementOrHash.elementID: 4638555936.939>
+                              StaticText, 0x10939e6c0, {{134.0, 481.0}, {112.7, 20.3}}, label: 'Toyota Camry' <AX element pid: 22040, elementOrHash.elementID: 4638544896.1017>
+                              StaticText, 0x10939e800, {{354.3, 485.0}, {47.7, 13.3}}, label: 'Записан' <AX element pid: 22040, elementOrHash.elementID: 4638548576.1018>
+                              StaticText, 0x10939e940, {{134.0, 504.3}, {162.0, 14.3}}, label: 'Ieva Paulauskienė · MTR 789' <AX element pid: 22040, elementOrHash.elementID: 4638548416.1019>
+                              Image, 0x10939ea80, {{62.0, 529.0}, {28.0, 22.0}}, identifier: 'car.fill', label: 'Автомобиль' <AX element pid: 22040, elementOrHash.elementID: 4638544736.1020>
+                              Image, 0x10939ebc0, {{135.0, 528.7}, {12.0, 11.7}}, identifier: 'building.columns', label: 'Здание С Колоннами' <AX element pid: 22040, elementOrHash.elementID: 4638548736.1021>
+                              StaticText, 0x10939ed00, {{155.0, 526.7}, {117.3, 15.7}}, label: 'Детейлинг · Бокс 1' <AX element pid: 22040, elementOrHash.elementID: 4638548896.1022>
+                              Image, 0x10939ee40, {{135.7, 549.7}, {11.0, 11.0}}, identifier: 'clock', label: 'Часы' <AX element pid: 22040, elementOrHash.elementID: 4638549056.1023>
+                              StaticText, 0x10939ef80, {{155.0, 547.3}, {74.7, 15.7}}, label: '15:30–17:00' <AX element pid: 22040, elementOrHash.elementID: 4638550496.1024>
+                              Image, 0x10939f0c0, {{134.7, 569.3}, {13.3, 13.3}}, identifier: 'wrench.and.screwdriver', label: 'Скрещенные Гаечный Ключ И Отвертка' <AX element pid: 22040, elementOrHash.elementID: 4638550656.1025>
+                              StaticText, 0x10939f200, {{155.0, 568.0}, {190.0, 15.7}}, label: 'Automobilių salono ozonavimas' <AX element pid: 22040, elementOrHash.elementID: 4638550816.1026>
+                              StaticText, 0x10939f340, {{390.0, 593.7}, {20.0, 14.3}}, label: '0%' <AX element pid: 22040, elementOrHash.elementID: 4638550976.1027>
+                              Image, 0x10939f480, {{31.3, 629.7}, {15.0, 15.0}}, identifier: 'circle', label: 'Кружок' <AX element pid: 22040, elementOrHash.elementID: 4638551136.1028>
+                              StaticText, 0x10939f5c0, {{55.7, 629.3}, {143.3, 15.7}}, label: '0/5 этапов завершено' <AX element pid: 22040, elementOrHash.elementID: 4638551296.1029>
+                              StaticText, 0x10939f700, {{363.7, 629.3}, {29.0, 15.7}}, label: '45 €' <AX element pid: 22040, elementOrHash.elementID: 4638553376.1030>
+                              Image, 0x10939f840, {{403.0, 632.0}, {6.3, 10.7}}, identifier: 'chevron.right', label: 'Вперед' <AX element pid: 22040, elementOrHash.elementID: 4638553536.1031>
+                            Button, 0x10939f980, {{16.0, 672.0}, {408.0, 193.0}}, label: 'Porsche Cayenne, Paulius Žukauskas · UMW 300, Записан, Детейлинг · Бокс 3, 16:00–18:30, Keramikinių NANO dangų dengimas, 0%, 0/5 этапов завершено, 550 €' <AX element pid: 22040, elementOrHash.elementID: 4638551936.940>
+                              StaticText, 0x10939fac0, {{134.0, 686.0}, {141.3, 20.3}}, label: 'Porsche Cayenne' <AX element pid: 22040, elementOrHash.elementID: 4340956960.1032>
+                              StaticText, 0x10939fc00, {{354.3, 690.0}, {47.7, 13.3}}, label: 'Записан' <AX element pid: 22040, elementOrHash.elementID: 4340948960.1033>
+                              StaticText, 0x10939fd40, {{134.0, 709.3}, {171.7, 14.3}}, label: 'Paulius Žukauskas · UMW 300' <AX element pid: 22040, elementOrHash.elementID: 4340948320.1034>
+                              Image, 0x10939fe80, {{62.0, 734.0}, {28.0, 22.0}}, identifier: 'car.fill', label: 'Автомобиль' <AX element pid: 22040, elementOrHash.elementID: 4340948000.1035>
+                              Image, 0x1093bc000, {{135.0, 733.7}, {12.0, 11.7}}, identifier: 'building.columns', label: 'Здание С Колоннами' <AX element pid: 22040, elementOrHash.elementID: 4340947360.1036>
+                              StaticText, 0x1093bc140, {{155.0, 731.7}, {119.7, 15.7}}, label: 'Детейлинг · Бокс 3' <AX element pid: 22040, elementOrHash.elementID: 4340948800.1037>
+                              Image, 0x1093bc280, {{135.7, 754.7}, {11.0, 11.0}}, identifier: 'clock', label: 'Часы' <AX element pid: 22040, elementOrHash.elementID: 4340948640.1038>
+                              StaticText, 0x1093bc3c0, {{155.0, 752.3}, {76.0, 15.7}}, label: '16:00–18:30' <AX element pid: 22040, elementOrHash.elementID: 4340948480.1039>
+                              Image, 0x1093bc500, {{134.7, 774.3}, {13.3, 13.3}}, identifier: 'wrench.and.screwdriver', label: 'Скрещенные Гаечный Ключ И Отвертка' <AX element pid: 22040, elementOrHash.elementID: 4340947840.1040>
+                              StaticText, 0x1093bc640, {{155.0, 773.0}, {215.3, 15.7}}, label: 'Keramikinių NANO dangų dengimas' <AX element pid: 22040, elementOrHash.elementID: 4340948160.1041>
+                              StaticText, 0x1093bc780, {{390.0, 798.7}, {20.0, 14.3}}, label: '0%' <AX element pid: 22040, elementOrHash.elementID: 4340947680.1042>
+                              Image, 0x1093bc8c0, {{31.3, 834.7}, {15.0, 15.0}}, identifier: 'circle', label: 'Кружок' <AX element pid: 22040, elementOrHash.elementID: 4340953600.1043>
+                              StaticText, 0x1093bca00, {{55.7, 834.3}, {143.3, 15.7}}, label: '0/5 этапов завершено' <AX element pid: 22040, elementOrHash.elementID: 4638552416.1044>
+                              StaticText, 0x1093bcb40, {{355.0, 834.3}, {37.7, 15.7}}, label: '550 €' <AX element pid: 22040, elementOrHash.elementID: 4638552256.1045>
+                              Image, 0x1093bcc80, {{403.0, 837.0}, {6.3, 10.7}}, identifier: 'chevron.right', label: 'Вперед' <AX element pid: 22040, elementOrHash.elementID: 4638552096.1046>
+                        Other, 0x1093bcdc0, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4576836480.918>
+                          Other, 0x1093bcf00, {{0.0, 0.0}, {440.0, 102.0}} <AX element pid: 22040, elementOrHash.elementID: 4579750592.924>
+                        Other, 0x1093bd040, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4576834688.919>
+                          Other, 0x1093bd180, {{0.0, 0.0}, {440.0, 102.0}} <AX element pid: 22040, elementOrHash.elementID: 4568865024.1052>
+                        Other, 0x1093bd2c0, {{407.0, 118.0}, {30.0, 596.0}}, label: 'Vertical scroll bar, 3 pages', value: 83% <AX element pid: 22040, elementOrHash.elementID: 4338010112.921>
+                        Other, 0x1093bd400, {{407.0, 118.0}, {30.0, 596.0}}, label: 'Vertical scroll bar, 3 pages', value: 83% <AX element pid: 22040, elementOrHash.elementID: 4338010112.921>
+                      Button, 0x1093bd540, {{16.0, 730.0}, {408.0, 54.0}}, label: 'Новая запись' <AX element pid: 22040, elementOrHash.elementID: 4577200000.913>
+                        Image, 0x1093bd680, {{151.0, 750.3}, {13.3, 13.3}}, identifier: 'plus', label: 'Добавить' <AX element pid: 22040, elementOrHash.elementID: 4577210080.922>
+                        StaticText, 0x1093bd7c0, {{175.3, 746.8}, {115.7, 20.3}}, label: 'Новая запись' <AX element pid: 22040, elementOrHash.elementID: 4577198720.923>
+              Toolbar, 0x1093bd900, {{0.0, 0.0}, {440.0, 796.0}}, identifier: 'Toolbar', label: 'Toolbar' <AX element pid: 22040, elementOrHash.elementID: 4332219904.23>
+                Other, 0x1093bda40, {{0.0, 0.0}, {0.0, 0.0}} <AX element pid: 22040, elementOrHash.elementID: 4332682560.49>
+                Other, 0x1093bdb80, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4332220416.50>
+            Other, 0x1093bdcc0, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4338139648.9>
+              Other, 0x1093bde00, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4348874240.24>
+                Other, 0x1093bdf40, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4570955776.51>
+                  Other, 0x1093be080, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4340369152.63>
+                    Other, 0x1093be1c0, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4582987552.68>
+                      Button, 0x1093be300, {{16.0, 70.0}, {91.0, 36.0}}, label: 'Клиенты, 9' <AX element pid: 22040, elementOrHash.elementID: 4582986112.78>
+                        StaticText, 0x1093be440, {{26.0, 80.2}, {57.7, 15.7}}, label: 'Клиенты' <AX element pid: 22040, elementOrHash.elementID: 4582985792.106>
+                        StaticText, 0x1093be580, {{88.7, 80.8}, {8.3, 14.3}}, label: '9' <AX element pid: 22040, elementOrHash.elementID: 4582985952.107>
+                      Button, 0x1093be6c0, {{113.0, 70.0}, {79.7, 36.0}}, label: 'Заявки, 3' <AX element pid: 22040, elementOrHash.elementID: 4582986592.79>
+                        StaticText, 0x1093be800, {{123.0, 80.2}, {46.3, 15.7}}, label: 'Заявки' <AX element pid: 22040, elementOrHash.elementID: 4582986272.108>
+                        StaticText, 0x1093be940, {{174.3, 80.8}, {8.3, 14.3}}, label: '3' <AX element pid: 22040, elementOrHash.elementID: 4582986432.109>
+                      Button, 0x1093bea80, {{305.0, 68.0}, {38.0, 40.0}}, identifier: 'assistant.open', label: 'Senis' <AX element pid: 22040, elementOrHash.elementID: 4582986752.80>
+                      Button, 0x1093bebc0, {{344.0, 68.0}, {38.0, 40.0}}, identifier: 'header.notifications', label: 'Уведомления' <AX element pid: 22040, elementOrHash.elementID: 4582987232.81>
+                        Image, 0x1093bed00, {{355.3, 79.7}, {15.7, 16.7}}, identifier: 'bell', label: 'Уведомления' <AX element pid: 22040, elementOrHash.elementID: 4582986912.110>
+                        StaticText, 0x1093bee40, {{368.8, 72.0}, {6.3, 12.0}}, label: '7' <AX element pid: 22040, elementOrHash.elementID: 4582987072.111>
+                      Button, 0x1093bef80, {{383.0, 68.0}, {38.0, 40.0}}, identifier: 'header.add', label: 'Добавить' <AX element pid: 22040, elementOrHash.elementID: 4582987392.82>
+                      ScrollView, 0x1093bf0c0, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4330991616.83>
+                        Other, 0x1093bf200, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4560983296.112>
+                          Other, 0x1093bf340, {{0.0, 0.0}, {440.0, 102.0}} <AX element pid: 22040, elementOrHash.elementID: 4579740736.151>
+                        Other, 0x1093bf480, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4560982848.113>
+                          Other, 0x1093bf5c0, {{0.0, 0.0}, {440.0, 102.0}} <AX element pid: 22040, elementOrHash.elementID: 4579803136.152>
+                        Other, 0x1093bf700, {{0.0, 118.0}, {440.0, 849.0}} <AX element pid: 22040, elementOrHash.elementID: 4338077696.114>
+                          Other, 0x1093bf840, {{16.0, 138.0}, {408.0, 813.0}} <AX element pid: 22040, elementOrHash.elementID: 4582984992.153>
+                            Other, 0x1093bf980, {{16.0, 138.0}, {408.0, 813.0}} <AX element pid: 22040, elementOrHash.elementID: 4582984832.197>
+                              Button, 0x1093bfac0, {{16.0, 138.0}, {408.0, 79.7}}, label: 'AK, Agnė Kazlauskienė, +370 621 11842, EVA 777' <AX element pid: 22040, elementOrHash.elementID: 4573644512.326>
+                                StaticText, 0x1093bfc00, {{86.0, 152.0}, {135.0, 18.0}}, label: 'Agnė Kazlauskienė' <AX element pid: 22040, elementOrHash.elementID: 4573643712.388>
+                                StaticText, 0x1093bfd40, {{42.0, 169.3}, {20.0, 17.0}}, label: 'AK' <AX element pid: 22040, elementOrHash.elementID: 4573643232.389>
+                                StaticText, 0x1093bfe80, {{86.0, 173.0}, {97.7, 14.3}}, label: '+370 621 11842' <AX element pid: 22040, elementOrHash.elementID: 4573643872.390>
+                                Image, 0x1093c8000, {{403.0, 172.7}, {6.3, 10.7}}, identifier: 'chevron.right', label: 'Вперед' <AX element pid: 22040, elementOrHash.elementID: 4573643392.391>
+                                StaticText, 0x1093c8140, {{86.0, 190.3}, {43.7, 13.3}}, label: 'EVA 777' <AX element pid: 22040, elementOrHash.elementID: 4573644352.392>
+                              Button, 0x1093c8280, {{16.0, 229.7}, {408.0, 79.7}}, label: 'GU, Greta Urbonaitė, +370 621 44119, HEV 808, 70 €, долг' <AX element pid: 22040, elementOrHash.elementID: 4573646112.327>
+                                StaticText, 0x1093c83c0, {{86.0, 243.7}, {114.3, 18.0}}, label: 'Greta Urbonaitė' <AX element pid: 22040, elementOrHash.elementID: 4573644832.393>
+                                StaticText, 0x1093c8500, {{41.5, 261.0}, {21.0, 17.0}}, label: 'GU' <AX element pid: 22040, elementOrHash.elementID: 4573644672.394>
+                                StaticText, 0x1093c8640, {{359.0, 254.7}, {29.7, 15.7}}, label: '70 €' <AX element pid: 22040, elementOrHash.elementID: 4573645632.395>
+                                StaticText, 0x1093c8780, {{86.0, 264.7}, {97.7, 14.3}}, label: '+370 621 44119' <AX element pid: 22040, elementOrHash.elementID: 4573645312.396>
+                                Image, 0x1093c88c0, {{403.0, 264.0}, {6.3, 10.7}}, identifier: 'chevron.right', label: 'Вперед' <AX element pid: 22040, elementOrHash.elementID: 4573645952.397>
+                                StaticText, 0x1093c8a00, {{365.7, 272.3}, {23.0, 12.0}}, label: 'долг' <AX element pid: 22040, elementOrHash.elementID: 4573645792.398>
+                                StaticText, 0x1093c8b40, {{86.0, 282.0}, {46.7, 13.3}}, label: 'HEV 808' <AX element pid: 22040, elementOrHash.elementID: 4573645472.399>
+                              Button, 0x1093c8c80, {{16.0, 321.3}, {408.0, 79.7}}, label: 'IP, Ieva Paulauskienė, +370 611 30477, MTR 789' <AX element pid: 22040, elementOrHash.elementID: 4573647072.328>
+                                StaticText, 0x1093c8dc0, {{86.0, 335.3}, {127.7, 18.0}}, label: 'Ieva Paulauskienė' <AX element pid: 22040, elementOrHash.elementID: 4573646432.400>
+                                StaticText, 0x1093c8f00, {{45.2, 352.7}, {13.7, 17.0}}, label: 'IP' <AX element pid: 22040, elementOrHash.elementID: 4573646272.401>
+                                StaticText, 0x1093c9040, {{86.0, 356.3}, {97.7, 14.3}}, label: '+370 611 30477' <AX element pid: 22040, elementOrHash.elementID: 4573646592.402>
+                                Image, 0x1093c9180, {{403.0, 356.0}, {6.3, 10.7}}, identifier: 'chevron.right', label: 'Вперед' <AX element pid: 22040, elementOrHash.elementID: 4573646912.403>
+                                StaticText, 0x1093c92c0, {{86.0, 373.7}, {47.7, 13.3}}, label: 'MTR 789' <AX element pid: 22040, elementOrHash.elementID: 4573646752.404>
+                              Button, 0x1093c9400, {{16.0, 413.0}, {408.0, 79.7}}, label: 'JP, Jonas Petraitis, +370 621 24011, KLM 123' <AX element pid: 22040, elementOrHash.elementID: 4573648032.329>
+                                StaticText, 0x1093c9540, {{86.0, 427.0}, {106.0, 18.0}}, label: 'Jonas Petraitis' <AX element pid: 22040, elementOrHash.elementID: 4573647392.405>
+                                StaticText, 0x1093c9680, {{43.2, 444.3}, {17.7, 17.0}}, label: 'JP' <AX element pid: 22040, elementOrHash.elementID: 4573647232.406>
+                                StaticText, 0x1093c97c0, {{86.0, 448.0}, {97.7, 14.3}}, label: '+370 621 24011' <AX element pid: 22040, elementOrHash.elementID: 4573647552.407>
+                                Image, 0x1093c9900, {{403.0, 447.7}, {6.3, 10.7}}, identifier: 'chevron.right', label: 'Вперед' <AX element pid: 22040, elementOrHash.elementID: 4573647872.408>
+                                StaticText, 0x1093c9a40, {{86.0, 465.3}, {45.3, 13.3}}, label: 'KLM 123' <AX element pid: 22040, elementOrHash.elementID: 4573647712.409>
+                              Button, 0x1093c9b80, {{16.0, 504.7}, {408.0, 79.7}}, label: 'KN, Karolis Navickas, +370 600 81223, ROT 202' <AX element pid: 22040, elementOrHash.elementID: 4573648992.330>
+                                StaticText, 0x1093c9cc0, {{86.0, 518.7}, {117.3, 18.0}}, label: 'Karolis Navickas' <AX element pid: 22040, elementOrHash.elementID: 4573648352.410>
+                                StaticText, 0x1093c9e00, {{41.7, 536.0}, {20.7, 17.0}}, label: 'KN' <AX element pid: 22040, elementOrHash.elementID: 4573648192.411>
+                                StaticText, 0x1093c9f40, {{86.0, 539.7}, {97.7, 14.3}}, label: '+370 600 81223' <AX element pid: 22040, elementOrHash.elementID: 4573648512.412>
+                                Image, 0x1093ca080, {{403.0, 539.3}, {6.3, 10.7}}, identifier: 'chevron.right', label: 'Вперед' <AX element pid: 22040, elementOrHash.elementID: 4573648832.413>
+                                StaticText, 0x1093ca1c0, {{86.0, 557.0}, {46.3, 13.3}}, label: 'ROT 202' <AX element pid: 22040, elementOrHash.elementID: 4573648672.414>
+                              Button, 0x1093ca300, {{16.0, 596.3}, {408.0, 79.7}}, label: 'LV, Laura Vasiliauskaitė, +370 696 70031, LAS 119' <AX element pid: 22040, elementOrHash.elementID: 4582981792.331>
+                                StaticText, 0x1093ca440, {{86.0, 610.3}, {141.7, 18.0}}, label: 'Laura Vasiliauskaitė' <AX element pid: 22040, elementOrHash.elementID: 4573649312.415>
+                                StaticText, 0x1093ca580, {{43.3, 627.7}, {17.3, 17.0}}, label: 'LV' <AX element pid: 22040, elementOrHash.elementID: 4573649152.416>
+                                StaticText, 0x1093ca6c0, {{86.0, 631.3}, {97.7, 14.3}}, label: '+370 696 70031' <AX element pid: 22040, elementOrHash.elementID: 4573652192.417>
+                                Image, 0x1093ca800, {{403.0, 631.0}, {6.3, 10.7}}, identifier: 'chevron.right', label: 'Вперед' <AX element pid: 22040, elementOrHash.elementID: 4582981632.418>
+                                StaticText, 0x1093ca940, {{86.0, 648.7}, {41.7, 13.3}}, label: 'LAS 119' <AX element pid: 22040, elementOrHash.elementID: 4568151328.419>
+                              Button, 0x1093caa80, {{16.0, 688.0}, {408.0, 79.7}}, label: 'LJ, Lukas Jankauskas, +370 681 77163, JNK 500' <AX element pid: 22040, elementOrHash.elementID: 4582982752.332>
+                                StaticText, 0x1093cabc0, {{86.0, 702.0}, {130.0, 18.0}}, label: 'Lukas Jankauskas' <AX element pid: 22040, elementOrHash.elementID: 4582982112.420>
+                                StaticText, 0x1093cad00, {{43.7, 719.3}, {16.7, 17.0}}, label: 'LJ' <AX element pid: 22040, elementOrHash.elementID: 4582981952.421>
+                                StaticText, 0x1093cae40, {{86.0, 723.0}, {97.7, 14.3}}, label: '+370 681 77163' <AX element pid: 22040, elementOrHash.elementID: 4582982272.422>
+                                Image, 0x1093caf80, {{403.0, 722.3}, {6.3, 10.7}}, identifier: 'chevron.right', label: 'Вперед' <AX element pid: 22040, elementOrHash.elementID: 4582982592.423>
+                                StaticText, 0x1093cb0c0, {{86.0, 740.3}, {45.7, 13.3}}, label: 'JNK 500' <AX element pid: 22040, elementOrHash.elementID: 4582982432.424>
+                              Button, 0x1093cb200, {{16.0, 779.7}, {408.0, 79.7}}, label: 'MB, Mindaugas Butkus, +370 603 55508, KRP 440' <AX element pid: 22040, elementOrHash.elementID: 4582983712.333>
+                                StaticText, 0x1093cb340, {{86.0, 793.7}, {132.3, 18.0}}, label: 'Mindaugas Butkus' <AX element pid: 22040, elementOrHash.elementID: 4582983072.425>
+                                StaticText, 0x1093cb480, {{40.8, 811.0}, {22.3, 17.0}}, label: 'MB' <AX element pid: 22040, elementOrHash.elementID: 4582982912.426>
+                                StaticText, 0x1093cb5c0, {{86.0, 814.7}, {97.7, 14.3}}, label: '+370 603 55508' <AX element pid: 22040, elementOrHash.elementID: 4582983232.427>
+                                Image, 0x1093cb700, {{403.0, 814.0}, {6.3, 10.7}}, identifier: 'chevron.right', label: 'Вперед' <AX element pid: 22040, elementOrHash.elementID: 4582983552.428>
+                                StaticText, 0x1093cb840, {{86.0, 832.0}, {46.3, 13.3}}, label: 'KRP 440' <AX element pid: 22040, elementOrHash.elementID: 4582983392.429>
+                              Button, 0x1093cb980, {{16.0, 871.3}, {408.0, 79.7}}, label: 'PŽ, Paulius Žukauskas, +370 621 22090, UMW 300' <AX element pid: 22040, elementOrHash.elementID: 4582984672.334>
+                                StaticText, 0x1093cbac0, {{86.0, 885.3}, {132.3, 18.0}}, label: 'Paulius Žukauskas' <AX element pid: 22040, elementOrHash.elementID: 4582984032.430>
+                                StaticText, 0x1093cbc00, {{42.7, 902.7}, {18.7, 17.0}}, label: 'PŽ' <AX element pid: 22040, elementOrHash.elementID: 4582983872.431>
+                                StaticText, 0x1093cbd40, {{86.0, 906.3}, {97.7, 14.3}}, label: '+370 621 22090' <AX element pid: 22040, elementOrHash.elementID: 4582984192.432>
+                                Image, 0x1093cbe80, {{403.0, 905.7}, {6.3, 10.7}}, identifier: 'chevron.right', label: 'Вперед' <AX element pid: 22040, elementOrHash.elementID: 4582984512.433>
+                                StaticText, 0x1093d8000, {{86.0, 923.7}, {53.0, 13.3}}, label: 'UMW 300' <AX element pid: 22040, elementOrHash.elementID: 4582984352.434>
+                        Other, 0x1093d8140, {{407.0, 118.0}, {30.0, 596.0}}, label: 'Vertical scroll bar, 2 pages', value: 0% <AX element pid: 22040, elementOrHash.elementID: 4337680896.115>
+                        Other, 0x1093d8280, {{407.0, 118.0}, {30.0, 596.0}}, label: 'Vertical scroll bar, 2 pages', value: 0% <AX element pid: 22040, elementOrHash.elementID: 4337680896.115>
+                      Button, 0x1093d83c0, {{16.0, 730.0}, {408.0, 54.0}}, label: 'Новый клиент' <AX element pid: 22040, elementOrHash.elementID: 4582985632.84>
+                        Image, 0x1093d8500, {{148.3, 750.3}, {13.3, 13.3}}, identifier: 'plus', label: 'Добавить' <AX element pid: 22040, elementOrHash.elementID: 4582985312.116>
+                        StaticText, 0x1093d8640, {{172.7, 746.8}, {121.0, 20.3}}, label: 'Новый клиент' <AX element pid: 22040, elementOrHash.elementID: 4582985472.117>
+              Toolbar, 0x1093d8780, {{0.0, 0.0}, {440.0, 796.0}}, identifier: 'Toolbar', label: 'Toolbar' <AX element pid: 22040, elementOrHash.elementID: 4338140160.25>
+                Other, 0x1093d88c0, {{0.0, 0.0}, {0.0, 0.0}} <AX element pid: 22040, elementOrHash.elementID: 4348875584.52>
+                Other, 0x1093d8a00, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4338140672.53>
+            Other, 0x1093d8b40, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4338149888.10>
+              Other, 0x1093d8c80, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4348879616.26>
+                Other, 0x1093d8dc0, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4560993600.54>
+                  Other, 0x1093d8f00, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4340370048.64>
+                    Other, 0x1093d9040, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4582994752.69>
+                      Button, 0x1093d9180, {{344.0, 68.0}, {38.0, 40.0}}, identifier: 'assistant.open', label: 'Senis' <AX element pid: 22040, elementOrHash.elementID: 4582994112.85>
+                      Button, 0x1093d92c0, {{383.0, 68.0}, {38.0, 40.0}}, identifier: 'header.notifications', label: 'Уведомления' <AX element pid: 22040, elementOrHash.elementID: 4582994592.86>
+                        Image, 0x1093d9400, {{394.3, 79.7}, {15.7, 16.7}}, identifier: 'bell', label: 'Уведомления' <AX element pid: 22040, elementOrHash.elementID: 4582994272.118>
+                        StaticText, 0x1093d9540, {{407.8, 72.0}, {6.3, 12.0}}, label: '7' <AX element pid: 22040, elementOrHash.elementID: 4582994432.119>
+                      Image, 0x1093d9680, {{29.0, 82.0}, {12.3, 12.3}}, identifier: 'circle.fill', label: 'Круг' <AX element pid: 22040, elementOrHash.elementID: 4582993792.87>
+                      StaticText, 0x1093d97c0, {{48.3, 80.2}, {102.7, 15.7}}, label: '5 из 5 на смене' <AX element pid: 22040, elementOrHash.elementID: 4582993952.88>
+                      ScrollView, 0x1093d9900, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4567777280.89>
+                        Other, 0x1093d9a40, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4560984192.120>
+                          Other, 0x1093d9b80, {{0.0, 0.0}, {440.0, 102.0}} <AX element pid: 22040, elementOrHash.elementID: 4579739840.154>
+                        Other, 0x1093d9cc0, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4560983744.121>
+                          Other, 0x1093d9e00, {{0.0, 0.0}, {440.0, 102.0}} <AX element pid: 22040, elementOrHash.elementID: 4568873344.155>
+                        Other, 0x1093d9f40, {{0.0, 118.0}, {440.0, 558.0}} <AX element pid: 22040, elementOrHash.elementID: 4338084352.122>
+                          Other, 0x1093da080, {{16.0, 140.0}, {408.0, 426.0}} <AX element pid: 22040, elementOrHash.elementID: 4582992672.156>
+                            Button, 0x1093da1c0, {{16.0, 140.0}, {408.0, 74.0}}, label: 'MJ, Mantas Jonaitis, вы, Руководитель, 1 ч 41 мин, на смене' <AX element pid: 22040, elementOrHash.elementID: 4582988672.198>
+                              StaticText, 0x1093da300, {{88.0, 159.3}, {112.7, 18.0}}, label: 'Mantas Jonaitis' <AX element pid: 22040, elementOrHash.elementID: 4582987872.335>
+                              StaticText, 0x1093da440, {{41.8, 168.0}, {22.3, 18.0}}, label: 'MJ' <AX element pid: 22040, elementOrHash.elementID: 4582987712.336>
+                              StaticText, 0x1093da580, {{212.7, 162.3}, {14.7, 12.0}}, label: 'вы' <AX element pid: 22040, elementOrHash.elementID: 4582988032.337>
+                              StaticText, 0x1093da6c0, {{340.3, 161.7}, {69.7, 15.7}}, label: '1 ч 41 мин' <AX element pid: 22040, elementOrHash.elementID: 4582988352.338>
+                              StaticText, 0x1093da800, {{88.0, 180.3}, {82.0, 14.3}}, label: 'Руководитель' <AX element pid: 22040, elementOrHash.elementID: 4582988192.339>
+                              StaticText, 0x1093da940, {{363.7, 180.3}, {46.3, 12.0}}, label: 'на смене' <AX element pid: 22040, elementOrHash.elementID: 4582988512.340>
+                            Button, 0x1093daa80, {{16.0, 228.0}, {408.0, 74.0}}, label: 'RP, Rūta Petrauskienė, Приёмка, 2 ч 11 мин, на смене' <AX element pid: 22040, elementOrHash.elementID: 4582989632.199>
+                              StaticText, 0x1093dabc0, {{88.0, 247.3}, {130.3, 18.0}}, label: 'Rūta Petrauskienė' <AX element pid: 22040, elementOrHash.elementID: 4582988992.341>
+                              StaticText, 0x1093dad00, {{42.8, 256.0}, {20.3, 18.0}}, label: 'RP' <AX element pid: 22040, elementOrHash.elementID: 4582988832.342>
+                              StaticText, 0x1093dae40, {{340.3, 249.7}, {69.7, 15.7}}, label: '2 ч 11 мин' <AX element pid: 22040, elementOrHash.elementID: 4582989312.343>
+                              StaticText, 0x1093daf80, {{88.0, 268.3}, {53.0, 14.3}}, label: 'Приёмка' <AX element pid: 22040, elementOrHash.elementID: 4582989152.344>
+                              StaticText, 0x1093db0c0, {{363.7, 268.3}, {46.3, 12.0}}, label: 'на смене' <AX element pid: 22040, elementOrHash.elementID: 4582989472.345>
+                            Button, 0x1093db200, {{16.0, 316.0}, {408.0, 74.0}}, label: 'DS, Darius Stankevičius, Мастер, 2 ч 11 мин, на смене' <AX element pid: 22040, elementOrHash.elementID: 4582990592.200>
+                              StaticText, 0x1093db340, {{88.0, 335.3}, {140.3, 18.0}}, label: 'Darius Stankevičius' <AX element pid: 22040, elementOrHash.elementID: 4582989952.346>
+                              StaticText, 0x1093db480, {{42.5, 344.0}, {21.0, 18.0}}, label: 'DS' <AX element pid: 22040, elementOrHash.elementID: 4582989792.347>
+                              StaticText, 0x1093db5c0, {{340.3, 337.7}, {69.7, 15.7}}, label: '2 ч 11 мин' <AX element pid: 22040, elementOrHash.elementID: 4582990272.348>
+                              StaticText, 0x1093db700, {{88.0, 356.3}, {44.3, 14.3}}, label: 'Мастер' <AX element pid: 22040, elementOrHash.elementID: 4582990112.349>
+                              StaticText, 0x1093db840, {{363.7, 356.3}, {46.3, 12.0}}, label: 'на смене' <AX element pid: 22040, elementOrHash.elementID: 4582990432.350>
+                            Button, 0x1093db980, {{16.0, 404.0}, {408.0, 74.0}}, label: 'EV, Eglė Vaitkutė, Мастер, 2 ч 11 мин, на смене' <AX element pid: 22040, elementOrHash.elementID: 4582991552.201>
+                              StaticText, 0x1093dbac0, {{88.0, 423.3}, {93.7, 18.0}}, label: 'Eglė Vaitkutė' <AX element pid: 22040, elementOrHash.elementID: 4582990912.351>
+                              StaticText, 0x1093dbc00, {{43.0, 432.0}, {20.0, 18.0}}, label: 'EV' <AX element pid: 22040, elementOrHash.elementID: 4582990752.352>
+                              StaticText, 0x1093dbd40, {{340.3, 425.7}, {69.7, 15.7}}, label: '2 ч 11 мин' <AX element pid: 22040, elementOrHash.elementID: 4582991232.353>
+                              StaticText, 0x1093dbe80, {{88.0, 444.3}, {44.3, 14.3}}, label: 'Мастер' <AX element pid: 22040, elementOrHash.elementID: 4582991072.354>
+                              StaticText, 0x1093e8000, {{363.7, 444.3}, {46.3, 12.0}}, label: 'на смене' <AX element pid: 22040, elementOrHash.elementID: 4582991392.355>
+                            Button, 0x1093e8140, {{16.0, 492.0}, {408.0, 74.0}}, label: 'TK, Tomas Kazlauskas, Мастер, 2 ч 11 мин, на смене' <AX element pid: 22040, elementOrHash.elementID: 4582992512.202>
+                              StaticText, 0x1093e8280, {{88.0, 511.3}, {131.0, 18.0}}, label: 'Tomas Kazlauskas' <AX element pid: 22040, elementOrHash.elementID: 4582991872.356>
+                              StaticText, 0x1093e83c0, {{42.8, 520.0}, {20.3, 18.0}}, label: 'TK' <AX element pid: 22040, elementOrHash.elementID: 4582991712.357>
+                              StaticText, 0x1093e8500, {{340.3, 513.7}, {69.7, 15.7}}, label: '2 ч 11 мин' <AX element pid: 22040, elementOrHash.elementID: 4582992192.358>
+                              StaticText, 0x1093e8640, {{88.0, 532.3}, {44.3, 14.3}}, label: 'Мастер' <AX element pid: 22040, elementOrHash.elementID: 4582992032.359>
+                              StaticText, 0x1093e8780, {{363.7, 532.3}, {46.3, 12.0}}, label: 'на смене' <AX element pid: 22040, elementOrHash.elementID: 4582992352.360>
+                          Button, 0x1093e88c0, {{16.0, 580.0}, {408.0, 68.0}}, label: 'Сотрудники и доступ, Добавить, сменить роль, закрыть доступ' <AX element pid: 22040, elementOrHash.elementID: 4582993472.157>
+                            StaticText, 0x1093e8a00, {{84.0, 596.3}, {159.0, 18.0}}, label: 'Сотрудники и доступ' <AX element pid: 22040, elementOrHash.elementID: 4582992992.203>
+                            Image, 0x1093e8b40, {{39.3, 605.0}, {26.7, 18.3}}, identifier: 'person.2.badge.gearshape', label: 'Два Человека Со Значком Шестеренки' <AX element pid: 22040, elementOrHash.elementID: 4582992832.204>
+                            Image, 0x1093e8c80, {{405.0, 608.7}, {6.3, 10.7}}, identifier: 'chevron.right', label: 'Вперед' <AX element pid: 22040, elementOrHash.elementID: 4582993312.205>
+                            StaticText, 0x1093e8dc0, {{84.0, 617.3}, {243.0, 14.3}}, label: 'Добавить, сменить роль, закрыть доступ' <AX element pid: 22040, elementOrHash.elementID: 4582993152.206>
+                        Other, 0x1093e8f00, {{407.0, 118.0}, {30.0, 666.0}}, label: 'Vertical scroll bar, 1 page', value: 0% <AX element pid: 22040, elementOrHash.elementID: 4337726976.123>
+                        Other, 0x1093e9040, {{407.0, 118.0}, {30.0, 666.0}}, label: 'Vertical scroll bar, 1 page', value: 0% <AX element pid: 22040, elementOrHash.elementID: 4337726976.123>
+              Toolbar, 0x1093e9180, {{0.0, 0.0}, {440.0, 796.0}}, identifier: 'Toolbar', label: 'Toolbar' <AX element pid: 22040, elementOrHash.elementID: 4338150400.27>
+                Other, 0x1093e92c0, {{0.0, 0.0}, {0.0, 0.0}} <AX element pid: 22040, elementOrHash.elementID: 4348880960.55>
+                Other, 0x1093e9400, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4338150912.56>
+            Other, 0x1093e9540, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4338155008.11>
+              Other, 0x1093e9680, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4348884992.28>
+                Other, 0x1093e97c0, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4560993152.57>
+                  Other, 0x1093e9900, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4340370944.65>
+                    Other, 0x1093e9a40, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4582996352.70>
+                      Button, 0x1093e9b80, {{344.0, 68.0}, {38.0, 40.0}}, identifier: 'assistant.open', label: 'Senis' <AX element pid: 22040, elementOrHash.elementID: 4582995712.90>
+                      Button, 0x1093e9cc0, {{383.0, 68.0}, {38.0, 40.0}}, identifier: 'header.notifications', label: 'Уведомления' <AX element pid: 22040, elementOrHash.elementID: 4582996192.91>
+                        Image, 0x1093e9e00, {{394.3, 79.7}, {15.7, 16.7}}, identifier: 'bell', label: 'Уведомления' <AX element pid: 22040, elementOrHash.elementID: 4582995872.124>
+                        StaticText, 0x1093e9f40, {{407.8, 72.0}, {6.3, 12.0}}, label: '7' <AX element pid: 22040, elementOrHash.elementID: 4582996032.125>
+                      Image, 0x1093ea080, {{31.7, 80.7}, {14.7, 14.7}}, identifier: 'magnifyingglass', label: 'Поиск' <AX element pid: 22040, elementOrHash.elementID: 4582995232.92>
+                      TextField, 0x1093ea1c0, {{56.0, 77.0}, {261.0, 22.0}}, identifier: 'studio.search', placeholderValue: 'Поиск по студии' <AX element pid: 22040, elementOrHash.elementID: 4331874304.93>
+                      CollectionView, 0x1093ea300, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4337336320.94>
+                        Other, 0x1093ea440, {{-20.0, -1474.0}, {480.0, 1755.3}} <AX element pid: 22040, elementOrHash.elementID: 4337638400.126>
+                        Other, 0x1093ea580, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4560979264.127>
+                          Other, 0x1093ea6c0, {{0.0, 0.0}, {440.0, 102.0}} <AX element pid: 22040, elementOrHash.elementID: 4560991808.158>
+                        Other, 0x1093ea800, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4560978816.128>
+                          Other, 0x1093ea940, {{0.0, 0.0}, {440.0, 102.0}} <AX element pid: 22040, elementOrHash.elementID: 4568864384.159>
+                        Cell, 0x1093eaa80, {{20.0, 153.0}, {400.0, 110.7}} <AX element pid: 22040, elementOrHash.elementID: 4331875584.129>
+                          Other, 0x1093eabc0, {{20.0, 153.0}, {400.0, 110.7}} <AX element pid: 22040, elementOrHash.elementID: 4337693184.160>
+                            Other, 0x1093ead00, {{20.0, 153.0}, {400.0, 110.7}} <AX element pid: 22040, elementOrHash.elementID: 4576827968.207>
+                              Other, 0x1093eae40, {{20.0, 153.0}, {400.0, 110.7}} <AX element pid: 22040, elementOrHash.elementID: 4340371840.361>
+                                Other, 0x1093eaf80, {{20.0, 153.0}, {400.0, 110.7}} <AX element pid: 22040, elementOrHash.elementID: 4661405056.1360>
+                          Other, 0x1093eb0c0, {{20.0, 153.0}, {400.0, 110.7}} <AX element pid: 22040, elementOrHash.elementID: 4576827072.161>
+                            Other, 0x1093eb200, {{20.0, 153.0}, {400.0, 110.7}} <AX element pid: 22040, elementOrHash.elementID: 4331153920.208>
+                              Other, 0x1093eb340, {{20.0, 153.0}, {400.0, 110.7}} <AX element pid: 22040, elementOrHash.elementID: 4661404896.1351>
+                                Button, 0x1093eb480, {{20.0, 153.0}, {400.0, 110.7}}, label: 'MJ, Mantas Jonaitis, mantas@uniquemotorworks.lt, Руководитель, Разработка' <AX element pid: 22040, elementOrHash.elementID: 4661404736.1361>
+                                  StaticText, 0x1093eb5c0, {{112.0, 174.0}, {132.0, 21.7}}, label: 'Mantas Jonaitis' <AX element pid: 22040, elementOrHash.elementID: 4661403936.1376>
+                                  StaticText, 0x1093eb700, {{53.8, 195.7}, {30.3, 25.3}}, label: 'MJ' <AX element pid: 22040, elementOrHash.elementID: 4661403776.1377>
+                                  StaticText, 0x1093eb840, {{112.0, 199.7}, {180.3, 15.7}}, label: 'mantas@uniquemotorworks.lt' <AX element pid: 22040, elementOrHash.elementID: 4661404096.1378>
+                                  Image, 0x1093eb980, {{390.7, 202.3}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 22040, elementOrHash.elementID: 4661404576.1379>
+                                  StaticText, 0x1093ebac0, {{121.0, 225.3}, {81.7, 13.3}}, label: 'Руководитель' <AX element pid: 22040, elementOrHash.elementID: 4661404256.1380>
+                                  StaticText, 0x1093ebc00, {{226.7, 225.3}, {67.3, 13.3}}, label: 'Разработка' <AX element pid: 22040, elementOrHash.elementID: 4661404416.1381>
+                        Other, 0x1093ebd40, {{-20.0, 281.3}, {480.0, 120.0}} <AX element pid: 22040, elementOrHash.elementID: 4337638912.130>
+                        Cell, 0x1093ebe80, {{20.0, 298.7}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4331876864.131>
+                          Other, 0x1093f0000, {{20.0, 298.7}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4337631232.162>
+                            Other, 0x1093f0140, {{20.0, 298.7}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4576828864.209>
+                              Other, 0x1093f0280, {{20.0, 298.7}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4340372736.363>
+                                Other, 0x1093f03c0, {{20.0, 298.7}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4661403616.1362>
+                          Other, 0x1093f0500, {{20.0, 298.7}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4576827520.163>
+                            Other, 0x1093f0640, {{20.0, 298.7}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4331155456.210>
+                              Other, 0x1093f0780, {{20.0, 298.7}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4661403456.1352>
+                                Button, 0x1093f08c0, {{20.0, 298.7}, {400.0, 85.0}}, label: 'Состояние системы, Работает локально · 4 не подключено' <AX element pid: 22040, elementOrHash.elementID: 4661403296.1363>
+                                  StaticText, 0x1093f0a00, {{81.0, 315.7}, {152.0, 19.3}}, label: 'Состояние системы' <AX element pid: 22040, elementOrHash.elementID: 4661402816.1382>
+                                  Image, 0x1093f0b40, {{40.0, 326.7}, {29.0, 29.0}}, identifier: 'waveform.path.ecg', label: 'Линия Формы Волны Экг' <AX element pid: 22040, elementOrHash.elementID: 4661402656.1383>
+                                  StaticText, 0x1093f0c80, {{81.0, 338.0}, {133.3, 28.7}}, label: 'Работает локально · 4 не подключено' <AX element pid: 22040, elementOrHash.elementID: 4661402976.1384>
+                                  Image, 0x1093f0dc0, {{390.7, 335.3}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 22040, elementOrHash.elementID: 4661403136.1385>
+                        Other, 0x1093f0f00, {{-20.0, 401.3}, {480.0, 448.3}} <AX element pid: 22040, elementOrHash.elementID: 4337639424.132>
+                        Cell, 0x1093f1040, {{20.0, 401.3}, {400.0, 34.3}} <AX element pid: 22040, elementOrHash.elementID: 4578563072.133>
+                          Other, 0x1093f1180, {{20.0, 401.3}, {400.0, 34.3}} <AX element pid: 22040, elementOrHash.elementID: 4337637376.164>
+                          Other, 0x1093f12c0, {{20.0, 401.3}, {400.0, 34.3}} <AX element pid: 22040, elementOrHash.elementID: 4576832896.165>
+                            Other, 0x1093f1400, {{20.0, 401.3}, {400.0, 34.3}} <AX element pid: 22040, elementOrHash.elementID: 4578580480.211>
+                              Other, 0x1093f1540, {{20.0, 401.3}, {400.0, 34.3}} <AX element pid: 22040, elementOrHash.elementID: 4661396896.1353>
+                                StaticText, 0x1093f1680, {{20.0, 401.3}, {400.0, 34.3}}, label: 'ТРЕБУЕТ ВНИМАНИЯ' <AX element pid: 22040, elementOrHash.elementID: 4661396576.1364>
+                        Cell, 0x1093f17c0, {{20.0, 435.7}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4331878144.134>
+                          Other, 0x1093f1900, {{20.0, 435.7}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4337632256.166>
+                            Other, 0x1093f1a40, {{20.0, 435.7}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4576829760.212>
+                              Other, 0x1093f1b80, {{20.0, 435.7}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4340373632.366>
+                                Other, 0x1093f1cc0, {{20.0, 435.7}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4661402496.1365>
+                          Other, 0x1093f1e00, {{20.0, 435.7}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4576828416.167>
+                            Other, 0x1093f1f40, {{20.0, 435.7}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4331156992.213>
+                              Other, 0x1093f2080, {{20.0, 435.7}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4661402336.1354>
+                                Button, 0x1093f21c0, {{20.0, 435.7}, {400.0, 85.0}}, label: 'Блокировка приложения выключена, Любой, кто возьмёт устройство, увидит данные клиентов.' <AX element pid: 22040, elementOrHash.elementID: 4661402176.1366>
+                                  StaticText, 0x1093f2300, {{81.0, 452.7}, {277.0, 19.3}}, label: 'Блокировка приложения выключена' <AX element pid: 22040, elementOrHash.elementID: 4661401696.1386>
+                                  Image, 0x1093f2440, {{40.0, 463.7}, {29.0, 29.0}}, identifier: 'lock.open', label: 'Разблокировать' <AX element pid: 22040, elementOrHash.elementID: 4661401536.1387>
+                                  StaticText, 0x1093f2580, {{81.0, 475.0}, {239.0, 28.7}}, label: 'Любой, кто возьмёт устройство, увидит данные клиентов.' <AX element pid: 22040, elementOrHash.elementID: 4661401856.1388>
+                                  Image, 0x1093f26c0, {{390.7, 472.3}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 22040, elementOrHash.elementID: 4661402016.1389>
+                        Cell, 0x1093f2800, {{20.0, 520.7}, {400.0, 70.7}} <AX element pid: 22040, elementOrHash.elementID: 4578557952.135>
+                          Other, 0x1093f2940, {{20.0, 520.7}, {400.0, 70.7}} <AX element pid: 22040, elementOrHash.elementID: 4337633280.168>
+                            Other, 0x1093f2a80, {{20.0, 520.7}, {400.0, 70.7}} <AX element pid: 22040, elementOrHash.elementID: 4576830656.214>
+                              Other, 0x1093f2bc0, {{20.0, 520.7}, {400.0, 70.7}} <AX element pid: 22040, elementOrHash.elementID: 4340374528.368>
+                                Other, 0x1093f2d00, {{20.0, 520.7}, {400.0, 70.7}} <AX element pid: 22040, elementOrHash.elementID: 4661401376.1367>
+                          Other, 0x1093f2e40, {{20.0, 520.7}, {400.0, 70.7}} <AX element pid: 22040, elementOrHash.elementID: 4576829312.169>
+                            Other, 0x1093f2f80, {{20.0, 520.7}, {400.0, 70.7}} <AX element pid: 22040, elementOrHash.elementID: 4578574336.215>
+                              Other, 0x1093f30c0, {{20.0, 520.7}, {400.0, 70.7}} <AX element pid: 22040, elementOrHash.elementID: 4661401216.1355>
+                                Button, 0x1093f3200, {{20.0, 520.7}, {400.0, 70.7}}, label: 'Услуг без цены: 10, Такую услугу нельзя посчитать в заказе.' <AX element pid: 22040, elementOrHash.elementID: 4661401056.1368>
+                                  Image, 0x1093f3340, {{40.0, 541.7}, {29.0, 29.0}}, identifier: 'eurosign.circle', label: 'Знак Евро В Круге' <AX element pid: 22040, elementOrHash.elementID: 4661400416.1390>
+                                  StaticText, 0x1093f3480, {{81.0, 537.7}, {142.3, 19.3}}, label: 'Услуг без цены: 10' <AX element pid: 22040, elementOrHash.elementID: 4661400576.1391>
+                                  Image, 0x1093f35c0, {{390.7, 550.0}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 22040, elementOrHash.elementID: 4661400896.1392>
+                                  StaticText, 0x1093f3700, {{81.0, 560.0}, {241.3, 14.3}}, label: 'Такую услугу нельзя посчитать в заказе.' <AX element pid: 22040, elementOrHash.elementID: 4661400736.1393>
+                        Other, 0x1093f3840, {{81.0, 519.7}, {319.0, 1.0}} <AX element pid: 22040, elementOrHash.elementID: 4337639936.136>
+                        Cell, 0x1093f3980, {{20.0, 591.3}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4578559232.137>
+                          Other, 0x1093f3ac0, {{20.0, 591.3}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4337634304.170>
+                            Other, 0x1093f3c00, {{20.0, 591.3}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4576831552.216>
+                              Other, 0x1093f3d40, {{20.0, 591.3}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4340375424.370>
+                                Other, 0x1093f3e80, {{20.0, 591.3}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4661400256.1369>
+                          Other, 0x108400000, {{20.0, 591.3}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4576830208.171>
+                            Other, 0x108400140, {{20.0, 591.3}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4578575872.217>
+                              Other, 0x108400280, {{20.0, 591.3}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4661400096.1356>
+                                Button, 0x1084003c0, {{20.0, 591.3}, {400.0, 85.0}}, label: 'Нет автоматических копий, Данные живут только на этом устройстве. Регулярно делайте выгрузку.' <AX element pid: 22040, elementOrHash.elementID: 4661399936.1370>
+                                  StaticText, 0x108400500, {{81.0, 608.3}, {205.0, 19.3}}, label: 'Нет автоматических копий' <AX element pid: 22040, elementOrHash.elementID: 4661399456.1394>
+                                  Image, 0x108400640, {{40.0, 619.3}, {29.0, 29.0}}, identifier: 'externaldrive.badge.exclamationmark', label: 'Внешний Накопитель Со Значком Восклицательного Знака' <AX element pid: 22040, elementOrHash.elementID: 4661399296.1395>
+                                  StaticText, 0x108400780, {{81.0, 630.7}, {254.0, 28.7}}, label: 'Данные живут только на этом устройстве. Регулярно делайте выгрузку.' <AX element pid: 22040, elementOrHash.elementID: 4661399616.1396>
+                                  Image, 0x1084008c0, {{390.7, 628.0}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 22040, elementOrHash.elementID: 4661399776.1397>
+                        Other, 0x108400a00, {{81.0, 590.3}, {319.0, 1.0}} <AX element pid: 22040, elementOrHash.elementID: 4337640448.138>
+                        Cell, 0x108400b40, {{20.0, 676.3}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4578560512.139>
+                          Other, 0x108400c80, {{20.0, 676.3}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4337635328.172>
+                            Other, 0x108400dc0, {{20.0, 676.3}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4576832448.218>
+                              Other, 0x108400f00, {{20.0, 676.3}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4340376320.372>
+                                Other, 0x108401040, {{20.0, 676.3}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4661399136.1371>
+                          Other, 0x108401180, {{20.0, 676.3}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4576831104.173>
+                            Other, 0x1084012c0, {{20.0, 676.3}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4578577408.219>
+                              Other, 0x108401400, {{20.0, 676.3}, {400.0, 85.0}} <AX element pid: 22040, elementOrHash.elementID: 4661398976.1357>
+                                Button, 0x108401540, {{20.0, 676.3}, {400.0, 85.0}}, label: 'Заканчивается материалов: 4, Poliravimo pasta 3M, Poliravimo padai, Keramika Ceramic Pro' <AX element pid: 22040, elementOrHash.elementID: 4661398816.1372>
+                                  StaticText, 0x108401680, {{81.0, 693.3}, {226.3, 19.3}}, label: 'Заканчивается материалов: 4' <AX element pid: 22040, elementOrHash.elementID: 4661398336.1398>
+                                  Image, 0x1084017c0, {{40.0, 704.3}, {29.0, 29.0}}, identifier: 'shippingbox', label: 'Коробка' <AX element pid: 22040, elementOrHash.elementID: 4661398176.1399>
+                                  StaticText, 0x108401900, {{81.0, 715.7}, {276.3, 28.7}}, label: 'Poliravimo pasta 3M, Poliravimo padai, Keramika Ceramic Pro' <AX element pid: 22040, elementOrHash.elementID: 4661398496.1400>
+                                  Image, 0x108401a40, {{390.7, 713.0}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 22040, elementOrHash.elementID: 4661398656.1401>
+                        Other, 0x108401b80, {{81.0, 675.3}, {319.0, 1.0}} <AX element pid: 22040, elementOrHash.elementID: 4337640960.140>
+                        Cell, 0x108401cc0, {{20.0, 761.3}, {400.0, 70.7}} <AX element pid: 22040, elementOrHash.elementID: 4578561792.141>
+                          Other, 0x108401e00, {{20.0, 761.3}, {400.0, 70.7}} <AX element pid: 22040, elementOrHash.elementID: 4337636352.174>
+                            Other, 0x108401f40, {{20.0, 761.3}, {400.0, 70.7}} <AX element pid: 22040, elementOrHash.elementID: 4576833344.220>
+                              Other, 0x108402080, {{20.0, 761.3}, {400.0, 70.7}} <AX element pid: 22040, elementOrHash.elementID: 4340377216.374>
+                                Other, 0x1084021c0, {{20.0, 761.3}, {400.0, 70.7}} <AX element pid: 22040, elementOrHash.elementID: 4661398016.1373>
+                          Other, 0x108402300, {{20.0, 761.3}, {400.0, 70.7}} <AX element pid: 22040, elementOrHash.elementID: 4576832000.175>
+                            Other, 0x108402440, {{20.0, 761.3}, {400.0, 70.7}} <AX element pid: 22040, elementOrHash.elementID: 4578578944.221>
+                              Other, 0x108402580, {{20.0, 761.3}, {400.0, 70.7}} <AX element pid: 22040, elementOrHash.elementID: 4661397856.1358>
+                                Button, 0x1084026c0, {{20.0, 761.3}, {400.0, 70.7}}, label: 'Не оплачено заказов: 1, Общий долг 70 €' <AX element pid: 22040, elementOrHash.elementID: 4661397696.1374>
+                                  Image, 0x108402800, {{40.0, 782.3}, {29.0, 29.0}}, identifier: 'banknote', label: 'Бумажная Банкнота' <AX element pid: 22040, elementOrHash.elementID: 4661397056.1402>
+                                  StaticText, 0x108402940, {{81.0, 778.3}, {176.7, 19.3}}, label: 'Не оплачено заказов: 1' <AX element pid: 22040, elementOrHash.elementID: 4661397216.1403>
+                                  Image, 0x108402a80, {{390.7, 790.7}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 22040, elementOrHash.elementID: 4661397536.1404>
+                                  StaticText, 0x108402bc0, {{81.0, 800.7}, {100.3, 14.3}}, label: 'Общий долг 70 €' <AX element pid: 22040, elementOrHash.elementID: 4661397376.1405>
+                        Other, 0x108402d00, {{81.0, 760.3}, {319.0, 1.0}} <AX element pid: 22040, elementOrHash.elementID: 4337641472.142>
+                        Other, 0x108402e40, {{-20.0, 849.3}, {480.0, 451.3}} <AX element pid: 22040, elementOrHash.elementID: 4338144256.503>
+                        Cell, 0x108402f80, {{20.0, 849.3}, {400.0, 34.3}} <AX element pid: 22040, elementOrHash.elementID: 4578564352.504>
+                          Other, 0x1084030c0, {{20.0, 849.3}, {400.0, 34.3}} <AX element pid: 22040, elementOrHash.elementID: 4338147840.506>
+                          Other, 0x108403200, {{20.0, 849.3}, {400.0, 34.3}} <AX element pid: 22040, elementOrHash.elementID: 4579747008.507>
+                            Other, 0x108403340, {{20.0, 849.3}, {400.0, 34.3}} <AX element pid: 22040, elementOrHash.elementID: 4578583552.509>
+                              Other, 0x108403480, {{20.0, 849.3}, {400.0, 34.3}} <AX element pid: 22040, elementOrHash.elementID: 4661396736.1359>
+                                StaticText, 0x1084035c0, {{20.0, 849.3}, {400.0, 34.3}}, label: 'СТУДИЯ' <AX element pid: 22040, elementOrHash.elementID: 4661395616.1375>
+                        Cell, 0x108403700, {{20.0, 883.7}, {400.0, 69.7}} <AX element pid: 22040, elementOrHash.elementID: 4578572032.1067>
+                          Other, 0x108403840, {{20.0, 883.7}, {400.0, 69.7}} <AX element pid: 22040, elementOrHash.elementID: 4337561088.1079>
+                            Other, 0x108403980, {{20.0, 883.7}, {400.0, 69.7}} <AX element pid: 22040, elementOrHash.elementID: 4636239040.1102>
+                              Other, 0x108403ac0, {{20.0, 883.7}, {400.0, 69.7}} <AX element pid: 22040, elementOrHash.elementID: 4340380800.1123>
+                                Other, 0x108403c00, {{20.0, 883.7}, {400.0, 69.7}} <AX element pid: 22040, elementOrHash.elementID: 4661407296.1417>
+                          Other, 0x108403d40, {{20.0, 883.7}, {400.0, 69.7}} <AX element pid: 22040, elementOrHash.elementID: 4636233216.1080>
+                            Other, 0x108403e80, {{20.0, 883.7}, {400.0, 69.7}} <AX element pid: 22040, elementOrHash.elementID: 4578582016.1103>
+                              Other, 0x108410000, {{20.0, 883.7}, {400.0, 69.7}} <AX element pid: 22040, elementOrHash.elementID: 4661407136.1415>
+                                Button, 0x108410140, {{20.0, 883.7}, {400.0, 69.7}}, label: 'Склад. Материалы, списания, движение' <AX element pid: 22040, elementOrHash.elementID: 4661406976.1418>
+                                  Image, 0x108410280, {{40.0, 904.0}, {29.0, 29.0}}, label: 'UMInventory' <AX element pid: 22040, elementOrHash.elementID: 4661406336.1421>
+                                  StaticText, 0x1084103c0, {{81.0, 900.7}, {46.7, 19.3}}, label: 'Склад' <AX element pid: 22040, elementOrHash.elementID: 4661406496.1422>
+                                  Image, 0x108410500, {{390.7, 912.7}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 22040, elementOrHash.elementID: 4661406816.1423>
+                                  StaticText, 0x108410640, {{81.0, 922.0}, {195.7, 14.3}}, label: 'Материалы, списания, движение' <AX element pid: 22040, elementOrHash.elementID: 4661406656.1424>
+                        Cell, 0x108410780, {{20.0, 953.3}, {400.0, 69.7}} <AX element pid: 22040, elementOrHash.elementID: 4658216960.1068>
+                          Other, 0x1084108c0, {{20.0, 953.3}, {400.0, 69.7}} <AX element pid: 22040, elementOrHash.elementID: 4337562112.1081>
+                            Other, 0x108410a00, {{20.0, 953.3}, {400.0, 69.7}} <AX element pid: 22040, elementOrHash.elementID: 4636237696.1104>
+                              Other, 0x108410b40, {{20.0, 953.3}, {400.0, 69.7}} <AX element pid: 22040, elementOrHash.elementID: 4340381696.1125>
+                                Other, 0x108410c80, {{20.0, 953.3}, {400.0, 69.7}} <AX element pid: 22040, elementOrHash.elementID: 4661406176.1419>
+                          Other, 0x108410dc0, {{20.0, 953.3}, {400.0, 69.7}} <AX element pid: 22040, elementOrHash.elementID: 4636232768.1082>
+                            Other, 0x108410f00, {{20.0, 953.3}, {400.0, 69.7}} <AX element pid: 22040, elementOrHash.elementID: 4578586624.1105>
+                              Other, 0x108411040, {{20.0, 953.3}, {400.0, 69.7}} <AX element pid: 22040, elementOrHash.elementID: 4661406016.1416>
+                                Button, 0x108411180, {{20.0, 953.3}, {400.0, 69.7}}, label: 'Зоны и боксы. Мойка, детейлинг, оклейка и их боксы' <AX element pid: 22040, elementOrHash.elementID: 4661405856.1420>
+                                  Image, 0x1084112c0, {{40.0, 973.7}, {29.0, 29.0}}, label: 'UMRequisites' <AX element pid: 22040, elementOrHash.elementID: 4661396256.1425>
+                                  StaticText, 0x108411400, {{81.0, 970.3}, {104.0, 19.3}}, label: 'Зоны и боксы' <AX element pid: 22040, elementOrHash.elementID: 4661405376.1426>
+                                  Image, 0x108411540, {{390.7, 982.3}, {7.0, 12.0}}, identifier: 'chevron.forward' <AX element pid: 22040, elementOrHash.elementID: 4661405696.1427>
+                                  StaticText, 0x108411680, {{81.0, 991.7}, {227.3, 14.3}}, label: 'Мойка, детейлинг, оклейка и их боксы' <AX element pid: 22040, elementOrHash.elementID: 4661405536.1428>
+                        Other, 0x1084117c0, {{81.0, 952.3}, {319.0, 1.0}} <AX element pid: 22040, elementOrHash.elementID: 4337563136.1069>
+                        Other, 0x108411900, {{407.0, 118.0}, {30.0, 666.0}}, label: 'Vertical scroll bar, 5 pages', value: 0% <AX element pid: 22040, elementOrHash.elementID: 4337721856.143>
+                        Other, 0x108411a40, {{407.0, 118.0}, {30.0, 666.0}}, label: 'Vertical scroll bar, 5 pages', value: 0% <AX element pid: 22040, elementOrHash.elementID: 4337721856.143>
+              Toolbar, 0x108411b80, {{0.0, 0.0}, {440.0, 796.0}}, identifier: 'Toolbar', label: 'Toolbar' <AX element pid: 22040, elementOrHash.elementID: 4338106368.29>
+                Other, 0x108411cc0, {{0.0, 0.0}, {0.0, 0.0}} <AX element pid: 22040, elementOrHash.elementID: 4348886336.58>
+                Other, 0x108411e00, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4338106880.59>
+            Other, 0x108411f40, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4337067520.12>
+              Other, 0x108412080, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4332673600.30>
+                Other, 0x1084121c0, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4560992704.60>
+                  Other, 0x108412300, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4340367360.66>
+                    Other, 0x108412440, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4583118464.71>
+                      ScrollView, 0x108412580, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4330985472.95>
+                        Other, 0x1084126c0, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4560981504.144>
+                          Other, 0x108412800, {{0.0, 0.0}, {440.0, 102.0}} <AX element pid: 22040, elementOrHash.elementID: 4579739392.176>
+                        Other, 0x108412940, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4560981056.145>
+                        Other, 0x108412a80, {{0.0, 62.0}, {440.0, 662.7}} <AX element pid: 22040, elementOrHash.elementID: 4338117120.146>
+                          SegmentedControl, 0x108412bc0, {{16.0, 72.7}, {240.0, 31.0}}, identifier: 'home.view' <AX element pid: 22040, elementOrHash.elementID: 4337901824.177>
+                            Button, 0x108412d00, {{16.0, 72.7}, {120.0, 32.0}}, label: 'Обзор', Selected <AX element pid: 22040, elementOrHash.elementID: 4337902592.222>
+                            Button, 0x108412e40, {{136.0, 72.7}, {120.0, 32.0}}, label: 'Выручка' <AX element pid: 22040, elementOrHash.elementID: 4337903360.223>
+                          Button, 0x108412f80, {{305.0, 68.0}, {38.0, 40.0}}, identifier: 'assistant.open', label: 'Senis' <AX element pid: 22040, elementOrHash.elementID: 4582996832.178>
+                          Button, 0x1084130c0, {{344.0, 68.0}, {38.0, 40.0}}, identifier: 'header.notifications', label: 'Уведомления' <AX element pid: 22040, elementOrHash.elementID: 4582997312.179>
+                            Image, 0x108413200, {{355.3, 79.7}, {15.7, 16.7}}, identifier: 'bell', label: 'Уведомления' <AX element pid: 22040, elementOrHash.elementID: 4582996992.224>
+                            StaticText, 0x108413340, {{368.8, 72.0}, {6.3, 12.0}}, label: '7' <AX element pid: 22040, elementOrHash.elementID: 4582997152.225>
+                          Button, 0x108413480, {{383.0, 68.0}, {38.0, 40.0}}, identifier: 'header.add', label: 'Добавить' <AX element pid: 22040, elementOrHash.elementID: 4582997472.180>
+                          StaticText, 0x1084135c0, {{16.0, 124.0}, {132.3, 15.7}}, identifier: 'board', label: '2 из 7 боксов занято' <AX element pid: 22040, elementOrHash.elementID: 4582997632.181>
+                          Other, 0x108413700, {{30.0, 165.7}, {380.0, 516.7}}, identifier: 'board' <AX element pid: 22040, elementOrHash.elementID: 4583118144.182>
+                            StaticText, 0x108413840, {{30.0, 165.7}, {55.3, 20.3}}, identifier: 'board.zone.zone-plovykla', label: 'Мойка' <AX element pid: 22040, elementOrHash.elementID: 4582997792.226>
+                            StaticText, 0x108413980, {{389.3, 169.7}, {20.7, 15.7}}, identifier: 'board.zone.zone-plovykla', label: '0/2' <AX element pid: 22040, elementOrHash.elementID: 4560548352.227>
+                            Other, 0x108413ac0, {{30.0, 206.0}, {380.0, 76.7}}, identifier: 'board.zone.zone-plovykla' <AX element pid: 22040, elementOrHash.elementID: 4583113824.228>
+                              Button, 0x108413c00, {{30.0, 206.0}, {186.0, 76.7}}, identifier: 'board.bay.bay-plovykla-1', label: 'Бокс 1, свободен, новая запись' <AX element pid: 22040, elementOrHash.elementID: 4583113024.376>
+                                StaticText, 0x108413d40, {{55.0, 216.0}, {38.3, 14.3}}, label: 'Бокс 1' <AX element pid: 22040, elementOrHash.elementID: 4573643552.450>
+                                StaticText, 0x108413e80, {{42.0, 235.3}, {75.7, 18.0}}, label: 'Свободен' <AX element pid: 22040, elementOrHash.elementID: 4583112704.451>
+                                StaticText, 0x108418000, {{42.0, 258.3}, {92.3, 14.3}}, label: 'Можно принять' <AX element pid: 22040, elementOrHash.elementID: 4583112864.452>
+                              Button, 0x108418140, {{224.0, 206.0}, {186.0, 76.7}}, identifier: 'board.bay.bay-plovykla-2', label: 'Бокс 2, свободен, новая запись' <AX element pid: 22040, elementOrHash.elementID: 4583113664.377>
+                                StaticText, 0x108418280, {{249.0, 216.0}, {40.0, 14.3}}, label: 'Бокс 2' <AX element pid: 22040, elementOrHash.elementID: 4583113184.453>
+                                StaticText, 0x1084183c0, {{236.0, 235.3}, {75.7, 18.0}}, label: 'Свободен' <AX element pid: 22040, elementOrHash.elementID: 4583113344.454>
+                                StaticText, 0x108418500, {{236.0, 258.3}, {92.3, 14.3}}, label: 'Можно принять' <AX element pid: 22040, elementOrHash.elementID: 4583113504.455>
+                            StaticText, 0x108418640, {{30.0, 323.0}, {90.7, 20.3}}, identifier: 'board.zone.zone-detailingas', label: 'Детейлинг' <AX element pid: 22040, elementOrHash.elementID: 4583113984.229>
+                            StaticText, 0x108418780, {{389.7, 327.0}, {20.3, 15.7}}, identifier: 'board.zone.zone-detailingas', label: '2/3' <AX element pid: 22040, elementOrHash.elementID: 4583114144.230>
+                            Other, 0x1084188c0, {{30.0, 363.3}, {380.0, 161.3}}, identifier: 'board.zone.zone-detailingas' <AX element pid: 22040, elementOrHash.elementID: 4583116224.231>
+                              Button, 0x108418a00, {{30.0, 363.3}, {186.0, 76.7}}, identifier: 'board.bay.bay-1', label: 'Бокс 1, Mercedes C-Class, занят' <AX element pid: 22040, elementOrHash.elementID: 4583114784.378>
+                                StaticText, 0x108418b40, {{55.0, 373.3}, {38.3, 14.3}}, label: 'Бокс 1' <AX element pid: 22040, elementOrHash.elementID: 4583114304.456>
+                                StaticText, 0x108418c80, {{42.0, 392.7}, {134.0, 18.0}}, label: 'Mercedes C-Class' <AX element pid: 22040, elementOrHash.elementID: 4583114464.457>
+                                StaticText, 0x108418dc0, {{42.0, 415.7}, {34.0, 14.3}}, label: 'Занят' <AX element pid: 22040, elementOrHash.elementID: 4583114624.458>
+                              Button, 0x108418f00, {{224.0, 363.3}, {186.0, 76.7}}, identifier: 'board.bay.bay-2', label: 'Бокс 2, BMW X5, занят' <AX element pid: 22040, elementOrHash.elementID: 4583115424.379>
+                                StaticText, 0x108419040, {{249.0, 373.3}, {40.0, 14.3}}, label: 'Бокс 2' <AX element pid: 22040, elementOrHash.elementID: 4583114944.459>
+                                StaticText, 0x108419180, {{236.0, 392.7}, {62.7, 18.0}}, label: 'BMW X5' <AX element pid: 22040, elementOrHash.elementID: 4583115104.460>
+                                StaticText, 0x1084192c0, {{236.0, 415.7}, {34.0, 14.3}}, label: 'Занят' <AX element pid: 22040, elementOrHash.elementID: 4583115264.461>
+                              Button, 0x108419400, {{30.0, 448.0}, {186.0, 76.7}}, identifier: 'board.bay.bay-3', label: 'Бокс 3, свободен, новая запись' <AX element pid: 22040, elementOrHash.elementID: 4583116064.380>
+                                StaticText, 0x108419540, {{55.0, 458.0}, {40.3, 14.3}}, label: 'Бокс 3' <AX element pid: 22040, elementOrHash.elementID: 4583115584.462>
+                                StaticText, 0x108419680, {{42.0, 477.3}, {75.7, 18.0}}, label: 'Свободен' <AX element pid: 22040, elementOrHash.elementID: 4583115744.463>
+                                StaticText, 0x1084197c0, {{42.0, 500.3}, {92.3, 14.3}}, label: 'Можно принять' <AX element pid: 22040, elementOrHash.elementID: 4583115904.464>
+                            StaticText, 0x108419900, {{30.0, 565.3}, {73.0, 20.3}}, identifier: 'board.zone.zone-klijavimas', label: 'Оклейка' <AX element pid: 22040, elementOrHash.elementID: 4583116384.232>
+                            StaticText, 0x108419a40, {{389.3, 569.3}, {20.7, 15.7}}, identifier: 'board.zone.zone-klijavimas', label: '0/2' <AX element pid: 22040, elementOrHash.elementID: 4583116544.233>
+                            Other, 0x108419b80, {{30.0, 605.7}, {380.0, 76.7}}, identifier: 'board.zone.zone-klijavimas' <AX element pid: 22040, elementOrHash.elementID: 4583117984.234>
+                              Button, 0x108419cc0, {{30.0, 605.7}, {186.0, 76.7}}, identifier: 'board.bay.bay-klijavimas-1', label: 'Бокс 1, свободен, новая запись' <AX element pid: 22040, elementOrHash.elementID: 4583117184.381>
+                                StaticText, 0x108419e00, {{55.0, 615.7}, {38.3, 14.3}}, label: 'Бокс 1' <AX element pid: 22040, elementOrHash.elementID: 4583116704.465>
+                                StaticText, 0x108419f40, {{42.0, 635.0}, {75.7, 18.0}}, label: 'Свободен' <AX element pid: 22040, elementOrHash.elementID: 4583116864.466>
+                                StaticText, 0x10841a080, {{42.0, 658.0}, {92.3, 14.3}}, label: 'Можно принять' <AX element pid: 22040, elementOrHash.elementID: 4583117024.467>
+                              Button, 0x10841a1c0, {{224.0, 605.7}, {186.0, 76.7}}, identifier: 'board.bay.bay-klijavimas-2', label: 'Бокс 2, свободен, новая запись' <AX element pid: 22040, elementOrHash.elementID: 4583117824.382>
+                                StaticText, 0x10841a300, {{249.0, 615.7}, {40.0, 14.3}}, label: 'Бокс 2' <AX element pid: 22040, elementOrHash.elementID: 4583117344.468>
+                                StaticText, 0x10841a440, {{236.0, 635.0}, {75.7, 18.0}}, label: 'Свободен' <AX element pid: 22040, elementOrHash.elementID: 4583117504.469>
+                                StaticText, 0x10841a580, {{236.0, 658.0}, {92.3, 14.3}}, label: 'Можно принять' <AX element pid: 22040, elementOrHash.elementID: 4583117664.470>
+                        Other, 0x10841a6c0, {{407.0, 62.0}, {30.0, 722.0}}, label: 'Vertical scroll bar, 1 page', value: 0% <AX element pid: 22040, elementOrHash.elementID: 4337720320.147>
+                          Other, 0x10841a800, {{434.0, 281.3}, {3.0, 609.7}} <AX element pid: 22040, elementOrHash.elementID: 4570963392.183>
+                        Other, 0x10841a940, {{407.0, 62.0}, {30.0, 722.0}}, label: 'Vertical scroll bar, 1 page', value: 0% <AX element pid: 22040, elementOrHash.elementID: 4337720320.147>
+                          Other, 0x10841aa80, {{434.0, 281.3}, {3.0, 609.7}} <AX element pid: 22040, elementOrHash.elementID: 4570963392.183>
+              Toolbar, 0x10841abc0, {{0.0, 0.0}, {440.0, 796.0}}, identifier: 'Toolbar', label: 'Toolbar' <AX element pid: 22040, elementOrHash.elementID: 4337068032.31>
+                Other, 0x10841ad00, {{0.0, 0.0}, {440.0, 796.0}} <AX element pid: 22040, elementOrHash.elementID: 4337068544.61>
+            Other, 0x10841ae40, {{220.0, 429.0}, {0.0, 0.0}} <AX element pid: 22040, elementOrHash.elementID: 4340941600.13>
+            Button, 0x10841af80, {{15.0, 807.0}, {134.7, 44.0}}, identifier: 'zoneSwitch.zone-plovykla', label: 'Мойка, 0/2' <AX element pid: 22040, elementOrHash.elementID: 4661410496.1406>
+              StaticText, 0x10841b0c0, {{59.8, 813.3}, {45.0, 17.0}}, label: 'Мойка' <AX element pid: 22040, elementOrHash.elementID: 4573642752.1409>
+              StaticText, 0x10841b200, {{73.3, 831.3}, {18.0, 13.3}}, label: '0/2' <AX element pid: 22040, elementOrHash.elementID: 4573649472.1410>
+            Button, 0x10841b340, {{152.7, 807.0}, {134.7, 44.0}}, identifier: 'zoneSwitch.zone-detailingas', label: 'Детейлинг, 2/3' <AX element pid: 22040, elementOrHash.elementID: 4577211840.1407>
+              StaticText, 0x10841b480, {{183.3, 813.3}, {73.3, 17.0}}, label: 'Детейлинг' <AX element pid: 22040, elementOrHash.elementID: 4577213280.1411>
+              StaticText, 0x10841b5c0, {{211.0, 831.3}, {18.0, 13.3}}, label: '2/3' <AX element pid: 22040, elementOrHash.elementID: 4577212000.1412>
+            Button, 0x10841b700, {{290.3, 807.0}, {134.7, 44.0}}, identifier: 'zoneSwitch.zone-klijavimas', label: 'Оклейка, 0/2' <AX element pid: 22040, elementOrHash.elementID: 4577214080.1408>
+              StaticText, 0x10841b840, {{328.2, 813.3}, {59.0, 17.0}}, label: 'Оклейка' <AX element pid: 22040, elementOrHash.elementID: 4577212800.1413>
+              StaticText, 0x10841b980, {{348.7, 831.3}, {18.0, 13.3}}, label: '0/2' <AX element pid: 22040, elementOrHash.elementID: 4577213920.1414>
+            Button, 0x10841bac0, {{10.0, 870.0}, {80.7, 48.0}}, identifier: 'tab.today', label: 'Сегодня', Selected <AX element pid: 22040, elementOrHash.elementID: 4661410976.1336>
+              Image, 0x10841bc00, {{38.7, 873.7}, {23.3, 23.3}}, label: 'UMToday' <AX element pid: 22040, elementOrHash.elementID: 4661410656.1341>
+              StaticText, 0x10841bd40, {{26.7, 900.3}, {47.3, 13.3}}, label: 'Сегодня' <AX element pid: 22040, elementOrHash.elementID: 4661410816.1342>
+            Button, 0x10841be80, {{94.7, 870.0}, {81.0, 48.0}}, identifier: 'tab.orders', label: 'Заказы' <AX element pid: 22040, elementOrHash.elementID: 4661411456.1337>
+              Image, 0x108428000, {{124.3, 874.3}, {22.0, 22.0}}, label: 'UMOrders' <AX element pid: 22040, elementOrHash.elementID: 4661411136.1343>
+              StaticText, 0x108428140, {{114.9, 900.3}, {40.7, 13.3}}, label: 'Заказы' <AX element pid: 22040, elementOrHash.elementID: 4661411296.1344>
+            Button, 0x108428280, {{179.7, 870.0}, {80.7, 48.0}}, identifier: 'tab.clients', label: 'Клиенты' <AX element pid: 22040, elementOrHash.elementID: 4330943936.1338>
+              Image, 0x1084283c0, {{209.0, 874.3}, {22.0, 22.0}}, label: 'UMClients' <AX element pid: 22040, elementOrHash.elementID: 4661411616.1345>
+              StaticText, 0x108428500, {{195.7, 900.3}, {48.7, 13.3}}, label: 'Клиенты' <AX element pid: 22040, elementOrHash.elementID: 4330939136.1346>
+            Button, 0x108428640, {{264.3, 870.0}, {81.0, 48.0}}, identifier: 'tab.team', label: 'Команда' <AX element pid: 22040, elementOrHash.elementID: 4340950240.1339>
+              Image, 0x108428780, {{293.7, 874.3}, {22.0, 22.0}}, label: 'UMTeam' <AX element pid: 22040, elementOrHash.elementID: 4340951040.1347>
+              StaticText, 0x1084288c0, {{280.1, 900.3}, {49.3, 13.3}}, label: 'Команда' <AX element pid: 22040, elementOrHash.elementID: 4340950720.1348>
+            Button, 0x108428a00, {{349.3, 870.0}, {80.7, 48.0}}, identifier: 'tab.studio', label: 'Студия' <AX element pid: 22040, elementOrHash.elementID: 4340950080.1340>
+              Image, 0x108428b40, {{378.7, 874.3}, {22.0, 22.0}}, label: 'UMStudio' <AX element pid: 22040, elementOrHash.elementID: 4340950880.1349>
+              StaticText, 0x108428c80, {{369.6, 900.3}, {40.0, 13.3}}, label: 'Студия' <AX element pid: 22040, elementOrHash.elementID: 4340949280.1350>

@@ -1,0 +1,4 @@
+Query chain:
+ →Find: Target Application 'lt.uniquemotorworks.ops'
+  ↪︎Find: Descendants matching type Button
+    ↪︎Find: Elements matching predicate '"assistant.open" IN identifiers'
