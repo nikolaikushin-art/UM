@@ -181,6 +181,10 @@ check("a day is closed only once", (await rejectedHeader(r)) === 1);
   const tom = await session("TOM@um.lt", "Tom-pass-2026");
   check("server sign-in gives a master a token", tom.status === 200 && tom.body?.role === "master" && !!tom.body?.token);
   const desk = await session("desk@um.lt", "Desk-pass-2026");
+  const renewed = await fetch(`${base}/auth/refresh`, { method: "POST", headers: { ...headers(S), "x-user-token": tom.body?.token ?? "" } });
+  const renewedBody = renewed.ok ? ((await renewed.json()) as { token?: string; role?: string }) : null;
+  check("a valid token is renewed with the same role", renewed.status === 200 && renewedBody?.role === "master" && !!renewedBody?.token);
+  check("a forged token is not renewed", (await fetch(`${base}/auth/refresh`, { method: "POST", headers: { ...headers(S), "x-user-token": "forged.token" } })).status === 401);
   const as = (token: string) => ({ ...headers(S), "x-user-token": token });
   const pullAs = async (token: string) => {
     const response = await fetch(`${endpoint}?select=collection,id,data,deleted,client_ts,rev&studio=eq.${hash(S)}&rev=gt.0&order=rev.asc&limit=500`, { headers: as(token) });

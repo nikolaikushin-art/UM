@@ -835,6 +835,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     clearUserSession();
   }, [account, currentSessionID, logAudit]);
 
+  // The server wants a fresh sign-in (strict mode, session ran out): back to
+  // the sign-in screen; signing in again restores the server session.
+  useEffect(() => {
+    if (syncStatus.needsSignIn && account) signOut();
+  }, [syncStatus.needsSignIn, account, signOut]);
+
   // A manager on another device changed this person's role or closed access.
   useEffect(() => {
     if (!account) return;

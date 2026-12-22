@@ -1,4 +1,5 @@
 import SwiftUI
+import ImageIO
 
 /// The studio wordmark, used as the navigation brand mark on every root screen.
 /// The Unique Motorworks logo is a stacked, slanted mark (≈1.45 : 1), so it
@@ -330,12 +331,19 @@ struct VehicleThumbnail: View {
     var width: CGFloat = 96
     var height: CGFloat = 96
     var cornerRadius: CGFloat = 12
+    /// The order's own photo, when one was taken (newest "after", else newest).
+    var photoURL: URL? = nil
 
     var body: some View {
         Color(Theme.surfaceElevated)
             .frame(width: width, height: height)
             .overlay {
-                if UIImage(named: assetName) != nil {
+                if let photo = photoURL.flatMap({ ThumbnailCache.image(at: $0, maxPixel: max(width, height) * 3) }) {
+                    Image(uiImage: photo)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .allowsHitTesting(false)
+                } else if UIImage(named: assetName) != nil {
                     Image(assetName)
                         .resizable()
                         .aspectRatio(contentMode: .fill)
@@ -347,6 +355,25 @@ struct VehicleThumbnail: View {
                 }
             }
             .clipShape(.rect(cornerRadius: cornerRadius))
+    }
+}
+
+/// Small downsampled copies of order photos for lists, decoded once.
+enum ThumbnailCache {
+    nonisolated(unsafe) private static let cache = NSCache<NSURL, UIImage>()
+
+    static func image(at url: URL, maxPixel: CGFloat) -> UIImage? {
+        if let cached = cache.object(forKey: url as NSURL) { return cached }
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixel,
+        ]
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        let image = UIImage(cgImage: cgImage)
+        cache.setObject(image, forKey: url as NSURL)
+        return image
     }
 }
 

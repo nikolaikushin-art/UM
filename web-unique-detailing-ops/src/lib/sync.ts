@@ -53,6 +53,8 @@ export interface SyncStatus {
   lastSyncAt: string | null;
   lastError: string | null;
   pending: number;
+  /** The server wants this person to sign in again (strict mode, session ran out). */
+  needsSignIn?: boolean;
 }
 
 interface SyncState {
@@ -169,6 +171,24 @@ export const requestUserSession = async (email: string, password: string, onPers
   }
 };
 
+/** Renews the token when fewer than 10 days are left, so regular users never sign in again. Never throws. */
+export const renewUserSession = async (config: SyncConfig): Promise<void> => {
+  const session = loadUserSession();
+  if (!session || Date.parse(session.expiresAt) - Date.now() > 10 * 86_400_000 || typeof fetch !== "function") return;
+  try {
+    const response = await fetch(`${config.url.trim().replace(/\/+$/, "")}/auth/refresh`, {
+      method: "POST",
+      headers: { apikey: config.anonKey.trim(), "x-studio-key": config.studioKey.trim(), "x-user-token": session.token },
+    });
+    if (!response.ok) return;
+    const body = (await response.json()) as Partial<UserSession>;
+    if (typeof body.token !== "string" || typeof body.staffId !== "string" || typeof body.expiresAt !== "string") return;
+    localStorage.setItem(USER_SESSION_KEY, JSON.stringify({ token: body.token, staffId: body.staffId, expiresAt: body.expiresAt }));
+  } catch {
+    /* next round */
+  }
+};
+
 /** Headers that identify the signed-in person to the server, if known. */
 export const userHeaders = (): Record<string, string> => {
   const session = loadUserSession();
@@ -208,8 +228,11 @@ export const encodePairingCode = (config: SyncConfig): string =>
   `UMW1.${base64UrlEncode(JSON.stringify({ u: config.url.trim(), k: config.anonKey.trim(), s: config.studioKey.trim() }))}`;
 
 export const decodePairingCode = (code: string): SyncConfig | null => {
-  const trimmed = code.trim().replace(/\s+/g, "");
-  if (!trimmed.startsWith("UMW1.")) return null;
+  // Tolerates text around the code ("Susieti įrenginį: UMW1.…" from a message).
+  const compact = code.replace(/\s+/g, "");
+  const at = compact.indexOf("UMW1.");
+  if (at < 0) return null;
+  const trimmed = compact.slice(at);
   try {
     const json = JSON.parse(base64UrlDecode(trimmed.slice(5))) as { u?: string; k?: string; s?: string };
     const config = { url: json.u ?? "", anonKey: json.k ?? "", studioKey: json.s ?? "" };
@@ -376,6 +399,7 @@ export class SyncEngine {
     this.running = true;
     this.setStatus({ phase: "syncing" });
     try {
+      await renewUserSession(config);
       this.studioHash = await sha256Hex(config.studioKey.trim());
       if (!this.state.initialised) {
         // A new device adopts the studio first, then contributes what it has.
@@ -387,12 +411,14 @@ export class SyncEngine {
         await this.push(config);
         await this.pull(config);
       }
-      this.setStatus({ phase: "idle", lastSyncAt: new Date().toISOString(), lastError: null });
+      this.setStatus({ phase: "idle", lastSyncAt: new Date().toISOString(), lastError: null, needsSignIn: false });
     } catch (error) {
       const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+      const message = error instanceof Error ? error.message : String(error);
       this.setStatus({
         phase: offline ? "offline" : "error",
-        lastError: error instanceof Error ? error.message : String(error),
+        lastError: message,
+        needsSignIn: / 401: .*sign in again/.test(message),
       });
     } finally {
       this.running = false;

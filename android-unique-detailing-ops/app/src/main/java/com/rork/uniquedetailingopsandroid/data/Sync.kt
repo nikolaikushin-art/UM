@@ -69,6 +69,8 @@ data class SyncStatus(
     val lastSyncAt: Long? = null,
     val lastError: String? = null,
     val pending: Int = 0,
+    /** The server wants this person to sign in again (strict mode, session ran out). */
+    val needsSignIn: Boolean = false,
 )
 
 /** One synced collection: list local records (local JSON) and apply remote ones (wire JSON). */
@@ -102,8 +104,11 @@ object Pairing {
     }
 
     fun decode(code: String): SyncConfig? = runCatching {
-        val trimmed = code.trim().filterNot { it.isWhitespace() }
-        if (!trimmed.startsWith("UMW1.")) return null
+        // Tolerates text around the code ("Susieti įrenginį: UMW1.…" from a message).
+        val compact = code.filterNot { it.isWhitespace() }
+        val at = compact.indexOf("UMW1.")
+        if (at < 0) return null
+        val trimmed = compact.substring(at)
         val json = String(Base64.decode(trimmed.removePrefix("UMW1."), Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP), Charsets.UTF_8)
         val obj = Json.parseToJsonElement(json).jsonObject
         SyncConfig(
@@ -364,6 +369,34 @@ class SyncEngine(private val store: LocalStore, private val scope: CoroutineScop
 
     fun clearUserSession() = store.remove(USER_SESSION_KEY)
 
+    /** Renews the token when fewer than 10 days are left; never throws. */
+    private fun renewUserSession(config: SyncConfig) {
+        val raw = store.loadString(USER_SESSION_KEY) ?: return
+        val obj = runCatching { Json.parseToJsonElement(raw).jsonObject }.getOrNull() ?: return
+        val token = (obj["token"] as? JsonPrimitive)?.content ?: return
+        val expiry = (obj["expiresAt"] as? JsonPrimitive)?.content?.let { runCatching { java.time.Instant.parse(it).toEpochMilli() }.getOrNull() } ?: return
+        val left = expiry - System.currentTimeMillis()
+        if (left <= 0 || left > 10L * 86_400_000) return
+        val fresh = runCatching {
+            val connection = URL(config.url.trim().trimEnd('/') + "/auth/refresh").openConnection() as HttpURLConnection
+            try {
+                connection.requestMethod = "POST"
+                connection.connectTimeout = 10_000
+                connection.readTimeout = 20_000
+                connection.setRequestProperty("apikey", config.anonKey.trim())
+                connection.setRequestProperty("x-studio-key", config.studioKey.trim())
+                connection.setRequestProperty("x-user-token", token)
+                if (connection.responseCode != 200) null
+                else connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            } finally {
+                connection.disconnect()
+            }
+        }.getOrNull() ?: return
+        val parsed = runCatching { Json.parseToJsonElement(fresh).jsonObject }.getOrNull() ?: return
+        if ((parsed["token"] as? JsonPrimitive)?.content.isNullOrEmpty()) return
+        store.saveString(USER_SESSION_KEY, fresh)
+    }
+
     /** Signs the person in on the server in the background; never throws. */
     suspend fun signInOnServer(email: String, password: String) = withContext(Dispatchers.IO) {
         val config = config ?: return@withContext
@@ -408,6 +441,7 @@ class SyncEngine(private val store: LocalStore, private val scope: CoroutineScop
         if (!mutex.tryLock()) return@withContext
         try {
             _status.value = _status.value.copy(phase = SyncPhase.SYNCING)
+            renewUserSession(config)
             val studio = sha256Hex(config.studioKey.trim())
             if (!state.initialised) {
                 pull(config, studio)
@@ -418,11 +452,16 @@ class SyncEngine(private val store: LocalStore, private val scope: CoroutineScop
                 push(config, studio)
                 pull(config, studio)
             }
-            _status.value = _status.value.copy(phase = SyncPhase.IDLE, lastSyncAt = System.currentTimeMillis(), lastError = null, pending = 0)
+            _status.value = _status.value.copy(phase = SyncPhase.IDLE, lastSyncAt = System.currentTimeMillis(), lastError = null, pending = 0, needsSignIn = false)
         } catch (error: java.io.IOException) {
             _status.value = _status.value.copy(phase = SyncPhase.OFFLINE, lastError = error.message)
         } catch (error: Exception) {
-            _status.value = _status.value.copy(phase = SyncPhase.ERROR, lastError = error.message)
+            val message = error.message ?: ""
+            _status.value = _status.value.copy(
+                phase = SyncPhase.ERROR,
+                lastError = message,
+                needsSignIn = Regex(" 401: .*sign in again").containsMatchIn(message),
+            )
         } finally {
             mutex.unlock()
         }

@@ -30,7 +30,7 @@ import { MIGRATION_SQL } from "./migration.ts";
 import { assistant } from "./assistant.ts";
 import { checkIntegrity, touch } from "./integrity.ts";
 import { mergeJob } from "./merge.ts";
-import { deniedCollections, personOf, requireUser, signIn, writeRefusal, type Person } from "./access.ts";
+import { deniedCollections, issueToken, personOf, requireUser, signIn, writeRefusal, type Person } from "./access.ts";
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) throw new Error("DATABASE_URL is required");
@@ -318,6 +318,26 @@ export default {
       } catch (error) {
         console.error("auth error", error);
         return fail(500, "sign-in failed");
+      }
+    }
+
+    // A signed-in device renews its token before it runs out (30 days), so
+    // nobody is thrown out of sync while they are using the app.
+    if (url.pathname.replace(/\/+$/, "") === "/auth/refresh") {
+      if (request.method !== "POST") return fail(405, "method not allowed");
+      if (!appKeyMatches(request)) return fail(401, "invalid apikey");
+      const studio = studioOf(request);
+      if (!studio) return fail(401, "missing or short x-studio-key");
+      try {
+        await ensureSchema();
+        const token = (request.headers.get("x-user-token") ?? "").trim();
+        const person = token ? await personOf(pool, studio, token) : null;
+        if (!person) return fail(401, "sign in again");
+        const fresh = issueToken(studio, person);
+        return json(200, { ...fresh, role: person.role, staffId: person.staffId });
+      } catch (error) {
+        console.error("refresh error", error);
+        return fail(500, "refresh failed");
       }
     }
 

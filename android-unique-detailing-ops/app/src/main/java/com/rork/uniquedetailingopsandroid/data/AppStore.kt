@@ -248,6 +248,13 @@ class AppStore(application: Application) : AndroidViewModel(application) {
                 ensureStructure(state)
             }
         }
+        // The server wants a fresh sign-in (strict mode, session ran out): back
+        // to the sign-in screen; signing in again restores the server session.
+        viewModelScope.launch {
+            sync.status.collect { status ->
+                if (status.needsSignIn && _state.value.account != null) signOut()
+            }
+        }
         // One clock for the whole app, so every timer ticks together.
         viewModelScope.launch {
             while (true) {

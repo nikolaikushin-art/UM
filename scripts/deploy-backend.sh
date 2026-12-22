@@ -50,6 +50,27 @@ curl -fsS "$SYNC_URL/health"; echo
 say "End-to-end checks against the live API"
 npm run --silent test:sync
 
+# Strict mode (SYNC_REQUIRE_USER=1): only signed-in people sync. The checks
+# above run without a sign-in, so strict mode is switched on after them.
+if [ "${SYNC_REQUIRE_USER:-}" = "1" ]; then
+  say "Switching strict mode on (sign-in required)"
+  grep -v '^SYNC_REQUIRE_USER=' "$ENV_FILE" > "$ENV_FILE.tmp" || true
+  echo "SYNC_REQUIRE_USER=1" >> "$ENV_FILE.tmp"
+  neon deploy --project-id "$PROJECT_ID" --branch "$BRANCH" --env "$ENV_FILE.tmp" --wait
+  rm -f "$ENV_FILE.tmp"
+  for i in $(seq 1 30); do
+    if curl -fsS "$SYNC_URL/health" >/dev/null 2>&1; then break; fi
+    sleep 4
+  done
+  CHECK_KEY="strict-check-strict-check-strict-check-0001"
+  CHECK_HASH="$(printf '%s' "$CHECK_KEY" | sha256sum | cut -d' ' -f1)"
+  CODE="$(curl -s -o /dev/null -w '%{http_code}' "$SYNC_URL/rest/v1/sync_records?studio=eq.$CHECK_HASH&rev=gt.0&limit=1" \
+    -H "apikey: $SYNC_APP_KEY" -H "x-studio-key: $CHECK_KEY")"
+  # Without strict mode this answers 200; with it, 401 "sign in again".
+  [ "$CODE" = "401" ] || { echo "Strict mode check failed: HTTP $CODE (expected 401)" >&2; exit 1; }
+  say "Strict mode on: a studio key alone is refused"
+fi
+
 if [ "${1:-}" = "--manager" ]; then
   NAME="${2:?name}"; EMAIL="${3:?email}"
   say "Issuing the first manager login"

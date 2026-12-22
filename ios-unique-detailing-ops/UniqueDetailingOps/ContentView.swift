@@ -57,6 +57,17 @@ struct ContentView: View {
         )) {
             PasscodeSetupSheet()
         }
+        // The studio server wants the password again (session expired): ask
+        // once, keep working meanwhile.
+        .sheet(isPresented: Binding(
+            get: {
+                store.isSignedIn && !store.isLocked && !store.needsConsent && !store.requiresPasswordChange
+                    && !store.needsPasscodeSetup && store.sync.needsServerSignIn
+            },
+            set: { if !$0 { store.sync.needsServerSignIn = false } }
+        )) {
+            ServerSignInSheet()
+        }
         .onChange(of: store.isSignedIn) { _, isSignedIn in
             if !isSignedIn { router.reset() }
         }
