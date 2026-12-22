@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import CoreImage.CIFilterBuiltins
+import Vision
 import VisionKit
 
 /// The pairing code as a QR code, drawn sharp at any size.
