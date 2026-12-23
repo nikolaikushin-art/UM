@@ -21,17 +21,31 @@ enum TextScale {
     static let steps: [CGFloat] = [11, 12, 13, 14, 15, 17, 20, 22, 24, 28, 34, 40]
 
     static func step(_ size: CGFloat) -> CGFloat {
-        steps.min { abs($0 - size) < abs($1 - size) || (abs($0 - size) == abs($1 - size) && $0 < $1) } ?? size
+        // Nearest step; on a tie the smaller one (16 → 15, 18 → 17).
+        var best = steps[0]
+        for candidate in steps where abs(candidate - size) < abs(best - size) { best = candidate }
+        return best
     }
 
     /// Largest category the layout is built for.
     static let ceiling: UIContentSizeCategory = .extraExtraLarge
 
+    /// Scaled sizes per text-size setting. `Font.app` runs for every text on
+    /// every redraw, and building trait collections there each time costs
+    /// real frames on long lists; there are only 12 sizes × a few settings.
+    nonisolated(unsafe) private static var cache: [UIContentSizeCategory: [CGFloat: CGFloat]] = [:]
+    private static let lock = NSLock()
+
     static func scaled(_ size: CGFloat) -> CGFloat {
         let current = UITraitCollection.current.preferredContentSizeCategory
         let category = current > ceiling ? ceiling : current
+        lock.lock()
+        defer { lock.unlock() }
+        if let hit = cache[category]?[size] { return hit }
         let traits = UITraitCollection(preferredContentSizeCategory: category)
-        return UIFontMetrics.default.scaledValue(for: size, compatibleWith: traits)
+        let value = UIFontMetrics.default.scaledValue(for: size, compatibleWith: traits)
+        cache[category, default: [:]][size] = value
+        return value
     }
 }
 
