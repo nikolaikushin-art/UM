@@ -301,7 +301,7 @@ export default {
       try {
         await ensureSchema();
         await pool.query("select 1");
-        return json(200, { ok: true, service: "unique-motorworks-sync" });
+        return json(200, { ok: true, service: "unique-motorworks-sync", signInRequired: requireUser() });
       } catch {
         return fail(503, "database unavailable");
       }

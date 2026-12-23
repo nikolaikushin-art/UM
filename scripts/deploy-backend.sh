@@ -63,16 +63,21 @@ if [ "$STRICT" = "1" ]; then
   echo "SYNC_REQUIRE_USER=1" >> "$ENV_FILE.tmp"
   SYNC_REQUIRE_USER=1 neon deploy --project-id "$PROJECT_ID" --branch "$BRANCH" --env "$ENV_FILE.tmp" --wait
   rm -f "$ENV_FILE.tmp"
-  for i in $(seq 1 30); do
-    if curl -fsS "$SYNC_URL/health" >/dev/null 2>&1; then break; fi
-    sleep 4
-  done
+  # A fresh deploy takes a moment to replace the running instance: wait until
+  # /health reports strict mode, then prove a studio key alone is refused.
   CHECK_KEY="strict-check-strict-check-strict-check-0001"
   CHECK_HASH="$(printf '%s' "$CHECK_KEY" | sha256sum | cut -d' ' -f1)"
-  CODE="$(curl -s -o /dev/null -w '%{http_code}' "$SYNC_URL/rest/v1/sync_records?studio=eq.$CHECK_HASH&rev=gt.0&limit=1" \
-    -H "apikey: $SYNC_APP_KEY" -H "x-studio-key: $CHECK_KEY")"
+  CODE=""
+  for i in $(seq 1 36); do
+    if curl -fsS "$SYNC_URL/health" 2>/dev/null | grep -q '"signInRequired":true'; then
+      CODE="$(curl -s -o /dev/null -w '%{http_code}' "$SYNC_URL/rest/v1/sync_records?studio=eq.$CHECK_HASH&rev=gt.0&limit=1" \
+        -H "apikey: $SYNC_APP_KEY" -H "x-studio-key: $CHECK_KEY")"
+      [ "$CODE" = "401" ] && break
+    fi
+    sleep 5
+  done
   # Without strict mode this answers 200; with it, 401 "sign in again".
-  [ "$CODE" = "401" ] || { echo "Strict mode check failed: HTTP $CODE (expected 401)" >&2; exit 1; }
+  [ "$CODE" = "401" ] || { echo "Strict mode check failed: HTTP ${CODE:-none} (expected 401)" >&2; exit 1; }
   say "Strict mode on: a studio key alone is refused"
 fi
 
