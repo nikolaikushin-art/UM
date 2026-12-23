@@ -14,6 +14,9 @@ export default defineConfig({
       source: "backend/sync/index.ts",
       env: {
         SYNC_APP_KEY: { value: process.env.SYNC_APP_KEY, required: true },
+        // "1" = only signed-in people sync; a studio key alone opens nothing.
+        // Set by scripts/deploy-backend.sh after the live checks pass.
+        SYNC_REQUIRE_USER: { value: process.env.SYNC_REQUIRE_USER, required: false },
         // Optional: a free open-source model on your own machine (Ollama etc.)
         // instead of the Neon AI Gateway. See docs/HANDOVER.md "Senis' big brain".
         ASSISTANT_BASE_URL: { value: process.env.ASSISTANT_BASE_URL, required: false },
