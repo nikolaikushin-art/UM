@@ -152,7 +152,7 @@ fun OrdersScreen(
                 }
             } else {
                 AdaptiveGrid(visible) { job ->
-                    JobCard(job = job, showsPrice = state.role.canSeeMoney, place = Zones.placeLabel(state.zones, state.bays, job)) { onOpenJob(job.id) }
+                    JobCard(job = job, photo = store.coverPhoto(job), showsPrice = state.role.canSeeMoney, place = Zones.placeLabel(state.zones, state.bays, job)) { onOpenJob(job.id) }
                 }
             }
         } else {

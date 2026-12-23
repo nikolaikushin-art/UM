@@ -62,8 +62,11 @@ nonisolated enum Pairing {
     }
 
     static func decode(_ code: String) -> SyncConfig? {
-        let trimmed = code.filter { !$0.isWhitespace }
-        guard trimmed.hasPrefix("UMW1.") else { return nil }
+        // Tolerates text around the code ("Susieti įrenginį: UMW1.…" pasted
+        // from a message): everything from "UMW1." on is the code.
+        let compact = code.filter { !$0.isWhitespace }
+        guard let start = compact.range(of: "UMW1.") else { return nil }
+        let trimmed = String(compact[start.lowerBound...])
         var base64 = String(trimmed.dropFirst(5))
             .replacingOccurrences(of: "-", with: "+")
             .replacingOccurrences(of: "_", with: "/")
@@ -585,6 +588,31 @@ final class SyncEngine {
         secureStore.delete(key: Self.userSessionKey)
     }
 
+    /// The server needs this person to sign in again (strict mode, token
+    /// expired or revoked). The app asks for the password once; nothing local
+    /// is lost meanwhile.
+    var needsServerSignIn = false
+
+    /// Renews the token when fewer than 10 days are left, so a person using
+    /// the app every week never has to sign in again.
+    private func renewSessionIfNeeded(_ config: SyncConfig) async {
+        guard let session = secureStore.load(UserSession.self, key: Self.userSessionKey),
+              let expiry = Self.parseDate(session.expiresAt),
+              expiry > Date(),
+              expiry.timeIntervalSinceNow < 10 * 86_400 else { return }
+        let base = config.url.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        guard let url = URL(string: base + "/auth/refresh") else { return }
+        var request = URLRequest(url: url, timeoutInterval: 20)
+        request.httpMethod = "POST"
+        request.setValue(config.anonKey.trimmingCharacters(in: .whitespacesAndNewlines), forHTTPHeaderField: "apikey")
+        request.setValue(config.studioKey.trimmingCharacters(in: .whitespacesAndNewlines), forHTTPHeaderField: "x-studio-key")
+        request.setValue(session.token, forHTTPHeaderField: "x-user-token")
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              (response as? HTTPURLResponse)?.statusCode == 200,
+              let fresh = try? JSONDecoder().decode(UserSession.self, from: data) else { return }
+        secureStore.save(fresh, key: Self.userSessionKey)
+    }
+
     /// Signs the person in on the server in the background; never throws.
     func signInOnServer(email: String, password: String) async {
         guard let config, config.isValid else { return }
@@ -602,6 +630,7 @@ final class SyncEngine {
               let session = try? JSONDecoder().decode(UserSession.self, from: data) else { return }
         let previous = secureStore.load(UserSession.self, key: Self.userSessionKey)
         secureStore.save(session, key: Self.userSessionKey)
+        needsServerSignIn = false
         // Another person on this device (a shared zone iPad): read everything
         // again with their rights, so nothing their role may see is missing.
         if let previous, previous.staffId != session.staffId {
@@ -624,6 +653,7 @@ final class SyncEngine {
         }
         isRunning = true
         phase = .syncing
+        await renewSessionIfNeeded(config)
         defer {
             isRunning = false
             if runAgain {
@@ -683,6 +713,7 @@ final class SyncEngine {
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(status) else {
             let text = String(data: data.prefix(200), encoding: .utf8) ?? ""
+            if status == 401, text.contains("sign in again") { needsServerSignIn = true }
             throw SyncFailure(message: "Sync \(method) \(status): \(text)")
         }
         return data

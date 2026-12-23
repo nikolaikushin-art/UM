@@ -6,6 +6,7 @@ struct JoinWithCodeForm: View {
     @Environment(AppStore.self) private var store
     @State private var code: String = ""
     @State private var errorMessage: String?
+    @State private var isScanning = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -19,17 +20,25 @@ struct JoinWithCodeForm: View {
             )
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
+            if PairingQRScanner.isAvailable {
+                Button {
+                    isScanning = true
+                } label: {
+                    Label(L10n.t("Nuskenuoti QR kodą", "Scan the QR code", "Сканировать QR-код"), systemImage: "qrcode.viewfinder")
+                        .font(.app(size: 15, weight: .semibold))
+                        .foregroundStyle(Theme.accent)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(Theme.accent.opacity(0.1), in: .rect(cornerRadius: Theme.controlRadius))
+                }
+                .buttonStyle(.pressable)
+                .accessibilityIdentifier("pairing.scan")
+            }
             PrimaryActionButton(
                 title: L10n.t("Prisijungti prie studijos", "Join the studio", "Подключиться к студии"),
                 systemImage: "link",
                 isEnabled: !code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             ) {
-                guard let config = Pairing.decode(code) else {
-                    errorMessage = L10n.t("Neteisingas susiejimo kodas.", "Invalid pairing code.", "Неверный код подключения.")
-                    return
-                }
-                errorMessage = nil
-                store.joinStudio(config)
+                join(code)
             }
             Text(L10n.t(
                 "Šio įrenginio įrašai bus pakeisti studijos duomenimis; po to prisijunkite savo paskyra.",
@@ -40,6 +49,32 @@ struct JoinWithCodeForm: View {
             .foregroundStyle(Theme.textTertiary)
             .fixedSize(horizontal: false, vertical: true)
         }
+        .sheet(isPresented: $isScanning) {
+            NavigationStack {
+                PairingQRScanner { scanned in
+                    isScanning = false
+                    code = scanned
+                    join(scanned)
+                }
+                .ignoresSafeArea()
+                .navigationTitle(L10n.t("Nuskenuokite kodą", "Scan the code", "Сканируйте код"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(L10n.t("Atšaukti", "Cancel", "Отмена")) { isScanning = false }
+                    }
+                }
+            }
+        }
+    }
+
+    private func join(_ text: String) {
+        guard let config = Pairing.decode(text) else {
+            errorMessage = L10n.t("Neteisingas susiejimo kodas.", "Invalid pairing code.", "Неверный код подключения.")
+            return
+        }
+        errorMessage = nil
+        store.joinStudio(config)
     }
 }
 
@@ -51,6 +86,7 @@ struct SyncView: View {
     @State private var studioKey: String = ""
     @State private var errorMessage: String?
     @State private var copied = false
+    @State private var showsQR = false
 
     private var phase: SyncPhase { store.syncPhase }
 
@@ -147,14 +183,29 @@ struct SyncView: View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader(title: L10n.t("Prijungti kitą įrenginį", "Connect another device", "Подключить другое устройство"))
             note(L10n.t(
-                "Nukopijuokite kodą ir įklijuokite jį naujame įrenginyje: pirmame programos ekrane pasirinkite „Prisijungti prie esamos studijos“. Kodą laikykite paslaptyje — jis atveria studijos duomenis.",
-                "Copy the code and paste it on the new device: on the app's first screen choose “Join an existing studio”. Keep the code secret — it unlocks the studio's data.",
-                "Скопируйте код и вставьте его на новом устройстве: на первом экране приложения выберите «Подключиться к существующей студии». Храните код в секрете — он открывает данные студии."
+                "Naujame telefone prisijungimo ekrane spauskite „Susieti įrenginį“ ir nuskenuokite QR kodą (arba įklijuokite nukopijuotą kodą). Kodą laikykite paslaptyje — jis atveria studijos duomenis.",
+                "On the new phone's sign-in screen tap “Link this device” and scan the QR code (or paste the copied code). Keep the code secret — it unlocks the studio's data.",
+                "На новом телефоне на экране входа нажмите «Подключить устройство» и отсканируйте QR-код (или вставьте скопированный код). Храните код в секрете — он открывает данные студии."
             ))
-            Text(Pairing.encode(config))
-                .font(.app(size: 11, design: .monospaced))
-                .foregroundStyle(Theme.textSecondary)
-                .textSelection(.enabled)
+            if showsQR {
+                PairingQRCode(text: Pairing.encode(config))
+                    .frame(maxWidth: 260)
+                    .frame(maxWidth: .infinity)
+            }
+            Button {
+                withAnimation { showsQR.toggle() }
+            } label: {
+                Label(
+                    showsQR ? L10n.t("Slėpti QR kodą", "Hide the QR code", "Скрыть QR-код") : L10n.t("Rodyti QR kodą", "Show the QR code", "Показать QR-код"),
+                    systemImage: "qrcode"
+                )
+                .font(.app(size: 15, weight: .semibold))
+                .foregroundStyle(Theme.accent)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(Theme.accent.opacity(0.1), in: .rect(cornerRadius: Theme.controlRadius))
+            }
+            .buttonStyle(.pressable)
+            .accessibilityIdentifier("pairing.showQR")
             PrimaryActionButton(
                 title: copied ? L10n.t("Nukopijuota", "Copied", "Скопировано") : L10n.t("Kopijuoti susiejimo kodą", "Copy pairing code", "Скопировать код подключения"),
                 systemImage: copied ? "checkmark" : "doc.on.doc"

@@ -10,7 +10,14 @@ struct JobCard: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 12) {
-                VehicleThumbnail(assetName: job.assetName, width: 92, height: 118, cornerRadius: 12)
+                VehicleThumbnail(
+                    assetName: job.assetName,
+                    width: 92,
+                    height: 118,
+                    cornerRadius: 12,
+                    photoURL: (job.photos.filter { $0.stage == .after }.max { $0.capturedAt < $1.capturedAt }
+                        ?? job.photos.max { $0.capturedAt < $1.capturedAt }).map { store.photoURL($0) }
+                )
 
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(alignment: .top, spacing: 8) {

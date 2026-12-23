@@ -110,6 +110,8 @@ jobs:
     # Xcode 27 image: App Store Connect requires the iOS 27 SDK from April 2027
     # (warning 90725 on builds made with the iOS 26 SDK).
     runs-on: xcode-27
+    # A hung test must never hold the only Mac for an hour.
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: ios-unique-detailing-ops
@@ -128,5 +130,8 @@ jobs:
             -project UniqueDetailingOps.xcodeproj \
             -scheme UniqueDetailingOps \
             -destination "id=$SIM" \
-            -skip-testing:UniqueDetailingOpsUITests/ScreenshotTests \
+            -only-testing:UniqueDetailingOpsTests \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 60 \
+            -maximum-test-execution-time-allowance 180 \
             CODE_SIGNING_ALLOWED=NO

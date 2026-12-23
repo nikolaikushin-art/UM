@@ -1,0 +1,67 @@
+name: Nightly database backup
+
+# Every night the studio database is copied into a Neon branch named
+# backup-YYYY-MM-DD (a point-in-time copy inside the same Neon project, no
+# extra compute). The newest 5 copies are kept, older ones are deleted.
+# Nothing leaves Neon: client data never lands in GitHub logs or artifacts,
+# which matters because this repository is public.
+#
+# Restore: console.neon.tech → project → Branches → backup-… → "Restore"
+# onto production, or point the sync Function at the backup branch.
+
+on:
+  schedule:
+    - cron: "17 1 * * *" # 01:17 UTC = 03:17 in Klaipėda (winter)
+  workflow_dispatch:
+
+concurrency: backup-db
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      PROJECT: polished-snow-96642675
+      SOURCE: production
+      KEEP: "5"
+    steps:
+      - name: Copy production into a dated branch
+        run: |
+          set -euo pipefail
+          [ -n "$NEON_API_KEY" ] || { echo "::error::Add the NEON_API_KEY repository secret"; exit 1; }
+          API="https://console.neon.tech/api/v2/projects/$PROJECT"
+          call() { curl -fsS -H "Authorization: Bearer $NEON_API_KEY" -H "Accept: application/json" "$@"; }
+
+          branches=$(call "$API/branches")
+          parent=$(echo "$branches" | jq -r --arg n "$SOURCE" '.branches[] | select(.name == $n) | .id')
+          [ -n "$parent" ] || { echo "::error::Branch $SOURCE not found"; exit 1; }
+
+          name="backup-$(date -u +%F)"
+          if echo "$branches" | jq -e --arg n "$name" '.branches[] | select(.name == $n)' >/dev/null; then
+            echo "$name already exists"
+          else
+            # Neon runs one operation at a time per project; retry while busy.
+            for attempt in 1 2 3 4 5 6; do
+              if call -X POST "$API/branches" -H "Content-Type: application/json" \
+                   -d "{\"branch\":{\"parent_id\":\"$parent\",\"name\":\"$name\"}}" >/dev/null; then
+                echo "created $name"; break
+              fi
+              [ "$attempt" = 6 ] && { echo "::error::Could not create $name"; exit 1; }
+              sleep 20
+            done
+          fi
+
+          # Keep the newest $KEEP backups.
+          sleep 10
+          call "$API/branches" \
+            | jq -r '.branches[] | select(.name | startswith("backup-")) | "\(.name) \(.id)"' \
+            | sort -r | tail -n +"$((KEEP + 1))" \
+            | while read -r old id; do
+                call -X DELETE "$API/branches/$id" >/dev/null && echo "deleted $old" || echo "::warning::could not delete $old"
+                sleep 5
+              done
+
+          {
+            echo "### Database backup"
+            echo "Copy: \`$name\` (project $PROJECT). Kept: newest $KEEP."
+          } >> "$GITHUB_STEP_SUMMARY"
