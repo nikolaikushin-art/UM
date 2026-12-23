@@ -213,6 +213,16 @@ check("a day is closed only once", (await rejectedHeader(r)) === 1);
   check("a deactivated person's token stops working", gone.headers.get("x-user-session") === "invalid");
   const forged = await fetch(`${endpoint}?select=collection,id&studio=eq.${hash(S)}&rev=gt.0&limit=5`, { headers: as(desk.body!.token.replace(/.$/, (last) => (last === "x" ? "y" : "x"))) });
   check("a forged token is not accepted", forged.headers.get("x-user-session") === "invalid");
+  // Every spelling of the last signature character except the issued one is refused.
+  const issued = desk.body!.token;
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  let respelled = 0;
+  for (const letter of alphabet.slice(0, 16)) {
+    if (letter === issued.slice(-1)) continue;
+    const r2 = await fetch(`${endpoint}?select=collection,id&studio=eq.${hash(S)}&rev=gt.0&limit=1`, { headers: as(issued.slice(0, -1) + letter) });
+    if (r2.headers.get("x-user-session") !== "invalid") respelled += 1;
+  }
+  check("no other spelling of a signature is accepted", respelled === 0, String(respelled));
   const otherStudio = newKey();
   const cross = await fetch(`${endpoint}?select=collection,id&studio=eq.${hash(otherStudio)}&rev=gt.0&limit=5`, { headers: { ...headers(otherStudio), "x-user-token": desk.body!.token } });
   check("a token does not open another studio", cross.headers.get("x-user-session") === "invalid");
