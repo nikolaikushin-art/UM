@@ -96,5 +96,7 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     implementation(libs.koin.androidx.compose)
+    implementation(libs.zxing.core)
+    implementation(libs.gms.code.scanner)
     debugImplementation(libs.androidx.ui.tooling)
 }

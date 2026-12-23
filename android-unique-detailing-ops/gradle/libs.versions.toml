@@ -12,6 +12,8 @@ ktor = "3.4.1"
 coil = "3.4.0"
 koin = "4.1.1"
 junit = "4.13.2"
+zxing = "3.5.3"
+codeScanner = "16.1.0"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -36,6 +38,9 @@ ktor-serialization-json = { group = "io.ktor", name = "ktor-serialization-kotlin
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
 koin-androidx-compose = { group = "io.insert-koin", name = "koin-androidx-compose", version.ref = "koin" }
+
+zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
+gms-code-scanner = { group = "com.google.android.gms", name = "play-services-code-scanner", version.ref = "codeScanner" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

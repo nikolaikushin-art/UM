@@ -638,6 +638,7 @@ fun VehicleThumb(
     width: Dp = 92.dp,
     height: Dp = 118.dp,
     plate: String? = null,
+    photo: java.io.File? = null,
 ) {
     Box(
         modifier
@@ -647,8 +648,16 @@ fun VehicleThumb(
             .background(Brush.linearGradient(assetTint(assetName))),
         contentAlignment = Alignment.Center,
     ) {
-        // No stock or generated car pictures — a neutral mark only.
-        run {
+        // The order's own photo when one was taken; otherwise a neutral mark
+        // (no stock or generated car pictures).
+        if (photo != null) {
+            coil3.compose.AsyncImage(
+                model = photo,
+                contentDescription = null,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.matchParentSize(),
+            )
+        } else run {
             Icon(
                 Icons.Filled.DirectionsCar,
                 contentDescription = null,

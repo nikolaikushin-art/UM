@@ -18,13 +18,13 @@ enum Theme {
     static let surfaceElevated = dynamic(dark: 0x1F1F24, light: 0xEBEBF0)
     static let textPrimary = dynamic(dark: 0xF5F5F0, light: 0x101014)
     static let textSecondary = dynamic(dark: 0xA1A1A8, light: 0x5A5A62)
-    static let textTertiary = dynamic(dark: 0x7C7C84, light: 0x7A7A82)
-    static let accent = dynamic(dark: 0xF10D43, light: 0xD90B3C)
+    static let textTertiary = dynamic(dark: 0x8A8A92, light: 0x66666E)
+    static let accent = dynamic(dark: 0xF10D43, light: 0xC60A37)
     static let divider = dynamic(dark: 0x2A2A2E, light: 0xDDDDE2)
-    static let success = dynamic(dark: 0x2E9E5B, light: 0x1C7D44)
-    static let warning = dynamic(dark: 0xD98324, light: 0xA85E0C)
+    static let success = dynamic(dark: 0x2E9E5B, light: 0x18723E)
+    static let warning = dynamic(dark: 0xD98324, light: 0x965409)
     /// Informational accent for neutral system states.
-    static let info = dynamic(dark: 0x3D7EC4, light: 0x1F5FA8)
+    static let info = dynamic(dark: 0x4F8FD6, light: 0x1F5FA8)
 
     // MARK: Metrics
 

@@ -24,7 +24,7 @@ import {
   Segmented,
   StatBlock,
   StatusBadge,
-  VehicleThumb,
+  VehicleThumb, coverPhoto,
   inputClass,
 } from "@/components/brand";
 import { Screen } from "@/components/Shell";
@@ -222,7 +222,7 @@ export function Today({
               >
                 <BrandCard className="card-hover h-full">
                   <div className="flex gap-3">
-                    <VehicleThumb assetName={job.assetName} plate={job.plate} />
+                    <VehicleThumb assetName={job.assetName} plate={job.plate} photo={coverPhoto(job)} />
                     <div className="flex min-w-0 flex-1 flex-col gap-2">
                       <div className="flex items-start gap-2">
                         <div className="min-w-0 flex-1">

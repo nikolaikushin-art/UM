@@ -9,6 +9,8 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.QrCode
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Text
@@ -18,8 +20,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,6 +38,8 @@ import com.rork.uniquedetailingopsandroid.ui.components.BrandCard
 import com.rork.uniquedetailingopsandroid.ui.components.DetailScreen
 import com.rork.uniquedetailingopsandroid.ui.components.InfoRow
 import com.rork.uniquedetailingopsandroid.ui.components.InlineErrorBanner
+import com.rork.uniquedetailingopsandroid.ui.components.PairingQRCode
+import com.rork.uniquedetailingopsandroid.ui.components.scanPairingQR
 import com.rork.uniquedetailingopsandroid.ui.components.PrimaryButton
 import com.rork.uniquedetailingopsandroid.ui.components.SecondaryButton
 import com.rork.uniquedetailingopsandroid.ui.components.SectionHeader
@@ -54,26 +58,45 @@ fun syncPhaseTitle(status: SyncStatus): String = when (status.phase) {
 fun JoinWithCode(store: AppStore) {
     var code by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    fun join(text: String) {
+        val config = Pairing.decode(text)
+        if (config == null) {
+            error = L10n.t("Neteisingas susiejimo kodas.", "Invalid pairing code.", "Неверный код подключения.")
+        } else {
+            error = null
+            store.joinStudio(config)
+        }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         error?.let { InlineErrorBanner(it) }
+        PrimaryButton(
+            title = L10n.t("Nuskenuoti QR kodą", "Scan QR code", "Сканировать QR-код"),
+            icon = Icons.Filled.QrCodeScanner,
+        ) {
+            scanPairingQR(
+                context,
+                onCode = { join(it) },
+                onError = {
+                    error = L10n.t(
+                        "QR kodas nenuskaitytas. Bandykite dar kartą arba įklijuokite kodą.",
+                        "The QR code wasn't read. Try again or paste the code.",
+                        "QR-код не считан. Попробуйте ещё раз или вставьте код.",
+                    )
+                },
+            )
+        }
         BrandField(
             label = L10n.t("Susiejimo kodas", "Pairing code", "Код подключения"),
             value = code,
             placeholder = "UMW1.…",
             minLines = 3,
         ) { code = it }
-        PrimaryButton(
-            title = L10n.t("Prisijungti prie studijos", "Join the studio", "Подключиться к студии"),
+        SecondaryButton(
+            L10n.t("Prisijungti su įklijuotu kodu", "Join with the pasted code", "Подключиться по вставленному коду"),
             icon = Icons.Filled.Link,
-            enabled = code.isNotBlank(),
         ) {
-            val config = Pairing.decode(code)
-            if (config == null) {
-                error = L10n.t("Neteisingas susiejimo kodas.", "Invalid pairing code.", "Неверный код подключения.")
-            } else {
-                error = null
-                store.joinStudio(config)
-            }
+            if (code.isNotBlank()) join(code)
         }
         Text(
             text = L10n.t(
@@ -99,6 +122,7 @@ fun SyncPage(store: AppStore, state: StudioState, onBack: () -> Unit) {
     var studioKey by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var copied by remember { mutableStateOf(false) }
+    var showsQR by remember { mutableStateOf(false) }
 
     DetailScreen(
         title = L10n.t("Sinchronizavimas", "Sync between devices", "Синхронизация"),
@@ -147,14 +171,18 @@ fun SyncPage(store: AppStore, state: StudioState, onBack: () -> Unit) {
                         SectionHeader(L10n.t("Prijungti kitą įrenginį", "Connect another device", "Подключить другое устройство"))
                         Text(
                             text = L10n.t(
-                                "Nukopijuokite kodą ir įklijuokite jį naujame įrenginyje: pirmame programos ekrane pasirinkite „Prisijungti prie esamos studijos“. Kodą laikykite paslaptyje — jis atveria studijos duomenis.",
-                                "Copy the code and paste it on the new device: on the app's first screen choose “Join an existing studio”. Keep the code secret — it unlocks the studio's data.",
-                                "Скопируйте код и вставьте его на новом устройстве: на первом экране приложения выберите «Подключиться к существующей студии». Храните код в секрете — он открывает данные студии.",
+                                "Naujame telefone nuskenuokite QR kodą (pirmame ekrane — „Prisijungti prie esamos studijos“ → „Nuskenuoti QR kodą“) arba nukopijuokite ir įklijuokite kodą. Laikykite jį paslaptyje — jis atveria studijos duomenis.",
+                                "On the new phone scan the QR code (first screen → “Join an existing studio” → “Scan QR code”), or copy and paste the code. Keep it secret — it unlocks the studio's data.",
+                                "На новом телефоне отсканируйте QR-код (первый экран → «Подключиться к существующей студии» → «Сканировать QR-код») или скопируйте и вставьте код. Храните его в секрете — он открывает данные студии.",
                             ),
                             fontSize = 13.sp,
                             color = Brand.colors.textSecondary,
                         )
-                        Text(text = Pairing.encode(current), fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = Brand.colors.textSecondary)
+                        if (showsQR) PairingQRCode(Pairing.encode(current))
+                        SecondaryButton(
+                            if (showsQR) L10n.t("Slėpti QR kodą", "Hide QR code", "Скрыть QR-код") else L10n.t("Rodyti QR kodą", "Show QR code", "Показать QR-код"),
+                            icon = Icons.Filled.QrCode,
+                        ) { showsQR = !showsQR }
                         PrimaryButton(
                             title = if (copied) L10n.t("Nukopijuota", "Copied", "Скопировано") else L10n.t("Kopijuoti susiejimo kodą", "Copy pairing code", "Скопировать код подключения"),
                             icon = Icons.Filled.ContentCopy,

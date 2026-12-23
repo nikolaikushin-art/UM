@@ -1,4 +1,4 @@
-import { CheckCircle2, Cloud, CloudOff, Copy, KeyRound, Link2, RefreshCw, Server, Unplug } from "lucide-react";
+import { CheckCircle2, Cloud, CloudOff, Copy, KeyRound, Link2, QrCode, RefreshCw, Server, Unplug } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -12,6 +12,7 @@ import {
   SuccessBanner,
   inputClass,
 } from "@/components/brand";
+import { PairingQR } from "@/components/PairingQR";
 import { DetailScreen } from "@/components/Shell";
 import { L10n, roleCan } from "@/lib/domain";
 import * as fmt from "@/lib/format";
@@ -117,6 +118,8 @@ export function SyncPage({ onBack }: { onBack: () => void }) {
     await store.connectSync(next);
   };
 
+  const [showsQR, setShowsQR] = useState(false);
+
   const copyCode = async () => {
     if (!config) return;
     try {
@@ -178,14 +181,20 @@ export function SyncPage({ onBack }: { onBack: () => void }) {
                   <SectionHeader title={L10n.t("Prijungti kitą įrenginį", "Connect another device", "Подключить другое устройство")} />
                   <p className="text-[13px] text-ink-secondary">
                     {L10n.t(
-                      "Nukopijuokite kodą ir įklijuokite jį naujame įrenginyje: pirmame programos ekrane pasirinkite „Prisijungti prie esamos studijos“. Kodą laikykite paslaptyje — jis atveria studijos duomenis.",
-                      "Copy the code and paste it on the new device: on the app's first screen choose “Join an existing studio”. Keep the code secret — it unlocks the studio's data.",
-                      "Скопируйте код и вставьте его на новом устройстве: на первом экране приложения выберите «Подключиться к существующей студии». Храните код в секрете — он открывает данные студии.",
+                      "Naujame telefone nuskenuokite QR kodą (pirmame ekrane — „Prisijungti prie esamos studijos“ → „Nuskenuoti QR kodą“) arba nukopijuokite ir įklijuokite kodą. Laikykite jį paslaptyje — jis atveria studijos duomenis.",
+                      "On the new phone scan the QR code (first screen → “Join an existing studio” → “Scan QR code”), or copy and paste the code. Keep it secret — it unlocks the studio's data.",
+                      "На новом телефоне отсканируйте QR-код (первый экран → «Подключиться к существующей студии» → «Сканировать QR-код») или скопируйте и вставьте код. Храните его в секрете — он открывает данные студии.",
                     )}
                   </p>
-                  <code className="block break-all rounded-control border border-divider bg-canvas p-3 font-mono text-[11px] text-ink-secondary">
-                    {encodePairingCode(config)}
-                  </code>
+                  {showsQR ? <PairingQR text={encodePairingCode(config)} /> : null}
+                  <SecondaryButton onClick={() => setShowsQR((v) => !v)}>
+                    <span className="flex items-center gap-2">
+                      <QrCode size={16} />
+                      {showsQR
+                        ? L10n.t("Slėpti QR kodą", "Hide QR code", "Скрыть QR-код")
+                        : L10n.t("Rodyti QR kodą", "Show QR code", "Показать QR-код")}
+                    </span>
+                  </SecondaryButton>
                   {copied ? <SuccessBanner message={L10n.t("Nukopijuota", "Copied", "Скопировано")} /> : null}
                   <PrimaryButton icon={Copy} onClick={copyCode}>
                     {L10n.t("Kopijuoti susiejimo kodą", "Copy pairing code", "Скопировать код подключения")}

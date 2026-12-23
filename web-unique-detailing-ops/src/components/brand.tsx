@@ -462,9 +462,12 @@ export function VehicleThumb({
   plate,
   className,
   size = "md",
+  photo,
 }: {
   assetName: string;
   plate?: string;
+  /** The order's own photo (data URL), shown instead of the neutral mark. */
+  photo?: string;
   className?: string;
   size?: "sm" | "md" | "lg";
 }) {
@@ -482,7 +485,10 @@ export function VehicleThumb({
         className,
       )}
     >
-      <div className="absolute inset-0 flex items-center justify-center">
+      {photo ? (
+        <img src={photo} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+      ) : null}
+      <div className={cn("absolute inset-0 flex items-center justify-center", photo && "hidden")}>
         <Car
           size={size === "sm" ? 20 : size === "lg" ? 40 : 28}
           strokeWidth={1.4}
@@ -738,4 +744,11 @@ export function SkeletonCard({ lines = 3 }: { lines?: number }) {
       ))}
     </div>
   );
+}
+
+/** The order's picture for lists: the newest "after" photo, else the newest. */
+export function coverPhoto(job: { photos?: { stage: string; data: string; date: string }[] }): string | undefined {
+  const photos = job.photos ?? [];
+  const newest = (list: typeof photos) => [...list].sort((a, b) => b.date.localeCompare(a.date))[0];
+  return (newest(photos.filter((p) => p.stage === "after")) ?? newest(photos))?.data;
 }

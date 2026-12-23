@@ -170,13 +170,13 @@ fun TodayScreen(
                         Modifier.weight(0.58f),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        TodayWork(state, myJobs, showsMoney, onOpenJob)
+                        TodayWork(store, state, myJobs, showsMoney, onOpenJob)
                     }
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     TodaySummary(store, state, todayJobs, showsMoney, onOpenJob)
-                    TodayWork(state, myJobs, showsMoney, onOpenJob)
+                    TodayWork(store, state, myJobs, showsMoney, onOpenJob)
                 }
             }
         }
@@ -212,6 +212,7 @@ private fun TodaySummary(
 /** The day's work itself. */
 @Composable
 private fun TodayWork(
+    store: AppStore,
     state: StudioState,
     myJobs: List<Job>,
     showsMoney: Boolean,
@@ -236,7 +237,7 @@ private fun TodayWork(
         }
     } else {
         myJobs.forEach { job ->
-            JobCard(job = job, showsPrice = showsMoney, place = Zones.placeLabel(state.zones, state.bays, job)) { onOpenJob(job.id) }
+            JobCard(job = job, photo = store.coverPhoto(job), showsPrice = showsMoney, place = Zones.placeLabel(state.zones, state.bays, job)) { onOpenJob(job.id) }
         }
     }
 }
@@ -246,10 +247,10 @@ private fun TodayWork(
  * progress and status. Masters see the card without money.
  */
 @Composable
-fun JobCard(job: Job, showsPrice: Boolean, place: String = "", onClick: () -> Unit) {
+fun JobCard(job: Job, showsPrice: Boolean, place: String = "", photo: java.io.File? = null, onClick: () -> Unit) {
     BrandCard(onClick = onClick) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            VehicleThumb(assetName = job.assetName, plate = job.plate)
+            VehicleThumb(assetName = job.assetName, plate = job.plate, photo = photo)
             Column(
                 Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(8.dp),

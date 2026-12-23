@@ -61,12 +61,12 @@ private val DarkBrand = BrandColors(
     surfaceElevated = Color(0xFF1F1F24),
     textPrimary = Color(0xFFF5F5F0),
     textSecondary = Color(0xFFA1A1A8),
-    textTertiary = Color(0xFF7C7C84),
+    textTertiary = Color(0xFF8A8A92),
     accent = Color(0xFFF10D43),
     divider = Color(0xFF2A2A2E),
     success = Color(0xFF2E9E5B),
     warning = Color(0xFFD98324),
-    info = Color(0xFF3D7EC4),
+    info = Color(0xFF4F8FD6),
 )
 
 /** Light is separately designed: accents darken so contrast holds on white. */
@@ -77,11 +77,11 @@ private val LightBrand = BrandColors(
     surfaceElevated = Color(0xFFEBEBF0),
     textPrimary = Color(0xFF101014),
     textSecondary = Color(0xFF5A5A62),
-    textTertiary = Color(0xFF7A7A82),
-    accent = Color(0xFFD90B3C),
+    textTertiary = Color(0xFF66666E),
+    accent = Color(0xFFC60A37),
     divider = Color(0xFFDDDDE2),
-    success = Color(0xFF1C7D44),
-    warning = Color(0xFFA85E0C),
+    success = Color(0xFF18723E),
+    warning = Color(0xFF965409),
     info = Color(0xFF1F5FA8),
 )
 
