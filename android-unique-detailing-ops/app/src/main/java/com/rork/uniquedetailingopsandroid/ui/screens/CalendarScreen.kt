@@ -1,6 +1,7 @@
 package com.rork.uniquedetailingopsandroid.ui.screens
 
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -157,7 +158,7 @@ fun BookingCalendar(store: AppStore, state: StudioState, onOpenJob: (String) -> 
     val weekDays = CalendarLogic.days(CalendarLogic.startOfWeek(anchor), 7)
     val title = when (mode) {
         // Short on purpose: the day strip and list headers already spell the date out.
-        CalendarMode.DAY -> Fmt.longDate(anchor)
+        CalendarMode.DAY -> java.text.SimpleDateFormat("MMM d, EEE", java.util.Locale.forLanguageTag(L10n.language.localeTag)).format(java.util.Date(anchor))
         CalendarMode.WEEK -> "${shortDay(weekDays.first())} – ${shortDay(weekDays.last())}"
         CalendarMode.AGENDA -> "${shortDay(anchor)} – ${shortDay(CalendarLogic.addDays(anchor, 13))}"
         CalendarMode.MONTH -> java.text.SimpleDateFormat("LLLL yyyy", java.util.Locale.forLanguageTag(L10n.language.localeTag)).format(java.util.Date(anchor))
@@ -169,17 +170,23 @@ fun BookingCalendar(store: AppStore, state: StudioState, onOpenJob: (String) -> 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     NavIcon(left = true) { shift(-1) }
-                    Text(
-                        text = L10n.t("Šiandien", "Today", "Сегодня"),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Brand.colors.textPrimary,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(Metrics.controlRadius))
+                    // "Today" as a round button: on a small phone the range
+                    // title needs the width more than the word does.
+                    Box(
+                        Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
                             .background(Brand.colors.canvas)
-                            .pressable { anchor = Fmt.startOfDay(System.currentTimeMillis()) }
-                            .padding(horizontal = 12.dp, vertical = 9.dp),
-                    )
+                            .pressable { anchor = Fmt.startOfDay(System.currentTimeMillis()) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            androidx.compose.material.icons.Icons.Filled.Today,
+                            contentDescription = L10n.t("Šiandien", "Today", "Сегодня"),
+                            tint = Brand.colors.textPrimary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
                     NavIcon(left = false) { shift(1) }
                     Text(
                         text = title,

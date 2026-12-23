@@ -54,8 +54,11 @@ export function issueToken(studio: string, person: Person, now = Date.now()): { 
 export function readToken(token: string, studio: string, now = Date.now()): { staffId: string; email: string } | null {
   const [payload, signature] = token.split(".");
   if (!payload || !signature || token.length > 2000) return null;
-  const expected = createHmac("sha256", secret()).update(payload).digest();
-  const given = Buffer.from(signature, "base64url");
+  // Compare the exact text: base64url leaves spare bits in the last
+  // character, so decoding first would accept several spellings of one
+  // signature. Only the canonical one is valid.
+  const expected = Buffer.from(b64url(createHmac("sha256", secret()).update(payload).digest()));
+  const given = Buffer.from(signature);
   if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
   try {
     const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { s?: string; i?: string; e?: string; exp?: number };
