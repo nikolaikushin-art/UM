@@ -24,8 +24,9 @@ jobs:
     env:
       NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
       SYNC_APP_KEY: ${{ secrets.SYNC_APP_KEY }}
-      # Only signed-in people sync; a studio key alone opens nothing.
-      SYNC_REQUIRE_USER: "1"
+      # Only signed-in people sync; a studio key alone opens nothing. Switched
+      # on by the script after the live end-to-end checks have passed.
+      STRICT_AFTER_CHECKS: "1"
       NEON_PROJECT_ID: polished-snow-96642675
       NEON_BRANCH: production
     steps:

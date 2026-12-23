@@ -32,6 +32,11 @@ fi
 SYNC_APP_KEY="$(grep '^SYNC_APP_KEY=' "$ENV_FILE" | tail -1 | cut -d= -f2-)"
 export SYNC_APP_KEY
 
+# neon.ts reads SYNC_REQUIRE_USER from this process: keep it off for the first
+# deploy, because the end-to-end checks below run without a sign-in.
+STRICT="${STRICT_AFTER_CHECKS:-${SYNC_REQUIRE_USER:-}}"
+unset SYNC_REQUIRE_USER
+
 say "Deploying neon.ts to project $PROJECT_ID, branch $BRANCH"
 neon deploy --project-id "$PROJECT_ID" --branch "$BRANCH" --env "$ENV_FILE" --wait
 
@@ -52,11 +57,11 @@ npm run --silent test:sync
 
 # Strict mode (SYNC_REQUIRE_USER=1): only signed-in people sync. The checks
 # above run without a sign-in, so strict mode is switched on after them.
-if [ "${SYNC_REQUIRE_USER:-}" = "1" ]; then
+if [ "$STRICT" = "1" ]; then
   say "Switching strict mode on (sign-in required)"
   grep -v '^SYNC_REQUIRE_USER=' "$ENV_FILE" > "$ENV_FILE.tmp" || true
   echo "SYNC_REQUIRE_USER=1" >> "$ENV_FILE.tmp"
-  neon deploy --project-id "$PROJECT_ID" --branch "$BRANCH" --env "$ENV_FILE.tmp" --wait
+  SYNC_REQUIRE_USER=1 neon deploy --project-id "$PROJECT_ID" --branch "$BRANCH" --env "$ENV_FILE.tmp" --wait
   rm -f "$ENV_FILE.tmp"
   for i in $(seq 1 30); do
     if curl -fsS "$SYNC_URL/health" >/dev/null 2>&1; then break; fi
