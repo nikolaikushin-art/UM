@@ -100,6 +100,8 @@ class AppStore(application: Application) : AndroidViewModel(application) {
     private val json get() = store.jsonInstance
     private val codec = WireCodec(store)
     private val sync = SyncEngine(store, viewModelScope)
+    /** Client pages: photo reports, warranty certificates, gift cards (server-side). */
+    val publicLinks = PublicLinks { sync.config to sync.userToken }
     val syncStatus: StateFlow<SyncStatus> = sync.status
     private val _syncConfig = MutableStateFlow(sync.config)
     val syncConfig: StateFlow<SyncConfig?> = _syncConfig.asStateFlow()

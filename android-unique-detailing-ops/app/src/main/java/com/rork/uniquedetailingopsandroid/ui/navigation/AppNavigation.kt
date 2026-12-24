@@ -31,6 +31,7 @@ import com.rork.uniquedetailingopsandroid.data.L10n
 import com.rork.uniquedetailingopsandroid.data.NotificationKind
 import com.rork.uniquedetailingopsandroid.data.SenisCore
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.delay
@@ -179,6 +180,8 @@ private fun SignedInShell(
         val needs = when (route) {
             StudioRoute.INVENTORY -> Permission.INVENTORY_READ
             StudioRoute.PRICES, StudioRoute.OFFERS -> Permission.PRICES_READ
+            StudioRoute.ONLINE -> Permission.ORDERS_READ
+            StudioRoute.GIFTS -> Permission.PAYMENTS_CREATE
             StudioRoute.REQUISITES, StudioRoute.STAFF, StudioRoute.PERMISSIONS -> Permission.STAFF_MANAGE
             StudioRoute.REPORTS -> Permission.REPORTS_READ
             StudioRoute.PAYMENTS -> Permission.PAYMENTS_READ
@@ -191,6 +194,30 @@ private fun SignedInShell(
         tab = AppTab.STUDIO
         detail = if (route == StudioRoute.STAFF) Detail.StaffManagement else Detail.Studio(route)
         true
+    }
+
+    // Launcher shortcuts: installed for the signed-in role and language, run
+    // once the person is in (not over the lock screen).
+    LaunchedEffect(state.account?.role, state.settings.language) {
+        com.rork.uniquedetailingopsandroid.ui.components.installLauncherShortcuts(androidContext, state.account?.role)
+    }
+    val quick by com.rork.uniquedetailingopsandroid.QuickLaunch.pending.collectAsState()
+    LaunchedEffect(quick, state.account?.id, state.isLocked) {
+        val action = quick ?: return@LaunchedEffect
+        if (state.account == null || state.isLocked) return@LaunchedEffect
+        com.rork.uniquedetailingopsandroid.QuickLaunch.pending.value = null
+        when (action) {
+            "new" -> if (state.account.role != com.rork.uniquedetailingopsandroid.data.StaffRole.MASTER) {
+                detail = null; tab = AppTab.TODAY; isCreatingOrder = true
+            }
+            "today" -> { detail = null; tab = AppTab.TODAY }
+            "orders" -> { detail = null; tab = AppTab.ORDERS }
+            "share" -> {
+                val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(android.content.Intent.EXTRA_TEXT, com.rork.uniquedetailingopsandroid.data.PublicLinks.BOOKING_URL)
+                runCatching { androidContext.startActivity(android.content.Intent.createChooser(send, null)) }
+            }
+        }
     }
 
     // A section the role cannot see must never stay selected after a role change.

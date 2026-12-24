@@ -274,3 +274,44 @@
 /* Assistant button sits above the mobile tab bar; on desktop there is none. */
 :root { --assistant-offset: 84px; }
 @media (min-width: 1024px) { :root { --assistant-offset: 24px; } }
+
+/* Client pages always wear the studio's dark palette, whatever theme the
+   visitor's device prefers. */
+@media screen {
+  .public-page {
+    --canvas: 10 10 11;
+    --surface: 23 23 27;
+    --surface-elevated: 31 31 36;
+    --text-primary: 245 245 240;
+    --text-secondary: 161 161 168;
+    --text-tertiary: 138 138 146;
+    --accent: 241 13 67;
+    --divider: 42 42 46;
+    --success: 46 158 91;
+    --warning: 217 131 36;
+    --info: 79 143 214;
+    color-scheme: dark;
+  }
+  .public-page .light-only { display: none !important; }
+  .public-page .dark-only { display: block !important; }
+}
+
+/* Client pages print as clean documents (certificate, gift card → Save as PDF). */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  .public-page {
+    --canvas: 255 255 255;
+    --surface: 255 255 255;
+    --surface-elevated: 244 244 246;
+    --text-primary: 16 16 20;
+    --text-secondary: 70 70 78;
+    --text-tertiary: 102 102 110;
+    --accent: 198 10 55;
+    --divider: 221 221 226;
+    background: #fff !important;
+    color: #101014 !important;
+  }
+  .public-page .dark-only { display: none !important; }
+  .public-page .light-only { display: block !important; }
+  .certificate-sheet { break-inside: avoid; }
+}

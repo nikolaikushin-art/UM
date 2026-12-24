@@ -30,6 +30,7 @@ import { MIGRATION_SQL } from "./migration.ts";
 import { assistant } from "./assistant.ts";
 import { checkIntegrity, touch } from "./integrity.ts";
 import { mergeJob } from "./merge.ts";
+import { PUBLIC_SQL, publicRoute } from "./public.ts";
 import { deniedCollections, issueToken, personOf, requireUser, signIn, writeRefusal, type Person } from "./access.ts";
 
 const databaseUrl = process.env.DATABASE_URL;
@@ -86,6 +87,7 @@ const ensureSchema = (): Promise<void> => {
     try {
       await client.query("select pg_advisory_lock(84212001)");
       await client.query(MIGRATION_SQL);
+      await client.query(PUBLIC_SQL);
       // Fill the studio once (admin login + price list); never overwrites.
       await client.query(
         `insert into sync_records (studio, collection, id, data, deleted, client_ts, device)
@@ -338,6 +340,31 @@ export default {
       } catch (error) {
         console.error("refresh error", error);
         return fail(500, "refresh failed");
+      }
+    }
+
+    // The studio's public pages (booking, client reports, certificates, gift
+    // cards) and the staff calls that publish them — see public.ts.
+    if (url.pathname.startsWith("/public/")) {
+      try {
+        await ensureSchema();
+        return await publicRoute(request, url, {
+          pool,
+          json,
+          publicStudio: process.env.PUBLIC_STUDIO_ID || STUDIO_ID,
+          staff: async (incoming) => {
+            if (!appKeyMatches(incoming)) return fail(401, "invalid apikey");
+            const studio = studioOf(incoming);
+            if (!studio) return fail(401, "missing or short x-studio-key");
+            const token = (incoming.headers.get("x-user-token") ?? "").trim();
+            const person = token ? await personOf(pool, studio, token) : null;
+            if (!person) return fail(401, "sign in again");
+            return { studio, person };
+          },
+        });
+      } catch (error) {
+        console.error("public route error", error);
+        return fail(500, "request failed");
       }
     }
 

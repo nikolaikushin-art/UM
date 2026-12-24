@@ -55,6 +55,15 @@ curl -fsS "$SYNC_URL/health"; echo
 say "End-to-end checks against the live API"
 npm run --silent test:sync
 
+# Client pages, read-only (never books on the live studio): the studio card
+# lists services and the availability endpoint answers.
+say "Checking the public client pages API"
+STUDIO_JSON="$(curl -fsS "$SYNC_URL/public/studio")"
+echo "$STUDIO_JSON" | grep -q '"services":\[{' || { echo "public studio card has no services" >&2; exit 1; }
+FIRST_SERVICE="$(echo "$STUDIO_JSON" | sed -n 's/.*"services":\[{"id":"\([^"]*\)".*/\1/p')"
+curl -fsS "$SYNC_URL/public/availability?service=$FIRST_SERVICE&date=$(date -u -d '+3 days' +%F)" | grep -q '"slots":' \
+  || { echo "public availability does not answer" >&2; exit 1; }
+
 # Strict mode (SYNC_REQUIRE_USER=1): only signed-in people sync. The checks
 # above run without a sign-in, so strict mode is switched on after them.
 if [ "$STRICT" = "1" ]; then

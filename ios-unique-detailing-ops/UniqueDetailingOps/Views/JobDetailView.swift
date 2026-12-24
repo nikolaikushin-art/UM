@@ -55,6 +55,11 @@ struct JobDetailView: View {
                             photosCard(job)
                         }
 
+                        // Report page and warranty certificate for the client.
+                        if (job.status == .ready || job.status == .done || !job.photos.isEmpty), PublicLinks.available(store.sync) {
+                            ClientLinksCard(job: job)
+                        }
+
                         if canSeeMoney {
                             moneyCard(job)
                         }

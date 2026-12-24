@@ -7,6 +7,8 @@ nonisolated enum StudioDestination: String, Hashable, Sendable {
     case inventory
     case zones
     case offers
+    case onlineBooking
+    case giftCards
     case priceList
     case requisites
     case reports
@@ -109,6 +111,26 @@ nonisolated enum StudioCatalog {
             destination: .offers,
             permission: .pricesRead,
             keywords: [L10n.t("akcija", "offer", "акция"), L10n.t("nuolaida", "discount", "скидка"), L10n.t("kodas", "code", "код"), "promo"]
+        ),
+        StudioSection(
+            id: "onlineBooking",
+            title: L10n.t("Registracija internetu", "Online booking", "Онлайн-запись"),
+            subtitle: L10n.t("Nuoroda, QR, studijos puslapis, užklausos", "Link, QR, studio page, requests", "Ссылка, QR, страница студии, заявки"),
+            symbol: "UMSync",
+            group: .workspace,
+            destination: .onlineBooking,
+            permission: .ordersRead,
+            keywords: [L10n.t("registracija", "booking", "запись"), "online", L10n.t("svetainė", "website", "сайт"), "QR"]
+        ),
+        StudioSection(
+            id: "giftCards",
+            title: L10n.t("Dovanų kuponai", "Gift cards", "Подарочные сертификаты"),
+            subtitle: L10n.t("Pardavimas, likutis, panaudojimas", "Sell, balance, redeem", "Продажа, остаток, погашение"),
+            symbol: "UMPayments",
+            group: .finance,
+            destination: .giftCards,
+            permission: .paymentsCreate,
+            keywords: [L10n.t("kuponas", "gift", "сертификат"), L10n.t("dovana", "present", "подарок")]
         ),
         StudioSection(
             id: "priceList",

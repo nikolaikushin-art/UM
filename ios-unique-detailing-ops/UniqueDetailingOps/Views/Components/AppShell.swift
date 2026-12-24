@@ -114,6 +114,9 @@ final class TabRouter {
     var teamPath = NavigationPath()
     var studioPath = NavigationPath()
 
+    /// Set by the "New order" quick action; Today opens the booking sheet and clears it.
+    var wantsNewOrder = false
+
     /// Order shown in the right-hand panel on wide layouts.
     var taskSelection: UUID?
     /// Stock position shown in the right-hand panel on wide layouts.

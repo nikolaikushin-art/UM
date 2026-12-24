@@ -18,6 +18,7 @@ import {
   X,
   Percent,
 } from "lucide-react";
+import { ClientLinksCard } from "@/components/ClientLinks";
 import { ContactActions } from "@/components/ContactActions";
 import { useState } from "react";
 import { canRefund, deleteJobBlock } from "@/lib/rules";
@@ -421,6 +422,9 @@ export function JobDetail({ jobID, onBack }: { jobID: string; onBack: () => void
               </div>
             </div>
           </BrandCard>
+
+          {/* For the client: photo report and warranty certificate pages */}
+          {job.status === "ready" || job.status === "done" || job.photos.length > 0 ? <ClientLinksCard job={job} /> : null}
 
           {/* Client */}
           <BrandCard>

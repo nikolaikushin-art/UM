@@ -395,6 +395,7 @@ struct ReportsView: View {
                     if let exportError {
                         InlineErrorBanner(message: exportError)
                     }
+                    OwnerPulseCard()
                     revenueCard
                     CashUpCard()
                     ordersCard
