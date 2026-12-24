@@ -10,6 +10,8 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var router = TabRouter()
+    @State private var quickActions = QuickActions.shared
+    @State private var isSharingBooking = false
     /// Measured shell width. Wide layout stays a width decision, so split-screen
     /// and Slide Over are judged by the room actually available, not by device.
     @State private var shellWidth: CGFloat = 0
@@ -71,6 +73,17 @@ struct ContentView: View {
         .onChange(of: store.isSignedIn) { _, isSignedIn in
             if !isSignedIn { router.reset() }
         }
+        // Home Screen quick actions: installed for the signed-in role, run once
+        // the app is open (after Face ID / the code).
+        .task(id: store.account?.id) {
+            QuickActions.install(for: store.isSignedIn ? store.role : nil)
+        }
+        .onChange(of: quickActions.pending, initial: true) { _, _ in performQuickAction() }
+        .onChange(of: isReadyForActions) { _, _ in performQuickAction() }
+        .sheet(isPresented: $isSharingBooking) {
+            ActivitySheet(items: [PublicLinks.bookingURL])
+                .presentationDetents([.medium, .large])
+        }
         .onChange(of: store.account?.id) { _, _ in
             router.reset()
         }
@@ -88,6 +101,27 @@ struct ContentView: View {
         }
         .onReceive(clock) { now in
             store.tick = now
+        }
+    }
+
+    private var isReadyForActions: Bool {
+        store.isSignedIn && !store.isLocked && !store.needsConsent && !store.requiresPasswordChange && !store.needsPasscodeSetup
+    }
+
+    private func performQuickAction() {
+        guard isReadyForActions, let action = quickActions.pending else { return }
+        quickActions.pending = nil
+        switch action {
+        case .newOrder:
+            router.reset()
+            router.wantsNewOrder = true
+        case .today:
+            router.reset()
+        case .orders:
+            router.reset()
+            router.selection = .orders
+        case .shareBooking:
+            isSharingBooking = true
         }
     }
 

@@ -1,3 +1,4 @@
+import { OwnerPulse } from "@/components/OwnerPulse";
 import { GiftCardsPage, OnlineBookingPage } from "@/screens/ClientServices";
 import {
   Activity,
@@ -1028,6 +1029,7 @@ function Reports({ onBack }: { onBack: () => void }) {
 
   return (
     <DetailScreen title={L10n.t("Ataskaitos", "Reports", "Отчёты")} onBack={onBack}>
+      <OwnerPulse />
       <div className="flex flex-col gap-3">
         <BrandCard>
           <div className="flex flex-col gap-3">

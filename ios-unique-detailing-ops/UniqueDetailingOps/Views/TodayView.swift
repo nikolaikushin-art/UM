@@ -95,6 +95,12 @@ struct TodayView: View {
             .sheet(isPresented: $isCreating) {
                 NewOrderSheet()
             }
+            // Home Screen quick action "New order".
+            .onChange(of: router.wantsNewOrder, initial: true) { _, wants in
+                guard wants else { return }
+                router.wantsNewOrder = false
+                if store.role.runsFrontDesk { isCreating = true }
+            }
             // A zone switch at the bottom always shows that zone's floor (Apžvalga).
             .onChange(of: router.zoneFocus) { _, zone in
                 if zone != nil, homeView != .overview { homeView = .overview }

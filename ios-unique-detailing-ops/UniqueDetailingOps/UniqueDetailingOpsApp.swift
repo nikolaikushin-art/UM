@@ -7,6 +7,7 @@ import SwiftUI
 
 @main
 struct UniqueDetailingOpsApp: App {
+    @UIApplicationDelegateAdaptor(QuickActionAppDelegate.self) private var appDelegate
     @State private var store = UniqueDetailingOpsApp.makeStore()
 
     init() {
