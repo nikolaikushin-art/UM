@@ -6,5 +6,10 @@
 	<array>
 		<string>webcredentials:umw-web.vercel.app</string>
 	</array>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)lt.uniquemotorworks.ops</string>
+		<string>$(AppIdentifierPrefix)lt.uniquemotorworks.shared</string>
+	</array>
 </dict>
 </plist>

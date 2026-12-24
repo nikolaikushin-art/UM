@@ -79,6 +79,8 @@ struct ContentView: View {
             QuickActions.install(for: store.isSignedIn ? store.role : nil)
         }
         .onChange(of: quickActions.pending, initial: true) { _, _ in performQuickAction() }
+        // Home / Lock Screen widget: today's cars, revenue and next bookings.
+        .onChange(of: widgetSnapshot, initial: true) { _, snapshot in WidgetBridge.publish(snapshot) }
         .onChange(of: isReadyForActions) { _, _ in performQuickAction() }
         .sheet(isPresented: $isSharingBooking) {
             ActivitySheet(items: [PublicLinks.bookingURL])
@@ -102,6 +104,11 @@ struct ContentView: View {
         .onReceive(clock) { now in
             store.tick = now
         }
+    }
+
+    private var widgetSnapshot: WidgetBridge.Snapshot? {
+        guard store.isSignedIn else { return nil }
+        return WidgetBridge.snapshot(jobs: store.jobs, role: store.role, language: store.settings.language)
     }
 
     private var isReadyForActions: Bool {
