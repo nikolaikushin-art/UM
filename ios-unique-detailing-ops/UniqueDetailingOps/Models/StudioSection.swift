@@ -124,13 +124,13 @@ nonisolated enum StudioCatalog {
         ),
         StudioSection(
             id: "giftCards",
-            title: L10n.t("Dovanų kuponai", "Gift cards", "Подарочные сертификаты"),
-            subtitle: L10n.t("Pardavimas, likutis, panaudojimas", "Sell, balance, redeem", "Продажа, остаток, погашение"),
+            title: L10n.t("Kuponai ir abonementai", "Gift cards & packages", "Сертификаты и абонементы"),
+            subtitle: L10n.t("Dovanų kuponai, vizitų abonementai", "Gift cards, prepaid visit packages", "Подарочные сертификаты, абонементы на визиты"),
             symbol: "UMPayments",
             group: .finance,
             destination: .giftCards,
             permission: .paymentsCreate,
-            keywords: [L10n.t("kuponas", "gift", "сертификат"), L10n.t("dovana", "present", "подарок")]
+            keywords: [L10n.t("kuponas", "gift", "сертификат"), L10n.t("dovana", "present", "подарок"), L10n.t("abonementas", "package", "абонемент")]
         ),
         StudioSection(
             id: "priceList",

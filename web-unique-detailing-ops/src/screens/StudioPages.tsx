@@ -106,7 +106,7 @@ const titles: Record<StudioRoute, string> = live(() => ({
   zones: L10n.t("Zonos ir boksai", "Zones and bays", "Зоны и боксы"),
   offers: L10n.t("Akcijos ir nuolaidos", "Offers and discounts", "Акции и скидки"),
   online: L10n.t("Registracija internetu", "Online booking", "Онлайн-запись"),
-  gifts: L10n.t("Dovanų kuponai", "Gift cards", "Подарочные сертификаты"),
+  gifts: L10n.t("Kuponai ir abonementai", "Gift cards & packages", "Сертификаты и абонементы"),
   requisites: L10n.t("Studijos rekvizitai", "Studio details", "Реквизиты студии"),
   prices: L10n.t("Paslaugų kainoraštis", "Service prices", "Прайс услуг"),
   reports: L10n.t("Ataskaitos", "Reports", "Отчёты"),

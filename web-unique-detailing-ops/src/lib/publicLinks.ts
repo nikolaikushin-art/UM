@@ -19,6 +19,7 @@ export const PUBLIC_SITE = (() => {
 export const reportUrl = (token: string) => `${PUBLIC_SITE}/r/${token}`;
 export const certificateUrl = (token: string) => `${PUBLIC_SITE}/c/${token}`;
 export const giftUrl = (token: string) => `${PUBLIC_SITE}/g/${token}`;
+export const packageUrl = (token: string) => `${PUBLIC_SITE}/p/${token}`;
 export const bookingUrl = () => `${PUBLIC_SITE}/book`;
 
 export type WarrantyProduct = "ceramic" | "ppf" | "wrap" | "tint" | "polish" | "interior";
@@ -60,8 +61,8 @@ export const linkErrorText = (error: unknown): string => {
   if (status === 401) return L10n.t("Prisijunkite iš naujo ir bandykite dar kartą.", "Sign in again and retry.", "Войдите заново и повторите.");
   if (status === 403) return L10n.t("Jūsų rolė to daryti neleidžia.", "Your role doesn't allow this.", "Ваша роль этого не позволяет.");
   if (status === 404) return L10n.t("Užsakymas dar nesinchronizuotas. Palaukite kelias sekundes.", "The order hasn't synced yet. Wait a few seconds.", "Заказ ещё не синхронизирован. Подождите пару секунд.");
-  if (status === 409) return L10n.t("Nepakanka kupono likučio.", "Not enough balance on the gift card.", "Недостаточно средств на сертификате.");
-  if (status === 410) return L10n.t("Kuponas nebegalioja.", "The gift card is no longer valid.", "Сертификат больше не действует.");
+  if (status === 409) return L10n.t("Nepakanka likučio (kupono sumos ar abonemento vizitų).", "Not enough left (gift card balance or package visits).", "Недостаточно остатка (суммы сертификата или визитов абонемента).");
+  if (status === 410) return L10n.t("Kuponas ar abonementas nebegalioja.", "The gift card or package is no longer valid.", "Сертификат или абонемент больше не действует.");
   return L10n.t("Nepavyko. Bandykite dar kartą.", "That didn't work. Try again.", "Не получилось. Попробуйте ещё раз.");
 };
 
@@ -110,11 +111,28 @@ export const createGift = (input: GiftInput) =>
 export const redeemGift = (code: string, amount: number, jobId?: string) =>
   call<{ ok: true; balance: number; code: string }>("/public/redeem", { method: "POST", body: JSON.stringify({ code, amount, jobId }) });
 
+export interface PackageInput {
+  title: string;
+  visits: number;
+  amount: number;
+  client: string;
+  months: number;
+}
+
+export const createPackage = (input: PackageInput) =>
+  call<{ token: string; code: string; visits: number; validUntil: string }>("/public/package", { method: "POST", body: JSON.stringify(input) });
+
+export const markVisit = (code: string, jobId?: string) =>
+  call<{ ok: true; remaining: number; visits: number; code: string; title: string }>("/public/visit", { method: "POST", body: JSON.stringify({ code, jobId }) });
+
+export const packageMessage = (url: string) =>
+  L10n.t(`Jūsų Unique Motorworks abonementas: ${url}`, `Your Unique Motorworks package: ${url}`, `Ваш абонемент Unique Motorworks: ${url}`);
+
 export const revokeLink = (token: string) => call<{ ok: true }>("/public/revoke", { method: "POST", body: JSON.stringify({ token }) });
 
 export interface StoredLink {
   token: string;
-  kind: "report" | "certificate" | "gift";
+  kind: "report" | "certificate" | "gift" | "package";
   ref: string;
   revoked: boolean;
   created_at: string;

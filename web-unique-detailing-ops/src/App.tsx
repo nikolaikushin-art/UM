@@ -15,6 +15,7 @@ const ReportPage = lazy(() => import("./public/ReportPage"));
 const StudioPage = lazy(() => import("./public/StudioPage"));
 const CertificatePage = lazy(() => import("./public/DocumentPages").then((m) => ({ default: m.CertificatePage })));
 const GiftPage = lazy(() => import("./public/DocumentPages").then((m) => ({ default: m.GiftPage })));
+const PackagePage = lazy(() => import("./public/DocumentPages").then((m) => ({ default: m.PackagePage })));
 
 const queryClient = new QueryClient();
 
@@ -39,6 +40,7 @@ const App = () => (
             <Route path="/r/:token" element={<ReportPage />} />
             <Route path="/c/:token" element={<CertificatePage />} />
             <Route path="/g/:token" element={<GiftPage />} />
+            <Route path="/p/:token" element={<PackagePage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           </Suspense>

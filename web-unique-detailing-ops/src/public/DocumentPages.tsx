@@ -1,4 +1,4 @@
-import { CheckCircle2, Download, Gift, ShieldCheck, XCircle } from "lucide-react";
+import { CheckCircle2, Download, Gift, Repeat, ShieldCheck, XCircle } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useParams } from "react-router-dom";
 
@@ -198,6 +198,68 @@ export function GiftPage() {
           {t("Atsisiųsti PDF", "Download PDF", "Скачать PDF")}
         </ActionLink>
         <ActionLink href="/book">{t("Registruotis", "Book now", "Записаться")}</ActionLink>
+      </div>
+    </PublicShell>
+  );
+}
+
+/** A prepaid package: visits left as dots, the code and a QR to show at the desk. */
+export function PackagePage() {
+  const { link, failure } = useLink("package");
+  const language = usePublicPage(link ? link.title : t("Abonementas", "Package", "Абонемент"));
+  if (failure !== null) return <Missing failure={failure} />;
+  if (!link) {
+    return (
+      <PublicShell>
+        <PublicSpinner />
+      </PublicShell>
+    );
+  }
+  const valid = Date.parse(link.validUntil) > Date.now() && link.remaining > 0;
+  return (
+    <PublicShell studio={link.studio}>
+      <Validity valid={valid} until={localDate(link.validUntil, language)} />
+      <Sheet>
+        <div className="flex items-start justify-between gap-4">
+          <BrandMark size="xl" />
+          <Repeat className="text-accent" size={36} aria-hidden />
+        </div>
+        <p className="mt-8 text-[12px] font-semibold uppercase tracking-[0.2em] text-accent">{t("Abonementas", "Package", "Абонемент")}</p>
+        <h1 className="mt-2 text-[28px] font-bold leading-tight tracking-tight sm:text-[34px]">{link.title}</h1>
+        {link.client ? <p className="mt-1 text-[16px] text-ink-secondary">{link.client}</p> : null}
+        <div className="mt-7">
+          <p className="text-[40px] font-bold leading-none tabular-nums">
+            {link.remaining}
+            <span className="text-[20px] font-semibold text-ink-secondary"> / {link.visits}</span>
+          </p>
+          <p className="mt-1 text-[14px] text-ink-secondary">{t("liko vizitų", "visits left", "визитов осталось")}</p>
+          <div className="mt-4 flex flex-wrap gap-2" aria-hidden>
+            {Array.from({ length: link.visits }).map((_, i) => (
+              <span key={i} className={cn("h-4 w-4 rounded-full border-2", i < link.visits - link.remaining ? "border-ink-tertiary bg-ink-tertiary/40" : "border-accent bg-accent")} />
+            ))}
+          </div>
+        </div>
+        <div className="mt-8 flex items-end justify-between gap-6">
+          <div className="space-y-4">
+            <Field label={t("Kodas", "Code", "Код")} value={link.code} mono />
+            <Field label={t("Galioja iki", "Valid until", "Действует до")} value={localDate(link.validUntil, language)} />
+          </div>
+          <div className="w-[104px] shrink-0 text-center">
+            <PairingQR text={window.location.href} size={96} />
+          </div>
+        </div>
+        <p className="mt-8 text-[12px] leading-relaxed text-ink-tertiary">
+          {t("Parodykite šį puslapį atvykę — vizitą pažymėsime.", "Show this page when you arrive — we'll mark the visit.", "Покажите эту страницу при визите — мы отметим посещение.")}{" "}
+          {link.studio.name} · {link.studio.address} · {link.studio.phone}
+        </p>
+      </Sheet>
+      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        <ActionLink href="/book" primary>
+          {t("Registruotis vizitui", "Book a visit", "Записаться на визит")}
+        </ActionLink>
+        <ActionLink onClick={() => window.print()} icon={<Download size={18} aria-hidden />}>
+          {t("Atsisiųsti PDF", "Download PDF", "Скачать PDF")}
+        </ActionLink>
       </div>
     </PublicShell>
   );

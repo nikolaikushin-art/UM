@@ -184,11 +184,12 @@ struct GiftCardsView: View {
                 newCardSection
                 redeemSection
                 soldSection
+                PackagesSections()
             }
         }
         .scrollContentBackground(.hidden)
         .background(Theme.canvas)
-        .navigationTitle(L10n.t("Dovanų kuponai", "Gift cards", "Подарочные сертификаты"))
+        .navigationTitle(L10n.t("Kuponai ir abonementai", "Gift cards & packages", "Сертификаты и абонементы"))
         .navigationBarTitleDisplayMode(.inline)
         .task { await reload() }
         .refreshable { await reload() }
@@ -380,6 +381,217 @@ struct GiftCardsView: View {
             let balance = try await PublicLinks.redeemGift(store.sync, code: redeemCode.trimmingCharacters(in: .whitespaces), amount: cents)
             note = L10n.t("Nurašyta \(Formatters.money(cents)). Likutis \(Formatters.money(balance)).", "Charged \(Formatters.money(cents)). Balance \(Formatters.money(balance)).", "Списано \(Formatters.money(cents)). Остаток \(Formatters.money(balance)).")
             redeemCode = ""; redeemAmount = ""
+            await reload()
+        } catch let failure as PublicLinks.Failure {
+            error = failure.message
+        } catch {}
+    }
+}
+
+/// Prepaid visit packages inside "Gift cards & packages".
+private struct PackagesSections: View {
+    @Environment(AppStore.self) private var store
+    @Environment(\.openURL) private var openURL
+
+    @State private var packages: [PublicLinks.Package]?
+    @State private var title = L10n.t("4 plovimai", "4 washes", "4 мойки")
+    @State private var visits = 4
+    @State private var months = 6
+    @State private var price = ""
+    @State private var client = ""
+    @State private var phone = ""
+    @State private var made: (url: String, code: String, phone: String)?
+    @State private var code = ""
+    @State private var note: String?
+    @State private var error: String?
+    @State private var busy = false
+
+    private struct Preset: Identifiable {
+        let title: String
+        let visits: Int
+        let months: Int
+        var id: String { title }
+    }
+
+    private var presets: [Preset] {
+        [
+            Preset(title: L10n.t("4 plovimai", "4 washes", "4 мойки"), visits: 4, months: 6),
+            Preset(title: L10n.t("Keraminės dangos priežiūra (metai)", "Ceramic coating care (a year)", "Уход за керамикой (год)"), visits: 4, months: 12),
+            Preset(title: L10n.t("10 plovimų", "10 washes", "10 моек"), visits: 10, months: 12),
+        ]
+    }
+
+    var body: some View {
+        Group {
+            if let error {
+                Section { InlineErrorBanner(message: error) }
+                    .listRowBackground(Color.clear)
+            }
+            Section(L10n.t("Naujas abonementas", "New package", "Новый абонемент")) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(presets) { preset in
+                            let selected = title == preset.title
+                            Button {
+                                title = preset.title; visits = preset.visits; months = preset.months
+                            } label: {
+                                Text(preset.title)
+                                    .font(.app(size: 13, weight: .semibold))
+                                    .foregroundStyle(selected ? .white : Theme.textPrimary)
+                                    .padding(.horizontal, 12)
+                                    .frame(height: 34)
+                                    .background(selected ? Theme.accent : Theme.surfaceElevated, in: .capsule)
+                            }
+                            .buttonStyle(.pressable)
+                        }
+                    }
+                }
+                TextField(L10n.t("Pavadinimas", "Name", "Название"), text: $title)
+                Stepper(L10n.t("Vizitai: \(visits)", "Visits: \(visits)", "Визиты: \(visits)"), value: $visits, in: 1...100)
+                Stepper(L10n.t("Galioja: \(months) mėn.", "Valid: \(months) months", "Срок: \(months) мес."), value: $months, in: 1...36)
+                TextField(L10n.t("Kaina, €", "Price, €", "Цена, €"), text: $price)
+                    .keyboardType(.decimalPad)
+                TextField(L10n.t("Klientas", "Client", "Клиент"), text: $client)
+                TextField(L10n.t("Siųsti telefonu (neprivaloma)", "Send to phone (optional)", "Отправить на телефон (необязательно)"), text: $phone)
+                    .keyboardType(.phonePad)
+                PrimaryActionButton(
+                    title: busy ? L10n.t("Kuriama…", "Creating…", "Создаём…") : L10n.t("Sukurti abonementą", "Create package", "Создать абонемент"),
+                    systemImage: "repeat",
+                    isEnabled: !busy && title.trimmingCharacters(in: .whitespaces).count >= 2 && store.can(.paymentsCreate)
+                ) {
+                    Task { await create() }
+                }
+                .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
+                if let made {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(L10n.t("Abonementas sukurtas", "Package created", "Абонемент создан") + " · \(made.code)")
+                            .font(.app(size: 14, weight: .semibold))
+                            .foregroundStyle(Theme.success)
+                        HStack(spacing: 8) {
+                            if let whatsApp = PublicLinks.whatsApp(phone: made.phone, text: PublicLinks.packageMessage(url: made.url)) {
+                                Button("WhatsApp") { openURL(whatsApp) }
+                                    .buttonStyle(.borderedProminent)
+                                    .tint(Color(red: 0.145, green: 0.827, blue: 0.4))
+                            }
+                            ShareLink(item: PublicLinks.packageMessage(url: made.url)) {
+                                Label(L10n.t("Siųsti", "Send", "Отправить"), systemImage: "square.and.arrow.up")
+                            }
+                            .buttonStyle(.bordered)
+                            Button(L10n.t("Atidaryti", "Open", "Открыть")) {
+                                if let link = URL(string: made.url) { openURL(link) }
+                            }
+                            .buttonStyle(.bordered)
+                        }
+                        .font(.app(size: 13, weight: .semibold))
+                        .tint(Theme.textPrimary)
+                    }
+                }
+            }
+            .listRowBackground(Theme.surface)
+
+            Section(L10n.t("Pažymėti vizitą", "Mark a visit", "Отметить визит")) {
+                TextField("ABCD-EFGH", text: $code)
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+                    .font(.app(size: 16).monospaced())
+                Button(L10n.t("Nurašyti vieną vizitą", "Use one visit", "Списать один визит")) {
+                    Task { await visit() }
+                }
+                .font(.app(size: 15, weight: .semibold))
+                .foregroundStyle(Theme.accent)
+                .disabled(code.isEmpty)
+                if let note {
+                    Text(note)
+                        .font(.app(size: 13, weight: .semibold))
+                        .foregroundStyle(Theme.success)
+                }
+            }
+            .listRowBackground(Theme.surface)
+
+            Section(L10n.t("Parduoti abonementai", "Packages sold", "Проданные абонементы")) {
+                if packages == nil {
+                    ProgressView().frame(maxWidth: .infinity)
+                } else if packages?.isEmpty == true {
+                    Text(L10n.t("Abonementų dar nėra.", "No packages yet.", "Абонементов пока нет."))
+                        .font(.app(size: 13))
+                        .foregroundStyle(Theme.textTertiary)
+                }
+                ForEach(packages ?? []) { item in
+                    Button {
+                        if let link = URL(string: PublicLinks.packageURL(item.token)) { openURL(link) }
+                    } label: {
+                        HStack(spacing: 10) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("\(item.code) · \(item.title)")
+                                    .font(.app(size: 14, weight: .semibold))
+                                    .foregroundStyle(Theme.textPrimary)
+                                    .lineLimit(1)
+                                if !item.client.isEmpty {
+                                    Text(item.client)
+                                        .font(.app(size: 12))
+                                        .foregroundStyle(Theme.textSecondary)
+                                }
+                            }
+                            Spacer()
+                            Text(item.isExpired ? L10n.t("Pasibaigęs", "Expired", "Истёк") : "\(item.remaining)/\(item.visits)")
+                                .font(.app(size: 14, weight: .semibold).monospacedDigit())
+                                .foregroundStyle(item.isExpired || item.remaining == 0 ? Theme.textTertiary : Theme.success)
+                        }
+                    }
+                    .swipeActions {
+                        if store.role == .manager {
+                            Button(role: .destructive) {
+                                Task {
+                                    do {
+                                        try await PublicLinks.revoke(store.sync, token: item.token)
+                                        await reload()
+                                    } catch let failure as PublicLinks.Failure {
+                                        error = failure.message
+                                    } catch {}
+                                }
+                            } label: {
+                                Label(L10n.t("Anuliuoti", "Cancel", "Аннулировать"), systemImage: "xmark.circle")
+                            }
+                        }
+                    }
+                }
+            }
+            .listRowBackground(Theme.surface)
+        }
+        .task { await reload() }
+    }
+
+    private func reload() async {
+        do {
+            packages = try await PublicLinks.packages(store.sync)
+        } catch let failure as PublicLinks.Failure {
+            error = failure.message
+            packages = packages ?? []
+        } catch {}
+    }
+
+    private func create() async {
+        busy = true
+        error = nil
+        defer { busy = false }
+        let euros = Double(price.replacingOccurrences(of: ",", with: ".")) ?? 0
+        do {
+            let result = try await PublicLinks.createPackage(store.sync, title: title.trimmingCharacters(in: .whitespaces), visits: visits, amount: Int((euros * 100).rounded()), client: client, months: months)
+            made = (result.url, result.code, phone)
+            client = ""; phone = ""; price = ""
+            await reload()
+        } catch let failure as PublicLinks.Failure {
+            error = failure.message
+        } catch {}
+    }
+
+    private func visit() async {
+        note = nil
+        error = nil
+        do {
+            let result = try await PublicLinks.markVisit(store.sync, code: code.trimmingCharacters(in: .whitespaces))
+            note = L10n.t("Vizitas pažymėtas: \(result.title). Liko \(result.remaining) iš \(result.visits).", "Visit marked: \(result.title). \(result.remaining) of \(result.visits) left.", "Визит отмечен: \(result.title). Осталось \(result.remaining) из \(result.visits).")
+            code = ""
             await reload()
         } catch let failure as PublicLinks.Failure {
             error = failure.message

@@ -179,6 +179,18 @@ check("the gift page shows the balance", giftPage.body?.balance === 6000 && gift
 check("a master cannot revoke", (await staffPost("/public/revoke", { token: giftBody.token }, tom)).status === 403);
 check("a manager revokes a link", (await staffPost("/public/revoke", { token: giftBody.token })).status === 200);
 check("a revoked link is gone", (await getJson(`/public/link/${giftBody.token}`)).status === 410);
+check("a master cannot sell packages", (await staffPost("/public/package", { title: "4 plovimai", visits: 4 }, tom)).status === 403);
+const pack = await staffPost("/public/package", { title: "4 plovimai", visits: 2, amount: 12000, client: "Rasa Petraitienė" });
+const packBody = (await pack.json()) as { token: string; code: string };
+check("a package is sold with a code", pack.status === 201 && /^[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(packBody.code));
+let visit = await staffPost("/public/visit", { code: packBody.code }, tom);
+check("a master marks a visit", visit.status === 200 && ((await visit.json()) as { remaining: number }).remaining === 1);
+visit = await staffPost("/public/visit", { token: packBody.token });
+check("the last visit is used", visit.status === 200 && ((await visit.json()) as { remaining: number }).remaining === 0);
+check("no visit beyond the package", (await staffPost("/public/visit", { code: packBody.code })).status === 409);
+const packPage = await getJson(`/public/link/${packBody.token}`);
+check("the package page shows visits left and the first name only", packPage.body?.kind === "package" && packPage.body?.remaining === 0 && packPage.body?.client === "Rasa");
+
 const list = await fetch(`${base}/public/links?kind=certificate`, { headers: headers({ "x-user-token": boss }) });
 const listed = (await list.json()) as Array<{ kind: string; data: Record<string, unknown> }>;
 check("the studio lists its certificates, without photos", list.status === 200 && listed.length === 1 && !("photos" in listed[0].data));

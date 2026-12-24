@@ -23,8 +23,8 @@ class PublicLinks(private val credentials: () -> Pair<SyncConfig?, String?>) {
                 401 -> L10n.t("Prisijunkite iš naujo ir bandykite dar kartą.", "Sign in again and retry.", "Войдите заново и повторите.")
                 403 -> L10n.t("Jūsų rolė to daryti neleidžia.", "Your role doesn't allow this.", "Ваша роль этого не позволяет.")
                 404 -> L10n.t("Užsakymas dar nesinchronizuotas. Palaukite kelias sekundes.", "The order hasn't synced yet. Wait a few seconds.", "Заказ ещё не синхронизирован. Подождите пару секунд.")
-                409 -> L10n.t("Nepakanka kupono likučio.", "Not enough balance on the gift card.", "Недостаточно средств на сертификате.")
-                410 -> L10n.t("Kuponas nebegalioja.", "The gift card is no longer valid.", "Сертификат больше не действует.")
+                409 -> L10n.t("Nepakanka likučio (kupono sumos ar abonemento vizitų).", "Not enough left (gift card balance or package visits).", "Недостаточно остатка (суммы сертификата или визитов абонемента).")
+                410 -> L10n.t("Kuponas ar abonementas nebegalioja.", "The gift card or package is no longer valid.", "Сертификат или абонемент больше не действует.")
                 else -> L10n.t("Nepavyko. Bandykite dar kartą.", "That didn't work. Try again.", "Не получилось. Попробуйте ещё раз.")
             }
     }
@@ -60,6 +60,10 @@ class PublicLinks(private val credentials: () -> Pair<SyncConfig?, String?>) {
     }
 
     data class Gift(val token: String, val code: String, val amount: Int, val balance: Int, val recipient: String, val validUntil: Long?) {
+        val isExpired: Boolean get() = (validUntil ?: Long.MAX_VALUE) < System.currentTimeMillis()
+    }
+
+    data class Package(val token: String, val code: String, val title: String, val visits: Int, val remaining: Int, val client: String, val validUntil: Long?) {
         val isExpired: Boolean get() = (validUntil ?: Long.MAX_VALUE) < System.currentTimeMillis()
     }
 
@@ -126,6 +130,41 @@ class PublicLinks(private val credentials: () -> Pair<SyncConfig?, String?>) {
     suspend fun redeemGift(code: String, amount: Int): Int =
         JSONObject(call("/public/redeem", "POST", JSONObject().put("code", code.uppercase()).put("amount", amount))).optInt("balance")
 
+    suspend fun createPackage(title: String, visits: Int, amount: Int, client: String, months: Int): Pair<String, String> {
+        val answer = JSONObject(
+            call(
+                "/public/package",
+                "POST",
+                JSONObject().put("title", title).put("visits", visits).put("amount", amount).put("client", client).put("months", months),
+            ),
+        )
+        return packageUrl(answer.getString("token")) to answer.optString("code")
+    }
+
+    /** One visit off a package: title, remaining, visits. */
+    suspend fun markVisit(code: String): Triple<String, Int, Int> {
+        val answer = JSONObject(call("/public/visit", "POST", JSONObject().put("code", code.uppercase())))
+        return Triple(answer.optString("title"), answer.optInt("remaining"), answer.optInt("visits"))
+    }
+
+    suspend fun packages(): List<Package> {
+        val rows = JSONArray(call("/public/links?kind=package"))
+        return (0 until rows.length()).mapNotNull { index ->
+            val row = rows.getJSONObject(index)
+            if (row.optBoolean("revoked")) return@mapNotNull null
+            val data = row.optJSONObject("data") ?: return@mapNotNull null
+            Package(
+                token = row.getString("token"),
+                code = data.optString("code"),
+                title = data.optString("title"),
+                visits = data.optInt("visits"),
+                remaining = data.optInt("remaining"),
+                client = data.optString("client"),
+                validUntil = parseDate(data.optString("validUntil").ifBlank { null }),
+            )
+        }
+    }
+
     suspend fun revoke(token: String) {
         call("/public/revoke", "POST", JSONObject().put("token", token))
     }
@@ -174,6 +213,7 @@ class PublicLinks(private val credentials: () -> Pair<SyncConfig?, String?>) {
         fun reportUrl(token: String) = "$SITE/r/$token"
         fun certificateUrl(token: String) = "$SITE/c/$token"
         fun giftUrl(token: String) = "$SITE/g/$token"
+        fun packageUrl(token: String) = "$SITE/p/$token"
         const val BOOKING_URL = "$SITE/book"
         const val STUDIO_URL = "$SITE/studio"
 
@@ -189,6 +229,12 @@ class PublicLinks(private val credentials: () -> Pair<SyncConfig?, String?>) {
             "Sveiki${hello(first)}! Jūsų $vehicle garantijos sertifikatas: $url\nJį galite atsisiųsti PDF formatu.",
             "Hello${hello(first, false)}! The warranty certificate for your $vehicle: $url\nYou can download it as a PDF.",
             "Здравствуйте${hello(first)}! Гарантийный сертификат на ваш $vehicle: $url\nЕго можно скачать в PDF.",
+        )
+
+        fun packageMessage(url: String) = L10n.t(
+            "Jūsų Unique Motorworks abonementas: $url",
+            "Your Unique Motorworks package: $url",
+            "Ваш абонемент Unique Motorworks: $url",
         )
 
         fun giftMessage(url: String) = L10n.t(

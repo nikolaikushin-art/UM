@@ -11,6 +11,8 @@
  *   POST /public/publish   { kind: "report" | "certificate", jobId, product?, years? }
  *   POST /public/gift      { amount, buyer?, recipient?, message?, months? }
  *   POST /public/redeem    { token, amount, jobId? }
+ *   POST /public/package   { title, visits, amount?, client?, months?, note? }
+ *   POST /public/visit     { code | token, jobId? }   one visit off a package
  *   POST /public/revoke    { token }            (manager)
  *   GET  /public/links?kind=                    what the studio has published
  *
@@ -724,6 +726,77 @@ async function redeemGift(request: Request, pool: Pool, studio: string, person: 
   }
 }
 
+/** A prepaid package: N visits of a service (e.g. 4 washes, a year of coating care). */
+async function createPackage(request: Request, pool: Pool, studio: string, person: Person, json: Json): Promise<Response> {
+  if (person.role === "master") return json(403, { message: "reception or manager" });
+  const input = await body(request);
+  if (!input) return json(400, { message: "invalid JSON" });
+  const title = text(input.title, 120);
+  const visits = Math.round(Number(input.visits));
+  if (title.length < 2) return json(400, { message: "title" });
+  if (!(visits >= 1 && visits <= 100)) return json(400, { message: "visits" });
+  const amount = Math.max(0, Math.round(Number(input.amount) || 0));
+  const months = Math.min(Math.max(Math.round(Number(input.months) || 12), 1), 36);
+  const issued = new Date();
+  const until = new Date(issued);
+  until.setMonth(until.getMonth() + months);
+  const code = giftCode();
+  const data = {
+    studio: await studioCard(pool, studio),
+    code,
+    title,
+    visits,
+    remaining: visits,
+    amount,
+    client: firstName(input.client),
+    note: text(input.note, 300),
+    issuedAt: issued.toISOString(),
+    validUntil: until.toISOString(),
+    issuedBy: person.email,
+    uses: [] as Row[],
+  };
+  const value = await upsertLink(pool, studio, "package", code, data, false);
+  return json(201, { token: value, code, visits, validUntil: data.validUntil });
+}
+
+async function useVisit(request: Request, pool: Pool, studio: string, person: Person, json: Json): Promise<Response> {
+  const input = await body(request);
+  if (!input) return json(400, { message: "invalid JSON" });
+  const key = text(input.token, 40);
+  const code = text(input.code, 12).toUpperCase();
+  const client = await pool.connect();
+  try {
+    await client.query("begin");
+    const { rows } = await client.query(
+      `select token, data, revoked from public_links
+        where studio = $1 and kind = 'package' and (token = $2 or ref = $3) for update`,
+      [studio, key || "-", code || "-"],
+    );
+    const row = rows[0];
+    const refuse = async (status: number, message: string, extra: Row = {}) => {
+      await client.query("rollback");
+      return json(status, { message, ...extra });
+    };
+    if (!row) return refuse(404, "package not found");
+    const data = row.data as Row;
+    if (row.revoked) return refuse(410, "revoked");
+    if (Date.parse(String(data.validUntil)) < Date.now()) return refuse(410, "expired");
+    const remaining = Number(data.remaining) || 0;
+    if (remaining <= 0) return refuse(409, "no visits left", { remaining: 0 });
+    const uses = Array.isArray(data.uses) ? (data.uses as Row[]) : [];
+    uses.push({ at: new Date().toISOString(), by: person.email, jobId: text(input.jobId, 80) || null });
+    const next = { ...data, remaining: remaining - 1, uses };
+    await client.query(`update public_links set data = $2::jsonb, updated_at = now() where token = $1`, [row.token, JSON.stringify(next)]);
+    await client.query("commit");
+    return json(200, { ok: true, remaining: remaining - 1, visits: data.visits, code: data.code, title: data.title });
+  } catch (error) {
+    await client.query("rollback").catch(() => undefined);
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 async function revoke(request: Request, pool: Pool, studio: string, person: Person, json: Json): Promise<Response> {
   if (person.role !== "manager") return json(403, { message: "manager only" });
   const input = await body(request);
@@ -782,7 +855,7 @@ export async function publicRoute(request: Request, url: URL, deps: PublicDeps):
     return readLink(path.slice("/public/link/".length), pool, json);
   }
 
-  const staffRoutes = ["/public/publish", "/public/gift", "/public/redeem", "/public/revoke", "/public/links"];
+  const staffRoutes = ["/public/publish", "/public/gift", "/public/redeem", "/public/package", "/public/visit", "/public/revoke", "/public/links"];
   if (!staffRoutes.includes(path)) return json(404, { message: "not found" });
   const caller = await deps.staff(request);
   if (caller instanceof Response) return caller;
@@ -790,6 +863,8 @@ export async function publicRoute(request: Request, url: URL, deps: PublicDeps):
   if (request.method === "POST" && path === "/public/publish") return publish(request, pool, caller.studio, json);
   if (request.method === "POST" && path === "/public/gift") return createGift(request, pool, caller.studio, caller.person, json);
   if (request.method === "POST" && path === "/public/redeem") return redeemGift(request, pool, caller.studio, caller.person, json);
+  if (request.method === "POST" && path === "/public/package") return createPackage(request, pool, caller.studio, caller.person, json);
+  if (request.method === "POST" && path === "/public/visit") return useVisit(request, pool, caller.studio, caller.person, json);
   if (request.method === "POST" && path === "/public/revoke") return revoke(request, pool, caller.studio, caller.person, json);
   if (request.method === "GET" && path === "/public/links") return listLinks(url, pool, caller.studio, json);
   return json(405, { message: "method not allowed" });

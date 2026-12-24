@@ -1,4 +1,4 @@
-import { Ban, CalendarCheck, Check, Copy, ExternalLink, Gift, Globe, MessageCircle, Plus, QrCode } from "lucide-react";
+import { Ban, CalendarCheck, Check, Copy, ExternalLink, Gift, Globe, MessageCircle, Plus, QrCode, Repeat } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { BrandCard, EmptyState, Field, inputClass, PrimaryButton, SecondaryButton, SectionHeader } from "@/components/brand";
@@ -10,7 +10,11 @@ import * as fmt from "@/lib/format";
 import {
   bookingUrl,
   createGift,
+  createPackage,
   giftUrl,
+  markVisit,
+  packageMessage,
+  packageUrl,
   linkErrorText,
   linksAvailable,
   listLinks,
@@ -184,7 +188,7 @@ export function GiftCardsPage({ onBack }: { onBack: () => void }) {
 
   if (!linksAvailable()) {
     return (
-      <DetailScreen title={L10n.t("Dovanų kuponai", "Gift cards", "Подарочные сертификаты")} onBack={onBack}>
+      <DetailScreen title={L10n.t("Kuponai ir abonementai", "Gift cards & packages", "Сертификаты и абонементы")} onBack={onBack}>
         <NotPaired />
       </DetailScreen>
     );
@@ -229,7 +233,7 @@ export function GiftCardsPage({ onBack }: { onBack: () => void }) {
     L10n.t(`Jūsų Unique Motorworks dovanų kuponas: ${url}`, `Your Unique Motorworks gift card: ${url}`, `Ваш подарочный сертификат Unique Motorworks: ${url}`);
 
   return (
-    <DetailScreen title={L10n.t("Dovanų kuponai", "Gift cards", "Подарочные сертификаты")} onBack={onBack}>
+    <DetailScreen title={L10n.t("Kuponai ir abonementai", "Gift cards & packages", "Сертификаты и абонементы")} onBack={onBack}>
       {error ? <p className="rounded-control bg-accent/10 px-4 py-3 text-[14px] text-accent">{error}</p> : null}
 
       <BrandCard>
@@ -391,6 +395,194 @@ export function GiftCardsPage({ onBack }: { onBack: () => void }) {
           )}
         </div>
       </BrandCard>
+      <PackagesSection />
     </DetailScreen>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Packages (prepaid visits)                                                  */
+/* -------------------------------------------------------------------------- */
+
+const PACKAGE_PRESETS = () => [
+  { title: L10n.t("4 plovimai", "4 washes", "4 мойки"), visits: 4, months: 6 },
+  { title: L10n.t("Keraminės dangos priežiūra (metai)", "Ceramic coating care (a year)", "Уход за керамикой (год)"), visits: 4, months: 12 },
+  { title: L10n.t("10 plovimų", "10 washes", "10 моек"), visits: 10, months: 12 },
+];
+
+function PackagesSection() {
+  const store = useStore();
+  const [links, setLinks] = useState<StoredLink[] | null>(null);
+  const [error, setError] = useState("");
+  const [form, setForm] = useState({ title: PACKAGE_PRESETS()[0].title, visits: 4, months: 6, price: "", client: "", phone: "" });
+  const [made, setMade] = useState<{ url: string; code: string; phone: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [code, setCode] = useState("");
+  const [note, setNote] = useState("");
+
+  const reload = useCallback(() => {
+    listLinks("package").then(setLinks).catch((failure) => setError(linkErrorText(failure)));
+  }, []);
+  useEffect(() => reload(), [reload]);
+
+  const create = async () => {
+    setError("");
+    setBusy(true);
+    try {
+      const amount = Math.round(Number(form.price.replace(",", ".")) * 100) || 0;
+      const result = await createPackage({ title: form.title.trim(), visits: form.visits, amount, client: form.client.trim(), months: form.months });
+      setMade({ url: packageUrl(result.token), code: result.code, phone: form.phone });
+      setForm({ ...form, client: "", phone: "", price: "" });
+      reload();
+    } catch (failure) {
+      setError(linkErrorText(failure));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const visit = async () => {
+    setError("");
+    setNote("");
+    try {
+      const result = await markVisit(code.trim().toUpperCase());
+      setNote(L10n.t(`Vizitas pažymėtas: ${result.title}. Liko ${result.remaining} iš ${result.visits}.`, `Visit marked: ${result.title}. ${result.remaining} of ${result.visits} left.`, `Визит отмечен: ${result.title}. Осталось ${result.remaining} из ${result.visits}.`));
+      setCode("");
+      reload();
+    } catch (failure) {
+      setError(linkErrorText(failure));
+    }
+  };
+
+  const live = (links ?? []).filter((link) => !link.revoked);
+
+  return (
+    <>
+      {error ? <p className="rounded-control bg-accent/10 px-4 py-3 text-[14px] text-accent">{error}</p> : null}
+      <BrandCard>
+        <div className="flex flex-col gap-3">
+          <SectionHeader title={L10n.t("Naujas abonementas", "New package", "Новый абонемент")} />
+          <div className="flex flex-wrap gap-2">
+            {PACKAGE_PRESETS().map((preset) => (
+              <button
+                key={preset.title}
+                type="button"
+                onClick={() => setForm({ ...form, title: preset.title, visits: preset.visits, months: preset.months })}
+                className={cn("min-h-10 rounded-full px-4 text-[13px] font-semibold", form.title === preset.title ? "bg-accent text-white" : "bg-elevated text-ink")}
+              >
+                {preset.title}
+              </button>
+            ))}
+          </div>
+          <Field label={L10n.t("Pavadinimas", "Name", "Название")}>
+            <input className={inputClass} value={form.title} maxLength={120} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+          </Field>
+          <div className="grid grid-cols-3 gap-3">
+            <Field label={L10n.t("Vizitai", "Visits", "Визиты")}>
+              <input className={inputClass} type="number" min={1} max={100} value={form.visits} onChange={(e) => setForm({ ...form, visits: Math.max(1, Math.min(100, Number(e.target.value) || 1)) })} />
+            </Field>
+            <Field label={L10n.t("Kaina, €", "Price, €", "Цена, €")}>
+              <input className={inputClass} inputMode="decimal" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
+            </Field>
+            <Field label={L10n.t("Galioja, mėn.", "Valid, months", "Срок, мес.")}>
+              <input className={inputClass} type="number" min={1} max={36} value={form.months} onChange={(e) => setForm({ ...form, months: Math.max(1, Math.min(36, Number(e.target.value) || 1)) })} />
+            </Field>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label={L10n.t("Klientas", "Client", "Клиент")}>
+              <input className={inputClass} value={form.client} maxLength={80} onChange={(e) => setForm({ ...form, client: e.target.value })} />
+            </Field>
+            <Field label={L10n.t("Siųsti telefonu (neprivaloma)", "Send to phone (optional)", "Отправить на телефон (необязательно)")}>
+              <input className={inputClass} type="tel" value={form.phone} maxLength={40} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+            </Field>
+          </div>
+          <PrimaryButton icon={Repeat} onClick={create} disabled={busy || form.title.trim().length < 2 || !store.can("payments.create")}>
+            {busy ? L10n.t("Kuriama…", "Creating…", "Создаём…") : L10n.t("Sukurti abonementą", "Create package", "Создать абонемент")}
+          </PrimaryButton>
+          {made ? (
+            <div className="flex flex-col gap-2 rounded-control border border-success/40 bg-success/10 p-3">
+              <p className="text-[14px] font-semibold">
+                {L10n.t("Abonementas sukurtas", "Package created", "Абонемент создан")} · <span className="font-mono">{made.code}</span>
+              </p>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {internationalPhone(made.phone) ? (
+                  <SecondaryButton icon={MessageCircle} onClick={() => window.open(`https://wa.me/${internationalPhone(made.phone)!.replace(/\D/g, "")}?text=${encodeURIComponent(packageMessage(made.url))}`, "_blank")}>
+                    WhatsApp
+                  </SecondaryButton>
+                ) : null}
+                <CopyButton text={packageMessage(made.url)} label={L10n.t("Kopijuoti", "Copy", "Копировать")} />
+                <SecondaryButton icon={ExternalLink} onClick={() => window.open(made.url, "_blank")}>
+                  {L10n.t("Atidaryti / PDF", "Open / PDF", "Открыть / PDF")}
+                </SecondaryButton>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </BrandCard>
+
+      <BrandCard>
+        <div className="flex flex-col gap-3">
+          <SectionHeader title={L10n.t("Pažymėti vizitą", "Mark a visit", "Отметить визит")} />
+          <input className={cn(inputClass, "font-mono uppercase")} placeholder="ABCD-EFGH" value={code} maxLength={12} onChange={(e) => setCode(e.target.value)} aria-label={L10n.t("Kodas", "Code", "Код")} />
+          <SecondaryButton icon={Check} onClick={visit} disabled={!code.trim()}>
+            {L10n.t("Nurašyti vieną vizitą", "Use one visit", "Списать один визит")}
+          </SecondaryButton>
+          {note ? <p className="text-[13px] font-semibold text-success">{note}</p> : null}
+        </div>
+      </BrandCard>
+
+      <BrandCard>
+        <div className="flex flex-col gap-3">
+          <SectionHeader title={L10n.t("Parduoti abonementai", "Packages sold", "Проданные абонементы")} />
+          {links === null ? (
+            <p className="text-[13px] text-ink-secondary">…</p>
+          ) : live.length === 0 ? (
+            <p className="text-[13px] text-ink-secondary">{L10n.t("Abonementų dar nėra.", "No packages yet.", "Абонементов пока нет.")}</p>
+          ) : (
+            live.map((link) => {
+              const remaining = Number(link.data.remaining) || 0;
+              const visits = Number(link.data.visits) || 0;
+              const expired = Date.parse(String(link.data.validUntil)) < Date.now();
+              return (
+                <div key={link.token} className="flex items-center gap-3 border-t border-divider pt-3 first:border-0 first:pt-0">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[14px] font-semibold">
+                      <span className="font-mono">{String(link.data.code)}</span> · {String(link.data.title)}
+                    </p>
+                    <p className="truncate text-[12px] text-ink-secondary">
+                      {[String(link.data.client ?? ""), `${L10n.t("iki", "until", "до")} ${fmt.invoiceDate(String(link.data.validUntil))}`].filter(Boolean).join(" · ")}
+                    </p>
+                  </div>
+                  <span className={cn("shrink-0 text-[13px] font-semibold tabular-nums", expired || remaining === 0 ? "text-ink-tertiary" : "text-success")}>
+                    {expired ? L10n.t("Pasibaigęs", "Expired", "Истёк") : `${remaining}/${visits}`}
+                  </span>
+                  <button type="button" className="rounded-full p-2 text-ink-tertiary hover:text-ink" aria-label={L10n.t("Atidaryti", "Open", "Открыть")} onClick={() => window.open(packageUrl(link.token), "_blank")}>
+                    <ExternalLink size={16} />
+                  </button>
+                  {store.role === "manager" ? (
+                    <button
+                      type="button"
+                      className="rounded-full p-2 text-ink-tertiary hover:text-accent"
+                      aria-label={L10n.t("Anuliuoti", "Cancel", "Аннулировать")}
+                      onClick={async () => {
+                        if (!window.confirm(L10n.t("Anuliuoti šį abonementą?", "Cancel this package?", "Аннулировать абонемент?"))) return;
+                        try {
+                          await revokeLink(link.token);
+                          reload();
+                        } catch (failure) {
+                          setError(linkErrorText(failure));
+                        }
+                      }}
+                    >
+                      <Ban size={16} />
+                    </button>
+                  ) : null}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </BrandCard>
+    </>
   );
 }
