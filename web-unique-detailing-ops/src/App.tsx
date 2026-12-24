@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import { Toaster } from "@/components/ui/sonner";
@@ -7,6 +8,13 @@ import { StoreProvider } from "@/lib/store";
 
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
+
+// The client-facing pages load on their own, so the studio app stays as fast as before.
+const BookingPage = lazy(() => import("./public/BookingPage"));
+const ReportPage = lazy(() => import("./public/ReportPage"));
+const StudioPage = lazy(() => import("./public/StudioPage"));
+const CertificatePage = lazy(() => import("./public/DocumentPages").then((m) => ({ default: m.CertificatePage })));
+const GiftPage = lazy(() => import("./public/DocumentPages").then((m) => ({ default: m.GiftPage })));
 
 const queryClient = new QueryClient();
 
@@ -23,10 +31,17 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <Suspense fallback={<div className="min-h-[100dvh] bg-canvas" />}>
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/book" element={<BookingPage />} />
+            <Route path="/studio" element={<StudioPage />} />
+            <Route path="/r/:token" element={<ReportPage />} />
+            <Route path="/c/:token" element={<CertificatePage />} />
+            <Route path="/g/:token" element={<GiftPage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </BrowserRouter>
       </TooltipProvider>
     </StoreProvider>

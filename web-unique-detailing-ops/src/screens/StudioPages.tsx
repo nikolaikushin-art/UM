@@ -1,3 +1,4 @@
+import { GiftCardsPage, OnlineBookingPage } from "@/screens/ClientServices";
 import {
   Activity,
   Boxes,
@@ -103,6 +104,8 @@ const titles: Record<StudioRoute, string> = live(() => ({
   inventory: L10n.t("Sandėlis", "Stock", "Склад"),
   zones: L10n.t("Zonos ir boksai", "Zones and bays", "Зоны и боксы"),
   offers: L10n.t("Akcijos ir nuolaidos", "Offers and discounts", "Акции и скидки"),
+  online: L10n.t("Registracija internetu", "Online booking", "Онлайн-запись"),
+  gifts: L10n.t("Dovanų kuponai", "Gift cards", "Подарочные сертификаты"),
   requisites: L10n.t("Studijos rekvizitai", "Studio details", "Реквизиты студии"),
   prices: L10n.t("Paslaugų kainoraštis", "Service prices", "Прайс услуг"),
   reports: L10n.t("Ataskaitos", "Reports", "Отчёты"),
@@ -142,6 +145,10 @@ export function StudioPage({
       return <OffersPage onBack={onBack} />;
     case "prices":
       return <Prices onBack={onBack} />;
+    case "online":
+      return <OnlineBookingPage onBack={onBack} />;
+    case "gifts":
+      return <GiftCardsPage onBack={onBack} />;
     case "reports":
       return <Reports onBack={onBack} />;
     case "security":
