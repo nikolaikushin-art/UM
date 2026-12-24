@@ -81,6 +81,7 @@ jobs:
       # signature below includes them.
       - name: Capabilities and entitlements
         env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
@@ -88,8 +89,19 @@ jobs:
           python3 -m pip install --quiet --break-system-packages pyjwt cryptography requests 2>/dev/null || python3 -m pip install --quiet pyjwt cryptography requests
           python3 ../scripts/asc_capability.py
           APP=$(ls -d "$RUNNER_TEMP/UniqueDetailingOps.xcarchive/Products/Applications/"*.app | head -1)
-          codesign --force --sign - --entitlements UniqueDetailingOps.entitlements --timestamp=none "$APP"
+          # $(AppIdentifierPrefix) is only expanded by a signed build; this
+          # archive is unsigned, so put the team prefix in by hand.
+          for f in UniqueDetailingOps.entitlements UMWidget.entitlements; do
+            sed "s/\$(AppIdentifierPrefix)/${APPLE_TEAM_ID}./g" "$f" > "$RUNNER_TEMP/$f"
+          done
+          # Nested code first: the widget extension, then the app around it.
+          WIDGET="$APP/PlugIns/UMWidgetExtension.appex"
+          test -d "$WIDGET"
+          codesign --force --sign - --entitlements "$RUNNER_TEMP/UMWidget.entitlements" --timestamp=none "$WIDGET"
+          codesign --force --sign - --entitlements "$RUNNER_TEMP/UniqueDetailingOps.entitlements" --timestamp=none "$APP"
           codesign -d --entitlements - "$APP" 2>/dev/null | grep -q "webcredentials:umw-web.vercel.app"
+          codesign -d --entitlements - "$APP" 2>/dev/null | grep -q "${APPLE_TEAM_ID}.lt.uniquemotorworks.shared"
+          codesign -d --entitlements - "$WIDGET" 2>/dev/null | grep -q "${APPLE_TEAM_ID}.lt.uniquemotorworks.shared"
 
       - name: Sign for App Store and upload
         env:

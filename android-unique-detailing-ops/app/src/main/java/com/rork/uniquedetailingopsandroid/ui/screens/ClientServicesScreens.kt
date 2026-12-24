@@ -336,7 +336,7 @@ internal fun GiftCardsPage(store: AppStore, state: StudioState, onBack: () -> Un
     }
     LaunchedEffect(Unit) { if (links.available) reload() }
 
-    DetailScreen(title = L10n.t("Dovanų kuponai", "Gift cards", "Подарочные сертификаты"), onBack = onBack) {
+    DetailScreen(title = L10n.t("Kuponai ir abonementai", "Gift cards & packages", "Сертификаты и абонементы"), onBack = onBack) {
         if (!links.available) {
             BrandCard {
                 Text(
@@ -465,6 +465,151 @@ internal fun GiftCardsPage(store: AppStore, state: StudioState, onBack: () -> Un
                                 }.padding(8.dp),
                             )
                         }
+                    }
+                }
+            }
+        }
+        PackagesCards(store, state)
+    }
+}
+
+/** Prepaid visit packages inside "Gift cards & packages". */
+@Composable
+private fun PackagesCards(store: AppStore, state: StudioState) {
+    val links = store.publicLinks
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val presets = listOf(
+        Triple(L10n.t("4 plovimai", "4 washes", "4 мойки"), 4, 6),
+        Triple(L10n.t("Keraminės dangos priežiūra (metai)", "Ceramic coating care (a year)", "Уход за керамикой (год)"), 4, 12),
+        Triple(L10n.t("10 plovimų", "10 washes", "10 моек"), 10, 12),
+    )
+    var packages by remember { mutableStateOf<List<PublicLinks.Package>?>(null) }
+    var title by remember { mutableStateOf(presets[0].first) }
+    var visits by remember { mutableStateOf("4") }
+    var months by remember { mutableStateOf("6") }
+    var price by remember { mutableStateOf("") }
+    var client by remember { mutableStateOf("") }
+    var phone by remember { mutableStateOf("") }
+    var made by remember { mutableStateOf<Triple<String, String, String>?>(null) }
+    var code by remember { mutableStateOf("") }
+    var note by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+
+    fun reload() = scope.launch {
+        try { packages = links.packages() } catch (failure: PublicLinks.Failure) { error = failure.text; if (packages == null) packages = emptyList() }
+    }
+    LaunchedEffect(Unit) { reload() }
+
+    error?.let { InlineErrorBanner(it) }
+    BrandCard {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionHeader(L10n.t("Naujas abonementas", "New package", "Новый абонемент"))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                presets.forEach { (name, count, valid) ->
+                    val selected = title == name
+                    Text(
+                        name,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (selected) Color.White else Brand.colors.textPrimary,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(if (selected) Brand.colors.accent else Brand.colors.surfaceElevated)
+                            .pressable { title = name; visits = count.toString(); months = valid.toString() }
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                    )
+                }
+            }
+            BrandField(L10n.t("Pavadinimas", "Name", "Название"), title) { title = it.take(120) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.weight(1f)) { BrandField(L10n.t("Vizitai", "Visits", "Визиты"), visits, keyboardType = KeyboardType.Number) { visits = it.filter { c -> c.isDigit() }.take(3) } }
+                Box(Modifier.weight(1f)) { BrandField(L10n.t("Kaina, €", "Price, €", "Цена, €"), price, keyboardType = KeyboardType.Decimal) { price = it } }
+                Box(Modifier.weight(1f)) { BrandField(L10n.t("Mėn.", "Months", "Мес."), months, keyboardType = KeyboardType.Number) { months = it.filter { c -> c.isDigit() }.take(2) } }
+            }
+            BrandField(L10n.t("Klientas", "Client", "Клиент"), client) { client = it.take(80) }
+            BrandField(L10n.t("Siųsti telefonu (neprivaloma)", "Send to phone (optional)", "Отправить на телефон (необязательно)"), phone, keyboardType = KeyboardType.Phone) { phone = it.take(40) }
+            val count = visits.toIntOrNull()?.coerceIn(1, 100) ?: 0
+            PrimaryButton(
+                title = if (busy) L10n.t("Kuriama…", "Creating…", "Создаём…") else L10n.t("Sukurti abonementą", "Create package", "Создать абонемент"),
+                icon = Icons.Filled.Redeem,
+                enabled = !busy && count > 0 && title.trim().length >= 2 && state.can(Permission.PAYMENTS_CREATE),
+            ) {
+                scope.launch {
+                    busy = true; error = null
+                    try {
+                        val cents = price.replace(",", ".").toDoubleOrNull()?.let { Math.round(it * 100).toInt() } ?: 0
+                        val (url, madeCode) = links.createPackage(title.trim(), count, cents, client.trim(), months.toIntOrNull()?.coerceIn(1, 36) ?: 12)
+                        made = Triple(url, madeCode, phone)
+                        client = ""; phone = ""; price = ""
+                        reload()
+                    } catch (failure: PublicLinks.Failure) {
+                        error = failure.text
+                    }
+                    busy = false
+                }
+            }
+            made?.let { (url, madeCode, to) ->
+                SuccessBanner(L10n.t("Abonementas sukurtas · $madeCode", "Package created · $madeCode", "Абонемент создан · $madeCode"))
+                LinkActions(url, to.ifBlank { null }, PublicLinks.packageMessage(url), false) {}
+            }
+        }
+    }
+    BrandCard {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionHeader(L10n.t("Pažymėti vizitą", "Mark a visit", "Отметить визит"))
+            BrandField(L10n.t("Kodas", "Code", "Код"), code, placeholder = "ABCD-EFGH") { code = it.uppercase().take(12) }
+            SecondaryButton(L10n.t("Nurašyti vieną vizitą", "Use one visit", "Списать один визит"), enabled = code.isNotBlank()) {
+                scope.launch {
+                    note = null; error = null
+                    try {
+                        val (name, remaining, total) = links.markVisit(code.trim())
+                        note = L10n.t("Vizitas pažymėtas: $name. Liko $remaining iš $total.", "Visit marked: $name. $remaining of $total left.", "Визит отмечен: $name. Осталось $remaining из $total.")
+                        code = ""
+                        reload()
+                    } catch (failure: PublicLinks.Failure) {
+                        error = failure.text
+                    }
+                }
+            }
+            note?.let { SuccessBanner(it) }
+        }
+    }
+    BrandCard {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionHeader(L10n.t("Parduoti abonementai", "Packages sold", "Проданные абонементы"))
+            when {
+                packages == null -> Text("…", color = Brand.colors.textSecondary)
+                packages!!.isEmpty() -> Text(L10n.t("Abonementų dar nėra.", "No packages yet.", "Абонементов пока нет."), fontSize = 13.sp, color = Brand.colors.textTertiary)
+            }
+            packages.orEmpty().forEach { item ->
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(Metrics.controlRadius)).pressable { open(context, PublicLinks.packageUrl(item.token)) },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("${item.code} · ${item.title}", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Brand.colors.textPrimary, maxLines = 1)
+                        if (item.client.isNotBlank()) Text(item.client, fontSize = 12.sp, color = Brand.colors.textSecondary)
+                    }
+                    Text(
+                        if (item.isExpired) L10n.t("Pasibaigęs", "Expired", "Истёк") else "${item.remaining}/${item.visits}",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (item.isExpired || item.remaining == 0) Brand.colors.textTertiary else Brand.colors.success,
+                    )
+                    if (state.account?.role == StaffRole.MANAGER) {
+                        Text(
+                            "✕",
+                            fontSize = 16.sp,
+                            color = Brand.colors.textTertiary,
+                            modifier = Modifier.pressable {
+                                scope.launch {
+                                    try { links.revoke(item.token); reload() } catch (failure: PublicLinks.Failure) { error = failure.text }
+                                }
+                            }.padding(8.dp),
+                        )
                     }
                 }
             }

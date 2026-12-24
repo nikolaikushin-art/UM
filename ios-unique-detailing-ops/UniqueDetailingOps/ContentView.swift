@@ -12,6 +12,7 @@ struct ContentView: View {
     @State private var router = TabRouter()
     @State private var quickActions = QuickActions.shared
     @State private var isSharingBooking = false
+    @State private var showsWhatsNew = false
     /// Measured shell width. Wide layout stays a width decision, so split-screen
     /// and Slide Over are judged by the room actually available, not by device.
     @State private var shellWidth: CGFloat = 0
@@ -79,7 +80,21 @@ struct ContentView: View {
             QuickActions.install(for: store.isSignedIn ? store.role : nil)
         }
         .onChange(of: quickActions.pending, initial: true) { _, _ in performQuickAction() }
+        // Home / Lock Screen widget: today's cars, revenue and next bookings.
+        .onChange(of: widgetSnapshot, initial: true) { _, snapshot in WidgetBridge.publish(snapshot) }
         .onChange(of: isReadyForActions) { _, _ in performQuickAction() }
+        // "What's new" once after an update, when the person is in.
+        .onChange(of: isReadyForActions, initial: true) { _, ready in
+            guard ready, WhatsNewSheet.isDue, !ProcessInfo.processInfo.arguments.contains("-uiScreenshots"),
+                  !ProcessInfo.processInfo.arguments.contains("-uiTesting") else { return }
+            Task {
+                try? await Task.sleep(for: .milliseconds(600))
+                if isReadyForActions && !store.sync.needsServerSignIn { showsWhatsNew = true }
+            }
+        }
+        .sheet(isPresented: $showsWhatsNew) {
+            WhatsNewSheet()
+        }
         .sheet(isPresented: $isSharingBooking) {
             ActivitySheet(items: [PublicLinks.bookingURL])
                 .presentationDetents([.medium, .large])
@@ -102,6 +117,11 @@ struct ContentView: View {
         .onReceive(clock) { now in
             store.tick = now
         }
+    }
+
+    private var widgetSnapshot: WidgetBridge.Snapshot? {
+        guard store.isSignedIn else { return nil }
+        return WidgetBridge.snapshot(jobs: store.jobs, role: store.role, language: store.settings.language)
     }
 
     private var isReadyForActions: Bool {

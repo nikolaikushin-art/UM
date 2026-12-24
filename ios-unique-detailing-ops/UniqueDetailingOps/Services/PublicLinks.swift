@@ -10,6 +10,7 @@ enum PublicLinks {
     static func reportURL(_ token: String) -> String { "\(site)/r/\(token)" }
     static func certificateURL(_ token: String) -> String { "\(site)/c/\(token)" }
     static func giftURL(_ token: String) -> String { "\(site)/g/\(token)" }
+    static func packageURL(_ token: String) -> String { "\(site)/p/\(token)" }
     static var bookingURL: String { "\(site)/book" }
     static var studioURL: String { "\(site)/studio" }
 
@@ -59,8 +60,8 @@ enum PublicLinks {
             case 401: return L10n.t("Prisijunkite iš naujo ir bandykite dar kartą.", "Sign in again and retry.", "Войдите заново и повторите.")
             case 403: return L10n.t("Jūsų rolė to daryti neleidžia.", "Your role doesn't allow this.", "Ваша роль этого не позволяет.")
             case 404: return L10n.t("Užsakymas dar nesinchronizuotas. Palaukite kelias sekundes.", "The order hasn't synced yet. Wait a few seconds.", "Заказ ещё не синхронизирован. Подождите пару секунд.")
-            case 409: return L10n.t("Nepakanka kupono likučio.", "Not enough balance on the gift card.", "Недостаточно средств на сертификате.")
-            case 410: return L10n.t("Kuponas nebegalioja.", "The gift card is no longer valid.", "Сертификат больше не действует.")
+            case 409: return L10n.t("Nepakanka likučio (kupono sumos ar abonemento vizitų).", "Not enough left (gift card balance or package visits).", "Недостаточно остатка (суммы сертификата или визитов абонемента).")
+            case 410: return L10n.t("Kuponas ar abonementas nebegalioja.", "The gift card or package is no longer valid.", "Сертификат или абонемент больше не действует.")
             default: return L10n.t("Nepavyko. Bandykite dar kartą.", "That didn't work. Try again.", "Не получилось. Попробуйте ещё раз.")
             }
         }
@@ -127,6 +128,54 @@ enum PublicLinks {
     static func redeemGift(_ sync: SyncEngine, code: String, amount: Int) async throws -> Int {
         let answer = try await call(sync, path: "/public/redeem", method: "POST", body: ["code": code.uppercased(), "amount": amount])
         return (answer as? [String: Any])?["balance"] as? Int ?? 0
+    }
+
+    struct Package: Identifiable, Hashable {
+        let token: String
+        let code: String
+        let title: String
+        let visits: Int
+        let remaining: Int
+        let client: String
+        let validUntil: Date?
+        var id: String { token }
+        var isExpired: Bool { (validUntil ?? .distantFuture) < Date() }
+    }
+
+    static func createPackage(_ sync: SyncEngine, title: String, visits: Int, amount: Int, client: String, months: Int) async throws -> (url: String, code: String) {
+        let answer = try await call(sync, path: "/public/package", method: "POST", body: [
+            "title": title, "visits": visits, "amount": amount, "client": client, "months": months,
+        ])
+        guard let object = answer as? [String: Any], let token = object["token"] as? String else { throw Failure(status: 500) }
+        return (packageURL(token), object["code"] as? String ?? "")
+    }
+
+    /// One visit off a package; returns (title, remaining, visits).
+    static func markVisit(_ sync: SyncEngine, code: String) async throws -> (title: String, remaining: Int, visits: Int) {
+        let answer = try await call(sync, path: "/public/visit", method: "POST", body: ["code": code.uppercased()])
+        let object = answer as? [String: Any] ?? [:]
+        return (object["title"] as? String ?? "", object["remaining"] as? Int ?? 0, object["visits"] as? Int ?? 0)
+    }
+
+    static func packages(_ sync: SyncEngine) async throws -> [Package] {
+        let answer = try await call(sync, path: "/public/links?kind=package")
+        return ((answer as? [[String: Any]]) ?? []).compactMap { row in
+            guard let token = row["token"] as? String, (row["revoked"] as? Bool) != true,
+                  let data = row["data"] as? [String: Any] else { return nil }
+            return Package(
+                token: token,
+                code: data["code"] as? String ?? "",
+                title: data["title"] as? String ?? "",
+                visits: data["visits"] as? Int ?? 0,
+                remaining: data["remaining"] as? Int ?? 0,
+                client: data["client"] as? String ?? "",
+                validUntil: parseDate(data["validUntil"])
+            )
+        }
+    }
+
+    static func packageMessage(url: String) -> String {
+        L10n.t("Jūsų Unique Motorworks abonementas: \(url)", "Your Unique Motorworks package: \(url)", "Ваш абонемент Unique Motorworks: \(url)")
     }
 
     static func revoke(_ sync: SyncEngine, token: String) async throws {

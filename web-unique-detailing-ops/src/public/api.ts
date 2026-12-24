@@ -87,7 +87,19 @@ export interface GiftLink extends LinkBase {
   validUntil: string;
 }
 
-export type PublicLink = ReportLink | CertificateLink | GiftLink;
+export interface PackageLink extends LinkBase {
+  kind: "package";
+  code: string;
+  title: string;
+  visits: number;
+  remaining: number;
+  client: string;
+  note: string;
+  issuedAt: string;
+  validUntil: string;
+}
+
+export type PublicLink = ReportLink | CertificateLink | GiftLink | PackageLink;
 
 export class PublicError extends Error {
   constructor(
