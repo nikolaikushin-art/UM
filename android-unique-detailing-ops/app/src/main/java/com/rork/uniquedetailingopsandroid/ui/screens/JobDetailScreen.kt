@@ -438,6 +438,9 @@ fun JobDetailScreen(
         }
 
         // Client
+        // Report page and warranty certificate for the client.
+        if (showsClientLinks(job)) ClientLinksCard(store, job)
+
         BrandCard {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionHeader(L10n.t("Klientas", "Client", "Клиент"))

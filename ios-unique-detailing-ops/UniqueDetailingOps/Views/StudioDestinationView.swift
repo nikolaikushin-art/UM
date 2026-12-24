@@ -28,6 +28,8 @@ struct StudioDestinationView: View {
         case .inventory: InventoryView()
         case .zones: ZonesView()
         case .offers: OffersView()
+        case .onlineBooking: OnlineBookingView()
+        case .giftCards: GiftCardsView()
         case .priceList: ServiceCatalogView()
         case .requisites: StudioRequisitesView()
         case .reports: ReportsView()

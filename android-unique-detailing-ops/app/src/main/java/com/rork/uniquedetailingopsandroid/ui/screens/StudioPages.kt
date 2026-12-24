@@ -114,6 +114,8 @@ fun StudioPage(
         StudioRoute.INVENTORY -> InventoryPage(store, state, onBack)
         StudioRoute.ZONES -> ZonesPage(store, state, onBack)
         StudioRoute.OFFERS -> OffersPage(store, state, onBack)
+        StudioRoute.ONLINE -> OnlineBookingPage(state, onBack)
+        StudioRoute.GIFTS -> GiftCardsPage(store, state, onBack)
         StudioRoute.PRICES -> PricesPage(store, state, onBack)
         StudioRoute.REPORTS -> ReportsPage(store, state, onBack)
         StudioRoute.SECURITY -> SecurityPage(store, state, onBack, onOpen)

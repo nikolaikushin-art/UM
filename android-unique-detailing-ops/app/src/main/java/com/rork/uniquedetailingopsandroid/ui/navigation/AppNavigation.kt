@@ -179,6 +179,8 @@ private fun SignedInShell(
         val needs = when (route) {
             StudioRoute.INVENTORY -> Permission.INVENTORY_READ
             StudioRoute.PRICES, StudioRoute.OFFERS -> Permission.PRICES_READ
+            StudioRoute.ONLINE -> Permission.ORDERS_READ
+            StudioRoute.GIFTS -> Permission.PAYMENTS_CREATE
             StudioRoute.REQUISITES, StudioRoute.STAFF, StudioRoute.PERMISSIONS -> Permission.STAFF_MANAGE
             StudioRoute.REPORTS -> Permission.REPORTS_READ
             StudioRoute.PAYMENTS -> Permission.PAYMENTS_READ
