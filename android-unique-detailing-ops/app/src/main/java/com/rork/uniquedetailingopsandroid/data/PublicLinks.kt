@@ -67,6 +67,14 @@ class PublicLinks(private val credentials: () -> Pair<SyncConfig?, String?>) {
         val isExpired: Boolean get() = (validUntil ?: Long.MAX_VALUE) < System.currentTimeMillis()
     }
 
+    /** Online booking settings: on/off, opening hours (weekday 0 = Sunday; absent = closed), review link, note. */
+    data class BookingSettings(
+        val enabled: Boolean = true,
+        val hours: Map<Int, Pair<String, String>> = emptyMap(),
+        val reviewUrl: String = "",
+        val bookingNote: String = "",
+    )
+
     val available: Boolean get() = credentials().first != null
 
     private suspend fun call(path: String, method: String = "GET", body: JSONObject? = null): String = withContext(Dispatchers.IO) {
@@ -163,6 +171,41 @@ class PublicLinks(private val credentials: () -> Pair<SyncConfig?, String?>) {
                 validUntil = parseDate(data.optString("validUntil").ifBlank { null }),
             )
         }
+    }
+
+    suspend fun bookingSettings(): BookingSettings {
+        val obj = JSONObject(call("/public/settings"))
+        val hoursObj = obj.optJSONObject("hours")
+        val hours = buildMap {
+            for (day in 0..6) {
+                val pair = hoursObj?.optJSONArray(day.toString()) ?: continue
+                if (pair.length() == 2) put(day, pair.getString(0) to pair.getString(1))
+            }
+        }
+        val review = obj.optString("reviewUrl")
+        return BookingSettings(
+            enabled = obj.optBoolean("enabled", true),
+            hours = hours,
+            reviewUrl = if (review == obj.optString("defaultReviewUrl")) "" else review,
+            bookingNote = obj.optString("bookingNote"),
+        )
+    }
+
+    suspend fun saveBookingSettings(settings: BookingSettings) {
+        val hours = JSONObject()
+        for (day in 0..6) {
+            val pair = settings.hours[day]
+            hours.put(day.toString(), if (pair == null) JSONObject.NULL else JSONArray(listOf(pair.first, pair.second)))
+        }
+        call(
+            "/public/settings",
+            "POST",
+            JSONObject()
+                .put("enabled", settings.enabled)
+                .put("hours", hours)
+                .put("reviewUrl", settings.reviewUrl.trim())
+                .put("bookingNote", settings.bookingNote.trim()),
+        )
     }
 
     suspend fun revoke(token: String) {

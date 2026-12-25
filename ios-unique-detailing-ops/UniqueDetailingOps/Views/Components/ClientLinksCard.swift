@@ -65,7 +65,12 @@ struct ClientLinksCard: View {
                 .fixedSize()
             }
             if let certificate {
-                actions(url: certificate.url, text: PublicLinks.certificateMessage(firstName: firstName, vehicle: job.vehicle, url: certificate.url), refresh: makeCertificate)
+                actions(
+                    url: certificate.url,
+                    text: PublicLinks.certificateMessage(firstName: firstName, vehicle: job.vehicle, url: certificate.url),
+                    refreshLabel: L10n.t("Išduoti iš naujo su pasirinktu produktu ir terminu", "Re-issue with the chosen product and term", "Выдать заново с выбранным продуктом и сроком"),
+                    refresh: makeCertificate
+                )
             } else {
                 makeButton(L10n.t("Išduoti sertifikatą", "Issue certificate", "Выдать сертификат"), key: "certificate", action: makeCertificate)
             }
@@ -121,7 +126,7 @@ struct ClientLinksCard: View {
         .disabled(busy != nil)
     }
 
-    private func actions(url: String, text: String, refresh: @escaping () async -> Void) -> some View {
+    private func actions(url: String, text: String, refreshLabel: String? = nil, refresh: @escaping () async -> Void) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 if let whatsApp = PublicLinks.whatsApp(phone: job.customerPhone, text: text) {
@@ -158,7 +163,7 @@ struct ClientLinksCard: View {
             Button {
                 Task { await refresh() }
             } label: {
-                Text(busy != nil ? L10n.t("Atnaujinama…", "Updating…", "Обновляем…") : L10n.t("Atnaujinti su naujausiomis nuotraukomis", "Update with the latest photos", "Обновить с последними фото"))
+                Text(busy != nil ? L10n.t("Atnaujinama…", "Updating…", "Обновляем…") : refreshLabel ?? L10n.t("Atnaujinti su naujausiomis nuotraukomis", "Update with the latest photos", "Обновить с последними фото"))
                     .font(.app(size: 12))
                     .foregroundStyle(Theme.textTertiary)
             }

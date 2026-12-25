@@ -18,6 +18,9 @@ import {
   linkErrorText,
   linksAvailable,
   listLinks,
+  loadBookingSettings,
+  saveBookingSettings,
+  type BookingSettings,
   PUBLIC_SITE,
   redeemGift,
   revokeLink,
@@ -113,6 +116,8 @@ export function OnlineBookingPage({ onBack }: { onBack: () => void }) {
           ) : null}
         </div>
       </BrandCard>
+
+      {store.role === "manager" && linksAvailable() ? <BookingSettingsCard /> : null}
 
       <BrandCard>
         <div className="flex flex-col gap-3">
@@ -584,5 +589,162 @@ function PackagesSection() {
         </div>
       </BrandCard>
     </>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Online booking settings (manager)                                          */
+/* -------------------------------------------------------------------------- */
+
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+/** Half-hour steps, 24-hour clock: no AM/PM in any browser language. */
+const TIMES = Array.from({ length: 37 }, (_, i) => {
+  const minutes = 5 * 60 + i * 30;
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${minutes % 60 ? "30" : "00"}`;
+});
+
+function TimeSelect({ value, onChange, label }: { value: string; onChange: (value: string) => void; label: string }) {
+  const options = TIMES.includes(value) ? TIMES : [...TIMES, value].sort();
+  return (
+    <select className={cn(inputClass, "h-10 w-[92px] px-2 tabular-nums")} value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}>
+      {options.map((time) => (
+        <option key={time} value={time}>
+          {time}
+        </option>
+      ))}
+    </select>
+  );
+}
+const dayName = (day: number) =>
+  [
+    L10n.t("Sekmadienis", "Sunday", "Воскресенье"),
+    L10n.t("Pirmadienis", "Monday", "Понедельник"),
+    L10n.t("Antradienis", "Tuesday", "Вторник"),
+    L10n.t("Trečiadienis", "Wednesday", "Среда"),
+    L10n.t("Ketvirtadienis", "Thursday", "Четверг"),
+    L10n.t("Penktadienis", "Friday", "Пятница"),
+    L10n.t("Šeštadienis", "Saturday", "Суббота"),
+  ][day];
+
+function BookingSettingsCard() {
+  const [settings, setSettings] = useState<BookingSettings | null>(null);
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    loadBookingSettings()
+      .then((loaded) => setSettings({ ...loaded, reviewUrl: loaded.reviewUrl === loaded.defaultReviewUrl ? "" : loaded.reviewUrl }))
+      .catch((failure) => setError(linkErrorText(failure)));
+  }, []);
+
+  if (!settings) return error ? <p className="rounded-control bg-accent/10 px-4 py-3 text-[14px] text-accent">{error}</p> : null;
+
+  const setDay = (day: number, value: [string, string] | null) => {
+    setSaved(false);
+    setSettings({ ...settings, hours: { ...settings.hours, [String(day)]: value } });
+  };
+
+  const save = async () => {
+    setError("");
+    setSaved(false);
+    for (const day of WEEK_ORDER) {
+      const hours = settings.hours[String(day)];
+      if (hours && !(hours[0] < hours[1])) {
+        return setError(L10n.t(`${dayName(day)}: pabaiga turi būti vėliau nei pradžia.`, `${dayName(day)}: closing must be after opening.`, `${dayName(day)}: закрытие должно быть позже открытия.`));
+      }
+    }
+    if (settings.reviewUrl && !/^https:\/\//.test(settings.reviewUrl.trim())) {
+      return setError(L10n.t("Atsiliepimo nuoroda turi prasidėti https://", "The review link must start with https://", "Ссылка на отзыв должна начинаться с https://"));
+    }
+    setBusy(true);
+    try {
+      const next = await saveBookingSettings({ enabled: settings.enabled, hours: settings.hours, reviewUrl: settings.reviewUrl.trim(), bookingNote: settings.bookingNote.trim() });
+      setSettings({ ...next, reviewUrl: next.reviewUrl === settings.defaultReviewUrl ? "" : next.reviewUrl, defaultReviewUrl: settings.defaultReviewUrl });
+      setSaved(true);
+    } catch (failure) {
+      setError(linkErrorText(failure));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <BrandCard>
+      <div className="flex flex-col gap-4">
+        <SectionHeader title={L10n.t("Nustatymai", "Settings", "Настройки")} />
+        <label className="flex items-center justify-between gap-3">
+          <span className="text-[15px] font-semibold">{L10n.t("Registracija internetu įjungta", "Online booking is on", "Онлайн-запись включена")}</span>
+          <input
+            type="checkbox"
+            className="h-6 w-6 accent-[rgb(var(--accent))]"
+            checked={settings.enabled}
+            onChange={(e) => {
+              setSaved(false);
+              setSettings({ ...settings, enabled: e.target.checked });
+            }}
+          />
+        </label>
+        <div className="flex flex-col gap-2">
+          <p className="text-[12px] font-semibold uppercase tracking-wide text-ink-secondary">{L10n.t("Darbo laikas", "Opening hours", "Часы работы")}</p>
+          {WEEK_ORDER.map((day) => {
+            const hours = settings.hours[String(day)];
+            return (
+              <div key={day} className="grid grid-cols-[1fr_auto] items-center gap-2 sm:grid-cols-[160px_auto_1fr]">
+                <span className="text-[14px]">{dayName(day)}</span>
+                <label className="flex items-center gap-2 text-[13px] text-ink-secondary">
+                  <input type="checkbox" className="h-5 w-5 accent-[rgb(var(--accent))]" checked={hours !== null && hours !== undefined} onChange={(e) => setDay(day, e.target.checked ? ["09:00", "18:00"] : null)} />
+                  {L10n.t("Dirbame", "Open", "Работаем")}
+                </label>
+                {hours ? (
+                  <div className="col-span-2 flex items-center gap-2 sm:col-span-1">
+                    <TimeSelect value={hours[0]} onChange={(value) => setDay(day, [value, hours[1]])} label={`${dayName(day)} ${L10n.t("nuo", "from", "с")}`} />
+                    <span className="text-ink-tertiary">–</span>
+                    <TimeSelect value={hours[1]} onChange={(value) => setDay(day, [hours[0], value])} label={`${dayName(day)} ${L10n.t("iki", "to", "до")}`} />
+                  </div>
+                ) : (
+                  <span className="hidden text-[13px] text-ink-tertiary sm:block">{L10n.t("Nedirbame", "Closed", "Выходной")}</span>
+                )}
+              </div>
+            );
+          })}
+          <p className="text-[12px] text-ink-tertiary">{L10n.t("Valstybinėmis šventėmis registracija uždaryta automatiškai.", "Public holidays are closed automatically.", "В государственные праздники запись закрыта автоматически.")}</p>
+        </div>
+        <Field label={L10n.t("Google atsiliepimo nuoroda", "Google review link", "Ссылка на отзыв в Google")}>
+          <input
+            className={inputClass}
+            type="url"
+            placeholder="https://g.page/r/…/review"
+            value={settings.reviewUrl}
+            onChange={(e) => {
+              setSaved(false);
+              setSettings({ ...settings, reviewUrl: e.target.value });
+            }}
+          />
+        </Field>
+        <p className="-mt-2 text-[12px] text-ink-tertiary">
+          {L10n.t(
+            "Google verslo profilis → „Gauti daugiau atsiliepimų“ → nukopijuokite nuorodą. Tuščia — atidaroma studijos paieška Google Maps.",
+            "Google Business Profile → “Get more reviews” → copy the link. Empty — opens the studio in Google Maps.",
+            "Профиль компании Google → «Получить больше отзывов» → скопируйте ссылку. Пусто — откроется поиск студии в Google Maps.",
+          )}
+        </p>
+        <Field label={L10n.t("Pastaba klientams registracijos puslapyje", "Note for clients on the booking page", "Заметка для клиентов на странице записи")}>
+          <input
+            className={inputClass}
+            maxLength={400}
+            value={settings.bookingNote}
+            onChange={(e) => {
+              setSaved(false);
+              setSettings({ ...settings, bookingNote: e.target.value });
+            }}
+          />
+        </Field>
+        {error ? <p className="rounded-control bg-accent/10 px-3 py-2 text-[13px] text-accent">{error}</p> : null}
+        <PrimaryButton icon={saved ? Check : undefined} onClick={save} disabled={busy}>
+          {busy ? L10n.t("Saugoma…", "Saving…", "Сохраняем…") : saved ? L10n.t("Išsaugota", "Saved", "Сохранено") : L10n.t("Išsaugoti", "Save", "Сохранить")}
+        </PrimaryButton>
+      </div>
+    </BrandCard>
   );
 }

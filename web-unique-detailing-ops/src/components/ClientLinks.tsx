@@ -161,6 +161,7 @@ export function ClientLinksCard({ job }: { job: Job }) {
               text={certificateMessage(firstName(job.customerName), job.vehicle, certificate.url)}
               onRefresh={makeCertificate}
               refreshing={busy === "certificate"}
+              refreshLabel={L10n.t("Išduoti iš naujo su pasirinktu produktu ir terminu", "Re-issue with the chosen product and term", "Выдать заново с выбранным продуктом и сроком")}
             />
           ) : (
             <SecondaryButton onClick={makeCertificate} disabled={busy !== ""}>
@@ -173,7 +174,7 @@ export function ClientLinksCard({ job }: { job: Job }) {
   );
 }
 
-function LinkActions({ url, phone, text, onRefresh, refreshing }: { url: string; phone: string; text: string; onRefresh: () => void; refreshing: boolean }) {
+function LinkActions({ url, phone, text, onRefresh, refreshing, refreshLabel }: { url: string; phone: string; text: string; onRefresh: () => void; refreshing: boolean; refreshLabel?: string }) {
   const [copied, setCopied] = useState(false);
   const number = internationalPhone(phone);
   const button = "flex h-10 items-center justify-center gap-1.5 rounded-control border border-divider bg-elevated px-3 text-[13px] font-semibold text-ink transition hover:bg-elevated/70";
@@ -204,7 +205,7 @@ function LinkActions({ url, phone, text, onRefresh, refreshing }: { url: string;
         </a>
       </div>
       <button type="button" onClick={onRefresh} disabled={refreshing} className="self-start text-[12px] text-ink-tertiary hover:text-ink">
-        {refreshing ? L10n.t("Atnaujinama…", "Updating…", "Обновляем…") : L10n.t("Atnaujinti su naujausiomis nuotraukomis", "Update with the latest photos", "Обновить с последними фото")}
+        {refreshing ? L10n.t("Atnaujinama…", "Updating…", "Обновляем…") : refreshLabel ?? L10n.t("Atnaujinti su naujausiomis nuotraukomis", "Update with the latest photos", "Обновить с последними фото")}
       </button>
     </div>
   );
