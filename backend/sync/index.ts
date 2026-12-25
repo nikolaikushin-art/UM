@@ -30,6 +30,7 @@ import { MIGRATION_SQL } from "./migration.ts";
 import { assistant } from "./assistant.ts";
 import { checkIntegrity, touch } from "./integrity.ts";
 import { mergeJob } from "./merge.ts";
+import { PRIVATE_SQL, privateRoute } from "./private.ts";
 import { PUBLIC_SQL, publicRoute } from "./public.ts";
 import { deniedCollections, issueToken, personOf, requireUser, signIn, writeRefusal, type Person } from "./access.ts";
 
@@ -88,6 +89,7 @@ const ensureSchema = (): Promise<void> => {
       await client.query("select pg_advisory_lock(84212001)");
       await client.query(MIGRATION_SQL);
       await client.query(PUBLIC_SQL);
+      await client.query(PRIVATE_SQL);
       // Fill the studio once (admin login + price list); never overwrites.
       await client.query(
         `insert into sync_records (studio, collection, id, data, deleted, client_ts, device)
@@ -340,6 +342,23 @@ export default {
       } catch (error) {
         console.error("refresh error", error);
         return fail(500, "refresh failed");
+      }
+    }
+
+    // Manager-only studio data kept out of sync (pay rates) — see private.ts.
+    if (url.pathname.startsWith("/private/")) {
+      if (!appKeyMatches(request)) return fail(401, "invalid apikey");
+      const studio = studioOf(request);
+      if (!studio) return fail(401, "missing or short x-studio-key");
+      try {
+        await ensureSchema();
+        const token = (request.headers.get("x-user-token") ?? "").trim();
+        const person = token ? await personOf(pool, studio, token) : null;
+        if (!person) return fail(401, "sign in again");
+        return await privateRoute(request, url, pool, studio, person, json);
+      } catch (error) {
+        console.error("private route error", error);
+        return fail(500, "request failed");
       }
     }
 

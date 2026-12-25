@@ -41,10 +41,14 @@ export function OwnerPulse() {
   return (
     <BrandCard>
       <div className="flex flex-col gap-4">
-        <SectionHeader
-          title={L10n.t("Savininko pulsas", "Owner's pulse", "Пульс владельца")}
-          trailing={L10n.t("lyginant su ankstesniu periodu", "vs the previous period", "к прошлому периоду")}
-        />
+        <SectionHeader title={L10n.t("Savininko pulsas", "Owner's pulse", "Пульс владельца")} />
+        <p className="-mt-2 text-[12px] text-ink-secondary">
+          {L10n.t(
+            "Atiduotų užsakymų suma (po nuolaidų). % — palyginimas su tuo pačiu ankstesnio periodo laiku.",
+            "Value of handed-over orders (after discounts). % — against the same stretch of the previous period.",
+            "Сумма выданных заказов (после скидок). % — сравнение с тем же отрезком прошлого периода.",
+          )}
+        </p>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           <Figure label={L10n.t("Šiandien", "Today", "Сегодня")} figure={pulse.today} />
           <Figure label={L10n.t("Ši savaitė", "This week", "Эта неделя")} figure={pulse.week} />

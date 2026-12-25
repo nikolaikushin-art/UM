@@ -143,6 +143,13 @@ export const loadBookingSettings = () => call<BookingSettings>("/public/settings
 export const saveBookingSettings = (settings: Omit<BookingSettings, "defaultReviewUrl">) =>
   call<BookingSettings>("/public/settings", { method: "POST", body: JSON.stringify(settings) });
 
+/** Pay rates (manager only; kept on the server outside sync). */
+export const loadPayrollRates = () =>
+  call<{ rates: Record<string, { percent: number; base: number }>; updatedBy: string | null; updatedAt: string | null }>("/private/payroll");
+
+export const savePayrollRates = (rates: Record<string, { percent: number; base: number }>) =>
+  call<{ rates: Record<string, { percent: number; base: number }> }>("/private/payroll", { method: "POST", body: JSON.stringify({ rates }) });
+
 export const revokeLink = (token: string) => call<{ ok: true }>("/public/revoke", { method: "POST", body: JSON.stringify({ token }) });
 
 export interface StoredLink {

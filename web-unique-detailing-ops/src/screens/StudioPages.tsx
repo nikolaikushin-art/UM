@@ -1,3 +1,4 @@
+import { PayrollCard } from "@/components/PayrollCard";
 import { OwnerPulse } from "@/components/OwnerPulse";
 import { GiftCardsPage, OnlineBookingPage } from "@/screens/ClientServices";
 import {
@@ -1030,10 +1031,11 @@ function Reports({ onBack }: { onBack: () => void }) {
   return (
     <DetailScreen title={L10n.t("Ataskaitos", "Reports", "Отчёты")} onBack={onBack}>
       <OwnerPulse />
+      <PayrollCard />
       <div className="flex flex-col gap-3">
         <BrandCard>
           <div className="flex flex-col gap-3">
-            <SectionHeader title={L10n.t("Pajamos", "Revenue", "Выручка")} />
+            <SectionHeader title={L10n.t("Gauti mokėjimai", "Payments received", "Полученные оплаты")} />
             <div className="flex gap-3">
               <StatBlock caption={L10n.t("Per dieną", "Today", "За день")} value={fmt.money(store.todayRevenue)} />
               <StatBlock caption={L10n.t("Per savaitę", "This week", "За неделю")} value={fmt.money(store.revenueThisWeek)} />

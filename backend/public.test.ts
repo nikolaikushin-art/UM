@@ -230,5 +230,26 @@ const list = await fetch(`${base}/public/links?kind=certificate`, { headers: hea
 const listed = (await list.json()) as Array<{ kind: string; data: Record<string, unknown> }>;
 check("the studio lists its certificates, without photos", list.status === 200 && listed.length === 1 && !("photos" in listed[0].data));
 
+// Pay rates: manager only, never in the synced records.
+const payroll = (method: string, token: string, body?: unknown) =>
+  fetch(`${base}/private/payroll`, { method, headers: headers({ "x-user-token": token }), body: body === undefined ? undefined : JSON.stringify(body) });
+check("a master cannot read pay rates", (await payroll("GET", tom)).status === 403);
+check("a master cannot set pay rates", (await payroll("POST", tom, { rates: {} })).status === 403);
+check("pay rates need a signed-in person", (await fetch(`${base}/private/payroll`, { headers: headers() })).status === 401);
+const empty = await payroll("GET", boss);
+check("no rates at first", empty.status === 200 && Object.keys(((await empty.json()) as { rates: object }).rates).length === 0);
+check("a percent above 100 is refused", (await payroll("POST", boss, { rates: { "st-tom": { percent: 120, base: 0 } } })).status === 400);
+check("a negative base is refused", (await payroll("POST", boss, { rates: { "st-tom": { percent: 30, base: -1 } } })).status === 400);
+const setRates = await payroll("POST", boss, { rates: { "st-tom": { percent: 32.55, base: 80000 } } });
+const setBody = (await setRates.json()) as { rates: Record<string, { percent: number; base: number }>; updatedBy: string };
+check("the manager sets rates (percent rounded to one decimal)", setRates.status === 200 && setBody.rates["st-tom"].percent === 32.6 && setBody.rates["st-tom"].base === 80000 && setBody.updatedBy === "boss@um.lt");
+const readRates = (await (await payroll("GET", boss)).json()) as { rates: Record<string, { percent: number }> };
+check("rates read back", readRates.rates["st-tom"]?.percent === 32.6);
+const pulled = await fetch(`${base}/rest/v1/sync_records?select=collection,id,data&studio=eq.${studioHash}&rev=gt.0&limit=1000`, { headers: headers({ "x-user-token": tom }) });
+const pulledText = await pulled.text();
+check("pay rates never travel with sync", pulled.status === 200 && !pulledText.includes("32.6") && !pulledText.includes("payroll"));
+const upper = (await (await payroll("POST", boss, { rates: { "AB12-CD": { percent: 10, base: 0 } } })).json()) as { rates: Record<string, unknown> };
+check("staff ids are stored in one spelling (iOS writes capitals)", Boolean(upper.rates["ab12-cd"]) && !upper.rates["AB12-CD"]);
+
 console.log(failures ? `\n${failures} FAILED` : "\nALL PASS");
 process.exit(failures ? 1 : 0);

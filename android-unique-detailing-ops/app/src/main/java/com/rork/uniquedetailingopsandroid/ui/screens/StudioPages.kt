@@ -640,9 +640,11 @@ private fun ReportsPage(store: AppStore, state: StudioState, onBack: () -> Unit)
     val monthJobs = store.jobsCompleted(Fmt.startOfMonth(), state.now)
 
     DetailScreen(title = L10n.t("Ataskaitos", "Reports", "Отчёты"), onBack = onBack) {
+        com.rork.uniquedetailingopsandroid.ui.components.OwnerPulseCard(state)
+        com.rork.uniquedetailingopsandroid.ui.components.PayrollCard(store, state)
         BrandCard {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionHeader(L10n.t("Pajamos", "Revenue", "Выручка"))
+                SectionHeader(L10n.t("Gauti mokėjimai", "Payments received", "Полученные оплаты"))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     StatBlock(L10n.t("Per dieną", "Today", "За день"), Fmt.money(store.todayRevenue()), Modifier.weight(1f))
                     StatBlock(L10n.t("Per savaitę", "This week", "За неделю"), Fmt.money(store.revenueThisWeek()), Modifier.weight(1f))

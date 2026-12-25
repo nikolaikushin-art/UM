@@ -36,6 +36,8 @@ struct WhatsNewSheet: View {
         if store.role == .manager {
             list.append(Row(symbol: "chart.line.uptrend.xyaxis", title: L10n.t("Savininko pulsas", "Owner's pulse", "Пульс владельца"),
                             detail: L10n.t("Ataskaitose: pajamos, palyginimas, meistrai, grįžtantys klientai.", "In Reports: revenue, comparison, masters, returning clients.", "В отчётах: выручка, сравнение, мастера, постоянные клиенты.")))
+            list.append(Row(symbol: "banknote", title: L10n.t("Atlyginimai", "Pay", "Зарплаты"),
+                            detail: L10n.t("Ataskaitose: meistrų procentai ir bazė, suma už mėnesį, CSV buhalterei.", "In Reports: masters' percent and fixed pay, the month's total, CSV for the accountant.", "В отчётах: проценты и оклад мастеров, сумма за месяц, CSV для бухгалтера.")))
         }
         return list
     }
