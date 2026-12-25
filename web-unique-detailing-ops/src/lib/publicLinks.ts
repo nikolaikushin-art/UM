@@ -128,6 +128,21 @@ export const markVisit = (code: string, jobId?: string) =>
 export const packageMessage = (url: string) =>
   L10n.t(`Jūsų Unique Motorworks abonementas: ${url}`, `Your Unique Motorworks package: ${url}`, `Ваш абонемент Unique Motorworks: ${url}`);
 
+export type WeekHours = Record<string, [string, string] | null>;
+
+export interface BookingSettings {
+  enabled: boolean;
+  hours: WeekHours;
+  reviewUrl: string;
+  bookingNote: string;
+  defaultReviewUrl?: string;
+}
+
+export const loadBookingSettings = () => call<BookingSettings>("/public/settings");
+
+export const saveBookingSettings = (settings: Omit<BookingSettings, "defaultReviewUrl">) =>
+  call<BookingSettings>("/public/settings", { method: "POST", body: JSON.stringify(settings) });
+
 export const revokeLink = (token: string) => call<{ ok: true }>("/public/revoke", { method: "POST", body: JSON.stringify({ token }) });
 
 export interface StoredLink {

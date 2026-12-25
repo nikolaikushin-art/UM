@@ -66,7 +66,8 @@ struct OwnerPulse {
         trend = (0..<30).map { index in
             let day = calendar.date(byAdding: .day, value: index - 29, to: today) ?? today
             let next = calendar.date(byAdding: .day, value: 1, to: day) ?? day
-            return Self.revenue(jobs, from: day, to: next.addingTimeInterval(-0.001)).0
+            // Today only up to now, like the "today" figure.
+            return Self.revenue(jobs, from: day, to: index == 29 ? now : next.addingTimeInterval(-0.001)).0
         }
 
         var byMaster: [String: (Int, Int)] = [:]

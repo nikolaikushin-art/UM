@@ -92,6 +92,20 @@ while (extra < 10) {
 check("the zone had a limited number of bays", extra < 10, `${extra + 1} bookings fit`);
 check("availability shrinks as bays fill", remainingAtFirst || extra === 0);
 
+// One phone number holds at most 3 future online bookings.
+let samePhone = 0;
+for (const value of free.slice(2, 8)) {
+  const again = await postJson("/public/booking", { ...person, serviceId: short.id, start: value });
+  if (again.status === 201) samePhone += 1;
+  else {
+    check("a fourth booking on the same phone is refused", again.status === 429, `${again.status} after ${samePhone + 1}`);
+    break;
+  }
+}
+check("the same phone got exactly 3 bookings", samePhone === 2, String(samePhone + 1));
+const otherName = await postJson("/public/booking", { ...person, phone: "+370 699 00001", name: "Kitas Vardas", serviceId: short.id, start: free[9] ?? free[free.length - 1] });
+check("another phone can still book", otherName.status === 201, String(otherName.status));
+
 let limitedHit = false;
 for (let i = 0; i < 7; i += 1) {
   const r = await fetch(`${base}/public/booking`, {
@@ -190,6 +204,27 @@ check("the last visit is used", visit.status === 200 && ((await visit.json()) as
 check("no visit beyond the package", (await staffPost("/public/visit", { code: packBody.code })).status === 409);
 const packPage = await getJson(`/public/link/${packBody.token}`);
 check("the package page shows visits left and the first name only", packPage.body?.kind === "package" && packPage.body?.remaining === 0 && packPage.body?.client === "Rasa");
+
+const masterGifts = await fetch(`${base}/public/links?kind=gift`, { headers: headers({ "x-user-token": tom }) });
+check("a master cannot list gift cards", masterGifts.status === 403);
+const masterAll = await fetch(`${base}/public/links`, { headers: headers({ "x-user-token": tom }) });
+check("a master cannot list everything", masterAll.status === 403);
+const masterOrder = await fetch(`${base}/public/links?ref=job-p`, { headers: headers({ "x-user-token": tom }) });
+const masterOrderRows = (await masterOrder.json()) as Array<{ kind: string }>;
+check("a master sees an order's report and certificate", masterOrder.status === 200 && masterOrderRows.length === 2 && masterOrderRows.every((r) => r.kind === "report" || r.kind === "certificate"));
+
+// Online booking settings (manager only).
+const week = { 0: null, 1: ["08:00", "17:00"], 2: ["08:00", "17:00"], 3: ["08:00", "17:00"], 4: ["08:00", "17:00"], 5: ["08:00", "17:00"], 6: null };
+check("a master cannot change booking settings", (await staffPost("/public/settings", { hours: week }, tom)).status === 403);
+check("bad hours are refused", (await staffPost("/public/settings", { hours: { ...week, 1: ["18:00", "09:00"] } })).status === 400);
+check("a review link must be https", (await staffPost("/public/settings", { hours: week, reviewUrl: "javascript:alert(1)" })).status === 400);
+const saved = await staffPost("/public/settings", { hours: week, reviewUrl: "https://g.page/r/example/review", bookingNote: "Atvažiuokite 10 min. anksčiau", enabled: true });
+const savedBody = (await saved.json()) as { hours: Record<string, unknown>; reviewUrl: string; bookingNote: string };
+check("the manager saves booking settings", saved.status === 200 && savedBody.reviewUrl === "https://g.page/r/example/review" && savedBody.hours["6"] === null);
+const readBack = await fetch(`${base}/public/settings`, { headers: headers({ "x-user-token": tom }) });
+check("staff read the settings back", readBack.status === 200 && ((await readBack.json()) as { bookingNote: string }).bookingNote === "Atvažiuokite 10 min. anksčiau");
+const reportAgain = await getJson(`/public/link/${((await (await staffPost("/public/publish", { kind: "report", jobId: "job-p" })).json()) as { token: string }).token}`);
+check("a report published after the change carries the studio's review link", reportAgain.body?.reviewUrl === "https://g.page/r/example/review");
 
 const list = await fetch(`${base}/public/links?kind=certificate`, { headers: headers({ "x-user-token": boss }) });
 const listed = (await list.json()) as Array<{ kind: string; data: Record<string, unknown> }>;

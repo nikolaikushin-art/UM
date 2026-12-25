@@ -14,6 +14,8 @@
  *   POST /public/package   { title, visits, amount?, client?, months?, note? }
  *   POST /public/visit     { code | token, jobId? }   one visit off a package
  *   POST /public/revoke    { token }            (manager)
+ *   GET  /public/settings                       online booking settings
+ *   POST /public/settings  { enabled, hours, reviewUrl, bookingNote }   (manager)
  *   GET  /public/links?kind=                    what the studio has published
  *
  * What a public page can see is a snapshot the server builds itself from the
@@ -53,6 +55,7 @@ const MAX_DAYS_AHEAD = 45;
 /** Longer services (wraps, full ceramic) are agreed by phone: a request, not a slot. */
 const MAX_BOOKABLE_HOURS = 9;
 const MAX_ONLINE_BOOKINGS_PER_DAY = 40;
+const MAX_FUTURE_BOOKINGS_PER_PHONE = 3;
 
 /** Opening hours by weekday (0 = Sunday), local time. The studio can override them. */
 const DEFAULT_HOURS: Record<number, [string, string] | null> = {
@@ -419,6 +422,18 @@ async function booking(request: Request, pool: Pool, studio: string, json: Json)
       return json(429, { message: "too many bookings today" });
     }
 
+    // One phone number cannot hold more than a few future online bookings.
+    const { rows: samePhone } = await client.query(
+      `select count(*)::int as n from sync_records
+        where studio = $1 and collection = 'jobs' and device = 'public-booking' and deleted = false
+          and data->>'end' > $2 and right(regexp_replace(coalesce(data->>'customerPhone', ''), '[^0-9]', '', 'g'), 8) = $3`,
+      [studio, nowIso, digits(phone).slice(-8)],
+    );
+    if ((samePhone[0]?.n ?? 0) >= MAX_FUTURE_BOOKINGS_PER_PHONE) {
+      await client.query("rollback");
+      return json(429, { message: "too many bookings for this phone" });
+    }
+
     // The client: found by phone number, or created.
     const customers = await collection(client, studio, "customers");
     let customer = customers.find((row) => digits(String(row.phone ?? "")).slice(-8) === digits(phone).slice(-8));
@@ -462,7 +477,13 @@ async function booking(request: Request, pool: Pool, studio: string, json: Json)
         steps: service.steps.map((title) => ({ id: randomUUID(), title, isDone: false, elapsedSeconds: 0, startedAt: null })),
         materials: [],
         photos: [],
-        notes: [`🌐 Online rezervacija`, note].filter(Boolean).join(" · "),
+        // The name typed in the form, when the phone belongs to a client on file
+        // under another name: the desk sees it and calls to check.
+        notes: [
+          `🌐 Online rezervacija`,
+          String(customer.fullName ?? "").trim().toLocaleLowerCase("lt") !== name.toLocaleLowerCase("lt") ? `Formoje įvesta: ${name}` : "",
+          note,
+        ].filter(Boolean).join(" · "),
         completedAt: null,
         clientID: String(customer.id),
         vehicleID: null,
@@ -797,6 +818,46 @@ async function useVisit(request: Request, pool: Pool, studio: string, person: Pe
   }
 }
 
+/** The online booking settings, as the manager sees and edits them. */
+async function readSettings(pool: Pool, studio: string, json: Json): Promise<Response> {
+  const config = await settings(pool, studio);
+  return json(200, { ...config, defaultReviewUrl: DEFAULT_REVIEW_URL });
+}
+
+async function saveSettings(request: Request, pool: Pool, studio: string, person: Person, json: Json): Promise<Response> {
+  if (person.role !== "manager") return json(403, { message: "manager only" });
+  const input = await body(request);
+  if (!input) return json(400, { message: "invalid JSON" });
+  const hours: Record<string, [string, string] | null> = {};
+  const given = input.hours as Record<string, unknown> | undefined;
+  for (let day = 0; day <= 6; day += 1) {
+    const value = given?.[String(day)];
+    if (value === null) hours[day] = null;
+    else if (Array.isArray(value) && value.length === 2 && value.every((v) => typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)) && value[0] < value[1]) {
+      hours[day] = [value[0] as string, value[1] as string];
+    } else {
+      return json(400, { message: `hours for day ${day}` });
+    }
+  }
+  const reviewUrl = text(input.reviewUrl, 400);
+  if (reviewUrl && !/^https:\/\/[^\s]+$/.test(reviewUrl)) return json(400, { message: "reviewUrl must start with https://" });
+  const data = {
+    enabled: input.enabled !== false,
+    hours,
+    reviewUrl,
+    bookingNote: text(input.bookingNote, 400),
+    updatedBy: person.email,
+    updatedAt: new Date().toISOString(),
+  };
+  await pool.query(
+    `insert into sync_records (studio, collection, id, data, deleted, client_ts, device)
+     values ($1, 'publicBooking', 'settings', $2::jsonb, false, $3, 'public-settings')
+     on conflict (studio, collection, id) do update set data = excluded.data, deleted = false, client_ts = excluded.client_ts, device = excluded.device`,
+    [studio, JSON.stringify(data), Date.now()],
+  );
+  return json(200, { ok: true, ...(await settings(pool, studio)) });
+}
+
 async function revoke(request: Request, pool: Pool, studio: string, person: Person, json: Json): Promise<Response> {
   if (person.role !== "manager") return json(403, { message: "manager only" });
   const input = await body(request);
@@ -805,17 +866,24 @@ async function revoke(request: Request, pool: Pool, studio: string, person: Pers
   return rowCount ? json(200, { ok: true }) : json(404, { message: "not found" });
 }
 
-async function listLinks(url: URL, pool: Pool, studio: string, json: Json): Promise<Response> {
+async function listLinks(url: URL, pool: Pool, studio: string, person: Person, json: Json): Promise<Response> {
   const kind = url.searchParams.get("kind") ?? "";
   const ref = url.searchParams.get("ref") ?? "";
+  // Gift cards and packages carry amounts: masters see only an order's report
+  // and certificate (they may still mark package visits by code).
+  const master = person.role === "master";
+  if (master && !(kind === "report" || kind === "certificate" || (kind === "" && ref !== ""))) {
+    return json(403, { message: "reception or manager" });
+  }
   const { rows } = await pool.query(
     `select token, kind, ref, revoked, created_at, updated_at,
             data - 'photos' - 'studio' as data
        from public_links
       where studio = $1 and ($2 = '' or kind = $2) and ($3 = '' or ref = $3 or ref like $3 || ':%')
+        and ($4 = false or kind in ('report', 'certificate'))
       order by created_at desc
       limit 300`,
-    [studio, kind, ref],
+    [studio, kind, ref, master],
   );
   return json(200, rows);
 }
@@ -847,7 +915,8 @@ export async function publicRoute(request: Request, url: URL, deps: PublicDeps):
     return availability(url, pool, publicStudio, json);
   }
   if (request.method === "POST" && path === "/public/booking") {
-    if (limited(`book:${ip}`, 5, 3_600_000)) return json(429, { message: "too many requests" });
+    // Per address, and a ceiling for the whole server (an address can be faked).
+    if (limited(`book:${ip}`, 5, 3_600_000) || limited("book:all", 30, 3_600_000)) return json(429, { message: "too many requests" });
     return booking(request, pool, publicStudio, json);
   }
   if (request.method === "GET" && path.startsWith("/public/link/")) {
@@ -855,7 +924,7 @@ export async function publicRoute(request: Request, url: URL, deps: PublicDeps):
     return readLink(path.slice("/public/link/".length), pool, json);
   }
 
-  const staffRoutes = ["/public/publish", "/public/gift", "/public/redeem", "/public/package", "/public/visit", "/public/revoke", "/public/links"];
+  const staffRoutes = ["/public/publish", "/public/gift", "/public/redeem", "/public/package", "/public/visit", "/public/revoke", "/public/links", "/public/settings"];
   if (!staffRoutes.includes(path)) return json(404, { message: "not found" });
   const caller = await deps.staff(request);
   if (caller instanceof Response) return caller;
@@ -866,6 +935,8 @@ export async function publicRoute(request: Request, url: URL, deps: PublicDeps):
   if (request.method === "POST" && path === "/public/package") return createPackage(request, pool, caller.studio, caller.person, json);
   if (request.method === "POST" && path === "/public/visit") return useVisit(request, pool, caller.studio, caller.person, json);
   if (request.method === "POST" && path === "/public/revoke") return revoke(request, pool, caller.studio, caller.person, json);
-  if (request.method === "GET" && path === "/public/links") return listLinks(url, pool, caller.studio, json);
+  if (request.method === "GET" && path === "/public/links") return listLinks(url, pool, caller.studio, caller.person, json);
+  if (request.method === "GET" && path === "/public/settings") return readSettings(pool, caller.studio, json);
+  if (request.method === "POST" && path === "/public/settings") return saveSettings(request, pool, caller.studio, caller.person, json);
   return json(405, { message: "method not allowed" });
 }

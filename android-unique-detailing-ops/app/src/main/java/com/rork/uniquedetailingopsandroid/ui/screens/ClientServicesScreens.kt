@@ -85,7 +85,7 @@ private fun share(context: Context, text: String) {
 private val WhatsAppGreen = Color(0xFF25D366)
 
 @Composable
-private fun LinkActions(url: String, phone: String?, text: String, busy: Boolean, onRefresh: () -> Unit) {
+private fun LinkActions(url: String, phone: String?, text: String, busy: Boolean, refreshLabel: String? = null, onRefresh: (() -> Unit)? = null) {
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -96,8 +96,8 @@ private fun LinkActions(url: String, phone: String?, text: String, busy: Boolean
             SecondaryButton(L10n.t("Siųsti", "Send", "Отправить"), Modifier.weight(1f), icon = Icons.Filled.Share) { share(context, text) }
             SecondaryButton(L10n.t("Atidaryti", "Open", "Открыть"), Modifier.weight(1f), icon = Icons.Filled.OpenInBrowser) { open(context, url) }
         }
-        Text(
-            if (busy) L10n.t("Atnaujinama…", "Updating…", "Обновляем…") else L10n.t("Atnaujinti su naujausiomis nuotraukomis", "Update with the latest photos", "Обновить с последними фото"),
+        if (onRefresh != null) Text(
+            if (busy) L10n.t("Atnaujinama…", "Updating…", "Обновляем…") else refreshLabel ?: L10n.t("Atnaujinti su naujausiomis nuotraukomis", "Update with the latest photos", "Обновить с последними фото"),
             fontSize = 12.sp,
             color = Brand.colors.textTertiary,
             modifier = Modifier.clip(RoundedCornerShape(6.dp)).padding(vertical = 4.dp).then(
@@ -208,7 +208,13 @@ fun ClientLinksCard(store: AppStore, job: Job) {
             }
             val madeCertificate = certificate
             if (madeCertificate != null) {
-                LinkActions(madeCertificate.first, job.customerPhone, PublicLinks.certificateMessage(first, job.vehicle, madeCertificate.first), busy == "certificate") { makeCertificate() }
+                LinkActions(
+                    madeCertificate.first,
+                    job.customerPhone,
+                    PublicLinks.certificateMessage(first, job.vehicle, madeCertificate.first),
+                    busy == "certificate",
+                    refreshLabel = L10n.t("Išduoti iš naujo su pasirinktu produktu ir terminu", "Re-issue with the chosen product and term", "Выдать заново с выбранным продуктом и сроком"),
+                ) { makeCertificate() }
             } else {
                 SecondaryButton(
                     if (busy == "certificate") L10n.t("Ruošiama…", "Preparing…", "Готовим…") else L10n.t("Išduoti sertifikatą", "Issue certificate", "Выдать сертификат"),
@@ -242,7 +248,7 @@ private fun LinkRow(url: String) {
 }
 
 @Composable
-internal fun OnlineBookingPage(state: StudioState, onBack: () -> Unit) {
+internal fun OnlineBookingPage(store: AppStore, state: StudioState, onBack: () -> Unit) {
     var showsQR by remember { mutableStateOf(false) }
     val online = state.leads.filter { it.source == LeadSource.SITE }.sortedByDescending { it.createdAt }
     val monthStart = java.util.Calendar.getInstance().apply {
@@ -273,6 +279,7 @@ internal fun OnlineBookingPage(state: StudioState, onBack: () -> Unit) {
                 if (showsQR) PairingQRCode(PublicLinks.BOOKING_URL)
             }
         }
+        if (state.account?.role == StaffRole.MANAGER && store.publicLinks.available) BookingSettingsCard(store)
         BrandCard {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionHeader(L10n.t("Studijos puslapis", "Studio web page", "Страница студии"))
@@ -402,7 +409,7 @@ internal fun GiftCardsPage(store: AppStore, state: StudioState, onBack: () -> Un
                 Text(L10n.t("Mokėjimą už kuponą užregistruokite kaip įprastai (kasa).", "Record the payment for the card as usual (cash desk).", "Оплату за сертификат проведите как обычно (касса)."), fontSize = 12.sp, color = Brand.colors.textTertiary)
                 made?.let { (url, code, to) ->
                     SuccessBanner(L10n.t("Kuponas sukurtas · $code", "Gift card created · $code", "Сертификат создан · $code"))
-                    LinkActions(url, to.ifBlank { null }, PublicLinks.giftMessage(url), false) {}
+                    LinkActions(url, to.ifBlank { null }, PublicLinks.giftMessage(url), false)
                 }
             }
         }
@@ -552,7 +559,7 @@ private fun PackagesCards(store: AppStore, state: StudioState) {
             }
             made?.let { (url, madeCode, to) ->
                 SuccessBanner(L10n.t("Abonementas sukurtas · $madeCode", "Package created · $madeCode", "Абонемент создан · $madeCode"))
-                LinkActions(url, to.ifBlank { null }, PublicLinks.packageMessage(url), false) {}
+                LinkActions(url, to.ifBlank { null }, PublicLinks.packageMessage(url), false)
             }
         }
     }
@@ -610,6 +617,100 @@ private fun PackagesCards(store: AppStore, state: StudioState) {
                                 }
                             }.padding(8.dp),
                         )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val WEEK_ORDER = listOf(1, 2, 3, 4, 5, 6, 0)
+private val HALF_HOURS = (0..36).map { i -> val m = 5 * 60 + i * 30; "%02d:%02d".format(m / 60, m % 60) }
+
+private fun dayName(day: Int) = listOf(
+    L10n.t("Sekmadienis", "Sunday", "Воскресенье"), L10n.t("Pirmadienis", "Monday", "Понедельник"),
+    L10n.t("Antradienis", "Tuesday", "Вторник"), L10n.t("Trečiadienis", "Wednesday", "Среда"),
+    L10n.t("Ketvirtadienis", "Thursday", "Четверг"), L10n.t("Penktadienis", "Friday", "Пятница"),
+    L10n.t("Šeštadienis", "Saturday", "Суббота"),
+)[day]
+
+@Composable
+private fun TimeMenu(value: String, onChange: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        SecondaryButton(value) { open = true }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            HALF_HOURS.forEach { time ->
+                DropdownMenuItem(text = { Text(time) }, onClick = { onChange(time); open = false })
+            }
+        }
+    }
+}
+
+/** Online booking → settings (manager): on/off, opening hours, Google review link, note. */
+@Composable
+private fun BookingSettingsCard(store: AppStore) {
+    val links = store.publicLinks
+    val scope = rememberCoroutineScope()
+    var settings by remember { mutableStateOf<PublicLinks.BookingSettings?>(null) }
+    var saved by remember { mutableStateOf<PublicLinks.BookingSettings?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        try { val loaded = links.bookingSettings(); settings = loaded; saved = loaded } catch (failure: PublicLinks.Failure) { error = failure.text }
+    }
+    BrandCard {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionHeader(L10n.t("Nustatymai", "Settings", "Настройки"))
+            error?.let { InlineErrorBanner(it) }
+            val current = settings ?: run {
+                Text("…", color = Brand.colors.textSecondary)
+                return@Column
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(L10n.t("Registracija internetu įjungta", "Online booking is on", "Онлайн-запись включена"), Modifier.weight(1f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Brand.colors.textPrimary)
+                androidx.compose.material3.Switch(checked = current.enabled, onCheckedChange = { settings = current.copy(enabled = it) })
+            }
+            WEEK_ORDER.forEach { day ->
+                val hours = current.hours[day]
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(dayName(day), Modifier.weight(1f), fontSize = 14.sp, color = Brand.colors.textPrimary)
+                    if (hours != null) {
+                        TimeMenu(hours.first) { settings = current.copy(hours = current.hours + (day to (it to hours.second))) }
+                        Text("–", color = Brand.colors.textTertiary)
+                        TimeMenu(hours.second) { settings = current.copy(hours = current.hours + (day to (hours.first to it))) }
+                    }
+                    androidx.compose.material3.Switch(
+                        checked = hours != null,
+                        onCheckedChange = { open ->
+                            settings = current.copy(hours = if (open) current.hours + (day to ("09:00" to "18:00")) else current.hours - day)
+                        },
+                    )
+                }
+            }
+            Text(L10n.t("Valstybinėmis šventėmis registracija uždaryta automatiškai.", "Public holidays are closed automatically.", "В государственные праздники запись закрыта автоматически."), fontSize = 12.sp, color = Brand.colors.textTertiary)
+            BrandField(L10n.t("Google atsiliepimo nuoroda", "Google review link", "Ссылка на отзыв в Google"), current.reviewUrl, placeholder = "https://g.page/r/…/review", keyboardType = KeyboardType.Uri) {
+                settings = current.copy(reviewUrl = it.take(400))
+            }
+            Text(L10n.t("Google verslo profilis → „Gauti daugiau atsiliepimų“ → nukopijuokite nuorodą.", "Google Business Profile → “Get more reviews” → copy the link.", "Профиль компании Google → «Получить больше отзывов» → скопируйте ссылку."), fontSize = 11.sp, color = Brand.colors.textTertiary)
+            BrandField(L10n.t("Pastaba klientams", "Note for clients", "Заметка для клиентов"), current.bookingNote) { settings = current.copy(bookingNote = it.take(400)) }
+            PrimaryButton(
+                title = when {
+                    busy -> L10n.t("Saugoma…", "Saving…", "Сохраняем…")
+                    current == saved -> L10n.t("Išsaugota", "Saved", "Сохранено")
+                    else -> L10n.t("Išsaugoti", "Save", "Сохранить")
+                },
+                enabled = !busy && current != saved,
+            ) {
+                val wrong = WEEK_ORDER.firstOrNull { d -> current.hours[d]?.let { it.first >= it.second } == true }
+                when {
+                    wrong != null -> error = L10n.t("${dayName(wrong)}: pabaiga turi būti vėliau nei pradžia.", "${dayName(wrong)}: closing must be after opening.", "${dayName(wrong)}: закрытие должно быть позже открытия.")
+                    current.reviewUrl.isNotBlank() && !current.reviewUrl.trim().startsWith("https://") ->
+                        error = L10n.t("Atsiliepimo nuoroda turi prasidėti https://", "The review link must start with https://", "Ссылка на отзыв должна начинаться с https://")
+                    else -> scope.launch {
+                        busy = true; error = null
+                        try { links.saveBookingSettings(current); saved = current } catch (failure: PublicLinks.Failure) { error = failure.text }
+                        busy = false
                     }
                 }
             }

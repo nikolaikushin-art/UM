@@ -75,7 +75,9 @@ export function ownerPulse(jobs: Job[], now = new Date()): Pulse {
   const trend = Array.from({ length: 30 }, (_, index) => {
     const day = new Date(today.getTime() - (29 - index) * DAY);
     const next = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
-    return { day: day.toISOString(), revenue: revenueBetween(jobs, day.getTime(), next.getTime()).revenue };
+    // Today only up to now, like the "today" figure.
+    const to = index === 29 ? now.getTime() + 1 : next.getTime();
+    return { day: day.toISOString(), revenue: revenueBetween(jobs, day.getTime(), to).revenue };
   });
 
   const masterMap = new Map<string, { revenue: number; orders: number }>();

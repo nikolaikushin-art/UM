@@ -59,6 +59,10 @@ struct OnlineBookingView: View {
             }
             .listRowBackground(Theme.surface)
 
+            if store.role == .manager, PublicLinks.available(store.sync) {
+                BookingSettingsSection()
+            }
+
             Section(L10n.t("Studijos puslapis", "Studio web page", "Страница студии")) {
                 Text(L10n.t("Paslaugos, kainos, darbo laikas, kontaktai ir registracijos mygtukas — viename puslapyje.", "Services, prices, hours, contacts and a booking button — on one page.", "Услуги, цены, часы работы, контакты и кнопка записи — на одной странице."))
                     .font(.app(size: 13))
@@ -593,6 +597,143 @@ private struct PackagesSections: View {
             note = L10n.t("Vizitas pažymėtas: \(result.title). Liko \(result.remaining) iš \(result.visits).", "Visit marked: \(result.title). \(result.remaining) of \(result.visits) left.", "Визит отмечен: \(result.title). Осталось \(result.remaining) из \(result.visits).")
             code = ""
             await reload()
+        } catch let failure as PublicLinks.Failure {
+            error = failure.message
+        } catch {}
+    }
+}
+
+/// Online booking → settings (manager): on/off, opening hours, Google review link, note.
+private struct BookingSettingsSection: View {
+    @Environment(AppStore.self) private var store
+    @State private var settings: PublicLinks.BookingSettings?
+    @State private var saved: PublicLinks.BookingSettings?
+    @State private var error: String?
+    @State private var busy = false
+
+    private static let order = [1, 2, 3, 4, 5, 6, 0]
+    private static let times: [String] = (0...36).map { index in
+        let minutes = 5 * 60 + index * 30
+        return String(format: "%02d:%02d", minutes / 60, minutes % 60)
+    }
+
+    private func dayName(_ day: Int) -> String {
+        [
+            L10n.t("Sekmadienis", "Sunday", "Воскресенье"), L10n.t("Pirmadienis", "Monday", "Понедельник"),
+            L10n.t("Antradienis", "Tuesday", "Вторник"), L10n.t("Trečiadienis", "Wednesday", "Среда"),
+            L10n.t("Ketvirtadienis", "Thursday", "Четверг"), L10n.t("Penktadienis", "Friday", "Пятница"),
+            L10n.t("Šeštadienis", "Saturday", "Суббота"),
+        ][day]
+    }
+
+    var body: some View {
+        Section {
+            if let error {
+                Text(error)
+                    .font(.app(size: 13))
+                    .foregroundStyle(Theme.accent)
+            }
+            if let binding = Binding($settings) {
+                Toggle(L10n.t("Registracija internetu įjungta", "Online booking is on", "Онлайн-запись включена"), isOn: binding.enabled)
+                    .tint(Theme.accent)
+                ForEach(Self.order, id: \.self) { day in
+                    dayRow(day, binding: binding)
+                }
+                Text(L10n.t("Valstybinėmis šventėmis registracija uždaryta automatiškai.", "Public holidays are closed automatically.", "В государственные праздники запись закрыта автоматически."))
+                    .font(.app(size: 12))
+                    .foregroundStyle(Theme.textTertiary)
+                VStack(alignment: .leading, spacing: 4) {
+                    TextField(L10n.t("Google atsiliepimo nuoroda (https://…)", "Google review link (https://…)", "Ссылка на отзыв в Google (https://…)"), text: binding.reviewUrl)
+                        .keyboardType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    Text(L10n.t("Google verslo profilis → „Gauti daugiau atsiliepimų“ → nukopijuokite nuorodą.", "Google Business Profile → “Get more reviews” → copy the link.", "Профиль компании Google → «Получить больше отзывов» → скопируйте ссылку."))
+                        .font(.app(size: 11))
+                        .foregroundStyle(Theme.textTertiary)
+                }
+                TextField(L10n.t("Pastaba klientams", "Note for clients", "Заметка для клиентов"), text: binding.bookingNote, axis: .vertical)
+                Button {
+                    Task { await save() }
+                } label: {
+                    HStack {
+                        if busy { ProgressView() }
+                        Text(settings == saved ? L10n.t("Išsaugota", "Saved", "Сохранено") : L10n.t("Išsaugoti", "Save", "Сохранить"))
+                            .font(.app(size: 15, weight: .semibold))
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .disabled(busy || settings == saved)
+                .foregroundStyle(settings == saved ? Theme.textTertiary : Theme.accent)
+            } else {
+                ProgressView().frame(maxWidth: .infinity)
+            }
+        } header: {
+            Text(L10n.t("Nustatymai", "Settings", "Настройки"))
+        }
+        .listRowBackground(Theme.surface)
+        .task {
+            guard settings == nil else { return }
+            do {
+                let loaded = try await PublicLinks.bookingSettings(store.sync)
+                settings = loaded
+                saved = loaded
+            } catch let failure as PublicLinks.Failure {
+                error = failure.message
+            } catch {}
+        }
+    }
+
+    private func dayRow(_ day: Int, binding: Binding<PublicLinks.BookingSettings>) -> some View {
+        let current = binding.wrappedValue.hours[day]
+        return VStack(alignment: .leading, spacing: 6) {
+            Toggle(dayName(day), isOn: Binding(
+                get: { current != nil },
+                set: { open in binding.wrappedValue.hours[day] = open ? ("09:00", "18:00") : nil }
+            ))
+            .tint(Theme.accent)
+            if let current {
+                HStack {
+                    Picker(L10n.t("Nuo", "From", "С"), selection: Binding(
+                        get: { current.0 },
+                        set: { binding.wrappedValue.hours[day] = ($0, current.1) }
+                    )) {
+                        ForEach(Self.times, id: \.self) { Text($0).tag($0) }
+                    }
+                    .pickerStyle(.menu)
+                    Text("–").foregroundStyle(Theme.textTertiary)
+                    Picker(L10n.t("Iki", "To", "До"), selection: Binding(
+                        get: { current.1 },
+                        set: { binding.wrappedValue.hours[day] = (current.0, $0) }
+                    )) {
+                        ForEach(Self.times, id: \.self) { Text($0).tag($0) }
+                    }
+                    .pickerStyle(.menu)
+                }
+                .labelsHidden()
+                .tint(Theme.textPrimary)
+            }
+        }
+    }
+
+    private func save() async {
+        guard let settings else { return }
+        error = nil
+        for day in Self.order {
+            if let pair = settings.hours[day], !(pair.0 < pair.1) {
+                error = L10n.t("\(dayName(day)): pabaiga turi būti vėliau nei pradžia.", "\(dayName(day)): closing must be after opening.", "\(dayName(day)): закрытие должно быть позже открытия.")
+                return
+            }
+        }
+        let review = settings.reviewUrl.trimmingCharacters(in: .whitespaces)
+        if !review.isEmpty, !review.hasPrefix("https://") {
+            error = L10n.t("Atsiliepimo nuoroda turi prasidėti https://", "The review link must start with https://", "Ссылка на отзыв должна начинаться с https://")
+            return
+        }
+        busy = true
+        defer { busy = false }
+        do {
+            try await PublicLinks.saveBookingSettings(store.sync, settings)
+            saved = settings
         } catch let failure as PublicLinks.Failure {
             error = failure.message
         } catch {}

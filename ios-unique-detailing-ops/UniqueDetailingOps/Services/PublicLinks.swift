@@ -218,6 +218,49 @@ enum PublicLinks {
         return (report, certificate.map { (url: $0.0, number: $0.1) })
     }
 
+    /// Online booking settings (opening hours, review link, note, on/off).
+    struct BookingSettings: Equatable {
+        var enabled = true
+        /// Weekday (0 = Sunday) → opening and closing "HH:mm"; no entry = closed.
+        var hours: [Int: (String, String)] = [:]
+        var reviewUrl = ""
+        var bookingNote = ""
+
+        static func == (a: BookingSettings, b: BookingSettings) -> Bool {
+            a.enabled == b.enabled && a.reviewUrl == b.reviewUrl && a.bookingNote == b.bookingNote
+                && (0...6).allSatisfy { day in
+                    a.hours[day]?.0 == b.hours[day]?.0 && a.hours[day]?.1 == b.hours[day]?.1
+                }
+        }
+    }
+
+    static func bookingSettings(_ sync: SyncEngine) async throws -> BookingSettings {
+        let object = (try await call(sync, path: "/public/settings")) as? [String: Any] ?? [:]
+        var settings = BookingSettings()
+        settings.enabled = object["enabled"] as? Bool ?? true
+        let hours = object["hours"] as? [String: Any] ?? [:]
+        for day in 0...6 {
+            if let pair = hours[String(day)] as? [String], pair.count == 2 { settings.hours[day] = (pair[0], pair[1]) }
+        }
+        let review = object["reviewUrl"] as? String ?? ""
+        settings.reviewUrl = review == (object["defaultReviewUrl"] as? String) ? "" : review
+        settings.bookingNote = object["bookingNote"] as? String ?? ""
+        return settings
+    }
+
+    static func saveBookingSettings(_ sync: SyncEngine, _ settings: BookingSettings) async throws {
+        var hours: [String: Any] = [:]
+        for day in 0...6 {
+            if let pair = settings.hours[day] { hours[String(day)] = [pair.0, pair.1] } else { hours[String(day)] = NSNull() }
+        }
+        _ = try await call(sync, path: "/public/settings", method: "POST", body: [
+            "enabled": settings.enabled,
+            "hours": hours,
+            "reviewUrl": settings.reviewUrl.trimmingCharacters(in: .whitespacesAndNewlines),
+            "bookingNote": settings.bookingNote.trimmingCharacters(in: .whitespacesAndNewlines),
+        ])
+    }
+
     static func reportMessage(firstName: String, vehicle: String, url: String) -> String {
         L10n.t(
             "Sveiki\(firstName.isEmpty ? "" : ", \(firstName)")! Jūsų \(vehicle) paruoštas. Darbų nuotraukos ir ataskaita: \(url)\nAčiū, kad renkatės Unique Motorworks!",
