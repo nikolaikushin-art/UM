@@ -69,7 +69,7 @@ enum PublicLinks {
 
     static func available(_ sync: SyncEngine) -> Bool { sync.config?.isValid == true }
 
-    private static func call(_ sync: SyncEngine, path: String, method: String = "GET", body: [String: Any]? = nil) async throws -> Any {
+    static func call(_ sync: SyncEngine, path: String, method: String = "GET", body: [String: Any]? = nil) async throws -> Any {
         guard let config = sync.config, config.isValid else { throw Failure(status: 0) }
         let base = config.url.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         guard let url = URL(string: base + path) else { throw Failure(status: 0) }

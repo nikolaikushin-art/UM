@@ -173,6 +173,23 @@ class PublicLinks(private val credentials: () -> Pair<SyncConfig?, String?>) {
         }
     }
 
+    /** Pay rates (manager only; kept on the server outside sync). */
+    suspend fun payrollRates(): Map<String, Payroll.Rate> = parseRates(JSONObject(call("/private/payroll")).optJSONObject("rates"))
+
+    suspend fun savePayrollRates(rates: Map<String, Payroll.Rate>): Map<String, Payroll.Rate> {
+        val body = JSONObject()
+        for ((id, rate) in rates) body.put(id, JSONObject().put("percent", rate.percent).put("base", rate.base))
+        return parseRates(JSONObject(call("/private/payroll", "POST", JSONObject().put("rates", body))).optJSONObject("rates"))
+    }
+
+    private fun parseRates(obj: JSONObject?): Map<String, Payroll.Rate> = buildMap {
+        obj ?: return@buildMap
+        for (id in obj.keys()) {
+            val entry = obj.optJSONObject(id) ?: continue
+            put(id, Payroll.Rate(entry.optDouble("percent", 0.0), entry.optInt("base", 0)))
+        }
+    }
+
     suspend fun bookingSettings(): BookingSettings {
         val obj = JSONObject(call("/public/settings"))
         val hoursObj = obj.optJSONObject("hours")

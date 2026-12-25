@@ -98,6 +98,14 @@ struct OwnerPulseCard: View {
         let topMaster = max(pulse.masters.first?.revenue ?? 1, 1)
         VStack(alignment: .leading, spacing: 14) {
             SectionHeader(title: L10n.t("Savininko pulsas", "Owner's pulse", "Пульс владельца"))
+            Text(L10n.t(
+                "Atiduotų užsakymų suma (po nuolaidų). % — palyginimas su tuo pačiu ankstesnio periodo laiku.",
+                "Value of handed-over orders (after discounts). % — against the same stretch of the previous period.",
+                "Сумма выданных заказов (после скидок). % — сравнение с тем же отрезком прошлого периода."
+            ))
+            .font(.app(size: 12))
+            .foregroundStyle(Theme.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) { figures(pulse) }
                 VStack(spacing: 8) { figures(pulse) }

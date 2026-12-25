@@ -396,6 +396,7 @@ struct ReportsView: View {
                         InlineErrorBanner(message: exportError)
                     }
                     OwnerPulseCard()
+                    PayrollCard()
                     revenueCard
                     CashUpCard()
                     ordersCard
@@ -480,7 +481,7 @@ struct ReportsView: View {
 
     private var revenueCard: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionHeader(title: L10n.t("Pajamos", "Revenue", "Выручка"))
+            SectionHeader(title: L10n.t("Gauti mokėjimai", "Payments received", "Полученные оплаты"))
 
             HStack(spacing: 0) {
                 StatBlock(caption: L10n.t("Šiandien", "Today", "Сегодня"), value: Formatters.money(store.todayRevenue), tint: Theme.accent)
