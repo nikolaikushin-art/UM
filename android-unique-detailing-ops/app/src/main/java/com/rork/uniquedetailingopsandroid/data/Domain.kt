@@ -320,7 +320,8 @@ data class Job(
     val completedStepCount: Int get() = steps.count { it.isDone }
 
     val progress: Double
-        get() = if (steps.isEmpty()) 0.0 else completedStepCount.toDouble() / steps.size
+        // An order without a checklist is complete once the work is finished.
+        get() = if (steps.isEmpty()) (if (status == JobStatus.READY || status == JobStatus.DONE) 1.0 else 0.0) else completedStepCount.toDouble() / steps.size
 
     fun loggedSeconds(now: Long = System.currentTimeMillis()): Int =
         steps.sumOf { it.liveSeconds(now) }

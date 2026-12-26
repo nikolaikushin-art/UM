@@ -335,7 +335,8 @@ export const completedStepCount = (job: Job): number =>
   job.steps.filter((step) => step.isDone).length;
 
 export const jobProgress = (job: Job): number => {
-  if (job.steps.length === 0) return 0;
+  // An order without a checklist is complete once the work is finished.
+  if (job.steps.length === 0) return job.status === "ready" || job.status === "done" ? 1 : 0;
   return completedStepCount(job) / job.steps.length;
 };
 

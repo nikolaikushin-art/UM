@@ -42,6 +42,9 @@ final class ScreenshotTests: XCTestCase {
         if firstClient.waitForExistence(timeout: 2) {
             firstClient.tap()
             snap("08-client-profile")
+            // Client value and care plan sit below the contacts.
+            app.swipeUp()
+            snap("08b-client-value")
             app.navigationBars.buttons.element(boundBy: 0).tap()
         }
 
@@ -56,6 +59,18 @@ final class ScreenshotTests: XCTestCase {
             zones.tap()
             snap("10b-zones")
             // The system back button (the tab bar is hidden on inner screens).
+            let back = app.navigationBars.buttons["BackButton"]
+            if back.waitForExistence(timeout: 2) { back.tap() }
+        }
+
+        // Studio → Reports (owner pulse; pay needs a linked server).
+        tap("tab.studio")
+        let reports = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'Ataskait' OR label BEGINSWITH[c] 'Report' OR label BEGINSWITH[c] 'Отчёт'")).firstMatch
+        if reports.waitForExistence(timeout: 3) {
+            reports.tap()
+            snap("10c-reports")
+            app.swipeUp()
+            snap("10d-reports-more")
             let back = app.navigationBars.buttons["BackButton"]
             if back.waitForExistence(timeout: 2) { back.tap() }
         }

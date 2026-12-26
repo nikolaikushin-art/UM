@@ -5,6 +5,13 @@ name: iOS screenshots
 # `screenshots` branch for design review.
 on:
   workflow_dispatch:
+    inputs:
+      sizes:
+        description: 'Devices as JSON, e.g. ["SMALL"]'
+        default: '["SMALL","LARGE","IPAD"]'
+      langs:
+        description: "Languages, space separated"
+        default: "lt en ru"
 
 permissions:
   contents: write
@@ -16,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        size: [SMALL, LARGE, IPAD]
+        size: ${{ fromJSON(inputs.sizes) }}
     defaults:
       run:
         working-directory: ios-unique-detailing-ops
@@ -59,7 +66,7 @@ jobs:
           udid="${!udid_var:-}"; name="${!name_var:-}"
           [ -n "$udid" ] || { echo "no simulator for ${{ matrix.size }}"; exit 0; }
           xcrun simctl boot "$udid" || true
-            for lang in lt en ru; do
+            for lang in ${{ inputs.langs }}; do
               rm -rf /tmp/r.xcresult
               SCREENSHOT_LANG=$lang TEST_RUNNER_SCREENSHOT_LANG=$lang xcodebuild test-without-building \
                 -project UniqueDetailingOps.xcodeproj \

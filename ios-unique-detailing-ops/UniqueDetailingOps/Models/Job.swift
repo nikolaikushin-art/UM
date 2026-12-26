@@ -47,7 +47,8 @@ nonisolated struct Job: Identifiable, Codable, Hashable, Sendable {
     var completedStepCount: Int { steps.filter(\.isDone).count }
 
     var progress: Double {
-        guard !steps.isEmpty else { return 0 }
+        // An order without a checklist is complete once the work is finished.
+        guard !steps.isEmpty else { return status == .ready || status == .done ? 1 : 0 }
         return Double(completedStepCount) / Double(steps.count)
     }
 
