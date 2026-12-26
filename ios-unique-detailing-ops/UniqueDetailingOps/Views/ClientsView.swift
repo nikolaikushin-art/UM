@@ -403,6 +403,7 @@ struct ClientDetailView: View {
                     VStack(spacing: 14) {
                         header(customer)
                         contactsCard(customer)
+                        ClientValueCard(jobs: store.jobs(forCustomer: customer.id))
                         vehiclesCard(customer)
                         historyCard(customer)
                         if !customer.note.isEmpty {

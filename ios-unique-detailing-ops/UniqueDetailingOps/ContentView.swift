@@ -139,16 +139,18 @@ struct ContentView: View {
         guard isReadyForActions, let action = quickActions.pending else { return }
         quickActions.pending = nil
         switch action {
+        // Siri / Spotlight shortcuts reach here for every role, so the
+        // front-desk actions are checked again.
         case .newOrder:
             router.reset()
-            router.wantsNewOrder = true
+            if store.role.runsFrontDesk { router.wantsNewOrder = true }
         case .today:
             router.reset()
         case .orders:
             router.reset()
             router.selection = .orders
         case .shareBooking:
-            isSharingBooking = true
+            if store.role.runsFrontDesk { isSharingBooking = true } else { router.reset() }
         }
     }
 

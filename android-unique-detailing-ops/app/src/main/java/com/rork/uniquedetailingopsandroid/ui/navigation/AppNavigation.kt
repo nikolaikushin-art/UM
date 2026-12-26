@@ -93,6 +93,13 @@ fun AppNavigation() {
     ) { granted ->
         if (granted) com.rork.uniquedetailingopsandroid.ui.components.WorkNotification.apply(workContext, workTarget, state.jobs)
     }
+    // Home Screen widget: today's cars and the next bookings.
+    LaunchedEffect(state.jobs, state.isSignedIn, state.account?.role, state.settings.language) {
+        com.rork.uniquedetailingopsandroid.ui.components.TodayWidget.publish(
+            workContext,
+            com.rork.uniquedetailingopsandroid.ui.components.TodayWidget.snapshot(state),
+        )
+    }
     LaunchedEffect(workTarget) {
         val notes = com.rork.uniquedetailingopsandroid.ui.components.WorkNotification
         if (workTarget != null && !notes.canPost(workContext) && android.os.Build.VERSION.SDK_INT >= 33) {

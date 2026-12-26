@@ -11,6 +11,7 @@ import {
 import { ContactActions } from "@/components/ContactActions";
 import { useMemo, useState } from "react";
 
+import { ClientValueCard } from "@/components/ClientValueCard";
 import { WinBackCard } from "@/components/WinBackCard";
 
 import { NewOrderSheet } from "./JobSheets";
@@ -432,6 +433,8 @@ export function ClientDetail({
               ) : null}
             </div>
           </BrandCard>
+
+          <ClientValueCard jobs={jobs} />
 
           <BrandCard>
             <div className="flex flex-col gap-3">
