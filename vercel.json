@@ -6,6 +6,30 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/book",
+      "destination": "/book.html"
+    },
+    {
+      "source": "/studio",
+      "destination": "/studio.html"
+    },
+    {
+      "source": "/r/:token",
+      "destination": "/report.html"
+    },
+    {
+      "source": "/c/:token",
+      "destination": "/certificate.html"
+    },
+    {
+      "source": "/g/:token",
+      "destination": "/gift.html"
+    },
+    {
+      "source": "/p/:token",
+      "destination": "/package.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
