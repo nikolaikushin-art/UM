@@ -97,7 +97,7 @@ export function CheckInSheet({ jobID, onClose }: { jobID: string; onClose: () =>
         >
           <span
             className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border ${
-              confirmed ? "border-accent bg-accent text-white" : "border-divider"
+              confirmed ? "border-accent bg-fill-accent text-white" : "border-divider"
             }`}
           >
             {confirmed ? (
@@ -289,7 +289,7 @@ export function PaymentSheet({ jobID, onClose }: { jobID: string; onClose: () =>
                 onClick={() => setMethod(entry)}
                 className={`brand-pressable min-h-[44px] rounded-control border text-[14px] font-semibold ${
                   method === entry
-                    ? "border-accent bg-accent text-white"
+                    ? "border-accent bg-fill-accent text-white"
                     : "border-divider bg-canvas text-ink-secondary"
                 }`}
               >

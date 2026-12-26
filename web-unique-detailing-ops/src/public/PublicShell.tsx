@@ -55,7 +55,7 @@ export function PublicShell({
           {!hideBook ? (
             <Link
               to="/book"
-              className="hidden rounded-full bg-accent px-4 py-2 text-[13px] font-semibold text-white transition hover:brightness-110 sm:inline-flex"
+              className="hidden rounded-full bg-fill-accent px-4 py-2 text-[13px] font-semibold text-white transition hover:brightness-110 sm:inline-flex"
             >
               {t("Registruotis", "Book now", "Записаться")}
             </Link>
@@ -109,7 +109,7 @@ export function PublicMessage({ title, detail }: { title: string; detail?: strin
     <PublicCard className="mt-10 text-center">
       <h1 className="text-[22px] font-bold">{title}</h1>
       {detail ? <p className="mt-2 text-[15px] text-ink-secondary">{detail}</p> : null}
-      <Link to="/studio" className="mt-6 inline-flex rounded-full bg-accent px-5 py-2.5 text-[14px] font-semibold text-white">
+      <Link to="/studio" className="mt-6 inline-flex rounded-full bg-fill-accent px-5 py-2.5 text-[14px] font-semibold text-white">
         Unique Motorworks
       </Link>
     </PublicCard>
@@ -133,7 +133,7 @@ export function ActionLink({
 }) {
   const className = cn(
     "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-control px-5 text-[15px] font-semibold transition print:hidden",
-    primary ? "bg-accent text-white hover:brightness-110" : "border border-divider bg-elevated text-ink hover:bg-elevated/70",
+    primary ? "bg-fill-accent text-white hover:brightness-110" : "border border-divider bg-elevated text-ink hover:bg-elevated/70",
   );
   if (!href) {
     return (

@@ -63,7 +63,7 @@ export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
               "rounded-full font-bold transition-colors",
               compact ? "min-h-7 min-w-9 px-2 text-[11px]" : "min-h-8 min-w-12 px-3 text-[13px]",
               isSelected
-                ? compact ? "bg-elevated text-ink" : "bg-accent text-white"
+                ? compact ? "bg-elevated text-ink" : "bg-fill-accent text-white"
                 : compact ? "text-ink-tertiary hover:text-ink" : "bg-elevated text-ink-secondary hover:text-ink",
             )}
           >
@@ -151,12 +151,12 @@ export function StatBlock({
 /* -------------------------------------------------------------------------- */
 
 const statusClass: Record<JobStatus, string> = {
-  scheduled: "bg-success text-white",
-  checkedIn: "bg-warning text-white",
+  scheduled: "bg-fill-success text-white",
+  checkedIn: "bg-fill-warning text-white",
   pending: "bg-elevated text-ink",
-  inProgress: "bg-accent text-white",
-  ready: "bg-success text-white",
-  done: "bg-success text-white",
+  inProgress: "bg-fill-accent text-white",
+  ready: "bg-fill-success text-white",
+  done: "bg-fill-success text-white",
 };
 
 export function StatusBadge({
@@ -278,7 +278,7 @@ export function PrimaryButton({
 }) {
   const toneClass = disabled
     ? "bg-elevated text-ink-tertiary"
-    : { accent: "bg-accent text-white", success: "bg-success text-white", neutral: "bg-elevated text-ink" }[tone];
+    : { accent: "bg-fill-accent text-white", success: "bg-fill-success text-white", neutral: "bg-elevated text-ink" }[tone];
   return (
     <button
       type={type}
@@ -370,7 +370,7 @@ export function IconButton({
         <Icon size={16} strokeWidth={2.2} />
       </span>
       {badge && badge > 0 ? (
-        <span className="tnum absolute right-1 top-1 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-white">
+        <span className="tnum absolute right-1 top-1 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-fill-accent px-1 text-[10px] font-bold text-white">
           {Math.min(badge, 9)}
         </span>
       ) : null}
@@ -516,6 +516,7 @@ export function NavRow({
   value,
   onClick,
   trailing,
+  accessory,
   active = false,
 }: {
   icon: LucideIcon;
@@ -525,6 +526,8 @@ export function NavRow({
   value?: string;
   onClick?: () => void;
   trailing?: ReactNode;
+  /** A control of its own (e.g. a pin) — kept outside the row's button, never nested in it. */
+  accessory?: ReactNode;
   /** Highlighted as the open section (desktop two-column Studio). */
   active?: boolean;
 }) {
@@ -536,7 +539,7 @@ export function NavRow({
     // Solid grey like the system settings: white glyph stays legible in light and dark.
     neutral: "bg-ink-tertiary",
   }[tint];
-  const content = (
+  const core = (
     <>
       <span
         className={cn(
@@ -555,12 +558,37 @@ export function NavRow({
       {value ? (
         <span className="tnum shrink-0 text-[14px] text-ink-secondary">{value}</span>
       ) : null}
+    </>
+  );
+  const content = (
+    <>
+      {core}
       {trailing ?? (onClick ? <ChevronRight size={16} className="shrink-0 text-ink-tertiary" /> : null)}
     </>
   );
 
   if (!onClick) {
     return <div className="flex min-h-[44px] items-center gap-3 px-4 py-2.5">{content}</div>;
+  }
+  if (accessory) {
+    // The whole row opens the section through one full-size button underneath;
+    // the accessory sits above it as a sibling, so no control is nested in another.
+    return (
+      <div className={cn("row-hover relative flex min-h-[44px] w-full items-center gap-3 px-4 py-2.5", active && "bg-elevated shadow-[inset_3px_0_0_rgb(var(--accent))]")}>
+        <button
+          type="button"
+          onClick={onClick}
+          aria-current={active ? "page" : undefined}
+          aria-label={detail ? `${title}. ${detail}` : title}
+          className="brand-focus absolute inset-0 h-full w-full"
+        />
+        <span className="pointer-events-none flex min-w-0 flex-1 items-center gap-3" aria-hidden>
+          {core}
+        </span>
+        <span className="relative z-10 flex shrink-0 items-center">{accessory}</span>
+        <ChevronRight size={16} className="pointer-events-none shrink-0 text-ink-tertiary" aria-hidden />
+      </div>
+    );
   }
   return (
     <button
@@ -624,7 +652,7 @@ export function FilterPills<T extends string>({
             className={cn(
               "brand-pressable brand-focus flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-semibold transition-colors duration-150",
               isActive
-                ? "bg-accent text-white"
+                ? "bg-fill-accent text-white"
                 : "border border-divider bg-surface text-ink-secondary hover:border-ink-tertiary hover:text-ink",
             )}
           >
@@ -679,7 +707,7 @@ export function Segmented<T extends string>({
               compact
                 ? "min-h-[34px] whitespace-nowrap rounded-full px-3.5 text-[13px]"
                 : "min-h-[36px] flex-1 rounded-[9px] px-3 text-[13px]",
-              isActive ? "bg-accent text-white" : "text-ink-secondary hover:text-ink",
+              isActive ? "bg-fill-accent text-white" : "text-ink-secondary hover:text-ink",
             )}
           >
             {option.label}

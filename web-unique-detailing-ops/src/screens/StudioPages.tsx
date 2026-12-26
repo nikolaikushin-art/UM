@@ -1548,7 +1548,7 @@ function DataRequests({ onBack }: { onBack: () => void }) {
                           request.closedAt
                             ? "bg-success/15 text-success"
                             : isOverdue
-                              ? "bg-accent text-white"
+                              ? "bg-fill-accent text-white"
                               : "bg-elevated text-ink-secondary"
                         }`}
                       >
@@ -2346,7 +2346,7 @@ export function SupplierOrdersSheet({ orders, onClose }: { orders: SupplierOrder
               {order.mailto ? (
                 <a
                   href={order.mailto}
-                  className="brand-pressable flex min-h-[44px] items-center justify-center gap-2 rounded-control bg-accent text-[14px] font-semibold text-white"
+                  className="brand-pressable flex min-h-[44px] items-center justify-center gap-2 rounded-control bg-fill-accent text-[14px] font-semibold text-white"
                 >
                   <Mail size={15} />
                   {L10n.t("Atidaryti laišką", "Open e-mail", "Открыть письмо")}

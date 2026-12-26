@@ -432,7 +432,7 @@ export function StaffManagement({ onBack }: { onBack: () => void }) {
                             store.deactivateStaff(member.id);
                             setClosing(null);
                           }}
-                          className="brand-pressable flex min-h-[36px] items-center gap-1.5 rounded-[9px] bg-accent px-2.5 text-[12px] font-semibold text-white"
+                          className="brand-pressable flex min-h-[36px] items-center gap-1.5 rounded-[9px] bg-fill-accent px-2.5 text-[12px] font-semibold text-white"
                         >
                           <UserMinus size={13} />
                           {L10n.t(`Uždaryti ${member.fullName.split(" ")[0]} prieigą`, `Close ${member.fullName.split(" ")[0]}'s access`, `Закрыть доступ: ${member.fullName.split(" ")[0]}`)}

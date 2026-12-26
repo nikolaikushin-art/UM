@@ -399,7 +399,7 @@ function DesktopBar({
       >
         <Bell size={17} />
         {unread > 0 ? (
-          <span className="tnum absolute right-0.5 top-0.5 flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-accent px-1 text-[9px] font-bold text-white">
+          <span className="tnum absolute right-0.5 top-0.5 flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-fill-accent px-1 text-[9px] font-bold text-white">
             {Math.min(unread, 9)}
           </span>
         ) : null}

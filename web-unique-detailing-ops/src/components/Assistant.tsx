@@ -183,7 +183,7 @@ export function Assistant({
         >
           <UMAssistant size={22} strokeWidth={1.75} className="relative" />
           {attention > 0 ? (
-            <span data-testid="senis-badge" className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[11px] font-bold leading-none text-accent ring-2 ring-canvas">
+            <span data-testid="senis-badge" className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[11px] font-bold leading-none text-fill-accent ring-2 ring-canvas">
               {attention > 9 ? "9+" : attention}
             </span>
           ) : null}
@@ -223,7 +223,7 @@ export function Assistant({
             {messages.map((message) =>
               message.from === "me" ? (
                 <div key={message.id} className="flex justify-end">
-                  <p className="max-w-[85%] rounded-[18px] rounded-br-[6px] bg-accent px-3.5 py-2 text-[14px] text-white">{message.text}</p>
+                  <p className="max-w-[85%] rounded-[18px] rounded-br-[6px] bg-fill-accent px-3.5 py-2 text-[14px] text-white">{message.text}</p>
                 </div>
               ) : (
                 <div key={message.id} className="max-w-[94%] space-y-2" data-testid="assistant-reply">
@@ -277,7 +277,7 @@ export function Assistant({
                           onClick={() => runAction(message.id, action)}
                           className={cn(
                             "brand-pressable rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors disabled:opacity-40",
-                            action.kind === "confirm" ? "bg-accent text-white" : "border border-divider text-ink hover:bg-elevated",
+                            action.kind === "confirm" ? "bg-fill-accent text-white" : "border border-divider text-ink hover:bg-elevated",
                           )}
                         >
                           {message.spent && action.kind === "confirm" ? L10n.t("Atlikta", "Done", "Готово") : action.label}
@@ -322,7 +322,7 @@ export function Assistant({
               type="submit"
               disabled={!draft.trim()}
               aria-label={L10n.t("Siųsti", "Send", "Отправить")}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-white transition-opacity disabled:opacity-30"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-fill-accent text-white transition-opacity disabled:opacity-30"
             >
               <ArrowUp size={18} strokeWidth={2.4} />
             </button>

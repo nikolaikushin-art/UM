@@ -82,7 +82,7 @@ export function ConsentGate() {
               >
                 <span
                   className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border ${
-                    isOn ? "border-accent bg-accent text-white" : "border-divider"
+                    isOn ? "border-accent bg-fill-accent text-white" : "border-divider"
                   }`}
                 >
                   {isOn ? (
@@ -101,7 +101,7 @@ export function ConsentGate() {
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="text-[14px] font-semibold">{consentTitle[type]}</span>
                     {required ? (
-                      <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                      <span className="rounded-full bg-fill-accent px-2 py-0.5 text-[10px] font-bold uppercase text-white">
                         {L10n.t("privaloma", "required", "обязательно")}
                       </span>
                     ) : null}
