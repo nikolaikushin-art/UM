@@ -23,15 +23,20 @@ struct CashUpCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 SectionHeader(
-                    title: L10n.t("Kasos suvestinė", "Cash-up", "Кассовая сводка"),
-                    trailing: day == today ? L10n.t("šiandien", "today", "сегодня") : day
+                    title: L10n.t("Kasos suvestinė", "Cash-up", "Кассовая сводка")
                 )
+                .layoutPriority(1)
+                // The day as a compact stepper: ‹ today › — the title never wraps on a 320 pt screen.
                 Button { shift(-1) } label: {
-                    Image(systemName: "chevron.left").frame(width: 36, height: 32)
+                    Image(systemName: "chevron.left").frame(width: 32, height: 32)
                 }
                 .accessibilityLabel(L10n.t("Ankstesnė diena", "Previous day", "Предыдущий день"))
+                Text(day == today ? L10n.t("šiandien", "today", "сегодня") : day)
+                    .font(.app(size: 13, weight: .medium))
+                    .lineLimit(1)
+                    .fixedSize()
                 Button { shift(1) } label: {
-                    Image(systemName: "chevron.right").frame(width: 36, height: 32)
+                    Image(systemName: "chevron.right").frame(width: 32, height: 32)
                 }
                 .disabled(day >= today)
                 .accessibilityLabel(L10n.t("Kita diena", "Next day", "Следующий день"))

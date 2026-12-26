@@ -95,3 +95,29 @@ class WinBackTest {
         assertEquals(6, WinBack.monthsBetween(at(2026, 1, 15), at(2026, 7, 15)))
     }
 }
+
+/** The lock-screen notification follows the order this person is working on (same cases as iOS). */
+class WorkNotificationTest {
+    private fun job(who: String, status: JobStatus, start: Long) = Job(
+        vehicle = "Audi Q7", plate = "", customerName = "Rūta K.", customerPhone = "+37060000001", service = "Poliravimas", bay = 2,
+        start = start, end = start + 4 * 3_600_000, price = 1, status = status, assignedTo = who,
+        steps = listOf(true, false, false).mapIndexed { index, done -> com.rork.uniquedetailingopsandroid.data.ChecklistStep(title = "Žingsnis ${index + 1}", isDone = done) },
+    )
+
+    @Test
+    fun picksMyOrderInTheBay() {
+        val me = com.rork.uniquedetailingopsandroid.data.StaffMember(fullName = "Tomas Kazlauskas", email = "t@um.lt", initials = "TK")
+        val now = System.currentTimeMillis()
+        val jobs = listOf(
+            job("Kitas Meistras", JobStatus.IN_PROGRESS, now - 7_200_000),
+            job("tomas  kazlauskas", JobStatus.SCHEDULED, now - 9_000_000),
+            job("Tomas Kazlauskas", JobStatus.IN_PROGRESS, now - 3_600_000),
+        )
+        val target = com.rork.uniquedetailingopsandroid.ui.components.WorkNotification.target(jobs, me)!!
+        assertEquals(jobs[2].id, target.jobId)
+        assertEquals(1, target.done)
+        assertEquals(3, target.total)
+        assertEquals("Žingsnis 2", target.step)
+        assertEquals(null, com.rork.uniquedetailingopsandroid.ui.components.WorkNotification.target(listOf(job("Tomas Kazlauskas", JobStatus.READY, now)), me))
+    }
+}

@@ -116,7 +116,7 @@ struct PayrollCard: View {
             }
         }
         HStack(spacing: 8) {
-            secondary(L10n.t("Procentai ir bazė", "Rates", "Ставки"), symbol: "pencil") { startEdit() }
+            secondary(L10n.t("Tarifai", "Rates", "Ставки"), symbol: "pencil") { startEdit() }
             secondary("CSV", symbol: "square.and.arrow.up") { share(result) }
                 .disabled(result.rows.isEmpty)
                 .opacity(result.rows.isEmpty ? 0.5 : 1)
@@ -143,16 +143,17 @@ struct PayrollCard: View {
             .foregroundStyle(Theme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
             ForEach(people) { person in
-                HStack(spacing: 8) {
+                // Name above, the two fields side by side: a full name stays
+                // readable on the narrowest iPhone.
+                VStack(alignment: .leading, spacing: 6) {
                     Text(person.fullName)
                         .font(.app(size: 14, weight: .semibold))
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    field(person.id, isPercent: true)
-                        .frame(width: 78)
-                    field(person.id, isPercent: false)
-                        .frame(width: 100)
+                    HStack(spacing: 8) {
+                        field(person.id, isPercent: true)
+                        field(person.id, isPercent: false)
+                    }
                 }
             }
             HStack(spacing: 8) {

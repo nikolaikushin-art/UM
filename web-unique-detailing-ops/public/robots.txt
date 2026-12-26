@@ -1,2 +1,5 @@
 User-agent: *
+Allow: /book
+Allow: /studio
+Allow: /og-image.png
 Disallow: /
