@@ -120,3 +120,53 @@ struct JobLiveActivityTests {
         #expect(JobLiveActivity.target(jobs: [Self.job("Tomas Kazlauskas", .inProgress, start: Date())], me: nil, language: .lt) == nil)
     }
 }
+
+/// Same cases as web lib/clientInsights.test.ts.
+struct ClientInsightsTests {
+    static let calendar = Calendar.current
+    static let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 20, hour: 12))!
+    static func at(_ y: Int, _ m: Int, _ d: Int) -> Date { calendar.date(from: DateComponents(year: y, month: m, day: d, hour: 14))! }
+    static let car1 = UUID(), car2 = UUID()
+    static let services = [
+        ServiceItem(name: "Keramika", price: 1, hours: 1, steps: [], repeatMonths: 12),
+        ServiceItem(name: "PPF", price: 1, hours: 1, steps: [], repeatMonths: 24),
+        ServiceItem(name: "Plovimas", price: 1, hours: 1, steps: []),
+    ]
+
+    static func job(_ service: String, _ at: Date, price: Int = 10000, discount: Int = 0, status: JobStatus = .done, car: UUID = car1, vehicle: String = "Audi Q7") -> Job {
+        var job = Job(vehicle: vehicle, plate: "", customerName: "", customerPhone: "", service: service, bay: 1, start: at, end: at,
+                      price: price, status: status, assetName: "", assignedTo: "", steps: [], vehicleID: car)
+        job.discount = discount
+        if status == .done { job.completedAt = at }
+        return job
+    }
+
+    @Test func handedOverOrdersOnly() {
+        let result = ClientInsights(jobs: [
+            Self.job("Plovimas", Self.at(2026, 1, 10), price: 5000),
+            Self.job("Keramika", Self.at(2026, 6, 1), price: 90000, discount: 10000),
+            Self.job("Plovimas", Self.at(2026, 12, 28), price: 6000, status: .scheduled),
+        ], services: Self.services, now: Self.now, calendar: Self.calendar)
+        #expect(result.spent == 85000)
+        #expect(result.visits == 2)
+        #expect(result.average == 42500)
+        #expect(result.upcoming == 6000)
+    }
+
+    @Test func planPerCarLatestWins() {
+        let result = ClientInsights(jobs: [
+            Self.job("Keramika", Self.at(2025, 1, 5)),
+            Self.job("Keramika", Self.at(2026, 1, 5)),
+            Self.job("Keramika", Self.at(2025, 12, 1), car: Self.car2, vehicle: "BMW X5"),
+            Self.job("PPF", Self.at(2026, 3, 1)),
+        ], services: Self.services, now: Self.now, calendar: Self.calendar)
+        #expect(result.plan.map(\.vehicle) == ["BMW X5", "Audi Q7", "Audi Q7"])
+        #expect(result.plan.map(\.service) == ["Keramika", "Keramika", "PPF"])
+        #expect(result.plan.map(\.state) == [.overdue, .soon, .ok])
+    }
+
+    @Test func emptyForNewClient() {
+        let result = ClientInsights(jobs: [], services: Self.services, now: Self.now)
+        #expect(result.visits == 0 && result.plan.isEmpty && result.lastVisit == nil)
+    }
+}

@@ -121,3 +121,44 @@ class WorkNotificationTest {
         assertEquals(null, com.rork.uniquedetailingopsandroid.ui.components.WorkNotification.target(listOf(job("Tomas Kazlauskas", JobStatus.READY, now)), me))
     }
 }
+
+/** Same cases as web clientInsights.test.ts and iOS. */
+class ClientInsightsTest {
+    private fun at(y: Int, m: Int, d: Int) = LocalDateTime.of(y, m, d, 14, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    private val now = LocalDateTime.of(2026, 12, 20, 12, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    private val services = listOf(
+        ServiceItem(name = "Keramika", price = 1, hours = 1.0, steps = emptyList(), repeatMonths = 12),
+        ServiceItem(name = "PPF", price = 1, hours = 1.0, steps = emptyList(), repeatMonths = 24),
+        ServiceItem(name = "Plovimas", price = 1, hours = 1.0, steps = emptyList()),
+    )
+    private fun job(service: String, at: Long, price: Int = 10000, discount: Int = 0, status: JobStatus = JobStatus.DONE, car: String = "car-1", vehicle: String = "Audi Q7") = Job(
+        vehicle = vehicle, plate = "", customerName = "", customerPhone = "", service = service, bay = 1, start = at, end = at,
+        price = price, discount = discount, status = status, assignedTo = "", vehicleID = car, completedAt = if (status == JobStatus.DONE) at else null,
+    )
+
+    @Test
+    fun handedOverOrdersOnly() {
+        val result = com.rork.uniquedetailingopsandroid.data.ClientInsights.of(
+            listOf(job("Plovimas", at(2026, 1, 10), 5000), job("Keramika", at(2026, 6, 1), 90000, 10000), job("Plovimas", at(2026, 12, 28), 6000, status = JobStatus.SCHEDULED)),
+            services, now,
+        )
+        assertEquals(85000, result.spent)
+        assertEquals(2, result.visits)
+        assertEquals(42500, result.average)
+        assertEquals(6000, result.upcoming)
+    }
+
+    @Test
+    fun planPerCarLatestWins() {
+        val result = com.rork.uniquedetailingopsandroid.data.ClientInsights.of(
+            listOf(job("Keramika", at(2025, 1, 5)), job("Keramika", at(2026, 1, 5)), job("Keramika", at(2025, 12, 1), car = "car-2", vehicle = "BMW X5"), job("PPF", at(2026, 3, 1))),
+            services, now,
+        )
+        assertEquals(listOf("BMW X5", "Audi Q7", "Audi Q7"), result.plan.map { it.vehicle })
+        assertEquals(listOf("Keramika", "Keramika", "PPF"), result.plan.map { it.service })
+        assertEquals(
+            listOf(com.rork.uniquedetailingopsandroid.data.ClientInsights.PlanState.OVERDUE, com.rork.uniquedetailingopsandroid.data.ClientInsights.PlanState.SOON, com.rork.uniquedetailingopsandroid.data.ClientInsights.PlanState.OK),
+            result.plan.map { it.state },
+        )
+    }
+}

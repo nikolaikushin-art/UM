@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_today_label">Unique Motorworks · šiandien</string>
+    <string name="widget_today_description">Šiandienos automobiliai, darbai ir kitas užsakymas. Today\'s cars, work and the next booking.</string>
+</resources>

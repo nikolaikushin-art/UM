@@ -10,6 +10,9 @@ export default {
   prefix: "",
   theme: {
     extend: {
+      // `/12` is used for soft tints across the app (debt chips, badges); it is not in
+      // Tailwind's default opacity scale, so without this those classes were dropped.
+      opacity: { 12: "0.12" },
       colors: {
         canvas: token("--canvas"),
         surface: token("--surface"),

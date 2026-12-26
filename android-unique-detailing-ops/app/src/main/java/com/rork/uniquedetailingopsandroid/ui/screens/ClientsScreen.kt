@@ -400,6 +400,8 @@ fun ClientDetailScreen(
             }
         }
 
+        com.rork.uniquedetailingopsandroid.ui.components.ClientValueCard(state, jobs)
+
         BrandCard {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionHeader(L10n.t("Automobiliai", "Cars", "Автомобили"), cars.size.toString())
