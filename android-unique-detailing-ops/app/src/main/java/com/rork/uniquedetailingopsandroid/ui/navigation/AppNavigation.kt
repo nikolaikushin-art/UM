@@ -149,7 +149,7 @@ private fun SignedInShell(
                 shot.screen.startsWith("orders") || shot.screen.startsWith("schedule") -> AppTab.ORDERS
                 shot.screen.startsWith("client") -> AppTab.CLIENTS
                 shot.screen == "team" -> AppTab.TEAM
-                shot.screen == "studio" || shot.screen == "inventory" || shot.screen == "prices" -> AppTab.STUDIO
+                shot.screen == "studio" || shot.screen == "inventory" || shot.screen == "prices" || shot.screen == "reports" -> AppTab.STUDIO
                 else -> AppTab.TODAY
             }
         )
@@ -160,6 +160,11 @@ private fun SignedInShell(
                 !shot.enabled -> null
                 shot.screen == "inventory" -> Detail.Studio(StudioRoute.INVENTORY)
                 shot.screen == "prices" -> Detail.Studio(StudioRoute.PRICES)
+                shot.screen == "reports" -> Detail.Studio(StudioRoute.REPORTS)
+                // The client with the most orders: value card and care plan have something to show.
+                shot.screen == "client-detail" -> state.customers
+                    .maxByOrNull { customer -> state.jobs.count { it.clientID == customer.id } }
+                    ?.let { Detail.Client(it.id) }
                 else -> null
             }
         )

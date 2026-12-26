@@ -10,7 +10,7 @@ pkg=$(aapt dump badging "$apk" 2>/dev/null | sed -n "s/package: name='\([^']*\)'
 activity=$(adb shell cmd package resolve-activity --brief "$pkg" | tail -1 | tr -d '\r')
 echo "package=$pkg activity=$activity"
 adb shell pm grant "$pkg" android.permission.POST_NOTIFICATIONS || true
-screens="today orders schedule-day schedule-week schedule-month schedule-agenda clients team studio inventory prices neworder senis"
+screens="today orders schedule-day schedule-week schedule-month schedule-agenda clients client-detail team studio reports inventory prices neworder senis"
 for lang in lt en ru; do
   mkdir -p "/tmp/shots/$device/$lang"
   for s in $screens; do
