@@ -8,6 +8,7 @@ import Foundation
 struct Color { static let clear = Color() }
 enum Theme {
     static let success = Color(), warning = Color(), textSecondary = Color(), accent = Color()
+    static let successFill = Color(), warningFill = Color(), accentFill = Color(), surfaceElevated = Color()
 }
 
 enum AppAppearance: String, Codable, CaseIterable, Sendable, Hashable { case system, light, dark }
