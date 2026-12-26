@@ -1,0 +1,16 @@
+name: Check link previews (temporary)
+on:
+  push:
+    branches: [check/previews]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          sleep 60
+          for path in /book /studio /r/abc /c/abc /g/abc /p/abc / /og-image.png; do
+            echo "== $path"
+            curl -s -o /tmp/page -w "status %{http_code} type %{content_type}\n" "https://umw-web.vercel.app$path"
+            grep -o '<title>[^<]*</title>\|og:title" content="[^"]*"\|og:image" content="[^"]*"\|name="robots" content="[^"]*"' /tmp/page || true
+          done
+          curl -s https://umw-web.vercel.app/robots.txt
