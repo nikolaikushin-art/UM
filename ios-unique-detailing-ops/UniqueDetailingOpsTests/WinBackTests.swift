@@ -88,3 +88,35 @@ struct WinBackTests {
         #expect(WinBack.monthsBetween(Self.at(2026, 1, 15), Self.at(2026, 7, 15), calendar: Self.calendar) == 6)
     }
 }
+
+/// The Lock Screen activity follows the order this person is working on.
+@MainActor
+struct JobLiveActivityTests {
+    static func job(_ who: String, _ status: JobStatus, start: Date, steps: [Bool] = [true, false, false]) -> Job {
+        Job(vehicle: "Audi Q7", plate: "AAA111", customerName: "Rūta K.", customerPhone: "+37060000001", service: "Poliravimas", bay: 2,
+            start: start, end: start.addingTimeInterval(4 * 3600), price: 1, status: status, assetName: "", assignedTo: who,
+            steps: steps.enumerated().map { ChecklistStep(title: "Žingsnis \($0.offset + 1)", isDone: $0.element) })
+    }
+
+    @Test func picksMyOrderInTheBay() throws {
+        let me = StaffMember(fullName: "Tomas Kazlauskas", email: "t@um.lt", initials: "TK")
+        let now = Date()
+        let jobs = [
+            Self.job("Kitas Meistras", .inProgress, start: now.addingTimeInterval(-7200)),
+            Self.job("tomas  kazlauskas", .scheduled, start: now.addingTimeInterval(-9000)),
+            Self.job("Tomas Kazlauskas", .inProgress, start: now.addingTimeInterval(-3600)),
+        ]
+        let target = try #require(JobLiveActivity.target(jobs: jobs, me: me, language: .lt))
+        #expect(target.attributes.jobID == jobs[2].id.uuidString)
+        #expect(target.state.done == 1)
+        #expect(target.state.total == 3)
+        #expect(target.state.step == "Žingsnis 2")
+        #expect(!target.attributes.vehicle.isEmpty)
+    }
+
+    @Test func nothingWhenNotWorking() {
+        let me = StaffMember(fullName: "Tomas Kazlauskas", email: "t@um.lt", initials: "TK")
+        #expect(JobLiveActivity.target(jobs: [Self.job("Tomas Kazlauskas", .ready, start: Date())], me: me, language: .lt) == nil)
+        #expect(JobLiveActivity.target(jobs: [Self.job("Tomas Kazlauskas", .inProgress, start: Date())], me: nil, language: .lt) == nil)
+    }
+}

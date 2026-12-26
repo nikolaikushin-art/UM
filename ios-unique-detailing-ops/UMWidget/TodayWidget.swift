@@ -242,5 +242,6 @@ struct TodayWidget: Widget {
 struct UMWidgetBundle: WidgetBundle {
     var body: some Widget {
         TodayWidget()
+        JobLiveActivityWidget()
     }
 }

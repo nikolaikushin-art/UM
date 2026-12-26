@@ -24,6 +24,8 @@ struct WhatsNewSheet: View {
                 detail: L10n.t("Šiandienos automobiliai ir kitas užsakymas — pagrindiniame ir užrakinimo ekrane.", "Today's cars and the next booking — on the Home and Lock Screen.", "Машины на сегодня и следующая запись — на экране «Домой» и блокировки.")),
             Row(symbol: "sparkles", title: L10n.t("Foto ataskaita klientui", "Photo report for the client", "Фотоотчёт клиенту"),
                 detail: L10n.t("Užsakyme → „Klientui“: nuotraukos prieš ir po, sertifikatas, siuntimas per WhatsApp.", "In an order → “For the client”: before/after photos, certificate, send via WhatsApp.", "В заказе → «Клиенту»: фото до и после, сертификат, отправка в WhatsApp.")),
+            Row(symbol: "car.side.fill", title: L10n.t("Užrakinimo ekrane", "On the Lock Screen", "На экране блокировки"),
+                detail: L10n.t("Automobilis, kurį dabar ruošiate: atlikti žingsniai ir likęs laikas — ir Dynamic Island.", "The car you are working on: steps done and time left — in the Dynamic Island too.", "Машина в работе: выполненные этапы и оставшееся время — и в Dynamic Island.")),
             Row(symbol: "hand.tap", title: L10n.t("Greiti veiksmai", "Quick actions", "Быстрые действия"),
                 detail: L10n.t("Ilgai paspauskite programėlės ikoną: naujas užsakymas, šiandien, registracijos nuoroda.", "Touch and hold the app icon: new order, today, booking link.", "Удерживайте иконку приложения: новый заказ, сегодня, ссылка на запись.")),
         ]

@@ -494,6 +494,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID apsaugo studijos ir klientų duomenis. Face ID protects studio and client data.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Kamera reikalinga automobilio būklei fotografuoti prieš ir po darbų. The camera is used to photograph the car before and after the work.";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Prieiga prie galerijos reikalinga automobilio nuotraukoms pridėti prie užsakymo. Photo library access is used to attach car photos to an order.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -533,6 +534,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID apsaugo studijos ir klientų duomenis. Face ID protects studio and client data.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "Kamera reikalinga automobilio būklei fotografuoti prieš ir po darbų. The camera is used to photograph the car before and after the work.";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Prieiga prie galerijos reikalinga automobilio nuotraukoms pridėti prie užsakymo. Photo library access is used to attach car photos to an order.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;

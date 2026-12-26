@@ -82,6 +82,8 @@ struct ContentView: View {
         .onChange(of: quickActions.pending, initial: true) { _, _ in performQuickAction() }
         // Home / Lock Screen widget: today's cars, revenue and next bookings.
         .onChange(of: widgetSnapshot, initial: true) { _, snapshot in WidgetBridge.publish(snapshot) }
+        // Lock Screen / Dynamic Island: the car this person is working on.
+        .onChange(of: liveActivity, initial: true) { _, target in JobLiveActivity.apply(target, jobs: store.jobs) }
         .onChange(of: isReadyForActions) { _, _ in performQuickAction() }
         // "What's new" once after an update, when the person is in.
         .onChange(of: isReadyForActions, initial: true) { _, ready in
@@ -122,6 +124,11 @@ struct ContentView: View {
     private var widgetSnapshot: WidgetBridge.Snapshot? {
         guard store.isSignedIn else { return nil }
         return WidgetBridge.snapshot(jobs: store.jobs, role: store.role, language: store.settings.language)
+    }
+
+    private var liveActivity: JobLiveActivity.Target? {
+        guard store.isSignedIn else { return nil }
+        return JobLiveActivity.target(jobs: store.jobs, me: store.account, language: store.settings.language)
     }
 
     private var isReadyForActions: Bool {
