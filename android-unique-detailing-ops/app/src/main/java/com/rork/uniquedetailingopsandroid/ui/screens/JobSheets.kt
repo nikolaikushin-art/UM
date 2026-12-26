@@ -700,6 +700,10 @@ fun NewOrderSheet(
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                // A tick marks the chosen service, so the tinted row never reads as an error.
+                if (isActive) {
+                    Icon(Icons.Filled.Check, contentDescription = null, tint = Brand.colors.accent, modifier = Modifier.padding(end = 8.dp).size(18.dp))
+                }
                 Text(
                     text = entry.name,
                     fontSize = 14.sp,
