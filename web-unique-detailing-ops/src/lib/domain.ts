@@ -378,6 +378,14 @@ export interface Customer {
   createdAt: string;
 }
 
+/**
+ * A client whose personal data was erased (iPhone "Anonymise"): kept only as an
+ * anonymous row behind old orders, never listed or counted. Same rule as iOS
+ * AppStore.isErasedClient and Android.
+ */
+export const isErasedClient = (customer: Customer): boolean =>
+  customer.phone.trim() === "" && ["Pašalintas klientas", "Deleted client", "Удалённый клиент"].includes(customer.fullName);
+
 export const customerInitials = (customer: Customer): string =>
   customer.fullName
     .split(" ")

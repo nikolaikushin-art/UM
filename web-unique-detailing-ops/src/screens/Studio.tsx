@@ -28,7 +28,7 @@ import { type Permission, roleTitle } from "@/lib/domain";
 import * as fmt from "@/lib/format";
 import { useStore } from "@/lib/store";
 
-import { L10n, live } from "@/lib/domain";
+import { isErasedClient, L10n, live } from "@/lib/domain";
 /** Every Studio destination the app can open. */
 export type StudioRoute =
   | "inventory"
@@ -302,7 +302,7 @@ export function Studio({ onOpen, selected }: { onOpen: (route: StudioRoute) => v
                 <SectionHeader title={L10n.t("Studija skaičiais", "Studio in numbers", "Студия в цифрах")} />
                 <div className="flex gap-3">
                   <StatBlock caption={L10n.t("Iš viso užsakymų", "Orders total", "Заказов всего")} value={`${store.jobs.length}`} />
-                  <StatBlock caption={L10n.t("Klientų", "Clients", "Клиентов")} value={`${store.customers.length}`} />
+                  <StatBlock caption={L10n.t("Klientų", "Clients", "Клиентов")} value={`${store.customers.filter((customer) => !isErasedClient(customer)).length}`} />
                   <StatBlock
                     caption={L10n.t("Pozicijų sandėlyje", "Stock positions", "Позиций на складе")}
                     value={`${store.inventory.length}`}

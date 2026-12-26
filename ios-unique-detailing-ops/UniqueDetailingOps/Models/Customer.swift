@@ -31,4 +31,10 @@ nonisolated struct Vehicle: Identifiable, Codable, Hashable, Sendable {
         if year.isEmpty { return model }
         return "\(model), \(year)"
     }
+
+    /// False for an empty plate and for "—", which erasing a client's data leaves behind.
+    static func hasPlate(_ plate: String) -> Bool {
+        let trimmed = plate.trimmingCharacters(in: .whitespaces)
+        return !trimmed.isEmpty && trimmed != "—"
+    }
 }
