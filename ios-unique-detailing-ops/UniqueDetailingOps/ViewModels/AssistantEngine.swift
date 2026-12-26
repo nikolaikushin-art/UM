@@ -336,13 +336,14 @@ enum AssistantEngine {
         }
         var items = [
             AssistantItem(title: T("Palyginti su: \(previous.label)", "Compared with \(previous.label)", "По сравнению: \(previous.label)"), detail: "\(Formatters.money(before)) · \(change(total, before))", tone: total >= before ? .ok : .warn),
-            AssistantItem(title: T("Atlikta užsakymų", "Orders completed", "Выполнено заказов"), detail: "\(done.count)"),
+            // Payments (money in) and handed-over order value are different numbers: say which is which.
+            AssistantItem(title: T("Atiduota užsakymų", "Orders handed over", "Выдано заказов"), detail: done.isEmpty ? "0" : "\(done.count) · \(T("už", "worth", "на")) \(Formatters.money(done.reduce(0) { $0 + $1.total }))"),
         ]
         if average > 0 { items.append(AssistantItem(title: T("Vidutinis čekis", "Average order", "Средний чек"), detail: Formatters.money(average))) }
         for (method, amount) in byMethod where amount != 0 { items.append(AssistantItem(title: methodTitle(method), detail: Formatters.money(amount))) }
         if store.totalDebt > 0 { items.append(AssistantItem(title: T("Dar neapmokėta (visa)", "Still unpaid (all)", "Ещё не оплачено (всего)"), detail: Formatters.money(store.totalDebt), tone: .warn)) }
         return AssistantReply(
-            text: T("Pajamos \(current.label): \(Formatters.money(total)).", "Revenue \(current.label): \(Formatters.money(total)).", "Выручка \(current.label): \(Formatters.money(total))."),
+            text: T("Gauta mokėjimų \(current.label): \(Formatters.money(total)).", "Payments received \(current.label): \(Formatters.money(total)).", "Получено оплат \(current.label): \(Formatters.money(total))."),
             items: items,
             suggestions: [T("Ataskaita už mėnesį", "Report for the month", "Отчёт за месяц"), T("Skolos", "Debts", "Долги")]
         )

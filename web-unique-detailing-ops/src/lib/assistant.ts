@@ -352,13 +352,14 @@ const revenue = (ctx: AssistantContext, period: PeriodKind, now: Date): Assistan
   }
   const items: AssistantItem[] = [
     { title: T(`Palyginti su: ${previous.label}`, `Compared with ${previous.label}`, `По сравнению: ${previous.label}`), detail: `${fmt.money(before)} · ${change(total, before)}`, tone: total >= before ? "ok" : "warn" },
-    { title: T("Atlikta užsakymų", "Orders completed", "Выполнено заказов"), detail: String(done.length) },
+    // Payments (money in) and handed-over order value are different numbers: say which is which.
+    { title: T("Atiduota užsakymų", "Orders handed over", "Выдано заказов"), detail: done.length ? `${done.length} · ${T("už", "worth", "на")} ${fmt.money(done.reduce((sum, job) => sum + jobTotal(job), 0))}` : "0" },
   ];
   if (average > 0) items.push({ title: T("Vidutinis čekis", "Average order", "Средний чек"), detail: fmt.money(average) });
   for (const [method, amount] of byMethod) if (amount !== 0) items.push({ title: methodTitle(method), detail: fmt.money(amount) });
   if (store.totalDebt > 0) items.push({ title: T("Dar neapmokėta (visa)", "Still unpaid (all)", "Ещё не оплачено (всего)"), detail: fmt.money(store.totalDebt), tone: "warn" });
   return {
-    text: T(`Pajamos ${current.label}: ${fmt.money(total)}.`, `Revenue ${current.label}: ${fmt.money(total)}.`, `Выручка ${current.label}: ${fmt.money(total)}.`),
+    text: T(`Gauta mokėjimų ${current.label}: ${fmt.money(total)}.`, `Payments received ${current.label}: ${fmt.money(total)}.`, `Получено оплат ${current.label}: ${fmt.money(total)}.`),
     items,
     suggestions: [T("Ataskaita už mėnesį", "Report for the month", "Отчёт за месяц"), T("Skolos", "Debts", "Долги")],
   };
