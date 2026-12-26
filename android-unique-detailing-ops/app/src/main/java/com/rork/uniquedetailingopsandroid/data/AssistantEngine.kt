@@ -306,13 +306,14 @@ object AssistantEngine {
         }
         val items = mutableListOf(
             Item(T("Palyginti su: ${previous.label}", "Compared with ${previous.label}", "По сравнению: ${previous.label}"), "${Fmt.money(before)} · ${change(total, before)}", if (total >= before) Tone.OK else Tone.WARN),
-            Item(T("Atlikta užsakymų", "Orders completed", "Выполнено заказов"), done.size.toString()),
+            // Payments (money in) and handed-over order value are different numbers: say which is which.
+            Item(T("Atiduota užsakymų", "Orders handed over", "Выдано заказов"), if (done.isEmpty()) "0" else "${done.size} · ${T("už", "worth", "на")} ${Fmt.money(done.sumOf { it.total })}"),
         )
         if (average > 0) items.add(Item(T("Vidutinis čekis", "Average order", "Средний чек"), Fmt.money(average)))
         for ((m, amount) in byMethod) if (amount != 0) items.add(Item(methodTitle(m), Fmt.money(amount)))
         if (store.totalDebt() > 0) items.add(Item(T("Dar neapmokėta (visa)", "Still unpaid (all)", "Ещё не оплачено (всего)"), Fmt.money(store.totalDebt()), Tone.WARN))
         return Reply(
-            T("Pajamos ${current.label}: ${Fmt.money(total)}.", "Revenue ${current.label}: ${Fmt.money(total)}.", "Выручка ${current.label}: ${Fmt.money(total)}."),
+            T("Gauta mokėjimų ${current.label}: ${Fmt.money(total)}.", "Payments received ${current.label}: ${Fmt.money(total)}.", "Получено оплат ${current.label}: ${Fmt.money(total)}."),
             items,
             suggestions = listOf(T("Ataskaita už mėnesį", "Report for the month", "Отчёт за месяц"), T("Skolos", "Debts", "Долги")),
         )

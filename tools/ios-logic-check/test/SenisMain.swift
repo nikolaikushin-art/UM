@@ -89,7 +89,7 @@ extension AssistantReply {
     r = say("Seni, ką daryti dabar?"); ok("focus: ordered plan", r.text.contains("nuo ko pradėčiau") && (r.items.first?.title.hasPrefix("1. ") ?? false), r.all)
     r = say("Kas negerai ir kas vėluoja?"); ok("compound: two questions in one reply", (r.text.hasPrefix("Radau") || r.text.contains("Viskas savo vietose")) && r.all.range(of: "Vėluoja|Vėluojančių", options: .regularExpression) != nil, r.all)
     r = say("ABC123 pastaba: poliruoti tik rankiniu būdu ir priskirk Tomui"); ok("compound: note + assign for the same car", r.all.contains("poliruoti tik rankiniu") && r.all.contains("Priskirti") && r.actions.filter { $0.kind == .confirm }.count == 2, r.all)
-    r = say("kiek uždirbom šią savaitę?"); ok("slang: kiek uždirbom → revenue", r.text.contains("Pajamos šią savaitę"), r.text)
+    r = say("kiek uždirbom šią savaitę?"); ok("slang: kiek uždirbom → revenue", r.text.contains("Gauta mokėjimų šią savaitę"), r.text)
     r = say("ataskta?"); ok("typo → honest + did you mean", r.text.contains("Gal norėjai") && !r.suggestions.isEmpty, r.all + " " + r.suggestions.joined(separator: ","))
     session.nudged = []
     _ = say("Kas paruošta atsiimti?")
