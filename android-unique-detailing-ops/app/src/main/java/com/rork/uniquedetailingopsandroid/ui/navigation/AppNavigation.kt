@@ -84,6 +84,28 @@ fun AppNavigation() {
     val store: AppStore = viewModel()
     val state by store.state.collectAsStateWithLifecycle()
 
+    // Lock screen / notification shade: the car this person is working on
+    // (Android's counterpart of the iPhone Live Activity).
+    val workContext = androidx.compose.ui.platform.LocalContext.current
+    val workTarget = if (state.isSignedIn) com.rork.uniquedetailingopsandroid.ui.components.WorkNotification.target(state.jobs, state.account) else null
+    val askNotifications = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) com.rork.uniquedetailingopsandroid.ui.components.WorkNotification.apply(workContext, workTarget, state.jobs)
+    }
+    LaunchedEffect(workTarget) {
+        val notes = com.rork.uniquedetailingopsandroid.ui.components.WorkNotification
+        if (workTarget != null && !notes.canPost(workContext) && android.os.Build.VERSION.SDK_INT >= 33) {
+            // Asked once, the first time a car is in work, never at launch.
+            val prefs = workContext.getSharedPreferences("umw.ui", android.content.Context.MODE_PRIVATE)
+            if (!prefs.getBoolean("askedNotifications", false)) {
+                prefs.edit().putBoolean("askedNotifications", true).apply()
+                askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+        notes.apply(workContext, workTarget, state.jobs)
+    }
+
     // The theme follows the studio's own setting, not the device's.
     AppTheme(appearance = state.settings.appearance) {
         // Every label resolves through L10n while composing; keying the tree on
