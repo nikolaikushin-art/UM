@@ -116,3 +116,14 @@ describe("win-back", () => {
     expect(monthsBetween(new Date(2026, 0, 15), new Date(2026, 6, 15))).toBe(6);
   });
 });
+
+describe("erased clients", () => {
+  it("are recognised only by the erase label with no phone", async () => {
+    const { isErasedClient } = await import("./domain");
+    const base = { id: "c", email: "", note: "", createdAt: "" };
+    expect(isErasedClient({ ...base, fullName: "Pašalintas klientas", phone: "" })).toBe(true);
+    expect(isErasedClient({ ...base, fullName: "Удалённый клиент", phone: " " })).toBe(true);
+    expect(isErasedClient({ ...base, fullName: "Pašalintas klientas", phone: "+37060000000" })).toBe(false);
+    expect(isErasedClient({ ...base, fullName: "Band", phone: "" })).toBe(false);
+  });
+});

@@ -1,6 +1,7 @@
 package com.rork.uniquedetailingopsandroid.ui.screens
 
 import com.rork.uniquedetailingopsandroid.data.L10n
+import com.rork.uniquedetailingopsandroid.data.isErased
 import com.rork.uniquedetailingopsandroid.data.Tr
 
 import androidx.compose.foundation.background
@@ -331,7 +332,7 @@ fun StudioScreen(
                 SectionHeader(L10n.t("Studija skaičiais", "Studio in numbers", "Студия в цифрах"))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     StatBlock(L10n.t("Iš viso užsakymų", "Orders total", "Заказов всего"), state.jobs.size.toString(), Modifier.weight(1f))
-                    StatBlock(L10n.t("Klientų", "Clients", "Клиентов"), state.customers.size.toString(), Modifier.weight(1f))
+                    StatBlock(L10n.t("Klientų", "Clients", "Клиентов"), state.customers.count { !it.isErased }.toString(), Modifier.weight(1f))
                     StatBlock(L10n.t("Pozicijų", "Items", "Позиций"), state.inventory.size.toString(), Modifier.weight(1f))
                 }
                 Box(Modifier.fillMaxWidth().height(1.dp).background(Brand.colors.divider))

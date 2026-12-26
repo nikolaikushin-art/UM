@@ -50,8 +50,9 @@ struct NewOrderSheet: View {
         return Pricing.applicableOffers(store.offers, service: service.name, date: start, clientVisits: clientVisits, price: bookingPrice, code: promoCode).first
     }
 
+    /// Clients whose personal data was erased are not offered for new bookings.
     private var customerChoices: [Customer] {
-        store.customers.sorted { $0.fullName < $1.fullName }
+        store.customers.filter { !AppStore.isErasedClient($0) }.sorted { $0.fullName < $1.fullName }
     }
 
     private var vehicleChoices: [Vehicle] {
@@ -170,7 +171,7 @@ struct NewOrderSheet: View {
                     Picker(L10n.t("Klientas", "Client", "Клиент"), selection: $selectedCustomerID) {
                         Text(L10n.t("Pasirinkite klientą", "Select a client", "Выберите клиента")).tag(UUID?.none)
                         ForEach(customerChoices) { customer in
-                            Text("\(customer.fullName) · \(customer.phone)").tag(UUID?.some(customer.id))
+                            Text(customer.phone.isEmpty ? customer.fullName : "\(customer.fullName) · \(customer.phone)").tag(UUID?.some(customer.id))
                         }
                     }
                     .pickerStyle(.menu)
@@ -197,7 +198,7 @@ struct NewOrderSheet: View {
                 if !isNewVehicle {
                     Picker(L10n.t("Automobilis", "Car", "Автомобиль"), selection: $selectedVehicleID) {
                         ForEach(vehicleChoices) { vehicle in
-                            Text("\(vehicle.model) · \(vehicle.plate.isEmpty ? L10n.t("be numerio", "no plate", "без номера") : vehicle.plate)")
+                            Text("\(vehicle.model) · \(Vehicle.hasPlate(vehicle.plate) ? vehicle.plate : L10n.t("be numerio", "no plate", "без номера"))")
                                 .tag(UUID?.some(vehicle.id))
                         }
                     }

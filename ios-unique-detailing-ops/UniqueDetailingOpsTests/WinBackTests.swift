@@ -170,3 +170,19 @@ struct ClientInsightsTests {
         #expect(result.visits == 0 && result.plan.isEmpty && result.lastVisit == nil)
     }
 }
+
+/// Erased clients and their cars: not offered for new bookings, no "—" plate shown.
+@MainActor
+struct ErasedClientTests {
+    @Test func erasedClientRule() {
+        #expect(AppStore.isErasedClient(Customer(fullName: "Pašalintas klientas", phone: "")))
+        #expect(!AppStore.isErasedClient(Customer(fullName: "Band", phone: "")))
+        #expect(!AppStore.isErasedClient(Customer(fullName: "Pašalintas klientas", phone: "+37060000000")))
+    }
+
+    @Test func dashIsNotAPlate() {
+        #expect(!Vehicle.hasPlate("—"))
+        #expect(!Vehicle.hasPlate("  "))
+        #expect(Vehicle.hasPlate("ABC123"))
+    }
+}

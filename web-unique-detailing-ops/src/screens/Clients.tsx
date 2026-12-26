@@ -47,7 +47,7 @@ import {
 import * as fmt from "@/lib/format";
 import { useStore } from "@/lib/store";
 
-import { jobTotal, L10n } from "@/lib/domain";
+import { isErasedClient, jobTotal, L10n } from "@/lib/domain";
 type Segment = "clients" | "leads";
 
 /**
@@ -68,9 +68,10 @@ export function Clients({
   const [isAddingClient, setAddingClient] = useState(false);
   const [convertingLead, setConvertingLead] = useState<Lead | null>(null);
 
+  const clientCount = store.customers.filter((customer) => !isErasedClient(customer)).length;
   const filteredClients = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    const list = [...store.customers].sort((a, b) => a.fullName.localeCompare(b.fullName));
+    const list = store.customers.filter((customer) => !isErasedClient(customer)).sort((a, b) => a.fullName.localeCompare(b.fullName));
     if (!needle) return list;
     return list.filter(
       (entry) =>
@@ -174,7 +175,7 @@ export function Clients({
             value={segment}
             onChange={setSegment}
             options={[
-              { id: "clients", label: L10n.t(`Klientai · ${store.customers.length}`, `Clients · ${store.customers.length}`, `Клиенты · ${store.customers.length}`) },
+              { id: "clients", label: L10n.t(`Klientai · ${clientCount}`, `Clients · ${clientCount}`, `Клиенты · ${clientCount}`) },
               { id: "leads", label: L10n.t(`Užklausos · ${store.openLeads.length}`, `Leads · ${store.openLeads.length}`, `Заявки · ${store.openLeads.length}`) },
             ]}
           />

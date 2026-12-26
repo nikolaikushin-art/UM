@@ -487,7 +487,11 @@ extension AppStore {
             metrics.append(SnapshotMetric(
                 id: "clients",
                 caption: L10n.t("Klientų", "Clients", "Клиентов"),
-                value: customers.isEmpty ? "—" : "\(customers.count)"
+                value: {
+                    // Erased clients stay only behind old orders; they are not counted.
+                    let count = customers.filter { !AppStore.isErasedClient($0) }.count
+                    return count == 0 ? "—" : "\(count)"
+                }()
             ))
         }
         if can(.auditRead) {

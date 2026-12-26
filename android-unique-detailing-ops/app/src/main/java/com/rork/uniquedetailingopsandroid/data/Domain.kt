@@ -430,6 +430,13 @@ data class Lead(
     val convertedJobID: String? = null,
 )
 
+/**
+ * A client whose personal data was erased (iPhone "Anonymise"): kept only as an
+ * anonymous row behind old orders, never listed or counted. Same rule as iOS and web.
+ */
+val Customer.isErased: Boolean
+    get() = phone.isBlank() && fullName in setOf("Pašalintas klientas", "Deleted client", "Удалённый клиент")
+
 /* -------------------------------------------------------------------------- */
 /* Money                                                                      */
 /* -------------------------------------------------------------------------- */

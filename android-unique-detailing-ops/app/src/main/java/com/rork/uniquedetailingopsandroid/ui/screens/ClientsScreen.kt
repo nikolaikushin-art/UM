@@ -1,6 +1,7 @@
 package com.rork.uniquedetailingopsandroid.ui.screens
 
 import com.rork.uniquedetailingopsandroid.data.L10n
+import com.rork.uniquedetailingopsandroid.data.isErased
 import com.rork.uniquedetailingopsandroid.ui.components.ClientMessage
 import com.rork.uniquedetailingopsandroid.ui.components.ContactActions
 import com.rork.uniquedetailingopsandroid.data.Tr
@@ -83,7 +84,8 @@ fun ClientsScreen(
     var isAddingClient by remember { mutableStateOf(false) }
 
     val needle = query.trim().lowercase()
-    val clients = state.customers
+    val listed = state.customers.filter { !it.isErased }
+    val clients = listed
         .filter {
             needle.isEmpty() || it.fullName.lowercase().contains(needle) ||
                 it.phone.lowercase().contains(needle)
@@ -117,7 +119,7 @@ fun ClientsScreen(
     ) {
         Segmented(
             options = listOf(
-                PillOption(ClientSegment.CLIENTS, L10n.t("Klientai · ${state.customers.size}", "Clients · ${state.customers.size}", "Клиенты · ${state.customers.size}")),
+                PillOption(ClientSegment.CLIENTS, L10n.t("Klientai · ${listed.size}", "Clients · ${listed.size}", "Клиенты · ${listed.size}")),
                 PillOption(ClientSegment.LEADS, L10n.t("Užklausos · ${store.openLeads().size}", "Leads · ${store.openLeads().size}", "Заявки · ${store.openLeads().size}")),
             ),
             selection = segment,
