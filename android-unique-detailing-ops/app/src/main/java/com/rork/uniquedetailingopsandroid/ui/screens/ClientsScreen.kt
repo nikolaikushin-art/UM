@@ -130,6 +130,7 @@ fun ClientsScreen(
         ) { query = it }
 
         if (segment == ClientSegment.CLIENTS) {
+            if (needle.isEmpty()) com.rork.uniquedetailingopsandroid.ui.components.WinBackCard(store, state)
             if (clients.isEmpty()) {
                 BrandCard {
                     EmptyState(
