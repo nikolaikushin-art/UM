@@ -193,10 +193,13 @@ fun PayrollCard(store: AppStore, state: StudioState) {
                     color = Brand.colors.textSecondary,
                 )
                 people.forEach { person ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(person.fullName, Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Brand.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        RateField(percentDraft[person.id] ?: "", "%", Modifier.width(84.dp)) { percentDraft[person.id] = it.take(6) }
-                        RateField(baseDraft[person.id] ?: "", "€", Modifier.width(104.dp)) { baseDraft[person.id] = it.take(9) }
+                    // Name above, the two fields side by side: readable on the narrowest phone.
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(person.fullName, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Brand.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            RateField(percentDraft[person.id] ?: "", "%", Modifier.weight(1f)) { percentDraft[person.id] = it.take(6) }
+                            RateField(baseDraft[person.id] ?: "", "€", Modifier.weight(1f)) { baseDraft[person.id] = it.take(9) }
+                        }
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -257,7 +260,7 @@ fun PayrollCard(store: AppStore, state: StudioState) {
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SecondaryButton(L10n.t("Procentai ir bazė", "Rates", "Ставки"), Modifier.weight(1f), icon = Icons.Filled.Edit) {
+                    SecondaryButton(L10n.t("Tarifai", "Rates", "Ставки"), Modifier.weight(1f), icon = Icons.Filled.Edit) {
                         percentDraft.clear(); baseDraft.clear()
                         for (person in people) {
                             val rate = rates?.get(person.id.lowercase())

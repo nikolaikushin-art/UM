@@ -893,12 +893,16 @@ function CashUpCard() {
   return (
     <BrandCard>
       <div className="flex flex-col gap-3" data-testid="cash-up">
-        <div className="flex items-center gap-2">
-          <span className="flex-1">
-            <SectionHeader title={L10n.t("Kasos suvestinė", "Cash-up", "Кассовая сводка")} trailing={isToday ? L10n.t("šiandien", "today", "сегодня") : fmt.invoiceDate(cashDay.toISOString())} />
+        <div className="flex items-start gap-2">
+          <span className="min-w-0 flex-1">
+            <SectionHeader title={L10n.t("Kasos suvestinė", "Cash-up", "Кассовая сводка")} />
           </span>
-          <button type="button" className="brand-pressable min-h-[36px] rounded-control px-3 text-[15px] text-ink-secondary" onClick={() => shiftDay(-1)} aria-label={L10n.t("Ankstesnė diena", "Previous day", "Предыдущий день")}>‹</button>
-          <button type="button" disabled={isToday} className="brand-pressable min-h-[36px] rounded-control px-3 text-[15px] text-ink-secondary disabled:opacity-30" onClick={() => shiftDay(1)} aria-label={L10n.t("Kita diena", "Next day", "Следующий день")}>›</button>
+          {/* The day as a compact stepper: ‹ today › — fits a 320 pt screen without wrapping the title. */}
+          <div className="flex shrink-0 items-center">
+            <button type="button" className="brand-pressable min-h-[36px] rounded-control px-2 text-[15px] text-ink-secondary" onClick={() => shiftDay(-1)} aria-label={L10n.t("Ankstesnė diena", "Previous day", "Предыдущий день")}>‹</button>
+            <span className="whitespace-nowrap text-[13px] font-medium text-ink-secondary">{isToday ? L10n.t("šiandien", "today", "сегодня") : fmt.invoiceDate(cashDay.toISOString())}</span>
+            <button type="button" disabled={isToday} className="brand-pressable min-h-[36px] rounded-control px-2 text-[15px] text-ink-secondary disabled:opacity-30" onClick={() => shiftDay(1)} aria-label={L10n.t("Kita diena", "Next day", "Следующий день")}>›</button>
+          </div>
         </div>
         <div className="flex gap-3">
           <StatBlock caption={L10n.t("Gauta", "Received", "Получено")} value={fmt.money(cash.received)} />

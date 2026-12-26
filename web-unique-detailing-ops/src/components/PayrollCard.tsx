@@ -119,8 +119,9 @@ export function PayrollCard() {
               )}
             </p>
             {people.map((person) => (
-              <div key={person.id} className="grid grid-cols-[1fr_88px_110px] items-center gap-2">
+              <div key={person.id} className="flex flex-col gap-1.5">
                 <span className="truncate text-[14px] font-semibold">{person.fullName}</span>
+                <div className="grid grid-cols-2 gap-2">
                 <label className="relative">
                   <input
                     className={cn(inputClass, "h-10 pr-7 text-right tabular-nums")}
@@ -143,6 +144,7 @@ export function PayrollCard() {
                   />
                   <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[13px] text-ink-tertiary">€</span>
                 </label>
+                </div>
               </div>
             ))}
             <div className="grid grid-cols-2 gap-2">
@@ -169,7 +171,7 @@ export function PayrollCard() {
                   <div key={row.staffId ?? row.name} className="grid grid-cols-[1fr_auto_auto] items-center gap-x-3 border-b border-divider/60 py-2.5 last:border-0">
                     <div className="min-w-0">
                       <p className="truncate text-[14px] font-semibold">{row.name}</p>
-                      <p className="truncate text-[12px] text-ink-secondary">
+                      <p className="line-clamp-2 text-[12px] text-ink-secondary">
                         {[
                           L10n.t(`${row.orders} užs.`, `${row.orders} orders`, `${row.orders} зак.`),
                           row.percent ? `${String(row.percent).replace(".", ",")}%` : "",
@@ -194,7 +196,7 @@ export function PayrollCard() {
             )}
             <div className="grid grid-cols-2 gap-2">
               <SecondaryButton icon={Pencil} onClick={startEdit}>
-                {L10n.t("Procentai ir bazė", "Rates", "Ставки")}
+                {L10n.t("Tarifai", "Rates", "Ставки")}
               </SecondaryButton>
               <SecondaryButton icon={Download} onClick={download} disabled={!result.rows.length}>
                 CSV
