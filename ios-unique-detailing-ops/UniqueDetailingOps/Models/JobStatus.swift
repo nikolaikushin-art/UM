@@ -35,6 +35,16 @@ nonisolated enum JobStatus: String, Codable, CaseIterable, Identifiable, Sendabl
         }
     }
 
+    /// Background of the status pill (white text on it passes WCAG AA).
+    @MainActor var fill: Color {
+        switch self {
+        case .scheduled, .ready, .done: return Theme.successFill
+        case .checkedIn: return Theme.warningFill
+        case .pending: return Theme.surfaceElevated
+        case .inProgress: return Theme.accentFill
+        }
+    }
+
     /// The car has been accepted into the studio — real work or wait.
     var isInStudio: Bool {
         switch self {

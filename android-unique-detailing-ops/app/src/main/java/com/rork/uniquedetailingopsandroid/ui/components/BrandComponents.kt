@@ -229,9 +229,24 @@ fun statusTint(status: JobStatus): Color = when (status) {
     JobStatus.DONE -> Brand.colors.success
 }
 
+/**
+ * Darker fills for white text in the dark palette (contrast ≥ 4.5:1, WCAG AA);
+ * the light palette's colours already pass. Same values as web and iOS.
+ */
+@Composable
+fun statusFill(status: JobStatus): Color {
+    if (!Brand.colors.isDark) return statusTint(status)
+    return when (status) {
+        JobStatus.SCHEDULED, JobStatus.READY, JobStatus.DONE -> Color(0xFF1F7A45)
+        JobStatus.CHECKED_IN -> Color(0xFFA85F12)
+        JobStatus.IN_PROGRESS -> Color(0xFFD10F38)
+        JobStatus.PENDING -> Brand.colors.surfaceElevated
+    }
+}
+
 @Composable
 fun StatusBadge(status: JobStatus, compact: Boolean = false) {
-    val background = statusTint(status)
+    val background = statusFill(status)
     val foreground =
         if (status == JobStatus.PENDING) Brand.colors.textPrimary else Color.White
     Text(

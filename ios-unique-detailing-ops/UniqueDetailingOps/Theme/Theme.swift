@@ -23,6 +23,11 @@ enum Theme {
     static let divider = dynamic(dark: 0x2A2A2E, light: 0xDDDDE2)
     static let success = dynamic(dark: 0x2E9E5B, light: 0x18723E)
     static let warning = dynamic(dark: 0xD98324, light: 0x965409)
+    /// Fills that carry white text (status pills): contrast ≥ 4.5:1 (WCAG AA)
+    /// in both palettes. Same values as web and Android.
+    static let accentFill = dynamic(dark: 0xD10F38, light: 0xC60A37)
+    static let successFill = dynamic(dark: 0x1F7A45, light: 0x18723E)
+    static let warningFill = dynamic(dark: 0xA85F12, light: 0x965409)
     /// Informational accent for neutral system states.
     static let info = dynamic(dark: 0x4F8FD6, light: 0x1F5FA8)
 
