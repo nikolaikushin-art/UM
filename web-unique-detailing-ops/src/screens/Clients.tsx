@@ -11,6 +11,8 @@ import {
 import { ContactActions } from "@/components/ContactActions";
 import { useMemo, useState } from "react";
 
+import { WinBackCard } from "@/components/WinBackCard";
+
 import { NewOrderSheet } from "./JobSheets";
 import {
   BrandCard,
@@ -184,6 +186,8 @@ export function Clients({
               icon={Search}
             />
           </Toolbar>
+
+          {segment === "clients" && !query.trim() ? <WinBackCard /> : null}
 
           {/* Desktop: the client list as a ledger. */}
           {segment === "clients" ? (

@@ -60,6 +60,10 @@ struct ClientsView: View {
                         LazyVStack(spacing: 12) {
                             TopAnchor()
 
+                            if segment == .clients, search.trimmingCharacters(in: .whitespaces).isEmpty {
+                                WinBackCard()
+                            }
+
                             // Two columns on a tablet: the client base is the longest
                             // list in the app and a single narrow strip wastes half
                             // the screen.
