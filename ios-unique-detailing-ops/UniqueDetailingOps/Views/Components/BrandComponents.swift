@@ -28,7 +28,7 @@ struct StatusBadge: View {
             .padding(.horizontal, compact ? 8 : 10)
             .padding(.vertical, compact ? 4 : 5)
             .background(
-                status == .pending ? Theme.surfaceElevated : status.tint,
+                status.fill,
                 in: Capsule()
             )
     }

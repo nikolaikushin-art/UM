@@ -268,7 +268,7 @@ export function Studio({ onOpen, selected }: { onOpen: (route: StudioRoute) => v
                     detail={section.detail}
                     onClick={() => onOpen(section.id)}
                     active={selected === section.id}
-                    trailing={<PinToggle id={section.id} />}
+                    accessory={<PinToggle id={section.id} />}
                   />
                 ))}
               </GroupedList>
@@ -288,7 +288,7 @@ export function Studio({ onOpen, selected }: { onOpen: (route: StudioRoute) => v
                       detail={section.detail}
                       onClick={() => onOpen(section.id)}
                       active={selected === section.id}
-                      trailing={<PinToggle id={section.id} />}
+                      accessory={<PinToggle id={section.id} />}
                     />
                   ))}
                 </GroupedList>
@@ -358,29 +358,15 @@ function PinToggle({ id }: { id: string }) {
   const isPinned = store.isStudioPinned(id);
   const label = isPinned ? L10n.t("Atsegti", "Unpin", "Открепить") : L10n.t("Prisegti viršuje", "Pin to top", "Закрепить наверху");
   return (
-    <span className="flex shrink-0 items-center gap-1">
-      <span
-        role="button"
-        tabIndex={0}
-        aria-label={label}
-        aria-pressed={isPinned}
-        title={label}
-        onClick={(event) => {
-          event.stopPropagation();
-          store.toggleStudioPin(id);
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            event.stopPropagation();
-            store.toggleStudioPin(id);
-          }
-        }}
-        className={`brand-focus flex h-8 w-8 items-center justify-center rounded-full hover:bg-elevated ${isPinned ? "text-accent" : "text-ink-tertiary opacity-50 hover:opacity-100"}`}
-      >
-        <Pin size={14} fill={isPinned ? "currentColor" : "none"} />
-      </span>
-      <ChevronRight size={16} className="text-ink-tertiary" />
-    </span>
+    <button
+      type="button"
+      aria-label={label}
+      aria-pressed={isPinned}
+      title={label}
+      onClick={() => store.toggleStudioPin(id)}
+      className={`brand-focus flex h-8 w-8 items-center justify-center rounded-full hover:bg-elevated ${isPinned ? "text-accent" : "text-ink-tertiary opacity-50 hover:opacity-100"}`}
+    >
+      <Pin size={14} fill={isPinned ? "currentColor" : "none"} />
+    </button>
   );
 }

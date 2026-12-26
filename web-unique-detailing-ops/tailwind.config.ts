@@ -13,6 +13,9 @@ export default {
       // `/12` is used for soft tints across the app (debt chips, badges); it is not in
       // Tailwind's default opacity scale, so without this those classes were dropped.
       opacity: { 12: "0.12" },
+      // Red text on the dark surfaces needs a lighter red than the brand fill
+      // to stay readable (≥ 4.5:1); in light mode it is the same red.
+      textColor: { accent: token("--accent-text") },
       colors: {
         canvas: token("--canvas"),
         surface: token("--surface"),
@@ -27,6 +30,12 @@ export default {
         success: token("--success"),
         warning: token("--warning"),
         info: token("--info"),
+        // Darker fills for white text on a coloured background (contrast ≥ 4.5:1).
+        fill: {
+          accent: token("--accent-fill"),
+          success: token("--success-fill"),
+          warning: token("--warning-fill"),
+        },
 
         // shadcn primitives, bound to the same tokens.
         border: token("--divider"),

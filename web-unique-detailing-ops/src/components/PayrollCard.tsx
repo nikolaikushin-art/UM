@@ -101,7 +101,7 @@ export function PayrollCard() {
               key={value}
               type="button"
               onClick={() => setOffset(value)}
-              className={cn("min-h-10 rounded-full text-[14px] font-semibold", offset === value ? "bg-accent text-white" : "bg-elevated text-ink")}
+              className={cn("min-h-10 rounded-full text-[14px] font-semibold", offset === value ? "bg-fill-accent text-white" : "bg-elevated text-ink")}
             >
               {value === 0 ? L10n.t("Šis mėnuo", "This month", "Этот месяц") : L10n.t("Praėjęs mėnuo", "Last month", "Прошлый месяц")}
             </button>

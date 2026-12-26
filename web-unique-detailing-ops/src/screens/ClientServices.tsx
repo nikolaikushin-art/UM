@@ -252,7 +252,7 @@ export function GiftCardsPage({ onBack }: { onBack: () => void }) {
                 onClick={() => setForm({ ...form, amount: value, custom: "" })}
                 className={cn(
                   "min-h-10 rounded-full px-4 text-[14px] font-semibold",
-                  !form.custom && form.amount === value ? "bg-accent text-white" : "bg-elevated text-ink",
+                  !form.custom && form.amount === value ? "bg-fill-accent text-white" : "bg-elevated text-ink",
                 )}
               >
                 {fmt.money(value)}
@@ -473,7 +473,7 @@ function PackagesSection() {
                 key={preset.title}
                 type="button"
                 onClick={() => setForm({ ...form, title: preset.title, visits: preset.visits, months: preset.months })}
-                className={cn("min-h-10 rounded-full px-4 text-[13px] font-semibold", form.title === preset.title ? "bg-accent text-white" : "bg-elevated text-ink")}
+                className={cn("min-h-10 rounded-full px-4 text-[13px] font-semibold", form.title === preset.title ? "bg-fill-accent text-white" : "bg-elevated text-ink")}
               >
                 {preset.title}
               </button>

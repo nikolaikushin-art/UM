@@ -262,7 +262,7 @@ export default function BookingPage() {
                 }}
                 className={cn(
                   "flex min-w-[64px] snap-start flex-col items-center rounded-control border px-3 py-2.5 transition",
-                  day.date === date ? "border-accent bg-accent text-white" : "border-divider bg-surface text-ink hover:border-accent/50",
+                  day.date === date ? "border-accent bg-fill-accent text-white" : "border-divider bg-surface text-ink hover:border-accent/50",
                   !day.open && "cursor-not-allowed opacity-35",
                 )}
               >
@@ -299,7 +299,7 @@ export default function BookingPage() {
                     aria-pressed={slot === value}
                     className={cn(
                       "h-12 rounded-control border text-[16px] font-semibold tabular-nums transition",
-                      slot === value ? "border-accent bg-accent text-white" : "border-divider bg-surface hover:border-accent/50",
+                      slot === value ? "border-accent bg-fill-accent text-white" : "border-divider bg-surface hover:border-accent/50",
                     )}
                   >
                     {localTime(value, language)}
@@ -318,7 +318,7 @@ export default function BookingPage() {
                 setStep("contact");
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
-              className="flex min-h-14 w-full items-center justify-center rounded-control bg-accent text-[16px] font-semibold text-white shadow-lg shadow-black/40 transition enabled:hover:brightness-110 disabled:opacity-40"
+              className="flex min-h-14 w-full items-center justify-center rounded-control bg-fill-accent text-[16px] font-semibold text-white shadow-lg shadow-black/40 transition enabled:hover:brightness-110 disabled:opacity-40"
             >
               {slot ? `${t("Toliau", "Continue", "Далее")} · ${localDay(slot, language)} ${localTime(slot, language)}` : t("Pasirinkite laiką", "Choose a time", "Выберите время")}
             </button>
@@ -383,7 +383,7 @@ export default function BookingPage() {
             <button
               type="submit"
               disabled={sending}
-              className="mt-2 flex min-h-14 items-center justify-center rounded-control bg-accent text-[16px] font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
+              className="mt-2 flex min-h-14 items-center justify-center rounded-control bg-fill-accent text-[16px] font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
             >
               {sending ? t("Siunčiama…", "Sending…", "Отправка…") : service.bookable ? t("Patvirtinti registraciją", "Confirm booking", "Подтвердить запись") : t("Siųsti užklausą", "Send request", "Отправить заявку")}
             </button>

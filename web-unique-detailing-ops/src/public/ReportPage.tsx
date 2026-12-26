@@ -89,7 +89,7 @@ export default function ReportPage() {
                 <span
                   className={cn(
                     "absolute left-2 top-2 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide",
-                    photo.stage === "after" ? "bg-success text-white" : "bg-black/60 text-white",
+                    photo.stage === "after" ? "bg-fill-success text-white" : "bg-black/60 text-white",
                   )}
                 >
                   {photo.stage === "after" ? t("Po", "After", "После") : t("Prieš", "Before", "До")}
@@ -179,7 +179,7 @@ function BeforeAfter({ before, after }: { before: string; after: string }) {
         </span>
       </div>
       <span className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">{t("Prieš", "Before", "До")}</span>
-      <span className="absolute right-3 top-3 rounded-full bg-success px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">{t("Po", "After", "После")}</span>
+      <span className="absolute right-3 top-3 rounded-full bg-fill-success px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">{t("Po", "After", "После")}</span>
       <input
         type="range"
         min={0}

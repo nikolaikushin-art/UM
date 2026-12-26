@@ -237,7 +237,7 @@ export function JobDetail({ jobID, onBack }: { jobID: string; onBack: () => void
                         >
                           <span
                             className={`flex h-[30px] w-[30px] items-center justify-center rounded-full ${
-                              step.startedAt ? "bg-accent text-white" : "bg-elevated text-ink"
+                              step.startedAt ? "bg-fill-accent text-white" : "bg-elevated text-ink"
                             }`}
                           >
                             {step.startedAt ? <Pause size={13} /> : <Play size={13} />}

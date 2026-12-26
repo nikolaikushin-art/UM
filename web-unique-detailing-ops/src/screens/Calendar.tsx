@@ -68,9 +68,9 @@ const tone = (status: JobStatus): string => {
     case "pending":
       return "bg-warning/90 text-white";
     case "inProgress":
-      return "bg-accent text-white";
+      return "bg-fill-accent text-white";
     case "ready":
-      return "bg-success text-white";
+      return "bg-fill-success text-white";
     case "done":
       return "bg-success/45 text-white";
   }
@@ -782,7 +782,7 @@ function MonthView({
                 onClick={() => onPickDay(day)}
                 className={cn(
                   "tnum self-start rounded-full px-1.5 text-[12px] font-semibold",
-                  sameDay(day, today) ? "bg-accent text-white" : "text-ink",
+                  sameDay(day, today) ? "bg-fill-accent text-white" : "text-ink",
                 )}
               >
                 {day.getDate()}
@@ -1067,7 +1067,7 @@ function BookingSheet({
                 <button
                   type="button"
                   onClick={cancelBooking}
-                  className="brand-pressable rounded-control bg-accent px-3 py-2 text-[13px] font-semibold text-white"
+                  className="brand-pressable rounded-control bg-fill-accent px-3 py-2 text-[13px] font-semibold text-white"
                 >
                   {L10n.t("Taip, atšaukti", "Yes, cancel", "Да, отменить")}
                 </button>
