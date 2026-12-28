@@ -79,6 +79,52 @@ function createWindow() {
   return window;
 }
 
+/*
+ * Icon shortcuts — the same actions as the iPhone and Android icon menus:
+ * the Mac Dock menu (right-click the icon) and the Windows taskbar list.
+ * Each opens the app at ?action=…; the web app performs it after sign-in.
+ */
+const SHORTCUTS = [
+  { action: "today", title: "Šiandien" },
+  { action: "new-order", title: "Naujas užsakymas" },
+  { action: "orders", title: "Užsakymai" },
+  { action: "search", title: "Paieška" },
+];
+
+function openAction(window, action) {
+  if (!SHORTCUTS.some((shortcut) => shortcut.action === action)) return;
+  if (window.isMinimized()) window.restore();
+  window.show();
+  window.focus();
+  window.loadURL(`${ORIGIN}/?action=${encodeURIComponent(action)}`);
+}
+
+/** Windows passes the taskbar item's action as `--action=new-order`. */
+function actionFromArgs(argv) {
+  const flag = argv.find((arg) => arg.startsWith("--action="));
+  return flag ? flag.slice("--action=".length) : null;
+}
+
+function buildShortcuts(window) {
+  if (process.platform === "darwin" && app.dock) {
+    app.dock.setMenu(
+      Menu.buildFromTemplate(SHORTCUTS.map((shortcut) => ({ label: shortcut.title, click: () => openAction(window, shortcut.action) }))),
+    );
+  }
+  if (process.platform === "win32") {
+    app.setUserTasks(
+      SHORTCUTS.map((shortcut) => ({
+        program: process.execPath,
+        arguments: `--action=${shortcut.action}`,
+        iconPath: process.execPath,
+        iconIndex: 0,
+        title: shortcut.title,
+        description: shortcut.title,
+      })),
+    );
+  }
+}
+
 function buildMenu() {
   const isMac = process.platform === "darwin";
   const template = [
@@ -97,9 +143,14 @@ app.whenReady().then(() => {
   serveFromPackage();
   buildMenu();
   const window = createWindow();
-  app.on("second-instance", () => {
+  buildShortcuts(window);
+  const firstAction = actionFromArgs(process.argv);
+  if (firstAction) window.webContents.once("did-finish-load", () => openAction(window, firstAction));
+  app.on("second-instance", (_event, argv) => {
     if (window.isMinimized()) window.restore();
     window.focus();
+    const action = actionFromArgs(argv);
+    if (action) openAction(window, action);
   });
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

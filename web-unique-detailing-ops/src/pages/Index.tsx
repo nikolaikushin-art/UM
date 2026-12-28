@@ -97,6 +97,31 @@ export default function Index() {
   );
 
   /**
+   * Icon shortcuts: the installed web app's long-press menu (manifest
+   * "shortcuts"), the Mac Dock menu and the Windows taskbar list open the app
+   * with ?action=… — the same actions as the iPhone and Android icon menus.
+   * Performed once the person is signed in and past consent, then removed from
+   * the address so a reload does not repeat it.
+   */
+  const isReady = store.isSignedIn && !store.needsConsent && !store.requiresPasswordChange;
+  useEffect(() => {
+    if (!isReady) return;
+    const action = new URLSearchParams(window.location.search).get("action");
+    if (!action) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    if (action === "new-order") {
+      if (store.can("orders.create")) {
+        selectTab("orders");
+        setCreatingOrder({});
+      }
+    } else if (action === "search") {
+      setSearching(true);
+    } else if ((["today", "orders", "clients"] as string[]).includes(action) && tabsForRole(store.role).includes(action as AppTab)) {
+      selectTab(action as AppTab);
+    }
+  }, [isReady, selectTab, store]);
+
+  /**
    * Desktop shortcuts. ⌘K/Ctrl-K opens search from anywhere — at the front desk
    * the plate is the fastest route into the system, and reaching for the mouse
    * while a customer is standing there is the slowest.
