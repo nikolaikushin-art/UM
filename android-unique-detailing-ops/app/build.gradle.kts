@@ -17,8 +17,10 @@ android {
         applicationId = "lt.uniquemotorworks.ops"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        // Release builds pass -PversionCode / -PversionName so each APK installs
+        // over the previous one; local builds stay 1 / 1.0.0.
+        versionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
+        versionName = (project.findProperty("versionName") as String?) ?: "1.0.0"
     }
 
     // Release signing for Google Play. Create `keystore.properties` next to
