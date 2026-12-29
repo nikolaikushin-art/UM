@@ -66,9 +66,13 @@ jobs:
           udid="${!udid_var:-}"; name="${!name_var:-}"
           [ -n "$udid" ] || { echo "no simulator for ${{ matrix.size }}"; exit 0; }
           xcrun simctl boot "$udid" || true
+          # Wait until the simulator has really finished booting (a test started
+          # against a half-booted simulator can wait forever).
+          perl -e 'alarm 600; exec @ARGV' xcrun simctl bootstatus "$udid" -b || echo "bootstatus timed out"
             for lang in ${{ inputs.langs }}; do
               rm -rf /tmp/r.xcresult
-              SCREENSHOT_LANG=$lang TEST_RUNNER_SCREENSHOT_LANG=$lang perl -e 'alarm 1500; exec @ARGV' xcodebuild test-without-building \
+              log="/tmp/xcb-$lang.log"
+              SCREENSHOT_LANG=$lang TEST_RUNNER_SCREENSHOT_LANG=$lang xcodebuild test-without-building \
                 -project UniqueDetailingOps.xcodeproj \
                 -scheme UniqueDetailingOps \
                 -destination "id=$udid" \
@@ -78,7 +82,17 @@ jobs:
                 -test-timeouts-enabled YES \
                 -default-test-execution-time-allowance 900 \
                 -maximum-test-execution-time-allowance 1200 \
-                CODE_SIGNING_ALLOWED=NO 2>&1 | grep --line-buffered -E "t = .*(Tap|Swipe|Wait for|Launch)|Test Case|error:|failed|passed|Restarting" || true
+                CODE_SIGNING_ALLOWED=NO > "$log" 2>&1 &
+              pid=$!
+              # Progress every 2 minutes; stop a run that is stuck after 20.
+              for i in $(seq 1 10); do
+                sleep 120
+                kill -0 $pid 2>/dev/null || break
+                echo "--- $lang, minute $((i * 2)):"; grep -E "t = |Test Case|Testing started|error" "$log" | tail -5 || true
+              done
+              kill $pid 2>/dev/null && echo "stopped a stuck run for $lang"
+              wait $pid || true
+              echo "--- last lines of the $lang run:"; tail -60 "$log"
               out="/tmp/shots/$name/$lang"
               mkdir -p "$out"
               xcrun xcresulttool export attachments --path /tmp/r.xcresult --output-path "$out" || true
