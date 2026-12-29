@@ -65,10 +65,11 @@ jobs:
           udid_var="SIM_${{ matrix.size }}"; name_var="SIM_${{ matrix.size }}_NAME"
           udid="${!udid_var:-}"; name="${!name_var:-}"
           [ -n "$udid" ] || { echo "no simulator for ${{ matrix.size }}"; exit 0; }
-          xcrun simctl boot "$udid" || true
-          # Wait until the simulator has really finished booting (a test started
-          # against a half-booted simulator can wait forever).
-          perl -e 'alarm 600; exec @ARGV' xcrun simctl bootstatus "$udid" -b || echo "bootstatus timed out"
+          # `simctl boot` itself can hang on this runner image, so it gets a time
+          # limit; xcodebuild boots the simulator on its own if it is not up yet.
+          echo "booting $udid"
+          perl -e 'alarm 240; exec @ARGV' xcrun simctl boot "$udid" || echo "simctl boot did not finish (exit $?)"
+          perl -e 'alarm 300; exec @ARGV' xcrun simctl bootstatus "$udid" -b || echo "bootstatus did not finish (exit $?)"
             for lang in ${{ inputs.langs }}; do
               rm -rf /tmp/r.xcresult
               log="/tmp/xcb-$lang.log"
