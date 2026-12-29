@@ -68,14 +68,17 @@ jobs:
           xcrun simctl boot "$udid" || true
             for lang in ${{ inputs.langs }}; do
               rm -rf /tmp/r.xcresult
-              SCREENSHOT_LANG=$lang TEST_RUNNER_SCREENSHOT_LANG=$lang xcodebuild test-without-building \
+              SCREENSHOT_LANG=$lang TEST_RUNNER_SCREENSHOT_LANG=$lang perl -e 'alarm 1500; exec @ARGV' xcodebuild test-without-building \
                 -project UniqueDetailingOps.xcodeproj \
                 -scheme UniqueDetailingOps \
                 -destination "id=$udid" \
                 -derivedDataPath /tmp/dd \
                 -only-testing:UniqueDetailingOpsUITests/ScreenshotTests \
                 -resultBundlePath /tmp/r.xcresult \
-                CODE_SIGNING_ALLOWED=NO || true
+                -test-timeouts-enabled YES \
+                -default-test-execution-time-allowance 900 \
+                -maximum-test-execution-time-allowance 1200 \
+                CODE_SIGNING_ALLOWED=NO 2>&1 | grep --line-buffered -E "t = .*(Tap|Swipe|Wait for|Launch)|Test Case|error:|failed|passed|Restarting" || true
               out="/tmp/shots/$name/$lang"
               mkdir -p "$out"
               xcrun xcresulttool export attachments --path /tmp/r.xcresult --output-path "$out" || true
