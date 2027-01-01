@@ -10,6 +10,7 @@ import {
   Languages,
   Package,
   Search,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -24,6 +25,7 @@ import {
   inputClass,
 } from "@/components/brand";
 import { Screen } from "@/components/Shell";
+import { WhatsNewSheet } from "@/components/WhatsNew";
 import { type Permission, roleTitle } from "@/lib/domain";
 import * as fmt from "@/lib/format";
 import { useStore } from "@/lib/store";
@@ -117,6 +119,7 @@ export const firstStudioRoute = (can: (permission: Permission) => boolean): Stud
 export function Studio({ onOpen, selected }: { onOpen: (route: StudioRoute) => void; selected?: StudioRoute | null }) {
   const store = useStore();
   const [query, setQuery] = useState("");
+  const [showsWhatsNew, setShowsWhatsNew] = useState(false);
 
   const available = useMemo(
     () => catalog.filter((section) => !section.permission || store.can(section.permission)),
@@ -224,8 +227,17 @@ export function Studio({ onOpen, selected }: { onOpen: (route: StudioRoute) => v
                     {roleTitle(store.role)} · {store.studioProfile.name}
                   </span>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setShowsWhatsNew(true)}
+                  className="brand-pressable brand-focus flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full bg-elevated px-3 text-[13px] font-semibold"
+                >
+                  <Sparkles size={14} className="text-accent" aria-hidden />
+                  {L10n.t("Kas naujo", "What's new", "Что нового")}
+                </button>
               </div>
             </BrandCard>
+            {showsWhatsNew ? <WhatsNewSheet onClose={() => setShowsWhatsNew(false)} /> : null}
 
             {attention.length > 0 ? (
               <div className="flex flex-col gap-2">

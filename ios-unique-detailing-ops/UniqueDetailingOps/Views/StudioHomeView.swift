@@ -20,6 +20,7 @@ struct StudioView: View {
 
     @State private var isShowingNotifications: Bool = false
     @State private var query: String = ""
+    @State private var isShowingWhatsNew = false
 
     var body: some View {
         @Bindable var router = router
@@ -30,6 +31,7 @@ struct StudioView: View {
                     searchResults
                 } else {
                     accountSection
+                    whatsNewSection
                     statusSection
                     attentionSection
                     pinnedSection
@@ -69,6 +71,9 @@ struct StudioView: View {
             }
             .sheet(isPresented: $isShowingNotifications) {
                 NotificationsSheet()
+            }
+            .sheet(isPresented: $isShowingWhatsNew) {
+                WhatsNewSheet()
             }
             .onChange(of: router.selection) { _, tab in
                 if tab != .studio { isSearchFocused = false }
@@ -180,6 +185,33 @@ struct StudioView: View {
                     }
                 }
                 .padding(.vertical, 6)
+            }
+            .listRowBackground(Theme.surface)
+        }
+    }
+
+    // MARK: - What's new
+
+    /// The update list again, whenever someone wants to look.
+    private var whatsNewSection: some View {
+        Section {
+            Button {
+                isShowingWhatsNew = true
+            } label: {
+                HStack(spacing: 12) {
+                    SettingsIcon(symbol: "sparkles", tint: Theme.accent)
+                    Text(L10n.t("Kas naujo", "What's new", "Что нового"))
+                        .font(.app(size: 16))
+                        .foregroundStyle(Theme.textPrimary)
+                    Spacer()
+                    Text(WhatsNewSheet.version)
+                        .font(.app(size: 14))
+                        .foregroundStyle(Theme.textSecondary)
+                    Image(systemName: "chevron.right")
+                        .font(.app(size: 13, weight: .semibold))
+                        .foregroundStyle(Theme.textTertiary)
+                        .accessibilityHidden(true)
+                }
             }
             .listRowBackground(Theme.surface)
         }

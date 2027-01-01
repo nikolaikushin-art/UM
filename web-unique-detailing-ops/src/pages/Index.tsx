@@ -8,6 +8,7 @@ import { Clients, ClientDetail } from "@/screens/Clients";
 import { JobDetail } from "@/screens/JobDetail";
 import { Assistant } from "@/components/Assistant";
 import { NewOrderSheet } from "@/screens/JobSheets";
+import { whatsNewDue, WhatsNewSheet } from "@/components/WhatsNew";
 import { AppLock, ConsentGate, ForcedPasswordChange } from "@/screens/Onboarding";
 import { Orders } from "@/screens/Orders";
 import { SignIn } from "@/screens/SignIn";
@@ -104,6 +105,13 @@ export default function Index() {
    * the address so a reload does not repeat it.
    */
   const isReady = store.isSignedIn && !store.needsConsent && !store.requiresPasswordChange;
+  // "What's new" once per release, after sign-in and consent — never over an icon action.
+  const [showsWhatsNew, setShowsWhatsNew] = useState(false);
+  useEffect(() => {
+    if (!isReady || !whatsNewDue() || new URLSearchParams(window.location.search).has("action")) return;
+    const timer = window.setTimeout(() => setShowsWhatsNew(true), 900);
+    return () => window.clearTimeout(timer);
+  }, [isReady]);
   useEffect(() => {
     if (!isReady) return;
     const action = new URLSearchParams(window.location.search).get("action");
@@ -265,6 +273,7 @@ export default function Index() {
 
       {/* Consent is a gate, asked once, with nothing pre-ticked. */}
       {store.needsConsent ? <ConsentGate /> : null}
+      {showsWhatsNew && !store.needsConsent ? <WhatsNewSheet onClose={() => setShowsWhatsNew(false)} /> : null}
       {!store.needsConsent && store.requiresPasswordChange ? <ForcedPasswordChange /> : null}
 
       {isCreatingOrder ? (

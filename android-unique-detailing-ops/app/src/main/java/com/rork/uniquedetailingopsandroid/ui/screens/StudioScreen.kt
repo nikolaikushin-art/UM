@@ -127,6 +127,7 @@ fun StudioScreen(
     onOpen: (StudioRoute) -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
+    var showsWhatsNew by remember { mutableStateOf(false) }
     val available = catalog().filter { it.permission == null || state.can(it.permission) }
     val needle = query.trim().lowercase()
     val results = if (needle.length >= 2) {
@@ -202,8 +203,22 @@ fun StudioScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+                Spacer(Modifier.width(8.dp))
+                Row(
+                    Modifier
+                        .clip(CircleShape)
+                        .background(Brand.colors.surfaceElevated)
+                        .pressable { showsWhatsNew = true }
+                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(androidx.compose.material.icons.Icons.Filled.AutoAwesome, contentDescription = null, tint = Brand.colors.accent, modifier = Modifier.size(14.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(L10n.t("Kas naujo", "What's new", "Что нового"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Brand.colors.textPrimary, maxLines = 1)
+                }
             }
         }
+        if (showsWhatsNew) com.rork.uniquedetailingopsandroid.ui.components.WhatsNewSheet(state) { showsWhatsNew = false }
 
         // Attention is derived from real data. A section with nothing to report
         // is absent, not empty — which is how Settings itself behaves.
