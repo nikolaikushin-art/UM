@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -212,7 +213,7 @@ fun StudioScreen(
                         .padding(horizontal = 12.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(androidx.compose.material.icons.Icons.Filled.AutoAwesome, contentDescription = null, tint = Brand.colors.accent, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = Brand.colors.accent, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(L10n.t("Kas naujo", "What's new", "Что нового"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Brand.colors.textPrimary, maxLines = 1)
                 }
