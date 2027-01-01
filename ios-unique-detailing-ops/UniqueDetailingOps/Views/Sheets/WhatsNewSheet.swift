@@ -3,10 +3,12 @@ import SwiftUI
 /// Shown once after an update that brings something people should know about.
 struct WhatsNewSheet: View {
     static let version = "1.0.1"
+    /// Raised when the list gains something, so people who saw an older list see it again.
+    private static let revision = "\(version)#2"
     private static let key = "whatsNewSeen"
 
-    static var isDue: Bool { UserDefaults.standard.string(forKey: key) != version }
-    static func markSeen() { UserDefaults.standard.set(version, forKey: key) }
+    static var isDue: Bool { UserDefaults.standard.string(forKey: key) != revision }
+    static func markSeen() { UserDefaults.standard.set(revision, forKey: key) }
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppStore.self) private var store
@@ -26,12 +28,18 @@ struct WhatsNewSheet: View {
                 detail: L10n.t("Užsakyme → „Klientui“: nuotraukos prieš ir po, sertifikatas, siuntimas per WhatsApp.", "In an order → “For the client”: before/after photos, certificate, send via WhatsApp.", "В заказе → «Клиенту»: фото до и после, сертификат, отправка в WhatsApp.")),
             Row(symbol: "car.side.fill", title: L10n.t("Užrakinimo ekrane", "On the Lock Screen", "На экране блокировки"),
                 detail: L10n.t("Automobilis, kurį dabar ruošiate: atlikti žingsniai ir likęs laikas — ir Dynamic Island.", "The car you are working on: steps done and time left — in the Dynamic Island too.", "Машина в работе: выполненные этапы и оставшееся время — и в Dynamic Island.")),
+            Row(symbol: "checkmark.shield", title: L10n.t("Kliento vertė ir priežiūros planas", "Client value and care plan", "Ценность клиента и план ухода"),
+                detail: L10n.t("Kliento puslapyje: vizitai, išleista suma ir kada kartoti keramiką ar PPF.", "On the client page: visits, amount spent and when ceramic or PPF is due.", "На странице клиента: визиты, потраченная сумма и когда повторить керамику или PPF.")),
+            Row(symbol: "mic", title: L10n.t("Siri ir Spotlight", "Siri and Spotlight", "Siri и Spotlight"),
+                detail: L10n.t("Komandos „Šiandien“, „Naujas užsakymas“, „Užsakymai“ — paieškoje, Siri ir veiksmo mygtuke.", "“Today”, “New order”, “Orders” — in search, Siri and the Action button.", "Команды «Сегодня», «Новый заказ», «Заказы» — в поиске, Siri и кнопке действия.")),
             Row(symbol: "hand.tap", title: L10n.t("Greiti veiksmai", "Quick actions", "Быстрые действия"),
                 detail: L10n.t("Ilgai paspauskite programėlės ikoną: naujas užsakymas, šiandien, registracijos nuoroda.", "Touch and hold the app icon: new order, today, booking link.", "Удерживайте иконку приложения: новый заказ, сегодня, ссылка на запись.")),
         ]
         if store.role.runsFrontDesk {
             list.insert(Row(symbol: "calendar.badge.checkmark", title: L10n.t("Registracija internetu", "Online booking", "Онлайн-запись"),
                             detail: L10n.t("Klientai registruojasi patys — registracija iškart kalendoriuje. Studija → Registracija internetu.", "Clients book themselves — straight into the calendar. Studio → Online booking.", "Клиенты записываются сами — сразу в календарь. Студия → Онлайн-запись.")), at: 1)
+            list.insert(Row(symbol: "heart.circle", title: L10n.t("Laikas sugrįžti", "Time to come back", "Пора вернуться"),
+                            detail: L10n.t("Klientai → kam laikas pakartoti paslaugą ar kas seniai lankėsi; kvietimas vienu paspaudimu.", "Clients → who is due for a repeat or hasn't visited for a while; invite in one tap.", "Клиенты → кому пора повторить услугу или кто давно не был; приглашение в одно касание.")), at: 2)
             list.insert(Row(symbol: "gift", title: L10n.t("Kuponai ir abonementai", "Gift cards & packages", "Сертификаты и абонементы"),
                             detail: L10n.t("Dovanų kuponai ir vizitų abonementai su QR kodu.", "Gift cards and visit packages with a QR code.", "Подарочные сертификаты и абонементы с QR-кодом.")), at: 3)
         }

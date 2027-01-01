@@ -113,6 +113,18 @@ fun AppNavigation() {
         notes.apply(workContext, workTarget, state.jobs)
     }
 
+    // "What's new" once per release, after sign-in, lock and consent.
+    var showsWhatsNew by remember { mutableStateOf(false) }
+    val readyForNews = state.isSignedIn && !state.isLocked && !store.needsConsent() && !state.requiresPasswordChange
+    LaunchedEffect(readyForNews) {
+        if (readyForNews && !com.rork.uniquedetailingopsandroid.UiScreenshots.enabled &&
+            com.rork.uniquedetailingopsandroid.ui.components.WhatsNew.isDue(workContext)
+        ) {
+            kotlinx.coroutines.delay(900)
+            showsWhatsNew = true
+        }
+    }
+
     // The theme follows the studio's own setting, not the device's.
     AppTheme(appearance = state.settings.appearance) {
         // Every label resolves through L10n while composing; keying the tree on
@@ -130,6 +142,8 @@ fun AppNavigation() {
                 ConsentGate(store)
             } else if (state.isSignedIn && !state.isLocked && state.requiresPasswordChange) {
                 ForcedPasswordChange(store)
+            } else if (showsWhatsNew && readyForNews) {
+                com.rork.uniquedetailingopsandroid.ui.components.WhatsNewSheet(state) { showsWhatsNew = false }
             }
         }
         }
